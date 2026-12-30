@@ -89,6 +89,6 @@ export const landMaterial = () => paint(new THREE.MeshLambertMaterial({ vertexCo
   { vec3 base = diffuseColor.rgb; vec2 g = vWorld.xz; vec3 N = frente(); float steep = 1. - N.y, A = grano(g * .0041).r, B = grano(g * .031).g, C = grano(g * .24).g, D = grano(g * 1.1).b;
     vec3 c = base * mix(vec3(.66, .76, .6), vec3(1.14, 1.08, .88), smoothstep(.28, .72, A * .6 + B * .4)); c *= .72 + .34 * C + .24 * D;
     // Copas apretadas del monte: bultos que atrapan luz.
-    float monte = smoothstep(.075, .035, base.g) + smoothstep(.16, .34, steep) * step(base.r, base.g); monte = clamp(monte, 0., 1.); float copa = grano(g * .052).a; c = mix(c, c * mix(.42, 1.25, smoothstep(.05, .75, copa)), monte * .85);
+    float monte = smoothstep(.075, .035, base.g) + smoothstep(.16, .34, steep) * step(base.r, base.g); monte = clamp(monte, 0., 1.); float copa = grano(g * .052).a; monte *= smoothstep(45., 190., distance(vWorld, cameraPosition)); c = mix(c, c * mix(.42, 1.25, smoothstep(.05, .75, copa)), monte * .85);
     float roca = smoothstep(.5, .72, steep + (B - .5) * .34) * .75; float veta = grano(vec2(g.x * .02 + g.y * .02, vWorld.y * .06)).g; c = mix(c, vec3(.2, .18, .145) * (.6 + .9 * veta), roca * .8);
     relieve = vec3(C - .5, 0., B - .5) * .9 + vec3(copa - .5, 0., grano(g * .052 + .02).a - .5) * monte * 1.1; diffuseColor.rgb = c; }`);

@@ -52,7 +52,7 @@ async function start() {
     Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation }); lens.look.shade.set(k.shade); lens.look.light.set(k.light);
     haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
   };
-  const haze = () => { air.uThick.value = THEMES[theme].thick * (mode === 'mapa' ? 0.1 : 1); lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
+  const haze = () => { air.uThick.value = THEMES[theme].thick * ({ mapa: 0.1, sobrevuelo: 0.55, recorrer: 1 } as Record<string, number>)[mode]; lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
   let dirty = 3;
 
   // Transporte dibujado sobre el mapa ----------------------------------------
@@ -89,8 +89,7 @@ async function start() {
   const districtOf = (p: Point) => { let best = Infinity, found = plan.districts[0]; for (const b of plan.blocks) { const q = b.rings[0][0], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; found = plan.districts[b.district]; } } return best < 260 ? found : undefined; };
   function select(place: Place, move = true) {
     chosen = place; names.selected = place.id; const d = districtOf(place.pos), z = d ? zoneOf.get(d.distrito)! : undefined;
-    const levels = { A: 'Modelo propio, hecho a mano', B: 'Piezas del barrio con detalles propios', C: 'Piezas del barrio' };
-    card.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar">×</button><h2></h2><p class="donde"></p><p class="esencia"></p><dl><dt>Construcción</dt><dd>${levels[place.nivel]}</dd><dt>Interior</dt><dd>${place.interior ? 'Se puede entrar' : 'Solo por fuera'}</dd></dl><button type="button" class="principal">Empezar aquí</button>`;
+    card.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar">×</button><h2></h2><p class="donde"></p><p class="esencia"></p><p class="visita">${album.has(place.id) ? 'Ya lo visitaste' : 'Te falta visitarlo'}</p><button type="button" class="principal">Empezar aquí</button>`;
     card.querySelector('h2')!.textContent = place.nombre; card.querySelector('.donde')!.textContent = d && z ? `${d.nombre} · ${z.nombre}` : 'Fuera de la ciudad'; card.querySelector('.esencia')!.textContent = `${place.esencia}.`;
     card.querySelector<HTMLElement>('.cerrar')!.onclick = close; card.querySelector<HTMLElement>('.principal')!.onclick = () => enter(place.pos);
     card.hidden = false; if (move) fly({ target: up(place.pos, (place.alto ?? 6) * 0.4), distance: Math.max(230, (place.alto ?? 10) * 4.2, Math.max(...(place.planta ?? [30, 30])) * 3.4), polar: 1.02 }); dirty = 3;
@@ -177,13 +176,13 @@ async function start() {
       const s = Math.sin(drive.heading), c = Math.cos(drive.heading), lit = drive.vehicle.manejo !== 'pie' && drive.vehicle.id !== 'cable', nose = Math.min(9, drive.vehicle.wheelbase * 0.8 + 0.6); air.uHead.value.set(drive.x + s * nose, drive.z + 0.9, -(drive.y + c * nose), lit ? 1 : 0); air.uHeadWay.value.set(s, -0.07, -c).normalize();
       if (tick % 6 === 0) report();
     } else {
-      flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
+      flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
     city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', detail.standing); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
     cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  requestAnimationFrame(() => $('carga').classList.add('fuera')); setTimeout(() => $('carga').remove(), 900);
+  const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
   if (import.meta.env.DEV) Object.assign(window, { bogota: { air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

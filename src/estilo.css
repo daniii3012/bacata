@@ -34,7 +34,7 @@ button { cursor: pointer; touch-action: manipulation; }
 #ficha { position: fixed; right: 20px; top: 20px; width: 316px; background: var(--papel); border-radius: 12px; box-shadow: var(--sombra); padding: 18px 20px 20px; z-index: 6; }
 #ficha h2 { font-size: 25px; line-height: 1.08; font-weight: 740; letter-spacing: -.02em; text-wrap: balance; padding-right: 28px; }
 #ficha .donde { color: var(--suave); margin-top: 4px; } #ficha .esencia { margin: 12px 0 14px; font-size: 16.5px; line-height: 1.42; }
-#ficha dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; border-top: 1px solid var(--linea); padding-top: 12px; margin-bottom: 16px; } #ficha dt { color: var(--suave); }
+#ficha .visita { color: var(--suave); font-size: 14px; border-top: 1px solid var(--linea); padding-top: 12px; margin-bottom: 16px; }
 #ficha .cerrar { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; background: none; font-size: 22px; line-height: 1; border-radius: 7px; } #ficha .cerrar:hover { background: var(--linea); }
 .principal { background: var(--ladrillo); color: #fff; border: 0; border-radius: 9px; padding: 11px 18px; font-weight: 640; box-shadow: var(--sombra); } [data-hora='noche'] .principal { color: #1d1310; } .principal:hover { filter: brightness(1.08); }
 .secundario { background: var(--papel); border: 1px solid var(--linea); border-radius: 9px; padding: 10px 16px; font-weight: 560; box-shadow: var(--sombra); }

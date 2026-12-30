@@ -82,7 +82,7 @@ function ground(plan: Plan) {
   const layers = Array.from({ length: 6 }, () => new Drape(t));
   const [, streets, avenues, blocks, parks, marks] = layers;
   for (const p of plan.perimeters) streets.polygon([p], tone(GROUND.asphalt));
-  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || d.tipologia === 'inglesa' ? '#a9b184' : GROUND.block));
+  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
   for (const b of plan.blocks) {
     blocks.polygon(b.rings, blockTones[b.district], 0.14);
     // Donde la manzana es jardín, el andén va aparte por todo el borde.
@@ -147,7 +147,7 @@ function ground(plan: Plan) {
   return { meshes: [...meshes, ...water], water };
 }
 
-const FACADES: Record<string, Facade> = { colonial: 1, pueblo: 1, republicano: 5, torres: 2, comercio: 5, inglesa: 1, ladrillo: 2, 'ladrillo-ladera': 2, casa: 1, popular: 1, ladera: 1, conjunto: 1, 'conjunto-alto': 2, bodega: 4, oficinas: 3 };
+const FACADES: Record<string, Facade> = { colonial: 1, pueblo: 1, republicano: 5, torres: 2, comercio: 5, inglesa: 1, ladrillo: 2, 'ladrillo-ladera': 2, casa: 1, popular: 1, ladera: 1, conjunto: 1, 'conjunto-alto': 2, bodega: 4, oficinas: 3, campus: 2 };
 
 /** Carácter de un edificio: color, cubierta y clase de fachada. Siempre sale igual para el mismo edificio. */
 export function traits(b: Building, type: string) {
@@ -209,6 +209,18 @@ function plant(plan: Plan, share: number) {
       if (g.tipo === 'humedal' && !near(g.ring, x, y, 26)) continue;
       if (g.ring.some((p) => { const l = new Path([p, c]); return l.nearest(x, y).distance < 3.4; })) continue;
       (next() < 0.8 ? round : tall).push([x, y, 0.75 + next() * 0.75]);
+    }
+  }
+  // En el campus los edificios están sueltos entre prado y árboles viejos. Lleva su propia semilla para no mover los demás.
+  const grove = seeded(4711);
+  for (const b of plan.blocks) {
+    if (plan.districts[b.district].tipologia !== 'campus') continue;
+    const ring = b.rings[0], xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    const built = plan.buildings.filter((o) => o.ring.some((p) => p[0] > x0 - 5 && p[0] < x0 + w + 5 && p[1] > y0 - 5 && p[1] < y0 + h + 5)).map((o) => o.ring);
+    for (let i = 0; i < (w * h / 150) * share; i++) {
+      const x = x0 + grove() * w, y = y0 + grove() * h;
+      if (!inside([x, y], ring) || near(ring, x, y, 3.5) || !clear(x, y) || built.some((o) => inside([x, y], o) || near(o, x, y, 3.5))) continue;
+      (grove() < 0.75 ? round : tall).push([x, y, 0.85 + grove() * 0.75]);
     }
   }
   // Arbolado de avenidas: hilera a cada lado, con huecos.

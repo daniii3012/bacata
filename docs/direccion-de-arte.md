@@ -2,7 +2,7 @@
 
 ## La regla que manda
 
-**La ciudad no se puede ver como Roblox ni como un juego de piezas simples.** Es una decisión de Daniel y está por encima de cualquier gusto o atajo técnico.
+**La ciudad no se puede ver como Roblox ni como un juego de piezas simples.** Es la primera decisión del proyecto y está por encima de cualquier gusto o atajo técnico.
 
 Quedan descartados: vóxel, bloques, juguete, plastilina, personajes de cajas y edificios que sean una caja con color plano.
 
@@ -10,7 +10,7 @@ También se descarta el fotorrealismo: compite por presupuesto, envejece mal y y
 
 ## Lo que buscamos
 
-**Profundidad de AAA, acabado estilizado.** Así lo definió Daniel.
+**Profundidad de AAA, acabado estilizado.**
 
 - **Profundidad:** capas de detalle, relieve real, vegetación densa, gente, clima y vida en la calle.
 - **Estilización:** formas limpias, color escogido y luz de cuadro, en lugar de copiar la realidad.
@@ -34,7 +34,7 @@ Como corre en navegador, el detalle completo vive alrededor de quien juega y baj
 | Luz | Sol frío de altura, sombra azul, neblina que baja de los cerros, piso mojado | Luz pareja sin hora ni clima |
 | Desgaste | Humedad, grafiti, cables, avisos y remiendos donde tocan | Ciudad recién pintada |
 
-## Referencias que le gustan a Daniel
+## Referencias
 
 Tomamos métodos, no apariencias: la ciudad tiene que verse como ella misma.
 
@@ -58,6 +58,16 @@ Rasgos que cuenta su equipo, según [este resumen de la entrevista](https://www.
 - **Detalle donde se camina.** Lo inalcanzable se simplifica para que se sienta lejos.
 - **Hitos agrandados.** Los lugares que orientan crecen un poco. Aquí ya lo hacemos con Monserrate y Guadalupe.
 
+### Assassin's Creed Unity, Watch Dogs y GTA IV: la densidad
+
+De estos tres no se toma el acabado realista. Se toma **cuánto hay para mirar**:
+
+- **Assassin's Creed Unity:** fachadas armadas por piezas con fondo real. Nada es una pared con ventanas pintadas.
+- **Watch Dogs:** la capa de infraestructura. Postes, cables, cajas, cámaras, avisos y ductos cuentan quién vive ahí.
+- **GTA IV:** barrios que se distinguen con los ojos entrecerrados, por su basura, sus tiendas y su gente.
+
+La versión de hoy todavía no llega a esa densidad. Cómo se alcanza está en [construcción del mundo](construccion-del-mundo.md).
+
 ### Lo que lo vuelve Bogotá
 
 - Luz de 2.600 metros: sol duro y blanco, sombra azul, aguacero de la tarde y arreboles.
@@ -66,7 +76,7 @@ Rasgos que cuenta su equipo, según [este resumen de la entrevista](https://www.
 - Tanques de agua, cables, rejas, avisos pintados, paraderos, bicis y perros.
 - El rojo de TransMilenio, el amarillo de los taxis y las ruanas como acentos sobre una ciudad de ladrillo y gris.
 
-**En una frase:** la luz de Forever Ago, la materia de Ocarina y el clima de Bogotá.
+**En una frase:** la luz de Forever Ago, la materia de Ocarina, la densidad de Unity y el clima de Bogotá.
 
 ## Prueba de aceptación
 

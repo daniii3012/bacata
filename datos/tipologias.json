@@ -13,5 +13,6 @@
   {"id":"conjunto-alto","nombre":"Torres residenciales","bloque":[24,20],"pisos":[10,18],"alturaPiso":2.8,"cubierta":"plana","separacion":15},
   {"id":"bodega","nombre":"Bodega industrial","lote":1500,"pisos":[2,3],"alturaPiso":4,"cubierta":"diente","fondo":60,"avenida":0},
   {"id":"oficinas","nombre":"Oficinas y hoteles","bloque":[34,30],"pisos":[7,15],"alturaPiso":3.6,"cubierta":"plana","separacion":24},
+  {"id":"campus","nombre":"Ciudad blanca","bloque":[34,30],"pisos":[7,15],"alturaPiso":3.6,"cubierta":"plana","separacion":24},
   {"id":"pueblo","nombre":"Casa de pueblo","lote":210,"pisos":[1,2],"alturaPiso":3.3,"cubierta":"teja","fondo":18,"patio":true,"avenida":0}
 ]

@@ -13,30 +13,44 @@ export type Relief = {
 };
 export type Grid = { x0: number; y0: number; step: number; columns: number; rows: number; heights: Float32Array };
 
+const soft = (value: number) => { const k = Math.max(0, Math.min(1, value)); return k * k * (3 - 2 * k); };
+/** De qué lado de la cuerda completa cae un punto: `behind` positivo es la espalda; `past`, cuánto se pasa de la punta. */
+function side(line: [number, number, number][], x: number, y: number) {
+  let near = Infinity, behind = 0, past = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1], [bx, by] = line[i], dx = bx - ax, dy = by - ay, size = Math.hypot(dx, dy);
+    const raw = ((x - ax) * dx + (y - ay) * dy) / (size * size), t = Math.max(0, Math.min(1, raw)), d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
+    const off = (dy * (x - ax) - dx * (y - ay)) / size;
+    // En un vértice empatan dos tramos: manda el que lo ve más de frente.
+    if (d > near + 1e-6 || (d > near - 1e-6 && Math.abs(off) <= Math.abs(behind))) continue;
+    near = d; behind = off; past = (i === 1 && raw < 0) ? -raw * size : (i === line.length - 1 && raw > 1) ? (raw - 1) * size : 0;
+  }
+  return { behind, past };
+}
+
 /** Altura de los cerros sin las calles: el máximo de las cumbres, con cañadas. */
 function ridgeHeight(relief: Relief, x: number, y: number) {
   let height = 0;
   for (const { ancho, espalda, anchoEspalda, puntos } of relief.cumbres) {
-    let near = Infinity, behind = false;
-    for (let i = 1; i < puntos.length; i++) {
+    const { behind, past } = side(puntos, x, y), last = puntos.length - 1;
+    // Más allá de la punta de la cuerda el altiplano no se corta: se va perdiendo ladera abajo.
+    const table = espalda === undefined || behind <= 0 ? 0 : past ? soft(behind / (past * 1.1 + Math.min(60, past * 1.5))) : 1;
+    for (let i = 1; i <= last; i++) {
       const [ax, ay, az] = puntos[i - 1], [bx, by, bz] = puntos[i];
       const dx = bx - ax, dy = by - ay;
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
       const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
-      const right = dx * (y - ay) - dy * (x - ax) < 0;
-      if (d < near) { near = d; behind = right; }
-      const back = espalda !== undefined && right;
       // Las cañadas bajan perpendiculares a la cuerda: varían a lo largo y se abren ladera abajo.
       const along = (ax + ay * 3) * 0.013 + (t * Math.hypot(dx, dy)) / 46;
-      const reach = (back ? anchoEspalda ?? ancho : ancho) * (1 + 0.16 * noise(along, 0.5, 7));
+      const reach = (ancho + ((anchoEspalda ?? ancho) - ancho) * table) * (1 + 0.16 * noise(along, 0.5, 7));
       const k = Math.max(0, 1 - d / reach);
       if (k === 0) continue;
       const gully = 0.17 * noise(along * 1.9, d / 260, 3) * Math.sin(Math.PI * k);
       const eased = t * t * (3 - 2 * t);
-      const top = az + (bz - az) * eased, floor = back ? espalda! : 0;
+      const top = az + (bz - az) * eased, floor = (espalda ?? 0) * table;
       height = Math.max(height, floor + (top - floor) * Math.max(0, Math.pow(k, 1.42) + gully * k));
     }
-    if (behind && espalda !== undefined) height = Math.max(height, espalda + 9 * noise(x / 210, y / 210, 21));
+    if (table) height = Math.max(height, (espalda! + 9 * noise(x / 210, y / 210, 21)) * table);
   }
   return height;
 }

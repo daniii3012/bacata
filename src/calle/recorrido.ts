@@ -4,7 +4,7 @@ import { cableRoutes, funicularTrack } from '../mundo/lugares.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
-import { FIELD, LIFT, SolidWorld, WATER } from './mundo-solido.ts';
+import { FIELD, LIFT, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
 
 export type Input = { throttle: number; steer: number; run: boolean; handbrake: boolean; look: number; tilt: number };
@@ -20,9 +20,9 @@ export class Drive {
   readonly convoy = new THREE.Group();
   private wagons: { node: THREE.Object3D; back: number }[] = [];
   private rail?: { path: Path; at: number; lift: number; end: number; height?: (d: number) => number };
-  private pitch = 0; private roll = 0; private orbit = 0; private lift = 0; private idle = 0; private steerNow = 0; private stride = 0; private step = 0; private sway = 0;
+  private pitch = 0; private roll = 0; private orbit = 0; private lift = 0; private idle = 0; private steerNow = 0; private stride = 0; private step = 0; private halls: number[] = []; private sway = 0;
   private eye = new THREE.Vector3(); private fresh = true;
-  private districtAt: (x: number, y: number) => number;
+  districtAt: (x: number, y: number) => number;
   readonly paths: { nombre: string; path: Path; reach: number; tipo: string }[];
 
   constructor(private plan: Plan, readonly world: SolidWorld) {
@@ -50,6 +50,9 @@ export class Drive {
     const line = id === 'cable' ? cableRoutes(this.plan)[0].line : id === 'funicular' ? funicularTrack(this.plan) : this.plan.lines.find((l) => l.modo === 'tren')!.trazado!;
     const path = over?.path ?? new Path(line), near = path.nearest(this.x, this.y), tail = this.wagons.at(-1)?.back ?? 0, end = (over?.built ?? path.length) - (over ? 34 : 2);
     this.rail = { path, end, height: over?.height, at: THREE.MathUtils.clamp(near.distance < 80 ? near.where : 0, tail + 2, end), lift: id === 'cable' ? 22 : id === 'funicular' ? 0.5 : over ? 0.24 : 0.3 };
+    // Arranca fuera de la estación, con la cámara corrida para que la pilona no tape la cabina.
+    this.orbit = id === 'cable' ? 0.4 : id === 'metro' ? -0.3 : 0; this.rail.at = Math.max(this.rail.at, id === 'cable' ? 50 : id === 'funicular' ? 36 : 0);
+    this.halls = over ? this.plan.stations.filter((o) => o.tipo === 'metro').map((o) => path.nearest(...o.pos).where) : [];
     const s = path.sample(this.rail.at); this.x = s.x; this.y = s.y; this.heading = Math.atan2(s.dx, s.dy);
   }
   place(x: number, y: number, heading?: number) {
@@ -58,8 +61,11 @@ export class Drive {
     if (this.vehicle.manejo === 'riel') this.board(this.vehicle.id);
     this.settle();
   }
+  /** Mira a lo largo de la vía: el eje si está sobre una avenida; si no, hacia donde la calle sigue más lejos. */
   private align() {
-    let best = 60; for (const { path, tipo } of this.paths) { if (tipo === 'sendero') continue; const n = path.nearest(this.x, this.y); if (n.distance < best) { best = n.distance; const s = path.sample(n.where); this.heading = Math.atan2(s.dx, s.dy); } }
+    let best = Infinity; for (const { path, reach, tipo } of this.paths) { if (tipo === 'sendero') continue; const n = path.nearest(this.x, this.y); if (n.distance < Math.min(best, reach + 2)) { best = n.distance; const s = path.sample(n.where); this.heading = Math.atan2(s.dx, s.dy); } }
+    if (best < Infinity) return;
+    let far = 0; for (let a = 0; a < 72; a++) { const angle = this.heading + (a * Math.PI) / 36, s = Math.sin(angle), c = Math.cos(angle); let d = 3; for (; d < 120; d += 2) { const at = this.world.at(this.x + s * d, this.y + c * d); if ((at !== STREET && at !== PLAZA) || this.world.roof(this.x + s * d, this.y + c * d) > this.z) break; } if (d > far + 4) { far = d; this.heading = angle; } }
   }
 
   update(dt: number, input: Input) {
@@ -88,9 +94,11 @@ export class Drive {
     this.stride += (this.speed / (0.42 + this.speed * 0.16)) * dt * 2.6;
     const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4));
   }
+  /** Pendiente que aguanta el vehículo. Sobre un sendero hay escalones y a pie se sube el doble. */
+  private climb() { return this.vehicle.climb * (this.vehicle.manejo === 'pie' && this.world.at(this.x, this.y) === STREET ? 2.2 : 1); }
   private grade(sign: number) {
     const t = this.plan.terrain, d = 2.4, h = t.height(this.x + Math.sin(this.heading) * d * sign, this.y + Math.cos(this.heading) * d * sign) - t.height(this.x, this.y);
-    return Math.max(0, 1 - Math.max(0, h / d) / this.vehicle.climb);
+    return Math.max(0, 1 - Math.max(0, h / d) / this.climb());
   }
   private steer(dt: number, input: Input) {
     const v = this.vehicle, surface = this.world.at(this.x, this.y), forward = Math.sign(this.speed) || Math.sign(input.throttle) || 1;
@@ -117,7 +125,7 @@ export class Drive {
     for (let i = 0; i < steps; i++) {
       let nx = this.x + (Math.sin(this.heading) * total) / steps, ny = this.y + (Math.cos(this.heading) * total) / steps;
       const rise = (t.height(nx, ny) - t.height(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps);
-      if (this.world.at(nx, ny) === WATER || rise > v.climb * 1.25) {
+      if (this.world.at(nx, ny) === WATER || rise > this.climb() * 1.25) {
         // Agua o pendiente imposible: intenta resbalar por el borde antes de frenar.
         const free = [0.7, -0.7, 1.3, -1.3].map((a): Point => [this.x + (Math.sin(this.heading + a) * total * 0.5) / steps, this.y + (Math.cos(this.heading + a) * total * 0.5) / steps]).find((p) => this.world.at(...p) !== WATER && (t.height(...p) - t.height(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps) < v.climb);
         if (!free) { this.speed *= 0.2; return; } [nx, ny] = free; this.speed *= 0.96;
@@ -152,11 +160,13 @@ export class Drive {
     let reach = far * (1 + Math.min(0.22, Math.abs(this.speed) / 120));
     const up = high + this.lift * far;
     // Acorta la cámara si un edificio se mete entre ella y el vehículo.
-    if (v.id !== 'cable') for (let d = 1.4; d <= reach; d += 0.7) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(1.6, d - 0.8); break; } }
+    if (v.id !== 'cable') for (let d = 1.4; d <= reach; d += 0.7) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(1.6, d - Math.max(0.8, far * 0.08)); break; } }
     const want = new THREE.Vector3(this.x - Math.sin(a) * reach, 0, -(this.y - Math.cos(a) * reach));
     want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), t.height(want.x, -want.z) + 0.9);
     // Pasa por encima de los carros parqueados en vez de atravesarlos.
     if (this.world.obstacles.some(([ox, oy, r]) => r > 0.6 && Math.hypot(ox - want.x, oy + want.z) < 2)) want.y += 0.9;
+    // Bajo el techo de una estación el metro se maneja desde la cabina.
+    if (this.rail && this.halls.some((d) => Math.abs(d - this.rail!.at) < 74)) { const nose = this.rail.path.sample(this.rail.at + 14), ahead = this.rail.path.sample(this.rail.at + 60); want.set(nose.x, this.z + 3, -nose.y); target.set(ahead.x, this.z + 1.6, -ahead.y); }
     if (this.fresh) { this.eye.copy(want); this.fresh = false; } else { const k = 1 - Math.exp(-dt * 9); this.eye.lerp(want, k); }
     camera.position.copy(this.eye); camera.lookAt(target);
     const fov = 60 + Math.min(16, Math.abs(this.speed) * 0.55); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }

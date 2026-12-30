@@ -32,5 +32,6 @@ export const WALLS: Record<string, string[]> = {
   'conjunto-alto': ['#c9a27e', '#c0745a', '#d7c8b0', '#b9694e', '#a8a49a'],
   bodega: ['#b9bcb6', '#9fb0b8', '#d5cdb8', '#a5a89c', '#c2a27c'],
   oficinas: ['#93a5ad', '#a9b4b5', '#b8a58c', '#7f929c'],
+  campus: ['#f1eee4', '#e9e5d8', '#f4f1e8', '#e4e2d8'],
 };
 export const ROOFS = { teja: ['#a9553a', '#b5613f', '#9b4c35'], aguda: ['#7d4636', '#8a4f3c', '#6f4034'], plana: ['#a39d92', '#8f8b84', '#b3aca0'], terraza: ['#aaa396', '#b9afa0', '#97928a'], diente: ['#c4c8c5', '#aab4b7', '#d0c9ba'] };

@@ -245,12 +245,12 @@ function cables(plan: Plan, solid: Solid) {
     for (let i = 0; i <= spans; i++) {
       const p = path.sample((path.length * i) / spans), z = t.height(p.x, p.y), top = [p.x, p.y, z + pylon];
       if (pylon > 4) beam(solid, [p.x, p.y, z - 1], top, 0.7, color);
-      if (last) for (const s of [-2.2, 2.2]) beam(solid, [last[0] + p.dy * s, last[1] - p.dx * s, last[2]], [top[0] + p.dy * s, top[1] - p.dx * s, top[2]], 0.12, '#3a3d42');
+      if (last) for (const s of [-2.2, 2.2]) beam(solid, [last[0] + p.dy * s, last[1] - p.dx * s, last[2]], [top[0] + p.dy * s, top[1] - p.dx * s, top[2]], 0.055, '#3a3d42');
       last = top;
     }
   }
   const track = funicularTrack(plan), path = new Path(track);
-  for (let d = 0; d < path.length; d += 7) { const a = path.sample(d), b = path.sample(d + 7); for (const s of [-0.8, 0.8]) beam(solid, [a.x + a.dy * s, a.y - a.dx * s, t.height(a.x, a.y) + 0.5], [b.x + b.dy * s, b.y - b.dx * s, t.height(b.x, b.y) + 0.5], 0.13, '#6b5b4c'); }
+  for (let d = 0; d < path.length; d += 3) { const a = path.sample(d), b = path.sample(d + 3); for (const s of [-0.8, 0.8]) beam(solid, [a.x + a.dy * s, a.y - a.dx * s, t.height(a.x, a.y) + 0.5], [b.x + b.dy * s, b.y - b.dx * s, t.height(b.x, b.y) + 0.5], 0.13, '#6b5b4c'); }
 }
 const spot = (plan: Plan, id: string) => plan.places.find((p) => p.id === id)!.pos;
 export const funicularTrack = (plan: Plan): Ring => { const a = spot(plan, 'funicular'), b = spot(plan, 'monserrate'); return Array.from({ length: 21 }, (_, i): Point => [a[0] + 14 + (b[0] - 26 - a[0] - 14) * (i / 20), a[1] + 8 + (b[1] - 18 - a[1] - 8) * (i / 20)]); };

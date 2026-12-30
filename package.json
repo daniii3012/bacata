@@ -2,6 +2,7 @@
   "name": "bogota",
   "version": "0.1.0",
   "private": true,
+  "repository": "github:daniii3012/bogota",
   "type": "module",
   "description": "Una Bogotá propia para recorrer y conducir desde el navegador",
   "license": "MIT",

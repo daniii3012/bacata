@@ -1,0 +1,119 @@
+# Cómo se construye el mundo desde aquí
+
+El mapa, las vías, el transporte y el estilo ya existen. Lo que sigue es el trabajo largo: que cada cuadra aguante que alguien se pare a mirarla. Este documento dice cómo, en qué orden y con qué límites.
+
+## La meta
+
+**Modelado muy detallado, acabado estilizado.** La vara de densidad son ciudades como el París de *Assassin's Creed Unity*, la Chicago de *Watch Dogs* o la Liberty City de *GTA IV*. No se busca que parezca una foto.
+
+Las dos cosas no pelean, porque el detalle y el realismo son decisiones distintas:
+
+| Detalle, que sí queremos | Realismo, que no buscamos |
+|---|---|
+| Marcos con fondo, cornisas en capas, cantos redondeados | Fotos pegadas como textura |
+| Tejas una por una en los aleros cercanos | Imperfecciones copiadas de un escaneo |
+| Cables, bajantes, contadores, macetas, avisos superpuestos | Iluminación medida físicamente |
+| Desgaste puesto donde toca: zócalos, esquinas, juntas | Suciedad pareja por todas partes |
+| Interiores que se adivinan detrás del vidrio | Rostros y piel hiperrealistas |
+
+## Dónde estamos
+
+Medido el 30 de diciembre de 2026:
+
+| Dato | Hoy | Qué significa |
+|---|---|---|
+| Triángulos del casco de cada edificio | Unos 18 | De lejos funciona; de cerca depende del relieve que se agrega alrededor de quien juega |
+| Piezas sueltas cerca de quien juega | Unas 25.000 | El sistema para repetir piezas ya sirve |
+| Geometría en memoria | 213 MB | Hay que cargar por zonas antes de subir el detalle |
+| Triángulos por cuadro en la Caracas | 5,9 millones | Demasiados en árboles y pocos en arquitectura: hay que repartir mejor |
+
+La conclusión: **el generador ya sabe dónde va cada cosa, pero las piezas que coloca son sencillas.** No hace falta rehacer la ciudad. Hace falta darle mejores piezas.
+
+## El método
+
+Ubisoft explicó que el París de *Assassin's Creed Unity* se armó con [construcción modular, automatizada en parte](https://advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf), y con unas diez veces más piezas repetidas que los juegos anteriores de la serie. Los lugares únicos fueron otra historia: [Notre Dame tomó unos dos años](https://www.gamestar.de/artikel/assassins-creed-unity-nachbau-von-notre-dame-dauerte-zwei-jahre,3079035.html).
+
+De ahí salen tres niveles de trabajo:
+
+1. **Biblioteca de piezas.** Ventanas, puertas, balcones, cornisas, aleros, rejas, postes. Se modelan una vez, con mucho detalle, y se repiten por toda la ciudad.
+2. **Reglas de barrio.** El generador arma cada edificio con las piezas, la altura, el color y el desgaste de su barrio.
+3. **Mano humana.** Las esquinas, las plazas y los 40 lugares principales se componen uno por uno.
+
+Una ciudad se siente viva cuando el tercer nivel aparece cada pocos pasos. Una ciudad generada se nota cuando falta.
+
+## La biblioteca
+
+| Familia | Barrios que cubre | Piezas |
+|---|---|---|
+| Colonial | La Candelaria, Egipto, Usaquén, Usme Pueblo, La Calera | 60 |
+| Republicana | Plaza de Bolívar, El Centro, Chapinero | 60 |
+| Inglesa | Teusaquillo, La Soledad, Quinta Camacho, El Polo | 45 |
+| Ladrillo de media altura | La Macarena, Rosales, El Chicó, Cedritos | 50 |
+| Popular y ladera | Ciudad Bolívar, San Cristóbal, Bosa, Suba, Soacha | 70 |
+| Torre y comercio | Centro Internacional, San Victorino, Restrepo, Capellanía | 45 |
+| Bodega e industria | Puente Aranda, El Dorado, Toberín | 35 |
+| Conjunto | Ciudad Kennedy, La Colina, Castilla, El Tunal | 35 |
+| Calle | Toda la ciudad: andenes, postes, cables, señales, puestos | 80 |
+| Cubiertas | Toda la ciudad: tejas, tanques, antenas, claraboyas | 40 |
+
+Son cerca de 520 piezas. Cada una lleva tres versiones: completa para verla a menos de 60 m, media hasta 200 m y sencilla hasta 1 km.
+
+Con esas piezas, una fachada cercana pasa a tener entre 30.000 y 60.000 triángulos. Es la estimación de partida y se corrige con la cuadra patrón.
+
+## Primero, una cuadra perfecta
+
+No se modela la biblioteca completa a ciegas. Primero se termina **una zona pequeña con calidad final** y de ahí salen los presupuestos y los tiempos reales.
+
+**La cuadra patrón: el Chorro de Quevedo y el callejón del Embudo**, con las cuatro manzanas que los rodean.
+
+- Es de los lugares más reconocibles y cabe en unos 150 × 150 m.
+- Se camina, así que obliga a que el detalle aguante de cerca.
+- Tiene lo difícil junto: calle inclinada, teja, balcones, murales, piedra, gente y vista a los cerros.
+
+Está lista cuando:
+
+1. Una captura a la altura de los ojos, en cualquier dirección, pasa la [prueba de arte](direccion-de-arte.md#prueba-de-aceptación).
+2. Dos fachadas vecinas nunca se ven iguales.
+3. Se puede entrar al menos a tres sitios.
+4. Suena: pasos en piedra, música que sale de una puerta, un pregón.
+5. Corre a 60 cuadros por segundo en un computador portátil reciente con gráficos integrados, y a 30 en el equipo mínimo que se defina ahí.
+
+## Orden de construcción
+
+| Etapa | Qué se construye | Qué queda resuelto |
+|---|---|---|
+| 1. Cuadra patrón | Chorro de Quevedo y el Embudo | Calidad, presupuesto y tiempo por pieza |
+| 2. Carga por zonas | La ciudad en celdas de 160 m que entran y salen de memoria | Subir el detalle sin llenar la memoria |
+| 3. El Centro completo | Familias colonial y republicana, Plaza de Bolívar, la Séptima | El primer distrito terminado de punta a punta |
+| 4. Chapinero y Los Mercados | Familias inglesa, de ladrillo y de bodega | La columna de la Caracas con el metro |
+| 5. El Sur y La Loma | Familia popular y de ladera | La mejor vista de la ciudad, a la altura de lo que se ve |
+| 6. El Norte, Suba y Los Parques | Torre, conjunto, agua y vegetación | El resto de la ciudad densa |
+| 7. Kennedy, El Dorado y los bordes | Conjuntos, aeropuerto, Sabana, páramo | Los límites terminados |
+| 8. Vida | Rutinas, clima, sonido, coleccionables | Razones para volver |
+
+Cada etapa termina en algo que se puede recorrer y publicar. La vida de la calle se va sumando en cada una; la etapa 8 la completa.
+
+## Celulares: no
+
+**El mundo se construye para computador.** El celular deja de ser un objetivo.
+
+| Razón | Dato |
+|---|---|
+| Memoria | La ciudad ya usa 213 MB solo en geometría, sin las piezas nuevas ni sus texturas |
+| Estabilidad | Hay un [reporte abierto](https://bugs.webkit.org/show_bug.cgi?id=300782) de páginas 3D pesadas que el iPhone cierra por falta de memoria y Safari vuelve a cargar una y otra vez |
+| Trabajo doble | Cada pieza necesitaría otra versión, otras texturas y otra prueba. Ese tiempo sale de la ciudad |
+| Control | Conducir y mirar con el pulgar tapa justo lo que se quiere ver |
+
+Lo que ya existe no se borra: hoy el mapa y el recorrido abren en una pantalla de celular simulada. Pero no se prueba en teléfonos reales, no se promete, y se retira el día que le quite detalle al mundo.
+
+## Tecnología
+
+- **Sigue siendo web.** Se abre con un enlace y no hay que instalar nada.
+- **Three.js con WebGL 2, por ahora.** El [manual de Three.js](https://threejs.org/manual/pages/webgpurenderer) describe su motor WebGPU como experimental, y no acepta la forma en que hoy pintamos los materiales. Migrar costaría reescribir la carpeta `src/arte`.
+- **Cuándo cambiar a WebGPU:** si la cuadra patrón muestra que el límite está en decidir qué se dibuja y no en dibujarlo. *Assassin's Creed Unity* resolvió ese mismo problema pasándole la decisión a la tarjeta gráfica, y WebGPU lo permite.
+- **Las piezas se modelan en Blender** y se entregan en glTF, con geometría y texturas comprimidas.
+- **Si la web se queda corta** aun con carga por zonas y WebGPU, los datos del plano y las piezas en glTF sirven igual en un motor de escritorio. Nada de lo construido se pierde.
+
+## El límite honesto
+
+Una ciudad con la densidad de *Assassin's Creed Unity* en toda su extensión no cabe hoy en una pestaña. Lo que sí cabe es esa clase de detalle en los primeros 60 m, bien repartido hasta los 200 m, y una silueta creíble hasta los cerros. Como siempre se juega dentro de esos primeros metros, ahí es donde se gasta.
