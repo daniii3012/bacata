@@ -1,6 +1,6 @@
 // Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
 import type { Collider } from '../mundo/ciudad.ts';
-import type { Plan, Point, Ring } from '../mundo/plano.ts';
+import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 const CELL = 24, FINE = 2.5;
 export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4;
@@ -10,6 +10,10 @@ export const LIFT = [0.2, 0.05, 0, 0.17, 0.24];
 export class SolidWorld {
   /** Cosas del andén y carros parqueados que hay cerca: círculos x, y, radio. */
   obstacles: [number, number, number][] = [];
+  /** Obstáculos que no cambian: fuente, bancas y materas de las cuadras de autor. */
+  fijos: [number, number, number][] = [];
+  /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
+  techos: { ring: Ring; z: number }[] = [];
   private cells = new Map<number, number[]>();
   private surface: Uint8Array;
   private columns: number; private rows: number;
@@ -27,6 +31,7 @@ export class SolidWorld {
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : FIELD, WATER);
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER);
     for (const p of plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = p.planta[0] / 2 + (p.despeje ?? 3), h = p.planta[1] / 2 + (p.despeje ?? 3); this.paint(([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(([x, y]): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), PLAZA); }
+    for (const q of plan.cuadras) this.paint(q.contorno, STREET);
     for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
   }
   private paint(ring: Ring, value: number, keep = -1) {
@@ -44,6 +49,8 @@ export class SolidWorld {
       this.paint([[a[0] - u[0] * e - u[1] * h, a[1] - u[1] * e + u[0] * h], [b[0] + u[0] * e - u[1] * h, b[1] + u[1] * e + u[0] * h], [b[0] + u[0] * e + u[1] * h, b[1] + u[1] * e - u[0] * h], [a[0] - u[0] * e + u[1] * h, a[1] - u[1] * e - u[0] * h]], value);
     }
   }
+  /** Cuánto sube el piso sobre el terreno; el suelo fino de las cuadras ya viene exacto. */
+  lift(x: number, y: number) { return this.plan.terrain.parches.some((p) => p.en(x, y) !== undefined) ? 0 : LIFT[this.at(x, y)]; }
   at(x: number, y: number) {
     const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
     return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];
@@ -67,11 +74,13 @@ export class SolidWorld {
         const push = within ? best + radius : radius - best, sign = within ? -1 : 1;
         x += nx * push * sign; y += ny * push * sign; hit = [nx * sign, ny * sign]; moved = true;
       }
-      for (const [ox, oy, r] of this.obstacles) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
+      for (const lista of [this.obstacles, this.fijos]) for (const [ox, oy, r] of lista) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
       if (!moved) break;
     }
     return { x, y, hit };
   }
+  /** Cielo raso sobre un punto, si está bajo techo. */
+  raso(x: number, y: number) { return this.techos.find((t) => inside([x, y], t.ring))?.z; }
   /** Altura del techo sobre un punto, o −∞ si está despejado. */
   roof(x: number, y: number) {
     let top = -Infinity;

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 /** Uniformes comunes a todos los materiales del mundo. */
 export const air = {
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunTone: { value: new THREE.Color('#ffe9c4') }, uHaze: { value: new THREE.Color('#cfdde0') }, uGlow: { value: new THREE.Color('#ffe2b4') }, uSky: { value: new THREE.Color('#5f9ac4') },
-  uThick: { value: 0.0005 }, uBase: { value: 0 }, uWet: { value: 0.2 }, uClouds: { value: 0.5 }, uTime: { value: 0 }, uNight: { value: 0 }, uGrain: { value: null as THREE.Texture | null }, uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector3(0, -9e3, 0)) }, uHead: { value: new THREE.Vector4(0, -9e3, 0, 0) }, uHeadWay: { value: new THREE.Vector3(0, 0, -1) }, uEye: { value: new THREE.Vector3(0, 9e9, 0) },
+  uThick: { value: 0.0005 }, uBase: { value: 0 }, uWet: { value: 0.2 }, uClouds: { value: 0.5 }, uTime: { value: 0 }, uNight: { value: 0 }, uGrain: { value: null as THREE.Texture | null }, /** Lámparas cercanas: dónde están y con qué fuerza alumbran. */ uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, -9e3, 0, 0)) }, uHead: { value: new THREE.Vector4(0, -9e3, 0, 0) }, uHeadWay: { value: new THREE.Vector3(0, 0, -1) }, uEye: { value: new THREE.Vector3(0, 9e9, 0) },
 };
 
 /** Textura de ruido que se repite: R manchas grandes, G medianas, B grano, A grietas. */
@@ -37,16 +37,17 @@ export function dress(material: THREE.Material) {
   const before = material.onBeforeCompile, key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer); Object.assign(shader.uniforms, air);
-    if (!shader.vertexShader.includes('varying vec3 vWorld')) shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;');
+    if (!shader.vertexShader.includes('varying vec3 vWorld;')) shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;');
     shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 w = vec4(transformed, 1.); \n#ifdef USE_INSTANCING\n w = instanceMatrix * w;\n#endif\n vWorld = (modelMatrix * w).xyz; }');
-    if (!shader.fragmentShader.includes('varying vec3 vWorld')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;');
+    if (!shader.fragmentShader.includes('varying vec3 vWorld;')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;');
     if (!shader.fragmentShader.includes('uniform sampler2D uGrain')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSun, uHaze, uGlow, uSunTone; uniform float uThick, uBase, uClouds, uAirTime, uDark; uniform vec3 uLamps[16]; uniform vec4 uHead; uniform vec3 uHeadWay;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSun, uHaze, uGlow, uSunTone; uniform float uThick, uBase, uClouds, uAirTime, uDark; uniform vec4 uLamps[16]; uniform vec4 uHead; uniform vec3 uHeadWay;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float sombra = smoothstep(.42, .62, grano(vWorld.xz * .00052 + uAirTime * .0011).r); reflectedLight.directDiffuse *= 1. - sombra * uClouds; }
         // De noche alumbran los postes cercanos y las farolas de quien maneja.
-        if (uDark > .05) { for (int i = 0; i < 16; i++) { vec3 L = uLamps[i] - vWorld; float d = dot(L, L); if (d < 784.) { float fade = 1. - d / 784.; vec3 l = normalize((viewMatrix * vec4(L, 0.)).xyz); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .62, .3) * uDark * 2.1 * fade * fade / (1. + d * .05) * (max(dot(normal, l), 0.) * .85 + .15); } }
+        if (uDark > .05) { float lumbre = 0.; for (int i = 0; i < 16; i++) { vec3 L = uLamps[i].xyz - vWorld; float d = dot(L, L); if (d < 784.) { float fade = 1. - d / 784.; vec3 l = normalize((viewMatrix * vec4(L, 0.)).xyz); lumbre += uLamps[i].w * fade * fade / (1. + d * mix(.3, .05, uLamps[i].w)) * (max(dot(normal, l), 0.) * .85 + .15); } }
+          reflectedLight.directDiffuse += diffuseColor.rgb * mix(vec3(1., .5, .2), vec3(1., .66, .36), min(lumbre, 1.)) * uDark * 2.1 * lumbre / (1. + lumbre * .32);
           if (uHead.w > 0.) { vec3 L = vWorld - uHead.xyz; float d = length(L); float cono = smoothstep(.8, .97, dot(L / max(d, .01), uHeadWay)); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1., .9, .72) * uDark * 2.2 * cono / (1. + d * d * .009); } }`)
       .replace('#include <fog_fragment>', `
         { vec3 ray = vWorld - cameraPosition; float far = length(ray); vec3 dir = ray / max(far, .001);

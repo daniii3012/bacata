@@ -10,6 +10,8 @@ export type Relief = {
   /** `espalda`: altura del altiplano que queda a la derecha de la cumbre, en el sentido de sus puntos. */
   cumbres: { nombre: string; ancho: number; espalda?: number; anchoEspalda?: number; puntos: [number, number, number][] }[];
   abismos?: { nombre: string; ancho: number; hondo: number; puntos: Ring }[];
+  /** Cruces cuya altura manda la ciudad de al lado: la vía que sube al cerro arranca de ahí. */
+  amarres?: { nombre: string; pos: Point; altura: number }[];
 };
 export type Grid = { x0: number; y0: number; step: number; columns: number; rows: number; heights: Float32Array };
 
@@ -75,7 +77,7 @@ function ease(line: Ring, z: number[], grade: number) {
 }
 
 /** Altura de cada vértice de cada vía, con las alturas de los cruces compartidas. */
-function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number }[]) {
+function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number }[], anchors: NonNullable<Relief['amarres']> = []) {
   const levels = roads.map(({ line }) => {
     let z = line.map((p) => sample(grid, p));
     for (let pass = 0; pass < 6; pass++) z = z.map((value, i) => (i === 0 || i === z.length - 1 ? value : (z[i - 1] + value * 2 + z[i + 1]) / 4));
@@ -91,10 +93,14 @@ function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number 
   })));
   // Una vía corta que sube mucho no puede cumplir la norma: toma la pendiente pareja que la lleva arriba.
   const steepest = roads.map(({ line, grade }, r) => Math.max(grade, (1.1 * Math.abs(levels[r].at(-1)! - levels[r][0])) / line.reduce((sum, p, i) => sum + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)));
+  const fixed = roads.flatMap(({ line }, r) => anchors.flatMap(({ pos, altura }) => line.flatMap((p, i) => (Math.hypot(p[0] - pos[0], p[1] - pos[1]) < 2 ? [{ r, i, altura }] : []))));
+  const hold = () => { for (const { r, i, altura } of fixed) levels[r][i] = altura; };
   for (let round = 0; round < 120; round++) {
+    hold();
     roads.forEach(({ line }, r) => { levels[r] = ease(line, levels[r], steepest[r]); });
     for (const { a, i, b, j } of meets) { const wa = roads[a].width, wb = roads[b].width, z = (levels[a][i] * wa + levels[b][j] * wb) / (wa + wb); levels[a][i] = levels[b][j] = z; }
   }
+  hold();
   return levels;
 }
 
@@ -114,7 +120,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
 
   // Cada vía se asienta: su perfil no pasa de la pendiente que admite, en los cruces todas llegan a la
   // misma altura, y la ladera se corta o se rellena a los lados.
-  const levels = profiles(grid, roads), weight = new Float32Array(heights.length), sum = new Float32Array(heights.length), total = new Float32Array(heights.length);
+  const levels = profiles(grid, roads, relief.amarres), weight = new Float32Array(heights.length), sum = new Float32Array(heights.length), total = new Float32Array(heights.length);
   const near = new Float32Array(heights.length).fill(Infinity), level = new Float32Array(heights.length);
   roads.forEach(({ line, width }, r) => {
     const z = levels[r], flat = width / 2 + 3, touched: number[] = [], spread = new Map<number, number>();

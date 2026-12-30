@@ -3,6 +3,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, ribbonsNear, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
 import { follow, stops, type Line } from './lineas.ts';
+import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -14,7 +15,7 @@ export type Typology = { id: string; nombre: string; lote?: number; bloque?: Poi
 export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
 export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; cerrado?: boolean };
 export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
-export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number };
+export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number; autor?: [number, number] };
 
 /** Pendiente máxima por tipo de vía: por una arteria pasa un articulado; por un sendero, solo quien camina. */
 export const GRADE: Record<string, number> = { troncal: 0.07, arteria: 0.08, avenida: 0.09, secundaria: 0.13, peatonal: 0.12, rural: 0.13, sendero: 0.48 };
@@ -52,7 +53,7 @@ export async function buildCity() {
   const faces = shapes(difference(urban, [...asphalt, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
 
   // 2. Cada sector se reparte entre los barrios que tienen semilla dentro.
-  const blocks: { shape: Shape; district: number }[] = [];
+  const blocks: { shape: Shape; district: number; autor?: number }[] = [];
   const streets: { line: Ring; width: number; district: number }[] = [];
   const voids = [...parks, ...parcels];
   for (const face of faces) {
@@ -224,7 +225,22 @@ export async function buildCity() {
     }
   });
 
-  return { nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
+  // 5. Cuadras de autor: donde hay una, sus manzanas y casas toman el lugar de lo generado.
+  const cuadras = (await leerCuadras(ROOT)).map((q) => ({ ...q, parche: parche(q, terrain) }));
+  cuadras.forEach((q, n) => {
+    const region = q.region.map((p) => mundo(q, p)), district = districts.findIndex((d) => d.id === q.barrio), own = (p: Point) => dentro(local(q, p), q.region);
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const { shape, district: d } = blocks[i]; if (!intersection([shape.outer], [region]).length) continue;
+      const rest = shapes(offset(offset(difference([shape.outer, ...shape.holes], [region]), -1), 1)).filter((s) => Math.abs(area(s.outer)) > 60);
+      blocks.splice(i, 1, ...rest.map((s) => ({ shape: { outer: clean(s.outer), holes: s.holes }, district: d })));
+    }
+    for (let i = buildings.length - 1; i >= 0; i--) if (own(centroid(buildings[i].ring))) buildings.splice(i, 1);
+    for (let i = pockets.length - 1; i >= 0; i--) if (own(centroid(pockets[i]))) pockets.splice(i, 1);
+    for (const ring of q.manzanas) blocks.push({ shape: { outer: ring.map((p) => mundo(q, p)), holes: [] }, district, autor: n });
+    q.lotes.forEach((lote, i) => { const casa = trazarCasa(q, lote, (u, v) => alturaEn(q.parche, u, v)); buildings.push({ ring: lote.contorno.map((p) => mundo(q, p)), height: casa.alto, roof: 'teja', district, tint: Math.floor(casa.semilla * 256), base: casa.piso, autor: [n, i] }); });
+  });
+
+  return { cuadras, nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -241,6 +257,9 @@ async function write(city: City) {
     avenidas: city.avenues.map(({ id, nombre, tipo, ancho, line }) => ({ id, nombre, tipo, ancho, eje: dm(line) })),
     barrios: city.districts,
     manzanas: city.blocks.map(({ shape, district }) => ({ b: district, p: dm(shape.outer), h: shape.holes.map(dm) })),
+    // Las manzanas y casas de autor van al final de cada lista, en orden.
+    cuadras: city.cuadras.map(({ parche: { alturas: _, ...rejilla }, ...q }) => ({ ...q, rejilla })),
+    deAutor: { manzanas: city.blocks.filter((b) => b.autor !== undefined).length, edificios: city.buildings.filter((b) => b.autor).map((b) => b.autor) },
     bolsillos: city.pockets.map(dm),
     cubiertas: roofs,
     // [barrio, altura en dm, cubierta, tono, base en dm, ...contorno en dm]
@@ -255,6 +274,8 @@ async function write(city: City) {
     terreno: { x0: city.terrain.x0, y0: city.terrain.y0, paso: city.terrain.step, columnas: city.terrain.columns, filas: city.terrain.rows },
   };
   await writeFile(new URL('plano.json', out), JSON.stringify(plan));
+  // Suelo fino de cada cuadra, uno tras otro, en medios centímetros.
+  await writeFile(new URL('cuadras.bin', out), Buffer.from(Int16Array.from(city.cuadras.flatMap((q) => [...q.parche.alturas]), (h) => Math.round(h * 200)).buffer));
   await writeFile(new URL('terreno.bin', out), Buffer.from(Int16Array.from(city.terrain.heights, (h) => Math.round(h * 50)).buffer));
 }
 

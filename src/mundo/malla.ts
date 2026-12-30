@@ -21,6 +21,30 @@ export function tone(hex: string, shade = 1): [number, number, number] {
   return shade === 1 ? c : [c[0] * shade, c[1] * shade, c[2] * shade];
 }
 
+/** Parte un polígono convexo por las líneas de una rejilla de triángulos. */
+export function enCeldas(poly: number[], x0: number, y0: number, step: number, emit: (piece: number[]) => void) {
+  slice(poly, 1 / step, 0, x0 / step, (a) => slice(a, 0, 1 / step, y0 / step, (b) => slice(b, 1 / step, 1 / step, (x0 + y0) / step, emit)));
+}
+function slice(poly: number[], a: number, b: number, origin: number, next: (piece: number[]) => void) {
+  let min = Infinity, max = -Infinity;
+  for (let i = 0; i < poly.length; i += 2) { const d = poly[i] * a + poly[i + 1] * b - origin; if (d < min) min = d; if (d > max) max = d; }
+  let rest = poly;
+  for (let k = Math.floor(min + 1e-7) + 1; k < max - 1e-7; k++) {
+    const low: number[] = [], high: number[] = [];
+    for (let i = 0; i < rest.length; i += 2) {
+      const j = (i + 2) % rest.length;
+      const da = rest[i] * a + rest[i + 1] * b - origin - k, db = rest[j] * a + rest[j + 1] * b - origin - k;
+      if (da <= 0) low.push(rest[i], rest[i + 1]);
+      if (da >= 0) high.push(rest[i], rest[i + 1]);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db), x = rest[i] + (rest[j] - rest[i]) * t, y = rest[i + 1] + (rest[j + 1] - rest[i + 1]) * t; low.push(x, y); high.push(x, y); }
+    }
+    if (low.length >= 6) next(low);
+    rest = high;
+    if (rest.length < 6) return;
+  }
+  next(rest);
+}
+
 /** Parte polígonos por las mismas líneas de la malla del terreno para que calquen su relieve. */
 export class Drape {
   private position = new Numbers(1 << 16);
@@ -55,29 +79,7 @@ export class Drape {
       for (const [p, q] of pieces) this.convex([...at(p, from), ...at(p, to), ...at(q, to), ...at(q, from)], color, lift);
     }
   }
-  private convex(poly: number[], color: [number, number, number], lift: number) {
-    const { x0, y0, step } = this.terrain;
-    this.slice(poly, 1 / step, 0, x0 / step, (a) => this.slice(a, 0, 1 / step, y0 / step, (b) => this.slice(b, 1 / step, 1 / step, (x0 + y0) / step, (c) => this.emit(c, color, lift))));
-  }
-  private slice(poly: number[], a: number, b: number, origin: number, next: (piece: number[]) => void) {
-    let min = Infinity, max = -Infinity;
-    for (let i = 0; i < poly.length; i += 2) { const d = poly[i] * a + poly[i + 1] * b - origin; if (d < min) min = d; if (d > max) max = d; }
-    let rest = poly;
-    for (let k = Math.floor(min + 1e-7) + 1; k < max - 1e-7; k++) {
-      const low: number[] = [], high: number[] = [];
-      for (let i = 0; i < rest.length; i += 2) {
-        const j = (i + 2) % rest.length;
-        const da = rest[i] * a + rest[i + 1] * b - origin - k, db = rest[j] * a + rest[j + 1] * b - origin - k;
-        if (da <= 0) low.push(rest[i], rest[i + 1]);
-        if (da >= 0) high.push(rest[i], rest[i + 1]);
-        if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db), x = rest[i] + (rest[j] - rest[i]) * t, y = rest[i + 1] + (rest[j + 1] - rest[i + 1]) * t; low.push(x, y); high.push(x, y); }
-      }
-      if (low.length >= 6) next(low);
-      rest = high;
-      if (rest.length < 6) return;
-    }
-    next(rest);
-  }
+  private convex(poly: number[], color: [number, number, number], lift: number) { const { x0, y0, step } = this.terrain; enCeldas(poly, x0, y0, step, (c) => this.emit(c, color, lift)); }
   private emit(piece: number[], color: [number, number, number], lift: number) {
     let sum = 0;
     for (let i = 0, j = piece.length - 2; i < piece.length; j = i, i += 2) sum += piece[j] * piece[i + 1] - piece[i] * piece[j + 1];

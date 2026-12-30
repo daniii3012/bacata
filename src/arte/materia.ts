@@ -6,7 +6,7 @@ import { air, dress, NOISE, SKY } from './aire.ts';
 export const OPENINGS: Record<number, [number, number, number, number]> = { 1: [0.24, 0.31, 0.76, 0.8], 2: [0.04, 0.32, 0.96, 0.82], 3: [0.05, 0.08, 0.95, 0.94], 4: [0.2, 0.66, 0.8, 0.84], 5: [0.18, 0.3, 0.82, 0.8], 6: [0.03, 0.05, 0.97, 0.96] };
 const rect = (k: number) => `vec4(${OPENINGS[k].map((v) => v.toFixed(3)).join(',')})`;
 
-const HEAD = `${NOISE} uniform vec3 uSky; uniform float uTime, uNight, uWet; vec3 relieve = vec3(0.), brillo = vec3(0.);
+export const HEAD = `${NOISE} uniform vec3 uSky; uniform float uTime, uNight, uWet; vec3 relieve = vec3(0.), brillo = vec3(0.);
   float azar(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
   ${SKY}
   vec3 frente(){ vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld))); return dot(n, cameraPosition - vWorld) < 0. ? -n : n; }`;

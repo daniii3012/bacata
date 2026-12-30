@@ -14,6 +14,8 @@ type Batch = { m: number[]; c: number[]; u?: number[] };
 type Scene = Map<string, Batch>;
 type Frame = { x: number; y: number; z: number; dx: number; dy: number };
 type Stand = { x: number; y: number; turn: number };
+/** x, altura, z en three; fuerza de 0 a 1; si está bajo techo. */
+export type Farol = [number, number, number, number, boolean];
 type Chunk = { scene: Scene; solid: [number, number, number][]; people: Stand[]; lamps: [number, number, number][] };
 const C = new THREE.Color();
 
@@ -97,13 +99,13 @@ export class Detail {
   readonly standing: Stand[] = [];
   private meshes = new Map<string, THREE.InstancedMesh>(); private crops = new Map<string, THREE.InstancedBufferAttribute>();
   private houses = new Map<string, Building[]>(); private kerbs = new Map<string, number[]>(); private cache = new Map<string, Chunk>(); private last = new THREE.Vector2(9e9, 9e9); private corners: Frame[] = [];
-  constructor(private plan: Plan, private world: SolidWorld) {
+  constructor(private plan: Plan, private world: SolidWorld, private faroles: Farol[] = []) {
     for (const [name, make] of Object.entries(PIECES)) this.mesh(name, new THREE.InstancedMesh(merge(make()), bodywork, ROOM[name] ?? 160));
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
-    for (const b of plan.buildings) push(this.houses, key(...centroid(b.ring)), b);
+    for (const b of plan.buildings) if (!b.autor) push(this.houses, key(...centroid(b.ring)), b);
     // Cada manzana aparece en todas las celdas que toca su borde.
-    plan.blocks.forEach((b, i) => { const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
+    plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     this.crossings();
   }
   private mesh(name: string, mesh: THREE.InstancedMesh) { mesh.frustumCulled = false; mesh.count = 0; mesh.castShadow = !['cables', 'sardinel', 'aviso', 'mural', 'reja'].includes(name); mesh.receiveShadow = true; mesh.setColorAt(0, C.set(white)); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.meshes.set(name, mesh); this.group.add(mesh); }
@@ -193,6 +195,13 @@ export class Detail {
     return (this.roads.get(`${Math.floor(x / 60)},${Math.floor(y / 60)}`) ?? []).some(({ a, b, reach }) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < reach; });
   }
 
+  private lamps: [number, number, number][] = [];
+  /** Escoge las lámparas que más se notan. Bajo techo solo cuentan las del cuarto. */
+  alumbrar(x: number, y: number) {
+    const dentro = this.world.raso(x, y) !== undefined, peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...this.faroles.filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
+    air.uLamps.value.forEach((v, n) => { const f = todas[n]; if (f) v.set(f[0], f[1], f[2], f[3]); else v.set(0, -9e3, 0, 0); });
+  }
+
   update(x: number, y: number, active: boolean) {
     this.group.visible = active; if (!active || this.last.distanceTo(new THREE.Vector2(x, y)) < 9) return; this.last.set(x, y);
     const used = new Map<string, number>(), i = Math.floor(x / 40), j = Math.floor(y / 40), blocks = new Set<number>(), solids: [number, number, number][] = [], lamps: [number, number, number][] = []; this.standing.length = 0;
@@ -204,7 +213,7 @@ export class Detail {
     for (const n of blocks) lay(`m${n}`, () => this.kerb(n)); near.sort((a, b) => a[0] - b[0]); for (const [, h] of near) lay(`e${h.ring[0][0]},${h.ring[0][1]}`, () => this.house(h));
     placeWalls.forEach((p, n) => { if (p.ring.some((q) => Math.hypot(q[0] - x, q[1] - y) < 105)) lay(`l${n}`, () => this.place(p)); });
     lay(`s${i},${j}`, () => { const scene: Scene = new Map(), solid: [number, number, number][] = []; for (const f of this.corners) if (Math.hypot(f.x - x, f.y - y) < 130) { this.put(scene, 'semaforo', f, [0, 0, 0]); solid.push([f.x, f.y, 0.2]); } return { scene, solid, people: [], lamps: [] }; });
-    lamps.sort((a, b) => Math.hypot(a[0] - x, a[2] + y) - Math.hypot(b[0] - x, b[2] + y)); air.uLamps.value.forEach((v, n) => (lamps[n] ? v.set(...lamps[n]) : v.set(0, -9e3, 0)));
+    this.lamps = lamps;
     this.world.obstacles = solids; if (this.cache.size > 2600) this.cache.clear();
     for (const [name, mesh] of this.meshes) { mesh.count = used.get(name) ?? 0; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true; const crop = this.crops.get(name); if (crop) crop.needsUpdate = true; }
   }

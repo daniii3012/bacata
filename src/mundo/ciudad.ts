@@ -10,7 +10,7 @@ import { GROUND, ROOFS, WALLS } from './tema.ts';
 
 const TILE = 640;
 export type Collider = { ring: Ring; top: number };
-export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees };
+export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees; facades: THREE.Material };
 
 export async function buildCity(plan: Plan, progress: (share: number, text: string) => void, options: { treeShare: number }): Promise<City> {
   const group = new THREE.Group();
@@ -30,7 +30,7 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   const trees = plant(plan, options.treeShare);
   group.add(trees.group);
   progress(1, 'Listo');
-  return { group, colliders, water, trees };
+  return { group, colliders, water, trees, facades };
 }
 
 /** Color del campo según altura, pendiente y zona. */
@@ -81,9 +81,11 @@ function ground(plan: Plan) {
   const t = plan.terrain;
   const layers = Array.from({ length: 6 }, () => new Drape(t));
   const [, streets, avenues, blocks, parks, marks] = layers;
-  for (const p of plan.perimeters) streets.polygon([p], tone(GROUND.asphalt));
+  // Las cuadras de autor traen su propio suelo: aquí queda el hueco.
+  for (const p of plan.perimeters) streets.polygon([p, ...plan.cuadras.map((q) => q.contorno).filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
   const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
   for (const b of plan.blocks) {
+    if (b.autor) continue;
     blocks.polygon(b.rings, blockTones[b.district], 0.14);
     // Donde la manzana es jardín, el andén va aparte por todo el borde.
     if (blockTones[b.district] !== tone(GROUND.block)) { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
@@ -114,7 +116,7 @@ function ground(plan: Plan) {
     }
   }
   // Cada lugar trae su propio piso: atrio de piedra en las plazas y andén alrededor de los edificios.
-  for (const p of plan.places) if (p.planta) {
+  for (const p of plan.places) if (p.planta && !plan.cuadras.some((q) => inside(p.pos, q.contorno))) {
     const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), plaza = p.categoria === 'plaza', extra = p.despeje ?? 3;
     const at = ([x, y]: Point): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c];
     const w = p.planta[0] / 2 + extra, h = p.planta[1] / 2 + extra;
@@ -182,6 +184,7 @@ const shrinkPoint = (p: Point, c: Point, k: number): Point => [c[0] + (p[0] - c[
 function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) {
   const tiles = new Map<string, Solid>();
   for (const b of plan.buildings) {
+    if (b.autor) { if (!plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
     let solid = tiles.get(key);
     if (!solid) tiles.set(key, (solid = new Solid()));

@@ -4,7 +4,7 @@ import { cableRoutes, funicularTrack } from '../mundo/lugares.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
-import { FIELD, LIFT, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
+import { FIELD, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
 
 export type Input = { throttle: number; steer: number; run: boolean; handbrake: boolean; look: number; tilt: number };
@@ -146,7 +146,7 @@ export class Drive {
     const t = this.plan.terrain, v = this.vehicle, half = Math.max(0.6, v.wheelbase / 2), s = Math.sin(this.heading), c = Math.cos(this.heading);
     const front = t.height(this.x + s * half, this.y + c * half), back = t.height(this.x - s * half, this.y - c * half), left = t.height(this.x - c * v.radius, this.y + s * v.radius), right = t.height(this.x + c * v.radius, this.y - s * v.radius);
     const k = Math.min(1, dt * 12); this.pitch += (Math.atan2(front - back, half * 2) - this.pitch) * k; this.roll += (Math.atan2(left - right, v.radius * 2) - this.roll) * k;
-    this.step += (LIFT[this.world.at(this.x, this.y)] - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
+    this.step += (this.world.lift(this.x, this.y) - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
     if (this.rail && this.vehicle.id === 'cable') { const n = Math.max(1, Math.round(this.rail.path.length / 130)), step = this.rail.path.length / n, i = Math.min(n - 1, Math.floor(this.rail.at / step)), a = this.rail.path.sample(i * step), b = this.rail.path.sample((i + 1) * step), u = this.rail.at / step - i; this.z = t.height(a.x, a.y) * (1 - u) + t.height(b.x, b.y) * u + lift; this.pitch = this.roll = 0; }
     else if (this.rail?.height) { const h = this.rail.height, d = this.rail.at; this.z = h(d) + lift; this.pitch = Math.atan2(h(d + 8) - h(d - 8), 16); this.roll = 0; }
     else this.z = Math.max((front + back) / 2, t.height(this.x, this.y)) + lift;
@@ -158,11 +158,12 @@ export class Drive {
     const v = this.vehicle, t = this.plan.terrain, [far, high] = v.camera, a = this.heading + this.orbit;
     const target = new THREE.Vector3(this.x, this.z + (v.id === 'cable' ? -2 : Math.min(3.2, high * 0.56)), -this.y);
     let reach = far * (1 + Math.min(0.22, Math.abs(this.speed) / 120));
-    const up = high + this.lift * far;
+    const raso = v.manejo === 'pie' ? this.world.raso(this.x, this.y) : undefined; if (raso !== undefined) reach = Math.min(reach, 3.1);
+    const up = Math.min(high + this.lift * far, raso === undefined ? Infinity : raso - this.z - 0.5);
     // Acorta la cámara si un edificio se mete entre ella y el vehículo.
-    if (v.id !== 'cable') for (let d = 1.4; d <= reach; d += 0.7) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(1.6, d - Math.max(0.8, far * 0.08)); break; } }
+    if (v.id !== 'cable') for (let d = 0.9; d <= reach; d += 0.3) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(raso === undefined ? 1.6 : 0.9, d - Math.max(raso === undefined ? 0.8 : 0.35, far * 0.08 * (raso === undefined ? 1 : 0))); break; } }
     const want = new THREE.Vector3(this.x - Math.sin(a) * reach, 0, -(this.y - Math.cos(a) * reach));
-    want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), t.height(want.x, -want.z) + 0.9);
+    want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), t.height(want.x, -want.z) + 0.9); if (raso !== undefined) want.y = Math.min(want.y, raso - 0.3);
     // Pasa por encima de los carros parqueados en vez de atravesarlos.
     if (this.world.obstacles.some(([ox, oy, r]) => r > 0.6 && Math.hypot(ox - want.x, oy + want.z) < 2)) want.y += 0.9;
     // Bajo el techo de una estación el metro se maneja desde la cabina.

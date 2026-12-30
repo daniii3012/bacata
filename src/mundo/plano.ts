@@ -1,4 +1,5 @@
 // Carga el plano generado y ofrece altura del terreno y geometría básica al resto del visor.
+import { dentro, local, mundo, type Cuadra } from './lote.ts';
 export type Point = [number, number];
 export type Ring = Point[];
 export type Level = 'A' | 'B' | 'C';
@@ -8,7 +9,7 @@ export type Zone = { id: string; nombre: string; color: string; promesa: string;
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; line: Ring };
 export type Line = { id: string; nombre: string; color: string; modo?: string; estado?: string; sinConstruir?: number; ejes?: string[]; trazado?: Ring; paradas: { nombre: string; pos: Point; tipo?: string }[] };
 export type Station = { linea: string; nombre: string; pos: Point; giro: number; tipo: 'bus' | 'metro'; acceso?: { pos: Point; giro: number } };
-export type Building = { district: number; height: number; roof: string; tint: number; base: number; ring: Ring };
+export type Building = { district: number; height: number; roof: string; tint: number; base: number; ring: Ring; autor?: [number, number] };
 export type View = { id: string; nombre: string; desde: Point; hacia: string; sobre?: string };
 
 export type Plan = {
@@ -17,7 +18,7 @@ export type Plan = {
   avenues: Avenue[];
   districts: District[];
   zones: Zone[];
-  blocks: { district: number; rings: Ring[] }[];
+  blocks: { district: number; rings: Ring[]; autor?: boolean }[];
   buildings: Building[];
   places: Place[];
   greens: { id: string; nombre: string; tipo: string; ring: Ring }[];
@@ -26,7 +27,10 @@ export type Plan = {
   lines: Line[];
   stations: Station[];
   terrain: Terrain;
+  cuadras: CuadraViva[];
 };
+/** Cuadra de autor con su suelo fino. `suelo` recibe coordenadas de la cuadra. */
+export type CuadraViva = Cuadra & { parche: Parche; contorno: Ring; suelo: (u: number, v: number) => number };
 
 const pairs = (flat: number[], from = 0): Ring => {
   const out: Ring = [];
@@ -34,7 +38,22 @@ const pairs = (flat: number[], from = 0): Ring => {
   return out;
 };
 
+/** Suelo fino en coordenadas de la cuadra. */
+export class Parche {
+  private caja: [number, number, number];
+  constructor(readonly q: Cuadra, readonly u0: number, readonly v0: number, readonly paso: number, readonly columnas: number, readonly filas: number, readonly datos: Int16Array) {
+    const c = mundo(q, [u0 + ((columnas - 1) * paso) / 2, v0 + ((filas - 1) * paso) / 2]); this.caja = [c[0], c[1], Math.hypot(columnas, filas) * paso * 0.5];
+  }
+  altura(u: number, v: number) {
+    const { columnas: n, datos } = this, fu = Math.max(0, Math.min(n - 1.001, (u - this.u0) / this.paso)), fv = Math.max(0, Math.min(this.filas - 1.001, (v - this.v0) / this.paso)), c = Math.floor(fu), k = Math.floor(fv) * n + c, a = fu - c, b = fv - Math.floor(fv);
+    return ((datos[k] * (1 - a) + datos[k + 1] * a) * (1 - b) + (datos[k + n] * (1 - a) + datos[k + n + 1] * a) * b) / 200;
+  }
+  /** Altura si el punto cae dentro de la cuadra. */
+  en(x: number, y: number) { if (Math.abs(x - this.caja[0]) > this.caja[2] || Math.abs(y - this.caja[1]) > this.caja[2]) return undefined; const p = local(this.q, [x, y]); return dentro(p, this.q.region) ? this.altura(...p) : undefined; }
+}
+
 export class Terrain {
+  parches: Parche[] = [];
   constructor(readonly x0: number, readonly y0: number, readonly step: number, readonly columns: number, readonly rows: number, readonly data: Int16Array) {}
   at(column: number, row: number) {
     const c = Math.max(0, Math.min(this.columns - 1, column)), r = Math.max(0, Math.min(this.rows - 1, row));
@@ -42,6 +61,7 @@ export class Terrain {
   }
   /** Interpola sobre los mismos dos triángulos por celda que dibuja la malla: nada flota ni se hunde. */
   height(x: number, y: number) {
+    for (const p of this.parches) { const h = p.en(x, y); if (h !== undefined) return h; }
     const fx = (x - this.x0) / this.step, fy = (y - this.y0) / this.step;
     const c = Math.floor(fx), r = Math.floor(fy), u = fx - c, v = fy - r;
     const a = this.at(c, r), b = this.at(c + 1, r), d = this.at(c, r + 1), e = this.at(c + 1, r + 1);
@@ -53,26 +73,32 @@ export class Terrain {
 }
 
 export async function loadPlan(base = import.meta.env.BASE_URL): Promise<Plan> {
-  const [raw, heights] = await Promise.all([
+  const [raw, heights, finas] = await Promise.all([
     fetch(`${base}mundo/plano.json`).then((r) => { if (!r.ok) throw new Error('Falta el plano: ejecuta npm run plano'); return r.json(); }),
     fetch(`${base}mundo/terreno.bin`).then((r) => r.arrayBuffer()),
+    fetch(`${base}mundo/cuadras.bin`).then((r) => r.arrayBuffer()),
   ]);
-  const t = raw.terreno;
+  const t = raw.terreno, fino = new Int16Array(finas), terrain = new Terrain(t.x0, t.y0, t.paso, t.columnas, t.filas, new Int16Array(heights)); let desde = 0;
+  const cuadras: CuadraViva[] = raw.cuadras.map((q: any) => {
+    const { u0, v0, paso, columnas, filas } = q.rejilla, parche = new Parche(q, u0, v0, paso, columnas, filas, fino.subarray(desde, (desde += columnas * filas))); terrain.parches.push(parche);
+    return { ...q, parche, contorno: q.region.map((p: Point) => mundo(q, p)), suelo: (u: number, v: number) => parche.altura(u, v) };
+  });
+  const primeraManzana = raw.manzanas.length - raw.deAutor.manzanas, primerEdificio = raw.edificios.length - raw.deAutor.edificios.length;
   return {
     limits: raw.limites,
     perimeters: [raw.perimetro, ...raw.pueblos].map((p: number[]) => pairs(p)),
     avenues: raw.avenidas.map((a: any) => ({ ...a, line: pairs(a.eje) })),
     districts: raw.barrios,
     zones: raw.distritos,
-    blocks: raw.manzanas.map((m: any) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)) })),
-    buildings: raw.edificios.map((e: number[]) => ({ district: e[0], height: e[1] / 10, roof: raw.cubiertas[e[2]], tint: e[3] / 255, base: e[4] / 10, ring: pairs(e, 5) })),
+    blocks: raw.manzanas.map((m: any, i: number) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)), autor: i >= primeraManzana || undefined })),
+    buildings: raw.edificios.map((e: number[], i: number) => ({ district: e[0], height: e[1] / 10, roof: raw.cubiertas[e[2]], tint: e[3] / 255, base: e[4] / 10, ring: pairs(e, 5), autor: raw.deAutor.edificios[i - primerEdificio] })),
     places: raw.lugares,
     greens: raw.verdes.map((g: any) => ({ id: g.id, nombre: g.nombre, tipo: g.tipo, ring: pairs(g.poligono) })),
     rivers: raw.aguas.map((a: any) => ({ id: a.id, nombre: a.nombre, ancho: a.ancho, line: pairs(a.eje) })),
     views: raw.vistas,
     stations: raw.estaciones,
     lines: raw.transmilenio.map((l: any) => ({ ...l, paradas: l.paradas.map((s: string) => { const [nombre, at, tipo] = s.split('|'); return { nombre, tipo, pos: at.split(',').map(Number) as Point }; }) })),
-    terrain: new Terrain(t.x0, t.y0, t.paso, t.columnas, t.filas, new Int16Array(heights)),
+    terrain, cuadras,
   };
 }
 

@@ -1,0 +1,99 @@
+// Pintura: el material único de las cuadras de autor. Luz física con acabado de pincel: borde de sombra
+// saturado, sombra de color, cantos encendidos, humedad y vidrio con cuarto detrás.
+import * as THREE from 'three';
+import { air, dress, skyDome } from '../arte/aire.ts';
+import { HEAD } from '../arte/materia.ts';
+
+export const CAPAS = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra'] as const;
+export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17 } as const;
+export type Material = keyof typeof MATERIAL;
+/** Lado de la baldosa en metros, brillo base y cuánto se marca el relieve. */
+const LADO = [3, 1.6, 1.6, 1.2, 2, 2.2, 2.9, 2, 2.4, 0.8, 1, 2], ASPERO = [0.93, 0.5, 0.68, 0.8, 0.84, 0.74, 0.7, 0.5, 0.96, 0.44, 0.96, 1], HONDO = [0.7, 0.9, 1, 0.9, 1.15, 1.35, 1.1, 0.9, 1, 0.5, 0.8, 1.1];
+
+async function arreglo(clase: 'color' | 'relieve', lado: number) {
+  const datos = new Uint8Array(lado * lado * 4 * CAPAS.length), lienzo = new OffscreenCanvas(lado, lado), g = lienzo.getContext('2d', { willReadFrequently: true })!;
+  const fotos = await Promise.all(CAPAS.map(async (n) => { const r = await fetch(`${import.meta.env.BASE_URL}arte/materiales/${n}_${clase}.webp`); if (!r.ok) throw new Error(`Falta el material ${n}`); return createImageBitmap(await r.blob(), { resizeWidth: lado, resizeHeight: lado, resizeQuality: 'high', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }));
+  fotos.forEach((f, i) => { g.drawImage(f, 0, 0); datos.set(g.getImageData(0, 0, lado, lado).data, i * lado * lado * 4); f.close(); });
+  const t = new THREE.DataArrayTexture(datos, lado, lado, CAPAS.length); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (clase === 'color') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+}
+
+const lista = (v: number[]) => `float[12](${v.map((x) => x.toFixed(3)).join(',')})`;
+const CABEZA = `
+  precision highp sampler2DArray;
+  uniform sampler2DArray tColor, tRelieve; uniform sampler2D tImpreso; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara;
+  const float LADO[12] = ${lista(LADO)}; const float ASPERO[12] = ${lista(ASPERO)}; const float HONDO[12] = ${lista(HONDO)};
+  vec3 pRelieve = vec3(0., 0., 1.), pLuz = vec3(0.); float pAspero = .9, pMetal = 0., pHoja = 0., pPlano = 0.; int pM = 0;
+  vec3 encima(vec3 a, vec3 b, float k){ return mix(a, b, clamp(k, 0., 1.)); }`;
+const CUERPO = `
+  { pM = int(vDato.a * 255. + .5); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N; vec4 D = clamp(vDato, 0., 1.); float canto = D.g, suerte = fract(D.b * 3.7 + vB.a); vec3 c = max(vPropio.rgb, 0.);
+    vec3 T = normalize(cross(vec3(0., 1., 0.), N) + vec3(1e-4, 0., 0.)); vec2 pared = vMt; vec4 G = grano(pared * .037 + suerte * .3), F = grano(pared * .31); float brocha = grano(vec2(pared.x * .9 + pared.y * .25, pared.y * .16 - pared.x * .05)).g;
+    if (pM < 12) {
+      vec2 q = vMt / LADO[pM]; vec3 r = texture(tRelieve, vec3(q, float(pM))).xyz; vec3 t = texture(tColor, vec3(q, float(pM))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
+      if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); } else c *= t;
+      c *= .82 + .36 * G.r; pAspero = clamp(ASPERO[pM] + (.5 - alto) * .3 + (F.g - .5) * .2, .06, 1.);
+      if (pM == 0) {
+        // Pañete viejo: manchas de humedad, chorreones, y donde se cayó se ve el adobe.
+        float chorro = grano(vec2(pared.x * .23 + suerte, pared.y * .017)).g; c = mix(c, c * vec3(.62, .6, .66), smoothstep(.54, .82, chorro) * .5); c = mix(c, c * vec3(1.1, 1.04, .9), smoothstep(.45, .75, G.g) * .5);
+        float lejos = smoothstep(.012, .05, max(fwidth(pared.x), fwidth(pared.y))); float roto = G.r * .5 + mix(F.r, .47, lejos) * .28 + G.g * .22, corte = .735 - canto * .24, w = .006 + fwidth(roto) * .7; float cae = smoothstep(corte - w, corte + w, roto), filo = smoothstep(corte - .03, corte, roto) - cae;
+        vec2 qa = vMt / LADO[8]; vec3 ra = texture(tRelieve, vec3(qa, 8.)).xyz; vec3 adobe = texture(tColor, vec3(qa, 8.)).rgb * (.8 + .3 * F.g); c = mix(c * (1. + filo * .5), adobe * mix(.62, 1., smoothstep(corte + .012, corte + .06, roto)), cae); nm = mix(nm, (ra.xy * 2. - 1.) * 1.3, cae); pAspero = mix(pAspero, .97, cae);
+      } else if (pM == 1) { float gasta = smoothstep(.62, .5, F.g + (1. - canto) * .42); vec3 madera = texture(tColor, vec3(vMt / LADO[2], 2.)).rgb; c = mix(c, madera * 1.15, gasta * .8); pAspero = mix(pAspero, .8, gasta); }
+      else if (pM == 3) { c *= .66 + .62 * D.b; c *= vB.a > 0. ? .72 + .56 * vB.a : 1.; float musgo = smoothstep(.55, .75, grano(vWorld.xz * .06).r); c = mix(c, vec3(.11, .115, .05), musgo * .55 * (.4 + F.g)); }
+      else if (pM == 2) c *= vec3(1.2, 1., .82) * (.84 + .3 * D.b);
+      else if (pM == 9) { pMetal = .55; c = mix(c, vec3(.19, .075, .03), smoothstep(.58, .72, F.g) * .5); }
+      else c *= .84 + .3 * D.b;
+      // Mojado: el agua se queda en lo hondo y en los charcos.
+      if (N.y > .8 && pM > 3 && pM < 8) { float moja = uWet * smoothstep(.35, .7, grano(vWorld.xz * .037).r + (.5 - alto) * .5), charco = smoothstep(.6, .68, grano(vWorld.xz * .013 + .4).r + (.5 - alto) * .12 - (1. - uWet) * .16); c *= 1. - .42 * moja - .3 * charco; pAspero = mix(pAspero, .3, moja * .8); pAspero = mix(pAspero, .045, charco); nm *= 1. - charco * .96; pPlano = charco; }
+      pRelieve = normalize(vec3(nm * HONDO[pM] * vec2(1., -1.), 1.));
+      // Pincelada: trazos anchos de valor y canto encendido, como repasado a mano.
+      c *= .92 + .17 * smoothstep(.3, .7, brocha); c = mix(c, c * 1.5 + .035, canto * (pM == 0 ? 0. : .85) * smoothstep(.25, .6, F.r)); c = mix(c * vec3(.78, .74, .86), c, smoothstep(.1, .55, alto + .25));
+    } else if (pM == 13) { c *= .72 + .5 * suerte; c = mix(c, c * vec3(1.25, 1.12, .6), F.g * .4); pAspero = .62; pHoja = 1.; }
+    else if (pM == 14) { pLuz += c * mix(.3, 3.6, uNight); c *= .5; pAspero = .3; }
+    else if (pM == 16) { vec2 w = vWorld.xz; pRelieve = normalize(vec3((grano(w * .21 + uTime * .021).g - .5) * .5 + (grano(w * .5 - uTime * .05).g - .5) * .3, (grano(w * .19 - uTime * .017).g - .5) * .5 + (grano(w * .47 + uTime * .04).g - .5) * .3, 1.)); c = mix(vec3(.035, .075, .07), vec3(.75, .85, .86), canto * smoothstep(.35, .7, grano(w * .6 + uTime * .09).g)); pAspero = .04; }
+    else if (pM == 17) { vec4 t = texture2D(tImpreso, vMt); c *= t.rgb * (.86 + .28 * F.g); c = mix(c, vec3(.42, .39, .34), smoothstep(.66, .74, F.r * .6 + G.g * .4) * canto); pAspero = .8; }
+    else if (pM == 12) {
+      // Vidrio: refleja la acera de enfrente y deja ver un cuarto oscuro; de noche, luz de casa.
+      vec3 n = N; float nv = max(dot(V, n), .05); vec3 R = reflect(-V, n); float techo = .2 + .3 * grano(vec2(atan(R.x, R.z) * .5, .3)).r; vec3 calle = mix(vec3(.17, .125, .1), vec3(.3, .25, .2), grano(vec2(atan(R.x, R.z) * 1.3, R.y * .6)).g) * (1. - uNight * .9); vec3 espejo = mix(calle, cielo(vec3(R.x, max(R.y, .02), R.z)) * .8, smoothstep(techo, techo + .04, R.y));
+      vec2 p = vMt - vec2(dot(V, T), V.y) / nv * .28; vec3 cuarto = mix(vec3(.014, .012, .016), vec3(.075, .05, .034), grano(p * .11 + suerte).r); float cortina = suerte < .5 ? step(.32, abs(p.x - .5)) : step(.86, suerte); cuarto = mix(cuarto, vec3(.3, .25, .19) * (.7 + .3 * sin(p.x * 60.)), cortina * .7);
+      float prende = step(.42, suerte) * uNight; cuarto += vec3(1., .55, .22) * prende * (.35 + .9 * smoothstep(.9, .1, length(p - vec2(.5, .75)))) * mix(1., .55, cortina); float roce = .07 + .8 * pow(1. - nv, 3.4); float raya = smoothstep(.02, .0, abs(fract(vMt.x * .7 + vMt.y * .45 + suerte) - .5) - .1) * .12;
+      pLuz += mix(cuarto, espejo, roce) + espejo * raya * .4; c = vec3(.01); pAspero = 1.;
+    } else { c *= .86 + .26 * G.r; pAspero = .72; }
+    diffuseColor.rgb = c; }`;
+/** Base tangente sacada de la pantalla: sirve para piezas giradas sin guardar tangentes. */
+const RELIEVE = `#include <normal_fragment_maps>
+  if (pM < 12 || pM == 16) { vec3 e = -vViewPosition, q0 = dFdx(e), q1 = dFdy(e); vec2 s0 = dFdx(vMt), s1 = dFdy(vMt); vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), t = p1 * s0.x + p0 * s1.x, b = p1 * s0.y + p0 * s1.y; float d = max(dot(t, t), dot(b, b)), k = d > 1e-24 && d < 1e24 ? inversesqrt(d) : 0.; normal = normalize(t * k * pRelieve.x + b * k * pRelieve.y + normal * pRelieve.z); }`;
+const LUZ = `
+  { float ao = clamp(vDato.r, 0., 1.), sol = dot(normal, normalize((viewMatrix * vec4(uSun, 0.)).xyz)); vec3 base = diffuseColor.rgb; float claro = dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(base, vec3(.333)), .01);
+    // Sombra de color: fría hacia el cielo, cálida en los rincones donde rebota la calle.
+    vec3 frio = mix(vec3(1.), mix(vec3(.8, .84, 1.22), vec3(.94, .9, 1.06), uNight), smoothstep(.9, .1, claro)); reflectedLight.indirectDiffuse *= frio * mix(vec3(.34, .24, .22), vec3(1.), pow(ao, 1.25)) ; reflectedLight.directDiffuse *= mix(.5, 1., ao); reflectedLight.indirectSpecular *= ao * ao; reflectedLight.directSpecular *= ao;
+    // Franja saturada donde la luz se vuelve sombra, y filo de luz a contraluz.
+    float franja = smoothstep(-.02, .2, sol) * smoothstep(.62, .2, sol) * smoothstep(.02, .3, claro); reflectedLight.directDiffuse += base * vec3(.62, .2, .07) * franja * .55 * (1. - uNight);
+    vec3 ojo = normalize(vViewPosition); float filo = pow(1. - max(dot(normal, ojo), 0.), 3.2) * smoothstep(-.3, .5, dot(-ojo, normalize((viewMatrix * vec4(uSun, 0.)).xyz)) * .6 + sol * .4) * ao; reflectedLight.directDiffuse += (base * .8 + .06) * uGlow * filo * .5 * (1. - uNight * .7) * smoothstep(.0, .25, claro + .1);
+    if (pHoja > 0.) reflectedLight.directDiffuse += base * uSunTone * vec3(.9, 1., .4) * smoothstep(.1, -.6, sol) * .5 * (1. - uNight) * ao;
+    totalEmissiveRadiance += base * vec3(1., .56, .24) * max(vA.a, 1. - vPropio.a) * 1.5; }`;
+
+export type Pintura = { material: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void };
+export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: number; relieve: number }): Promise<Pintura> {
+  const [color, relieve] = await Promise.all([arreglo('color', lados.color), arreglo('relieve', lados.relieve)]), impreso = { value: new THREE.Texture() as THREE.Texture | null };
+  const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMapIntensity: 0.8 });
+  material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, air, { tColor: { value: color }, tRelieve: { value: relieve }, tImpreso: impreso });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 dato, propio; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara; uniform float uTime;
+      #ifdef USE_INSTANCING
+        attribute vec4 tinteA, tinteB;
+      #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      vDato = dato; vPropio = vec4(pow(propio.rgb, vec3(2.2)), propio.a); vMt = uv; vCara = mat3(modelMatrix) * objectNormal; vA = vec4(1., 1., 1., 0.); vB = vec4(1., 1., 1., 0.);
+      #ifdef USE_INSTANCING
+        vA = tinteA; vB = tinteB; vCara = mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal;
+      #endif
+      if (int(dato.a * 255. + .5) == 13) { vec3 s = position * 1.7; transformed += vec3(sin(uTime * 1.4 + s.x + s.y * 2.), sin(uTime * 1.9 + s.z * 2.) * .4, cos(uTime * 1.2 + s.x * 1.5 + s.z)) * .012; }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}\n${CABEZA}`).replace('#include <color_fragment>', `#include <color_fragment>\n${CUERPO}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = pAspero;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pMetal;').replace('#include <normal_fragment_maps>', RELIEVE)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += pLuz;').replace('#include <lights_fragment_maps>', 'vec3 sinCielo = irradiance;\n#include <lights_fragment_maps>\n irradiance = sinCielo; if (pM == 12) radiance = vec3(0.); radiance *= mix(1., .42, pPlano);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${LUZ}`);
+  };
+  material.customProgramCacheKey = () => 'pintura'; material.defines = { ...material.defines, USE_UV: '' }; dress(material);
+  // El cielo de cada hora se vuelve reflejo para metal, piedra mojada y agua.
+  const pmrem = new THREE.PMREMGenerator(renderer), sala = new THREE.Scene(), domo = skyDome(), piso = new THREE.Mesh(new THREE.SphereGeometry(9000, 16, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48), new THREE.MeshBasicMaterial({ color: '#4a3d33', side: THREE.BackSide })); sala.add(domo, piso); let antes: THREE.WebGLRenderTarget | undefined;
+  const cielo = () => { const luz = new THREE.Color('#5a4a3e').multiplyScalar(1 - air.uNight.value * 0.92); (piso.material as THREE.MeshBasicMaterial).color.copy(luz); const r = pmrem.fromScene(sala, 0.02, 1, 20000); material.envMap = r.texture; material.needsUpdate = !antes; antes?.dispose(); antes = r; };
+  return { material, impreso, cielo };
+}

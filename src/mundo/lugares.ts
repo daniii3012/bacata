@@ -1,10 +1,10 @@
 // Lugares emblemáticos armados por piezas. La Plaza de Bolívar marca el nivel de acabado;
 // los demás tienen la silueta correcta y esperan su modelo final (ver docs/produccion.md).
 import * as THREE from 'three';
-import { figure, People } from '../arte/gente.ts';
+import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { Solid, tone, type Facade } from './malla.ts';
-import { Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
+import { inside, Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
 
 const C = { stone: '#dccfae', white: '#f3efe4', brick: '#b5573a', dark: '#5f5a55', teja: '#a9553a', concrete: '#b5b0a6', glass: '#6f8796', steel: '#8f979c', red: '#c5362c', yellow: '#e7b73a', green: '#5d8a55', copper: '#6f9c8c', wood: '#8a6241', bamboo: '#c79a55', paper: '#efeadb', asphalt: '#6a6b70' };
 
@@ -201,7 +201,7 @@ const BY_KIND: Record<string, (k: Kit, w: number, d: number, h: number) => void>
 
 /** Bolívar de pie en su plaza, de bronce. */
 function statue(plan: Plan) {
-  const p = plan.places.find((o) => o.id === 'plaza-bolivar')!, bronze = '#3f4a3f', one = new People(figure('saco'), 1, { skin: bronze, top: bronze, pants: '#36403a', dark: '#2f3833', extra: '#465245' }); one.mesh.frustumCulled = true;
+  const p = plan.places.find((o) => o.id === 'plaza-bolivar')!, one = new People('oficinista', 1, { bronce: '#3f4a3f' }); one.mesh.frustumCulled = true;
   one.mesh.scale.setScalar(1.75); one.mesh.position.set(p.pos[0], plan.terrain.height(0, 0) + 4.9, -p.pos[1]); one.mesh.rotation.y = Math.PI - (p.giro * Math.PI) / 180; one.step(0, 0.7, 0.35); return one.mesh;
 }
 
@@ -209,6 +209,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>();
   for (const place of plan.places) {
+    if (plan.cuadras.some((q) => inside(place.pos, q.contorno))) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     let solid = zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.

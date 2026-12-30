@@ -1,109 +1,164 @@
-// Gente: siete cabezas y media de alto, ruana, saco o morral, y un paso que se anima en la tarjeta gráfica.
+// Gente: personas modeladas que caminan, se sientan y conversan. El movimiento lo hace la tarjeta gráfica.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { air, dress } from './aire.ts';
-import { centroid, Path, seeded, type Plan, type Ring } from '../mundo/plano.ts';
+import { centroid, inside, Path, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
-type Outfit = 'saco' | 'ruana' | 'morral';
-type Joint = [number, number, number, number];
-const SKIN = 0, TOP = 1, PANTS = 2, DARK = 3, EXTRA = 4;
+export const DE_PIE = 0, CUENTA = 1, SENTADO = 2, CONVERSA = 3;
+export type Quien = 'estudiante' | 'universitaria' | 'abuelo' | 'senora' | 'oficinista' | 'artista' | 'cuentero' | 'viajera';
+/** Alguien que no camina. `z` es la altura de los pies cuando no están en el suelo. */
+export type Quieto = { x: number; y: number; turn: number; quien?: Quien; pose?: number; z?: number; adentro?: boolean };
+type Nivel = 'a' | 'b' | 'c';
+type Ropa = 'piel' | 'arriba' | 'abajo' | 'pelo' | 'extra';
+export type Pinta = Partial<Record<Ropa, string | string[]>>;
 
-class Body {
-  position: number[] = []; normal: number[] = []; role: number[] = []; limb: number[] = [];
-  /** `limb`: 0 tronco, 1 pierna, 2 brazo · lado · altura del giro de arriba · altura del giro de abajo. */
-  add(g: THREE.BufferGeometry, role: number, limb: [number, number, number, number] = [0, 0, 0, 0]) {
-    const s = g.index ? g.toNonIndexed() : g; if (!s.attributes.normal) s.computeVertexNormals();
-    this.position.push(...s.attributes.position.array); this.normal.push(...s.attributes.normal.array); for (let i = 0; i < s.attributes.position.count; i++) { this.role.push(role); this.limb.push(...limb); } return this;
-  }
-  ball(x: number, y: number, z: number, a: number, b: number, c: number, role: number, limb?: [number, number, number, number]) { const g = new THREE.SphereGeometry(1, 12, 9); g.scale(a, b, c); g.translate(x, y, z); return this.add(g, role, limb); }
-  /** Miembro redondo que pasa por varias articulaciones. */
-  tube(joints: Joint[], role: number, limb?: [number, number, number, number], sides = 9) {
-    const rings = joints.map(([x, y, z, r], i) => { const p = joints[Math.max(0, i - 1)], n = joints[Math.min(joints.length - 1, i + 1)], d = new THREE.Vector3(n[0] - p[0], n[1] - p[1], n[2] - p[2]).normalize(), u = new THREE.Vector3(1, 0, 0).cross(d).normalize(), v = d.clone().cross(u); return Array.from({ length: sides }, (_, k) => { const a = (k / sides) * Math.PI * 2, o = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); return { p: new THREE.Vector3(x, y, z).addScaledVector(o, r), n: o }; }); });
-    const g = new THREE.BufferGeometry(), P: number[] = [], N: number[] = [];
-    for (let i = 1; i < rings.length; i++) for (let k = 0; k < sides; k++) { const l = (k + 1) % sides; for (const q of [rings[i - 1][k], rings[i][k], rings[i - 1][l], rings[i - 1][l], rings[i][k], rings[i][l]]) { P.push(...q.p.toArray()); N.push(...q.n.toArray()); } }
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return this.add(g, role, limb);
-  }
-  /** Tronco o prenda: elipses apiladas [altura, medio ancho, medio fondo, avance]. */
-  stack(levels: [number, number, number, number?][], role: number, folds = 0, sides = 18) {
-    const P: number[] = [], at = (i: number, k: number) => { const [y, a, b, z = 0] = levels[i], t = (k / sides) * Math.PI * 2, f = 1 + folds * (i / levels.length) * Math.sin(t * 7); return [Math.cos(t) * a * f, y + (folds ? Math.abs(Math.cos(t)) * 0.05 * (i / levels.length) : 0), Math.sin(t) * b * f + z]; };
-    for (let i = 1; i < levels.length; i++) for (let k = 0; k < sides; k++) P.push(...at(i - 1, k), ...at(i - 1, k + 1), ...at(i, k), ...at(i - 1, k + 1), ...at(i, k + 1), ...at(i, k));
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    // Normales suaves alrededor del eje.
-    const N: number[] = []; for (let i = 0; i < P.length; i += 3) { const v = new THREE.Vector3(P[i], 0.12, P[i + 2]).normalize(); N.push(v.x, v.y, v.z); } g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return this.add(g, role);
-  }
-  geometry() { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', this.position, 3], ['normal', this.normal, 3], ['role', this.role, 1], ['limb', this.limb, 4]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); return g; }
-}
-/** El frente mira hacia −z. `seated` acomoda a quien maneja bici o moto. */
-export function figure(outfit: Outfit, seated?: { hip: number; lean: number; reach: number; pedal: number }) {
-  const b = new Body(), dy = seated ? seated.hip - 0.92 : 0, tilt = seated?.lean ?? 0;
-  const lean = (y: number, z = 0) => z - Math.max(0, y - 0.92) * tilt, Y = (y: number) => 0.92 + (y - 0.92) * Math.cos(tilt * 0.8) + dy;
-  b.stack([[Y(1.5), 0.055, 0.055, lean(1.5)], [Y(1.455), 0.115, 0.078, lean(1.455)], [Y(1.4), 0.192, 0.1, lean(1.4)], [Y(1.28), 0.186, 0.116, lean(1.28)], [Y(1.12), 0.158, 0.104, lean(1.12)], [Y(1), 0.166, 0.116, lean(1)], [Y(0.9), 0.172, 0.122, 0], [Y(0.84), 0.15, 0.108, 0]], outfit === 'ruana' ? DARK : TOP);
-  b.tube([[0, Y(1.46), lean(1.46), 0.05], [0, Y(1.55), lean(1.55, -0.01), 0.046]], SKIN).ball(0, Y(1.625), lean(1.625, -0.012), 0.082, 0.108, 0.094, SKIN).ball(0, Y(1.662), lean(1.662, 0.016), 0.093, 0.1, 0.103, DARK).ball(0, Y(1.715), lean(1.715, -0.03), 0.078, 0.052, 0.078, DARK).ball(-0.084, Y(1.625), lean(1.625, 0.002), 0.016, 0.028, 0.02, SKIN).ball(0.084, Y(1.625), lean(1.625, 0.002), 0.016, 0.028, 0.02, SKIN).ball(0, Y(1.61), lean(1.61, -0.106), 0.014, 0.022, 0.016, SKIN);
-  for (const s of [-1, 1]) {
-    if (seated) { const { reach, pedal } = seated, foot = s * 0.09; b.tube([[s * 0.09, Y(0.9), 0, 0.085], [s * 0.12, Y(0.93) - 0.1, -0.24, 0.07], [s * 0.12, pedal + 0.42 + foot, -0.36, 0.055]], PANTS).tube([[s * 0.12, pedal + 0.42 + foot, -0.36, 0.055], [s * 0.12, pedal + 0.08 + foot, -0.12, 0.042]], PANTS).ball(s * 0.12, pedal + foot + 0.03, -0.17, 0.046, 0.045, 0.125, DARK); b.tube([[s * 0.19, Y(1.4), lean(1.4), 0.056], [s * 0.25, Y(1.18), lean(1.2) - 0.16, 0.046], [s * 0.24, Y(1.4) - 0.36, -reach, 0.036]], TOP).ball(s * 0.24, Y(1.4) - 0.36, -reach - 0.03, 0.036, 0.036, 0.05, SKIN); continue; }
-    const leg: [number, number, number, number] = [1, s, 0.92, 0.5], arm: [number, number, number, number] = [2, s, 1.4, 1.14];
-    b.tube([[s * 0.09, 0.94, 0, 0.088], [s * 0.092, 0.72, -0.006, 0.076], [s * 0.09, 0.5, -0.004, 0.056], [s * 0.09, 0.3, 0.014, 0.052], [s * 0.09, 0.09, 0.01, 0.04]], PANTS, leg).ball(s * 0.092, 0.045, -0.045, 0.046, 0.046, 0.128, DARK, leg);
-    if (outfit !== 'ruana') b.tube([[s * 0.15, 1.425, 0, 0.05], [s * 0.19, 1.395, 0, 0.061], [s * 0.214, 1.33, 0, 0.058], [s * 0.23, 1.14, 0.012, 0.046], [s * 0.236, 0.92, -0.02, 0.034]], TOP, arm); b.ball(s * 0.238, 0.865, -0.026, 0.028, 0.052, 0.034, SKIN, arm);
-  }
-  if (outfit === 'ruana') b.stack([[1.5, 0.075, 0.07], [1.44, 0.17, 0.115], [1.36, 0.27, 0.17], [1.2, 0.335, 0.225], [1.02, 0.36, 0.26], [0.9, 0.365, 0.27]], EXTRA, 0.1, 28).stack([[1.735, 0.05, 0.05], [1.73, 0.092, 0.1], [1.67, 0.098, 0.106], [1.665, 0.17, 0.18], [1.655, 0.172, 0.182]], DARK);
-  if (outfit === 'morral') { b.stack([[Y(1.46), 0.07, 0.03, lean(1.46, 0.15)], [Y(1.44), 0.125, 0.06, lean(1.44, 0.165)], [Y(1.34), 0.148, 0.085, lean(1.34, 0.175)], [Y(1.1), 0.152, 0.095, lean(1.1, 0.18)], [Y(1.03), 0.14, 0.085, lean(1.03, 0.175)], [Y(1.01), 0.05, 0.03, lean(1.01, 0.17)]], EXTRA).stack([[Y(1.24), 0.06, 0.02, lean(1.24, 0.255)], [Y(1.225), 0.108, 0.034, lean(1.225, 0.26)], [Y(1.08), 0.112, 0.04, lean(1.08, 0.262)], [Y(1.06), 0.06, 0.02, lean(1.06, 0.255)]], EXTRA); for (const s of [-1, 1]) b.tube([[s * 0.1, Y(1.42), lean(1.42, 0.085), 0.016], [s * 0.11, Y(1.44), lean(1.44, -0.05), 0.016], [s * 0.12, Y(1.2), lean(1.2, -0.112), 0.016], [s * 0.13, Y(1.1), lean(1.1, 0.06), 0.016]], EXTRA, undefined, 5); }
-  return b.geometry();
+const formas = new Map<string, Record<Nivel, THREE.BufferGeometry>>();
+export async function cargarGente() {
+  const g = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}arte/piezas/personas.glb`);
+  g.scene.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return; const f = m.geometry, quien = m.name.slice(0, -2), nivel = m.name.slice(-1) as Nivel;
+    for (const [de, a] of [['color', 'dato'], ['color_1', 'propio'], ['_hueso', 'hueso']] as const) { f.setAttribute(a, f.getAttribute(de)); f.deleteAttribute(de); }
+    formas.set(quien, { ...(formas.get(quien) ?? { a: f, b: f, c: f }), [nivel]: f });
+  });
 }
 
-function cloth() {
-  const material = new THREE.MeshLambertMaterial();
-  const bend = `vec3 paso(vec3 p, bool normal){ if (limb.x < .5) return normal ? p : p + vec3(0., abs(cos(gait.x)) * .028 * gait.y - .014 * gait.y, 0.); float s = sin(gait.x) * limb.y, a = (limb.x < 1.5 ? s * .56 : -s * .42) * gait.y, k = limb.x < 1.5 ? max(0., cos(gait.x) * limb.y) * .95 * gait.y + .04 : -.16 - .3 * gait.y; bool low = position.y < limb.w; vec3 q = p;
-    if (low) { float y = normal ? q.y : q.y - limb.w, c = cos(k), n = sin(k); q = vec3(q.x, y * c + q.z * n + (normal ? 0. : limb.w), -y * n + q.z * c); } float y = normal ? q.y : q.y - limb.z, c = cos(a), n = sin(a); return vec3(q.x, y * c - q.z * n + (normal ? 0. : limb.z), y * n + q.z * c); }`;
+const PIEL = ['#8d5a3b', '#a9714d', '#c08a63', '#6f4530', '#b67c55'], NEGRO = ['#1e1815', '#2b211b', '#3a2c22', '#241a15', '#4a3324'], CANAS = ['#8a827a', '#a39c92', '#6d6660', '#57514c', '#b8b2a8'];
+const PINTAS: Record<Quien, Required<Record<Ropa, string[]>>> = {
+  estudiante: { piel: PIEL, pelo: NEGRO, arriba: ['#59603f', '#7a3b34', '#3d4a63', '#6b6560', '#a5803c'], abajo: ['#2b3648', '#3a3a3e', '#4a5a72', '#22262c', '#5a5144'], extra: ['#a83a2c', '#2f6b62', '#c98f36', '#33425c', '#6a4a6e'] },
+  universitaria: { piel: PIEL, pelo: ['#2b1a14', '#1e1815', '#4a2c1c', '#5e3523', '#30221c'], arriba: ['#c98f36', '#8a3b3b', '#39695f', '#4a5578', '#b9a78a'], abajo: ['#3a3a3e', '#2b3648', '#22262c', '#5b4a40', '#4a5a72'], extra: ['#7a4157', '#d3c3a2', '#2f6b7a', '#a83a2c', '#59603f'] },
+  abuelo: { piel: ['#b67c55', '#a9714d', '#8d5a3b', '#c08a63', '#9a6644'], pelo: CANAS, arriba: ['#d6cbb5', '#b9ab92', '#a9b0ae', '#cfc4a4', '#98a3ad'], abajo: ['#4d4437', '#3a3a3e', '#5a5046', '#2f2f33', '#5f5a50'], extra: ['#8f7a5c', '#5b5148', '#a89a80', '#6b3b30', '#4b4a4f'] },
+  senora: { piel: ['#b67c55', '#a9714d', '#8d5a3b', '#c08a63', '#9a6644'], pelo: ['#4a403a', '#6d6660', '#2b211b', '#8a827a', '#57514c'], arriba: ['#7a4157', '#39695f', '#a04a35', '#4a5578', '#c0a06a'], abajo: ['#2f4a63', '#3a3338', '#5a3a35', '#3f4a3f', '#4a4058'], extra: ['#c4b08a', '#8f4a3a', '#e0d5bd', '#5f7a78', '#a7786a'] },
+  oficinista: { piel: PIEL, pelo: NEGRO, arriba: ['#3d3d45', '#6a5540', '#2f3b4c', '#7d776c', '#4a3230'], abajo: ['#22262c', '#3a3a3e', '#2b2b30', '#403a34', '#2b3648'], extra: ['#a83a2c', '#c9b89a', '#4f6f5a', '#c98f36', '#5a6a8a'] },
+  artista: { piel: PIEL, pelo: NEGRO, arriba: ['#39695f', '#4a5a72', '#7a5a34', '#3d3d45', '#8a3b3b'], abajo: ['#2b3648', '#3a3a3e', '#5a5144', '#22262c', '#4a4a3a'], extra: ['#c98f36', '#b9ab92', '#a83a2c', '#2f6b7a', '#6a7a4a'] },
+  cuentero: { piel: ['#a9714d'], pelo: ['#3a2c22'], arriba: ['#7a2e24'], abajo: ['#3b3a40'], extra: ['#d8c9a8'] },
+  viajera: { piel: ['#a9714d'], pelo: ['#241a15'], arriba: ['#2f4a63'], abajo: ['#3a3a3e'], extra: ['#c98f36'] },
+};
+const ORDEN: Ropa[] = ['piel', 'arriba', 'abajo', 'pelo', 'extra'];
+
+const GESTO = `attribute vec4 dato, propio, hueso, gesto;
+  void doblar(inout vec3 p, inout vec3 n, float eje, float a){ float c = cos(a), s = sin(a); p.y -= eje; p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); p.y += eje; n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
+  void girar(inout vec3 p, inout vec3 n, float a){ float c = cos(a), s = sin(a); p.xz = vec2(p.x * c + p.z * s, -p.x * s + p.z * c); n.xz = vec2(n.x * c + n.z * s, -n.x * s + n.z * c); }
+  void mover(inout vec3 p, inout vec3 n){
+    float clase = floor(hueso.x * 3. + .5), fase = gesto.x, f = gesto.y, lado = hueso.y, suerte = gesto.w, t = uTime + suerte * 40., s = sin(fase) * lado, quieto = 1. - min(f, 1.); int pose = int(gesto.z + .5);
+    float cadera = 0., rodilla = 0., hombro = 0., codo = 0.;
+    if (clase == 1.) { cadera = s * .5 * f; rodilla = max(0., cos(fase) * lado) * .95 * f + .03; if (pose == 2) { cadera = 1.47 + lado * (.05 * sin(suerte * 30.)); rodilla = 1.4 + lado * .12 * sin(suerte * 50.); }
+      doblar(p, n, .5, -rodilla * hueso.w); doblar(p, n, .92, cadera * hueso.z); }
+    if (clase == 2.) { hombro = -s * .42 * f + quieto * .02 * sin(t * 1.3); codo = .16 + .3 * f;
+      if (pose == 1) { hombro = .55 + .5 * sin(t * 1.5 + lado * 1.3); codo = 1.15 + .5 * sin(t * 2.3 + lado * 2.1); } if (pose == 2) { hombro = .1 + .03 * sin(t * .8); codo = 1.08; } if (pose == 3) { hombro = .24 + .1 * sin(t * .9 + lado); codo = 1.15 + (lado > 0. ? .3 * sin(t * 1.7) : .1); }
+      float abre = pose == 1 ? .32 + .16 * sin(t * 1.1) : pose == 2 ? -.12 : .02;
+      doblar(p, n, 1.14, codo * hueso.w); doblar(p, n, 1.405, hombro * hueso.z);
+      { float a = lado * abre * hueso.z, c = cos(a), q = sin(a), x = p.x - lado * .16, y = p.y - 1.405; p.x = x * c - y * q + lado * .16; p.y = x * q + y * c + 1.405; n.xy = vec2(n.x * c - n.y * q, n.x * q + n.y * c); } }
+    float cabeza = clase == 3. ? hueso.z : 0.;
+    if (clase == 3.) { doblar(p, n, 1.49, -cabeza * (.05 * sin(t * .7) + (pose == 1 ? .1 * sin(t * 2.1) : 0.)) * quieto); girar(p, n, cabeza * quieto * (pose == 2 ? .16 : .38) * sin(t * .43)); }
+    // Los hombros giran al contrario de las piernas, y todo el cuerpo sube con cada paso.
+    girar(p, n, sin(fase) * .09 * f * smoothstep(.95, 1.32, position.y) * (1. - cabeza));
+    if (pose == 2 && clase != 1.) doblar(p, n, .92, -.1 * smoothstep(.85, 1.1, position.y)); if (clase != 1.) p.z -= f * .03 * smoothstep(.9, 1.5, position.y);
+    if (pose != 2) p.y += (abs(cos(fase)) * .028 - .014) * f; if (position.y > 1.) p.y += .003 * sin(t * 1.6) * quieto;
+  }`;
+/** Tela y piel pintadas: sombra de color, pincelada y un filo de sol. */
+function tela(pinta: Pinta, base: Record<Ropa, string[]>) {
+  const material = new THREE.MeshLambertMaterial(), ropa = ORDEN.flatMap((r) => { const v = pinta[r] ?? base[r], l = Array.isArray(v) ? v : [v]; return Array.from({ length: 5 }, (_, i) => new THREE.Color(l[i % l.length])); });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, air);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nattribute float role; attribute vec4 limb; attribute vec2 gait; attribute vec3 cSkin, cTop, cPants, cDark, cExtra; varying vec3 vCloth; varying float vRole;\n${bend}`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = paso(objectNormal, true);').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = paso(transformed, false); vRole = role; vCloth = role < .5 ? cSkin : role < 1.5 ? cTop : role < 2.5 ? cPants : role < 3.5 ? cDark : cExtra;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCloth; varying float vRole;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat hilo = grano(vWorld.xy * 2.3 + vWorld.z).b; diffuseColor.rgb = vCloth * (vRole < .5 ? 1. : .84 + .32 * hilo); if (vRole > 3.5) diffuseColor.rgb *= .82 + .3 * step(.5, fract(vWorld.y * 5.2));')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float borde = pow(1. - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.), 3.); totalEmissiveRadiance += uSunTone * diffuseColor.rgb * borde * .5; }');
+    Object.assign(shader.uniforms, air, { uRopa: { value: ropa } });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; uniform vec3 uRopa[25]; varying vec3 vTela; varying vec4 vTrazo; varying float vAdentro;\n${GESTO}`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 puesto = position; mover(puesto, objectNormal);')
+      .replace('#include <begin_vertex>', `vec3 transformed = puesto; { int prenda = int(propio.a * 255. + .5), azar = int(fract(gesto.w * (float(prenda) * 7.31 + 3.17) + float(prenda) * .37) * 4.999); vTela = prenda > 4 ? pow(propio.rgb, vec3(2.2)) : uRopa[prenda * 5 + azar] * propio.rgb; vTrazo = vec4(uv, dato.r, float(prenda)); vAdentro = step(1., gesto.w); }`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTela; varying vec4 vTrazo; varying float vAdentro;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { bool piel = vTrazo.w < .5 || vTrazo.w > 4.5; float brocha = grano(vTrazo.xy * vec2(1.9, .55)).g, fino = grano(vTrazo.xy * vec2(7., 2.2) + .3).g, ao = vTrazo.z;
+          vec3 c = vTela * (piel ? .95 + .1 * brocha : .74 + .38 * smoothstep(.3, .72, brocha) + .16 * fino); c = mix(c, c * vec3(1.1, 1.02, .9), smoothstep(.45, .8, brocha) * .5);
+          // La sombra propia no es gris: se va hacia el violeta y en la piel hacia el rojo.
+          diffuseColor.rgb = c * mix(piel ? vec3(.5, .24, .22) : vec3(.3, .22, .34), vec3(1.), smoothstep(.12, .92, ao)); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { vec3 N = normalize(vNormal); float filo = pow(1. - max(dot(N, normalize(vViewPosition)), 0.), 3.2), arriba = .5 + .5 * dot(N, (viewMatrix * vec4(0., 1., 0., 0.)).xyz); totalEmissiveRadiance += mix(uHaze, uSunTone, .6) * diffuseColor.rgb * filo * (.25 + .75 * arriba) * mix(.85, .16, uDark);
+          // Bajo techo alumbran las lámparas del cuarto.
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .7, .4) * vAdentro * (.12 + .5 * arriba * arriba); }`);
   };
   material.customProgramCacheKey = () => 'gente'; dress(material); return material;
 }
-const LOOKS = { skin: ['#8d5a3b', '#a9714d', '#c08a63', '#6f4530', '#b67c55'], top: ['#a83a2c', '#2f4a63', '#59603f', '#c98f36', '#7a4157', '#3d3d45', '#b9ab92', '#39695f'], pants: ['#2b3648', '#3a3a3e', '#4d4437', '#22262c', '#5f6670'], dark: ['#1e1815', '#2b211b', '#3a2c22', '#57514c'], extra: ['#8f7a5c', '#5b5148', '#a89a80', '#6b3b30', '#c4b08a'] };
-const parts = ['skin', 'top', 'pants', 'dark', 'extra'] as const;
-let fabric: THREE.MeshLambertMaterial | undefined;
-
-export class People {
-  readonly mesh: THREE.InstancedMesh; private gait: THREE.InstancedBufferAttribute;
-  constructor(shape: THREE.BufferGeometry, readonly room: number, look?: Partial<Record<(typeof parts)[number], string>>, seed = 3) {
-    const g = shape.clone(), next = seeded(seed), c = new THREE.Color(); this.gait = new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2); this.gait.setUsage(THREE.DynamicDrawUsage); g.setAttribute('gait', this.gait);
-    for (const p of parts) { const a = new Float32Array(room * 3); for (let i = 0; i < room; i++) { c.set(look?.[p] ?? LOOKS[p][Math.floor(next() * LOOKS[p].length)]); a.set([c.r, c.g, c.b], i * 3); } g.setAttribute(`c${p[0].toUpperCase()}${p.slice(1)}`, new THREE.InstancedBufferAttribute(a, 3)); }
-    this.mesh = new THREE.InstancedMesh(g, (fabric ??= cloth()), room); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.count = room; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
-  }
-  step(i: number, phase: number, strength: number) { this.gait.setXY(i, phase, strength); this.gait.needsUpdate = true; }
+let bulto: THREE.MeshDepthMaterial | undefined;
+/** La sombra también camina. */
+function sombra() {
+  if (bulto) return bulto; bulto = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  bulto.onBeforeCompile = (shader) => { shader.uniforms.uTime = air.uTime; shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${GESTO}`).replace('#include <begin_vertex>', 'vec3 transformed = position, nada = vec3(0.); mover(transformed, nada);'); };
+  bulto.customProgramCacheKey = () => 'gente'; return bulto;
 }
 
-/** Transeúntes que dan la vuelta a su manzana por el andén. */
-export class Crowd {
-  readonly group = new THREE.Group(); private kinds: People[]; private walks = new Map<string, { path: Path; at: number; way: 1 | -1; speed: number; id: number; lane: number }[]>(); private live: { path: Path; at: number; way: 1 | -1; speed: number; id: number; lane: number }[] = []; private last = new THREE.Vector2(9e9, 9e9);
-  constructor(private plan: Plan, amount: number) {
-    this.kinds = (['saco', 'ruana', 'morral', 'saco'] as Outfit[]).map((o, i) => new People(figure(o), 44, undefined, 11 + i)); for (const k of this.kinds) this.group.add(k.mesh);
-    const next = seeded(90), busy: Record<string, number> = { torres: 2.2, comercio: 2.4, colonial: 1.6, republicano: 1.8, popular: 1.5, ladera: 1.3 }; let id = 0;
-    for (const b of plan.blocks) {
-      const ring = b.rings[0], c = centroid(ring), loop: Ring = [...ring, ring[0]].map(([x, y]) => { const d = Math.hypot(c[0] - x, c[1] - y) || 1, k = Math.min(1.5, d * 0.2) / d; return [x + (c[0] - x) * k, y + (c[1] - y) * k]; }), path = new Path(loop), n = Math.floor((path.length / 46) * amount * (busy[plan.districts[b.district].tipologia] ?? 1) * (0.5 + next())), key = `${Math.floor(c[0] / 80)},${Math.floor(c[1] / 80)}`;
-      const list = this.walks.get(key) ?? this.walks.set(key, []).get(key)!; for (let i = 0; i < n; i++) list.push({ path, at: next() * path.length, way: next() < 0.5 ? 1 : -1, speed: 1 + next() * 0.7, id: id++, lane: (next() - 0.5) * 1.1 });
-    }
-    this.strolls((line, n) => { const path = new Path(line), c = centroid(line), key = `${Math.floor(c[0] / 80)},${Math.floor(c[1] / 80)}`, list = this.walks.get(key) ?? this.walks.set(key, []).get(key)!; for (let i = 0; i < n; i++) list.push({ path, at: next() * path.length, way: next() < 0.5 ? 1 : -1, speed: 0.8 + next() * 0.7, id: id++, lane: 0 }); });
+type Asiento = { hip: number; lean: number; reach: number; pedal: number };
+/** Acomoda a alguien en una bici o una moto: dobla cada miembro hasta que alcanza el pedal y el manubrio. */
+function montar(forma: THREE.BufferGeometry, { hip, lean, reach, pedal }: Asiento) {
+  const g = forma.clone(), pos = g.getAttribute('position') as THREE.BufferAttribute, nor = g.getAttribute('normal'), hue = g.getAttribute('hueso'), P = new Float32Array(pos.count * 3), N = new Float32Array(pos.count * 3), L = Math.atan(lean), suave = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const alcanzar = (dy: number, dz: number, a: number, b: number) => { const d = Math.min(a + b - 0.004, Math.hypot(dy, dz)); return { hacia: Math.atan2(-dz, -dy), abre: Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)))), dobla: Math.PI - Math.acos(Math.max(-1, Math.min(1, (a * a + b * b - d * d) / (2 * a * b)))) }; };
+  const pierna = [-1, 1].map((s) => { const r = alcanzar(pedal + s * 0.09 + 0.08 - hip, -0.13, 0.42, 0.42); return { a: r.hacia + r.abre, k: r.dobla }; }), hy = 0.485 * Math.cos(L), hz = -0.485 * Math.sin(L), brazo = (() => { const r = alcanzar(0.12 - hy + (hy - 0.27), -reach - hz, 0.265, 0.275); return { a: r.hacia - r.abre + L, k: -r.dobla }; })();
+  const v = { y: 0, z: 0, ny: 0, nz: 0 }, doblar = (eje: number, a: number) => { const c = Math.cos(a), s = Math.sin(a), y = v.y - eje; [v.y, v.z] = [y * c - v.z * s + eje, y * s + v.z * c]; [v.ny, v.nz] = [v.ny * c - v.nz * s, v.ny * s + v.nz * c]; };
+  for (let i = 0; i < pos.count; i++) {
+    const clase = Math.round(hue.getX(i) * 3), lado = hue.getY(i), y0 = pos.getY(i); Object.assign(v, { y: y0, z: pos.getZ(i), ny: nor.getY(i), nz: nor.getZ(i) });
+    if (clase === 1) { const p = pierna[lado > 0 ? 1 : 0]; doblar(0.5, -p.k * hue.getW(i)); doblar(0.92, p.a * hue.getZ(i)); }
+    else { if (clase === 2) { doblar(1.14, -brazo.k * hue.getW(i)); doblar(1.405, brazo.a * hue.getZ(i)); } if (clase === 3) doblar(1.49, L * 0.8 * hue.getZ(i)); doblar(0.92, -L * suave(0.84, 1.04, y0)); }
+    P.set([pos.getX(i), v.y - 0.92 + hip, v.z], i * 3); N.set([nor.getX(i), v.ny, v.nz], i * 3);
   }
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('hueso', new THREE.BufferAttribute(new Float32Array(pos.count * 4), 4)); return g;
+}
+
+/** Varias copias de una misma persona con un nivel de detalle. */
+export class People {
+  readonly mesh: THREE.InstancedMesh; private gesto: THREE.InstancedBufferAttribute;
+  constructor(quien: Quien, readonly room = 1, { pinta = {}, nivel = 'a', asiento, bronce }: { pinta?: Pinta; nivel?: Nivel; asiento?: Asiento; bronce?: string } = {}, material?: THREE.Material) {
+    const f = formas.get(quien); if (!f) throw new Error(`Falta cargar a «${quien}»`); const g = asiento ? montar(f[nivel], asiento) : f[nivel].clone();
+    if (bronce) { const p = g.getAttribute('propio'), a = new Uint8Array(p.count * 4).fill(255); for (let i = 0; i < p.count; i++) a[i * 4 + 3] = 1; g.setAttribute('propio', new THREE.BufferAttribute(a, 4, true)); pinta = { arriba: bronce }; }
+    this.gesto = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute; g.setAttribute('gesto', this.gesto);
+    this.mesh = new THREE.InstancedMesh(g, material ?? tela(pinta, PINTAS[quien]), room); this.mesh.customDepthMaterial = sombra(); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
+  }
+  step(i: number, fase: number, fuerza: number, pose = DE_PIE, suerte = 0.5) { this.gesto.setXYZW(i, fase, fuerza, pose, suerte); this.gesto.needsUpdate = true; }
+}
+
+const HASTA: Record<Nivel, number> = { a: 11, b: 38, c: 1e9 }, CUPO: Record<Nivel, number> = { a: 14, b: 40, c: 60 };
+/** Una persona del reparto en sus tres niveles; cada copia cae en el que le toca por distancia. */
+class Papel {
+  readonly niveles: Record<Nivel, People>; private n: Record<Nivel, number> = { a: 0, b: 0, c: 0 };
+  constructor(quien: Quien, grupo: THREE.Group) { const m = tela({}, PINTAS[quien]); this.niveles = { a: new People(quien, CUPO.a, { nivel: 'a' }, m), b: new People(quien, CUPO.b, { nivel: 'b' }, m), c: new People(quien, CUPO.c, { nivel: 'c' }, m) }; for (const p of Object.values(this.niveles)) grupo.add(p.mesh); }
+  poner(m: THREE.Matrix4, lejos: number, fase: number, fuerza: number, pose: number, suerte: number) {
+    for (const k of ['a', 'b', 'c'] as const) if (lejos < HASTA[k] && this.n[k] < CUPO[k]) { const i = this.n[k]++; this.niveles[k].mesh.setMatrixAt(i, m); this.niveles[k].step(i, fase, fuerza, pose, suerte); return; }
+  }
+  cerrar() { for (const k of ['a', 'b', 'c'] as const) { const { mesh } = this.niveles[k]; mesh.count = this.n[k]; mesh.visible = this.n[k] > 0; mesh.instanceMatrix.needsUpdate = true; this.n[k] = 0; } }
+}
+
+type Paseo = { path: Path; at: number; way: 1 | -1; speed: number; id: number; lane: number };
+const VAN: Quien[] = ['estudiante', 'universitaria', 'oficinista', 'senora', 'artista', 'abuelo', 'universitaria', 'estudiante'];
+/** Transeúntes que dan la vuelta a su manzana por el andén, y quienes se quedan en su sitio. */
+export class Crowd {
+  readonly group = new THREE.Group(); private papeles = new Map<Quien, Papel>(); private walks = new Map<string, Paseo[]>(); private live: Paseo[] = []; private last = new THREE.Vector2(9e9, 9e9); private id = 0; /** Cuánta gente hay a menos de 30 m. */ cerca = 0;
+  /** `piso` dice cuánto sube el andén sobre el terreno. */
+  constructor(private plan: Plan, amount: number, private piso: (x: number, y: number) => number) {
+    for (const q of [...new Set(VAN), 'cuentero'] as Quien[]) this.papeles.set(q, new Papel(q, this.group));
+    const next = seeded(90), busy: Record<string, number> = { torres: 2.2, comercio: 2.4, colonial: 1.6, republicano: 1.8, popular: 1.5, ladera: 1.3 }, propia = (p: Point) => plan.cuadras.some((q) => inside(p, q.contorno));
+    for (const b of plan.blocks) {
+      const ring = b.rings[0], c = centroid(ring); if (propia(c)) continue; const loop: Ring = [...ring, ring[0]].map(([x, y]) => { const d = Math.hypot(c[0] - x, c[1] - y) || 1, k = Math.min(1.5, d * 0.2) / d; return [x + (c[0] - x) * k, y + (c[1] - y) * k]; }), path = new Path(loop), n = Math.floor((path.length / 46) * amount * (busy[plan.districts[b.district].tipologia] ?? 1) * (0.5 + next()));
+      for (let i = 0; i < n; i++) this.pasear(path, c, next, (next() - 0.5) * 1.1);
+    }
+    this.strolls((line, n) => { const c = centroid(line); if (propia(c)) return; const path = new Path(line); for (let i = 0; i < n; i++) this.pasear(path, c, next); });
+  }
+  private pasear(path: Path, c: Point, next: () => number, lane = 0) { const key = `${Math.floor(c[0] / 80)},${Math.floor(c[1] / 80)}`; (this.walks.get(key) ?? this.walks.set(key, []).get(key)!).push({ path, at: next() * path.length, way: next() < 0.5 ? 1 : -1, speed: 0.85 + next() * 0.6, id: this.id++, lane }); }
+  /** Rutas a la medida de una cuadra de autor. */
+  rondar(rutas: Ring[], seed = 31) { const next = seeded(seed); for (const r of rutas) this.pasear(new Path([...r, r[0]]), centroid(r), next); this.last.set(9e9, 9e9); }
   /** Cruces en diagonal por plazas y parques. */
   private strolls(add: (line: Ring, n: number) => void) {
     const next = seeded(515), cross = (ring: Ring, each: number) => { const c = centroid(ring), size = Math.max(...ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), n = Math.min(34, Math.ceil((size * size) / each)); for (let i = 0; i < n; i++) { const pick = () => { const p = ring[Math.floor(next() * ring.length)], q = ring[Math.floor(next() * ring.length)], u = next(), k = 0.45 + next() * 0.45; return [c[0] + (p[0] + (q[0] - p[0]) * u - c[0]) * k, c[1] + (p[1] + (q[1] - p[1]) * u - c[1]) * k] as [number, number]; }, a = pick(), b = pick(), d = pick(); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 8) add([a, b, d, a], 1); } };
     for (const g of this.plan.greens) if (g.tipo === 'plaza') cross(g.ring, 70); else if (g.tipo === 'parque') cross(g.ring, 380);
     for (const p of this.plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, h] = [p.planta[0] / 2, p.planta[1] / 2]; cross(([[-w, -h], [w, -h], [w, h], [-w, h]] as Ring).map(([x, y]) => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), 90); }
   }
-  private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private up = new THREE.Vector3(0, 1, 0); private one = new THREE.Vector3();
-  update(dt: number, x: number, y: number, active: boolean, standing: { x: number; y: number; turn: number }[] = []) {
+  private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private up = new THREE.Vector3(0, 1, 0); private one = new THREE.Vector3(); private donde = new THREE.Vector3();
+  update(dt: number, x: number, y: number, active: boolean, standing: Quieto[] = [], ojo?: THREE.Vector3) {
     this.group.visible = active; if (!active) return;
-    if (this.last.distanceTo(new THREE.Vector2(x, y)) > 14) { this.last.set(x, y); const i = Math.floor(x / 80), j = Math.floor(y / 80); this.live = []; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) this.live.push(...(this.walks.get(`${i + a},${j + b}`) ?? [])); const near = (w: { path: Path; at: number }) => { const p = w.path.sample(w.at); return Math.hypot(p.x - x, p.y - y); }; this.live = this.live.map((w) => [near(w), w] as const).sort((a, b) => a[0] - b[0]).slice(0, 170).map(([, w]) => w); }
-    const count = this.kinds.map(() => 0);
-    standing.forEach((s, n) => { const kind = (Math.abs(Math.round(s.x)) + n) % 4, i = count[kind]; if (i >= this.kinds[kind].room) return; count[kind]++; this.q.setFromAxisAngle(this.up, s.turn); this.m.compose(new THREE.Vector3(s.x, this.plan.terrain.height(s.x, s.y) + 0.16, -s.y), this.q, this.one.set(1, 1, 1)); this.kinds[kind].mesh.setMatrixAt(i, this.m); this.kinds[kind].step(i, performance.now() * 0.0006 + n, 0.1); });
+    if (this.last.distanceTo(new THREE.Vector2(x, y)) > 14) { this.last.set(x, y); const i = Math.floor(x / 80), j = Math.floor(y / 80); this.live = []; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) this.live.push(...(this.walks.get(`${i + a},${j + b}`) ?? [])); const near = (w: Paseo) => { const p = w.path.sample(w.at); return Math.hypot(p.x - x, p.y - y); }; this.live = this.live.map((w) => [near(w), w] as const).sort((a, b) => a[0] - b[0]).slice(0, 170).map(([, w]) => w); }
+    const azar = (n: number) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); }, poner = (quien: Quien, px: number, py: number, pz: number, giro: number, alto: number, fase: number, fuerza: number, pose: number, suerte: number) => {
+      // Nadie se le atraviesa a la cámara.
+      if (ojo && (ojo.x - px) ** 2 + (ojo.z + py) ** 2 < 2.2 && Math.abs(ojo.y - pz - 1) < 1.6) return; if ((px - x) ** 2 + (py - y) ** 2 < 900) this.cerca++; this.q.setFromAxisAngle(this.up, giro); this.m.compose(this.donde.set(px, pz, -py), this.q, this.one.setScalar(alto)); this.papeles.get(quien)!.poner(this.m, Math.hypot(px - x, py - y), fase, fuerza, pose, suerte); };
+    this.cerca = 0; for (const s of standing) { if (Math.abs(s.x - x) > 130 || Math.abs(s.y - y) > 130) continue; const a = azar(s.x * 3.1 + s.y * 7.7); poner(s.quien ?? VAN[Math.floor(a * VAN.length)], s.x, s.y, s.z ?? this.plan.terrain.height(s.x, s.y) + this.piso(s.x, s.y), s.turn, 0.95 + a * 0.1, 0, 0, s.pose ?? DE_PIE, azar(a * 91) + (s.adentro ? 1 : 0)); }
     for (const w of this.live) {
-      w.at = (w.at + w.speed * w.way * dt + w.path.length) % w.path.length; const p = w.path.sample(w.at), kind = w.id % 4, i = count[kind]; if (i >= this.kinds[kind].room) continue; count[kind]++;
-      const px = p.x + p.dy * w.lane, py = p.y - p.dx * w.lane, tall = 0.93 + ((w.id * 37) % 17) / 110; this.q.setFromAxisAngle(this.up, -Math.atan2(p.dx * w.way, p.dy * w.way)); this.m.compose(new THREE.Vector3(px, this.plan.terrain.height(px, py) + 0.18, -py), this.q, this.one.set(tall, tall, tall)); this.kinds[kind].mesh.setMatrixAt(i, this.m); this.kinds[kind].step(i, w.at * w.way * 4.1 + w.id, 0.9);
+      w.at = (w.at + w.speed * w.way * dt + w.path.length) % w.path.length; const p = w.path.sample(w.at), L = w.path.length, a = w.path.sample((w.at - 0.5 + L) % L), b = w.path.sample((w.at + 0.5) % L), dx = (b.x - a.x) * w.way || p.dx, dy = (b.y - a.y) * w.way || p.dy, px = p.x + p.dy * w.lane, py = p.y - p.dx * w.lane, alto = 0.94 + azar(w.id) * 0.12;
+      poner(VAN[w.id % VAN.length], px, py, this.plan.terrain.height(px, py) + this.piso(px, py), -Math.atan2(dx, dy), alto, (w.at * w.way * 4) / alto + w.id, 0.9, DE_PIE, azar(w.id + 0.5));
     }
-    this.kinds.forEach((k, i) => { k.mesh.count = count[i]; k.mesh.instanceMatrix.needsUpdate = true; });
+    for (const p of this.papeles.values()) p.cerrar();
   }
 }

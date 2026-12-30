@@ -50,7 +50,7 @@
   {"id":"veinticuatro","nombre":"Carrera 24","tipo":"secundaria","ancho":14,"nodos":["cra24-45",[-87,1153],"cra24-63","nqs-80"],"papel":"Del Park Way a los talleres del Siete de Agosto"},
   {"id":"embalse","nombre":"Vía del Embalse","tipo":"rural","ancho":9,"nodos":["la-calera",[1960,2060],[2000,1690],[1930,1290],"embalse-sur",[1560,700],[1420,330],"choachi"],"papel":"La vuelta larga: valle, embalse y niebla"},
   {"id":"choachi","nombre":"Vía a Choachí","tipo":"rural","ancho":9,"nodos":["circ-egipto",[450,-95],[560,-20],[670,40],[780,62],"paso-choachi","desvio-guadalupe","choachi"],"papel":"Sube por el boquerón entre los dos santuarios"},
-  {"id":"guadalupe","nombre":"Subida a Guadalupe","tipo":"rural","ancho":8,"nodos":["desvio-guadalupe",[1160,-60],[1080,-190],[975,-215]],"papel":"Remata a los pies de la Virgen"},
+  {"id":"guadalupe","nombre":"Subida a Guadalupe","tipo":"rural","ancho":8,"nodos":["desvio-guadalupe",[1195, 15], [1115, -45], [1215, -105], [1110, -165], [1175, -240], [1060, -255],[975,-215]],"papel":"Remata a los pies de la Virgen"},
   {"id":"paramo","nombre":"Vía al Páramo","tipo":"rural","ancho":9,"nodos":["usme-pueblo",[-400,-1790],[-500,-1900],[-430,-2010],[-400,-2150],"laguna",[20,-2290],"paso-paramo",[330,-1980],[300,-1700],[400,-1420],"juan-rey"],"papel":"De la plaza de Usme a los frailejones, y de vuelta por Juan Rey"},
   {"id":"juan-rey","nombre":"Vía a Juan Rey","tipo":"secundaria","ancho":10,"nodos":["veinte-julio",[60,-590],[140,-760],[120,-900],[230,-1010],"juan-rey"],"papel":"Escalera de barrios que termina en el monte"},
   {"id":"sopo","nombre":"Vía a Sopó","tipo":"rural","ancho":9,"nodos":["la-calera",[1720,2560],[1620,2850],[1470,2990],[1290,3010],"cra7-salida"],"papel":"Cierra la vuelta por el norte"},

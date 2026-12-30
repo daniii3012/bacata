@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { Cabins } from './calle/cabinas.ts';
 import { Minimap } from './calle/minimapa.ts';
-import { FIELD, SolidWorld } from './calle/mundo-solido.ts';
+import { FIELD, SolidWorld, STREET } from './calle/mundo-solido.ts';
 import { Drive, within, type Input } from './calle/recorrido.ts';
 import { Traffic } from './calle/transito.ts';
 import { VEHICLES } from './calle/vehiculos.ts';
@@ -14,8 +14,13 @@ import { THEMES, type Theme } from './mundo/tema.ts';
 import { air, dress, grain, skyDome } from './arte/aire.ts';
 import { Grass } from './arte/arboles.ts';
 import { Detail } from './arte/detalle.ts';
-import { Crowd } from './arte/gente.ts';
+import { cargarGente, Crowd, type Quieto } from './arte/gente.ts';
 import { Lens } from './arte/lente.ts';
+import { Barrio } from './piezas/cuadra.ts';
+import { Kit } from './piezas/kit.ts';
+import { pintadas } from './piezas/pintadas.ts';
+import { pintura } from './piezas/pintura.ts';
+import { Ambiente } from './sonido/ambiente.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -23,7 +28,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Mode = 'mapa' | 'recorrer' | 'sobrevuelo';
 
 async function start() {
-  const plan = await loadPlan(), t = plan.terrain;
+  const piezas = new Kit().cargar('colonial', 'menudo', 'chorro'), [plan] = await Promise.all([loadPlan(), cargarGente()]), t = plan.terrain;
   const canvas = $<HTMLCanvasElement>('escena');
   air.uGrain.value = grain();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }), lens = new Lens(renderer);
@@ -31,9 +36,13 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 20, 26000);
   const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
   scene.add(city.group);
+  const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
+  const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas)); scene.add(...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()));
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), traffic = new Traffic(plan, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
+  world.fijos = barrios.flatMap((b) => b.fijos()); world.techos = barrios.flatMap((b) => b.techos());
   const grass = new Grass(t, (x, y) => world.at(x, y) === FIELD && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
-  const crowd = new Crowd(plan, mobile ? 0.5 : 1); const detail = new Detail(plan, world); scene.add(crowd.group, detail.group);
+  const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = barrios.flatMap((b) => b.gente()); for (const b of barrios) crowd.rondar(b.rutas(world)); const detail = new Detail(plan, world, barrios.flatMap((b) => b.faroles())); scene.add(crowd.group, detail.group);
+  const ambiente = new Ambiente(barrios.flatMap((b) => b.focos()));
   drive.group.visible = false; drive.convoy.visible = false;
   const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });
   clothe(city.group); clothe(traffic.group);
@@ -50,7 +59,7 @@ async function start() {
     air.uSky.value.set(k.sky); air.uHaze.value.set(k.haze); air.uGlow.value.set(k.glow); air.uSunTone.value.set(k.sun); air.uNight.value = k.night; air.uWet.value = k.wet; air.uClouds.value = k.clouds; air.uSun.value.set(...k.sunAt).normalize();
     sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower;
     Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation }); lens.look.shade.set(k.shade); lens.look.light.set(k.light);
-    haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
+    pinta.cielo(); haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
   };
   const haze = () => { air.uThick.value = THEMES[theme].thick * ({ mapa: 0.1, sobrevuelo: 0.55, recorrer: 1 } as Record<string, number>)[mode]; lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
   let dirty = 3;
@@ -106,6 +115,9 @@ async function start() {
   for (const b of $('capas').querySelectorAll('button')) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const kind = { lugares: 'lugar', transporte: 'parada', miradores: 'mirador' }[b.dataset.capa!]!; if (on) names.layers.add(kind); else names.layers.delete(kind); if (b.dataset.capa === 'transporte') network.visible = on; dirty = 3; };
   $('inclinar').onclick = () => { const flat = controls.getPolarAngle() > 0.2; $('inclinar').setAttribute('aria-pressed', String(flat)); fly({ polar: flat ? 0.02 : 0.96, azimuth: flat ? 0 : home.azimuth }, 1); };
   $('norte').onclick = () => fly(home); $('recorrer').onclick = () => enter(chosen?.pos ?? [-14, -30], chosen ? undefined : 1.1); $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave();
+  const callar = (suena: boolean) => { ambiente.poner(suena); $('sonido').setAttribute('aria-pressed', String(suena)); try { localStorage.setItem('sonido', suena ? 'si' : 'no'); } catch { /* sin memoria no pasa nada */ } };
+  $('sonido').onclick = () => callar(!ambiente.encendido); try { if (localStorage.getItem('sonido') === 'no') callar(false); } catch { /* igual */ }
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (mode === 'recorrer' || e === 'pointerdown') ambiente.arrancar(); });
 
   // Buscador ----------------------------------------------------------------------
   const search = $<HTMLInputElement>('buscar'), list = $('resultados');
@@ -158,7 +170,7 @@ async function start() {
   if (query.get('mapa')) { const [x, y, d, p, a] = query.get('mapa')!.split(',').map(Number); pose({ target: up([x, y]), distance: d, polar: p, azimuth: a }); }
   if (query.get('calle')) { const [x, y, g] = query.get('calle')!.split(',').map(Number); enter([x, y], Number.isFinite(g) ? (g * Math.PI) / 180 : undefined); if (query.get('en')) ride(query.get('en')!); }
 
-  let last = performance.now(); const sunAt = new THREE.Vector3();
+  let last = performance.now(); const sunAt = new THREE.Vector3(), mira = new THREE.Vector3();
   const frame = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; tick++; air.uTime.value += dt;
     sunAt.copy(air.uSun.value); air.uBase.value = mode === 'mapa' ? 0 : drive.z;
@@ -178,11 +190,13 @@ async function start() {
     } else {
       flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
-    city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', detail.standing); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
+    city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); if (mode === 'recorrer' && tick % 8 === 0) detail.alumbrar(drive.x, drive.y); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', vecinos.length ? [...detail.standing, ...vecinos] : detail.standing, camera.position);
+    ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer' }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
+    for (const b of barrios) if (mode === 'recorrer') b.actualizar(drive.x, drive.y, 0); else if (mode === 'mapa') b.actualizar(controls.target.x, -controls.target.z, controls.getDistance()); else b.actualizar(camera.position.x, -camera.position.z, 500);
     cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, ambiente, barrios, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

@@ -1,0 +1,577 @@
+{
+ "id": "chorro",
+ "nombre": "Chorro de Quevedo",
+ "barrio": "candelaria",
+ "origen": [305, -60],
+ "giro": 20,
+ "nota": "Coordenadas locales: u hacia el oriente de la trama, v hacia el norte. Todo en metros.",
+ "region": [
+  [-48.8, -29.6], [-36.3, -29.6], [-30.4, -42.2], [-6.6, -41], [40.7, -38.8], [39.4, -0.4], [29.6, -0.2], [29.6, 36.2], [39, 36.2], [39.1, 54.2], [-22.8, 54.2], [-26.6, 34.3], [-27.6, 27.6], [-48.8, 27.6]
+ ],
+ "manzanas": [
+  [
+   [-48, 5.3], [-16.2, 5.3], [-15.7, 13.4], [-16.6, 20.5], [-17.9, 28], [-19.3, 36.5], [-20.9, 46], [-21.6, 51.2], [-22.6, 51.2], [-23.7, 46], [-25.6, 36.5], [-26.9, 28], [-27.5, 27.3], [-48, 27.3]
+  ], [
+   [-12.4, 9.6], [-5.4, 9.6], [-5.2, 13.5], [16.5, 13.5], [16.5, 5.6], [28.5, 5.6], [28.5, 36.4], [38.7, 36.5], [38.8, 53.9], [-13.5, 53.9], [-14.4, 45.5], [-14.7, 37], [-14.2, 28.4], [-13.4, 20.9]
+  ], [
+   [-6.8, -14.2], [-6.6, -31.5], [-6.5, -40.7], [40.4, -38.5], [40, -27], [39.4, -10], [39, -0.6], [16.5, -0.6], [16.5, -14.2]
+  ], [
+   [-30.2, -1.3], [-36, -29.5], [-30.2, -41.9], [-12.6, -40.8], [-13.3, -30], [-14, -19], [-15, -10], [-16.2, -0.9]
+  ], [
+   [-48.3, -1.3], [-48.6, -29.3], [-43.1, -29], [-37.6, -1.3]
+  ]
+ ],
+ "plaza": {
+  "contorno": [
+   [-16.2, -0.9], [-15, -10], [-14.2, -17], [-6.8, -17], [-6.8, -14.2], [16.5, -14.2], [16.5, -0.6], [16.5, 5.6], [16.5, 13.5], [-5.2, 13.5], [-12.4, 13.5], [-15.7, 13.4], [-16.2, 5.3]
+  ],
+  "nivel": 43.65,
+  "cae": 0.028,
+  "fuente": [-1.5, -0.5],
+  "gradas": {
+   "centro": [-1.5, -0.5],
+   "desde": 11,
+   "huella": 0.62,
+   "contrahuella": 0.2,
+   "escalones": 8,
+   "angulos": [-52, 50]
+  }
+ },
+ "callejon": [
+  [-14.1, 9.6], [-14.3, 13.4], [-15, 20.7], [-16, 28.2], [-17, 36.7], [-17.7, 46], [-17.6, 54.2]
+ ],
+ "escalera": {
+  "eje": [
+   [16.8, 2.5], [39.2, 2.6]
+  ],
+  "ancho": 5.4
+ },
+ "ermita": {
+  "pos": [-8.9, 9.6],
+  "ancho": 7,
+  "largo": 11.2
+ },
+ "lotes": [
+  {
+   "id": "chicheria",
+   "pisos": 2,
+   "contorno": [
+    [-26, 5.3], [-16.2, 5.3], [-15.7, 13.4], [-26, 13.4]
+   ],
+   "muro": "#d9a34a",
+   "zocalo": "#8f3f3c",
+   "madera": "#2f5d50",
+   "balcon": "corrido",
+   "entrar": true,
+   "aviso": "Chichería La Múcura",
+   "puertaEn": 2,
+   "uso": "chicheria"
+  },
+  {
+   "id": "w2",
+   "pisos": 1,
+   "contorno": [
+    [-36.5, 5.3], [-26, 5.3], [-26, 13.4], [-36.5, 13.4]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#4c77a8",
+   "madera": "#345b86",
+   "ventana": "volada"
+  },
+  {
+   "id": "w3",
+   "pisos": 2,
+   "contorno": [
+    [-48, 5.3], [-36.5, 5.3], [-36.5, 13.4], [-48, 13.4]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#6d3a35",
+   "madera": "#5a3a26",
+   "balcon": "corto",
+   "ventana": "reja"
+  },
+  {
+   "id": "w4",
+   "pisos": 1,
+   "contorno": [
+    [-48, 13.4], [-39.5, 13.4], [-39.5, 27.3], [-48, 27.3]
+   ],
+   "muro": "#7fa07a",
+   "zocalo": "#3d5a45",
+   "madera": "#6b4429",
+   "ventana": "volada",
+   "aviso": "Marquetería El Ángulo"
+  },
+  {
+   "id": "w5",
+   "pisos": 1,
+   "contorno": [
+    [-39.5, 18.5], [-28.5, 18.5], [-28.5, 27.3], [-39.5, 27.3]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#b9573c",
+   "madera": "#7a3327",
+   "ventana": "postigos"
+  },
+  {
+   "id": "embudo-1",
+   "pisos": 2,
+   "contorno": [
+    [-23.5, 13.4], [-15.7, 13.4], [-16.6, 20.5], [-24, 20.5]
+   ],
+   "muro": "#4c77a8",
+   "zocalo": "#28425f",
+   "madera": "#c89a3c",
+   "balcon": "corto",
+   "aviso": "El Rincón del Cuentero",
+   "ventana": "postigos"
+  },
+  {
+   "id": "embudo-2",
+   "pisos": 1,
+   "contorno": [
+    [-24, 20.5], [-16.6, 20.5], [-17.9, 28], [-25, 28]
+   ],
+   "muro": "#b9573c",
+   "zocalo": "#5f2a20",
+   "madera": "#2f4f47",
+   "mural": "cerros",
+   "ventana": "reja"
+  },
+  {
+   "id": "embudo-3",
+   "pisos": 1,
+   "contorno": [
+    [-26.9, 28], [-17.9, 28], [-19.3, 36.5], [-25.6, 36.5]
+   ],
+   "muro": "#5fa3a0",
+   "zocalo": "#2d5557",
+   "madera": "#7b3a2a",
+   "aviso": "Café La Nube",
+   "ventana": "postigos"
+  },
+  {
+   "id": "embudo-4",
+   "pisos": 2,
+   "contorno": [
+    [-25.6, 36.5], [-19.3, 36.5], [-20.9, 46], [-23.7, 46]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#8f3f3c",
+   "madera": "#8a3a2c",
+   "balcon": "corto",
+   "ventana": "chica"
+  },
+  {
+   "id": "embudo-5",
+   "pisos": 2,
+   "contorno": [
+    [-13.4, 20.9], [-4.6, 20.9], [-4.6, 28.4], [-14.2, 28.4]
+   ],
+   "muro": "#d08a3a",
+   "zocalo": "#5a3a24",
+   "madera": "#3a6a78",
+   "balcon": "corrido",
+   "aviso": "Chicha y Guarapo",
+   "ventana": "postigos"
+  },
+  {
+   "id": "embudo-6",
+   "pisos": 1,
+   "contorno": [
+    [-14.2, 28.4], [-5.5, 28.4], [-5.5, 37], [-14.7, 37]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#4b6b8a",
+   "madera": "#3f6da0",
+   "mural": "paramo",
+   "ventana": "volada"
+  },
+  {
+   "id": "embudo-7",
+   "pisos": 2,
+   "contorno": [
+    [-14.7, 37], [-5.5, 37], [-5.5, 45.5], [-14.4, 45.5]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#7a3430",
+   "madera": "#245046",
+   "balcon": "corrido",
+   "ventana": "postigos"
+  },
+  {
+   "id": "embudo-8",
+   "pisos": 1,
+   "contorno": [
+    [-14.4, 45.5], [-5.5, 45.5], [-5.5, 53.9], [-13.5, 53.9]
+   ],
+   "muro": "#7fa07a",
+   "zocalo": "#31483a",
+   "madera": "#a5502f",
+   "aviso": "Tienda Donde Don Jaime",
+   "ventana": "reja"
+  },
+  {
+   "id": "cafe",
+   "pisos": 2,
+   "contorno": [
+    [-5.2, 13.5], [5, 13.5], [5, 20.9], [-5.2, 20.9]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#b9573c",
+   "madera": "#2f6350",
+   "balcon": "corrido",
+   "entrar": true,
+   "aviso": "Café Aguapanela",
+   "puertaEn": 1,
+   "uso": "cafe"
+  },
+  {
+   "id": "talleres",
+   "pisos": 1,
+   "contorno": [
+    [5, 13.5], [16.5, 13.5], [16.5, 21.5], [5, 21.5]
+   ],
+   "muro": "#5fa3a0",
+   "zocalo": "#2b4f55",
+   "madera": "#8c4a2a",
+   "ventana": "volada",
+   "aviso": "Taller de Títeres"
+  },
+  {
+   "id": "esquina",
+   "pisos": 2,
+   "contorno": [
+    [16.5, 5.6], [28.5, 5.6], [28.5, 14.5], [16.5, 14.5]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#6f2f2c",
+   "madera": "#33586e",
+   "balcon": "corrido",
+   "ventana": "postigos"
+  },
+  {
+   "id": "e2",
+   "pisos": 1,
+   "contorno": [
+    [18.5, 14.5], [28.5, 14.5], [28.5, 25], [18.5, 25]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#58708a",
+   "madera": "#5b3b28",
+   "ventana": "volada"
+  },
+  {
+   "id": "e3",
+   "pisos": 2,
+   "contorno": [
+    [19, 25], [28.5, 25], [28.5, 36.4], [19, 36.4]
+   ],
+   "muro": "#d9a34a",
+   "zocalo": "#7c3b2a",
+   "madera": "#2e5b4c",
+   "balcon": "corto",
+   "ventana": "reja"
+  },
+  {
+   "id": "n6",
+   "pisos": 2,
+   "contorno": [
+    [-5.5, 45], [6, 45], [6, 53.9], [-5.5, 53.9]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#8a3d2f",
+   "madera": "#2f5a73",
+   "balcon": "corrido",
+   "ventana": "reja"
+  },
+  {
+   "id": "n7",
+   "pisos": 1,
+   "contorno": [
+    [6, 45], [18, 45], [18, 53.9], [6, 53.9]
+   ],
+   "muro": "#d08a3a",
+   "zocalo": "#5f3522",
+   "madera": "#3f6350",
+   "ventana": "volada"
+  },
+  {
+   "id": "n8",
+   "pisos": 2,
+   "contorno": [
+    [18, 45], [29, 45], [29, 53.9], [18, 53.9]
+   ],
+   "muro": "#4c77a8",
+   "zocalo": "#263b55",
+   "madera": "#d5b36a",
+   "balcon": "corto",
+   "ventana": "postigos"
+  },
+  {
+   "id": "n9",
+   "pisos": 1,
+   "contorno": [
+    [29, 44], [38.7, 44], [38.8, 53.9], [29, 53.9]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#6d4a2c",
+   "madera": "#7d3327",
+   "ventana": "reja"
+  },
+  {
+   "id": "n10",
+   "pisos": 1,
+   "contorno": [
+    [30, 36.5], [38.7, 36.5], [38.7, 44], [30, 44]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#5f3a3a",
+   "madera": "#40604e",
+   "ventana": "postigos"
+  },
+  {
+   "id": "s1",
+   "pisos": 2,
+   "contorno": [
+    [-6.8, -22.5], [4.5, -22.5], [4.5, -14.2], [-6.8, -14.2]
+   ],
+   "muro": "#b9573c",
+   "zocalo": "#4d241b",
+   "madera": "#d8c08a",
+   "balcon": "corrido",
+   "aviso": "Teatro El Zaguán",
+   "ventana": "postigos"
+  },
+  {
+   "id": "s2",
+   "pisos": 1,
+   "contorno": [
+    [4.5, -22.5], [16.5, -22.5], [16.5, -14.2], [4.5, -14.2]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#3f6b62",
+   "madera": "#3f6b62",
+   "ventana": "volada",
+   "entrar": true,
+   "puertaEn": 3,
+   "uso": "libreria",
+   "aviso": "Librería El Copetón"
+  },
+  {
+   "id": "s3",
+   "pisos": 1,
+   "contorno": [
+    [16.5, -10], [27, -10], [27, -0.6], [16.5, -0.6]
+   ],
+   "muro": "#4c77a8",
+   "zocalo": "#22384f",
+   "madera": "#e0d3b4",
+   "ventana": "volada"
+  },
+  {
+   "id": "s4",
+   "pisos": 2,
+   "contorno": [
+    [27, -10], [39.4, -10], [39, -0.6], [27, -0.6]
+   ],
+   "muro": "#d9a34a",
+   "zocalo": "#5f2f22",
+   "madera": "#2d5246",
+   "balcon": "corto",
+   "ventana": "reja"
+  },
+  {
+   "id": "s5",
+   "pisos": 1,
+   "contorno": [
+    [16.5, -22.5], [25, -22.5], [25, -10], [16.5, -10]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#7d6a4a",
+   "madera": "#5d3b28"
+  },
+  {
+   "id": "s6",
+   "pisos": 1,
+   "contorno": [
+    [-6.6, -31.5], [2.5, -31.5], [2.5, -22.5], [-6.8, -22.5]
+   ],
+   "muro": "#7fa07a",
+   "zocalo": "#3b5140",
+   "madera": "#7d4a2c",
+   "ventana": "reja"
+  },
+  {
+   "id": "s7",
+   "pisos": 2,
+   "contorno": [
+    [-6.5, -40.7], [4, -40.2], [4, -31.5], [-6.6, -31.5]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#8c3b30",
+   "madera": "#33577a",
+   "balcon": "corto",
+   "ventana": "postigos"
+  },
+  {
+   "id": "s8",
+   "pisos": 1,
+   "contorno": [
+    [4, -40.2], [16, -39.7], [16, -31], [4, -31]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#6a3431",
+   "madera": "#3f6350",
+   "ventana": "volada"
+  },
+  {
+   "id": "s9",
+   "pisos": 1,
+   "contorno": [
+    [16, -39.7], [28, -39.1], [28, -30.5], [16, -30.5]
+   ],
+   "muro": "#d9a34a",
+   "zocalo": "#694023",
+   "madera": "#2f4d63",
+   "ventana": "reja"
+  },
+  {
+   "id": "s10",
+   "pisos": 2,
+   "contorno": [
+    [28, -39.1], [40.4, -38.5], [40, -27], [28, -27]
+   ],
+   "muro": "#5fa3a0",
+   "zocalo": "#2b4c4c",
+   "madera": "#8f4a2f",
+   "ventana": "postigos"
+  },
+  {
+   "id": "s11",
+   "pisos": 1,
+   "contorno": [
+    [29, -27], [40, -27], [39.4, -10], [29, -10]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#5a6b3f",
+   "madera": "#5b3a26",
+   "ventana": "reja"
+  },
+  {
+   "id": "o1",
+   "pisos": 2,
+   "contorno": [
+    [-23.5, -10.2], [-15, -10], [-16.2, -0.9], [-23.5, -1.1]
+   ],
+   "muro": "#7fa07a",
+   "zocalo": "#2f4a3a",
+   "madera": "#c98f3e",
+   "balcon": "corrido",
+   "aviso": "Obleas La Abuela",
+   "ventana": "postigos"
+  },
+  {
+   "id": "o2",
+   "pisos": 1,
+   "contorno": [
+    [-32, -10.5], [-23.5, -10.2], [-23.5, -1.1], [-30.2, -1.3]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#8f3f3c",
+   "madera": "#6a2f28",
+   "ventana": "volada"
+  },
+  {
+   "id": "o3",
+   "pisos": 1,
+   "contorno": [
+    [-23, -19], [-14, -19], [-15, -10], [-23.5, -10.2]
+   ],
+   "muro": "#d08a3a",
+   "zocalo": "#4e2f20",
+   "madera": "#2f5f6d",
+   "ventana": "reja",
+   "mural": "copeton"
+  },
+  {
+   "id": "o4",
+   "pisos": 2,
+   "contorno": [
+    [-22.5, -30], [-13.3, -30], [-14, -19], [-23, -19]
+   ],
+   "muro": "#efe6d2",
+   "zocalo": "#39608a",
+   "madera": "#39608a",
+   "balcon": "corto",
+   "ventana": "postigos"
+  },
+  {
+   "id": "o5",
+   "pisos": 1,
+   "contorno": [
+    [-22.5, -41.4], [-12.6, -40.8], [-13.3, -30], [-22.5, -30]
+   ],
+   "muro": "#b9573c",
+   "zocalo": "#53261d",
+   "madera": "#40604e",
+   "ventana": "volada"
+  },
+  {
+   "id": "o6",
+   "pisos": 1,
+   "contorno": [
+    [-36, -29.5], [-27, -29.5], [-26, -10.4], [-32.1, -10.5]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#7a4030",
+   "madera": "#355a4b",
+   "ventana": "reja"
+  },
+  {
+   "id": "o7",
+   "pisos": 1,
+   "contorno": [
+    [-30.2, -41.9], [-22.5, -41.4], [-27, -29.5], [-36, -29.5]
+   ],
+   "muro": "#4c77a8",
+   "zocalo": "#2b405a",
+   "madera": "#6b4429",
+   "ventana": "postigos"
+  },
+  {
+   "id": "p1",
+   "pisos": 2,
+   "contorno": [
+    [-48.4, -11], [-39.5, -11], [-37.6, -1.3], [-48.3, -1.3]
+   ],
+   "muro": "#ead3a0",
+   "zocalo": "#36584a",
+   "madera": "#36584a",
+   "balcon": "corto",
+   "ventana": "reja"
+  },
+  {
+   "id": "p2",
+   "pisos": 1,
+   "contorno": [
+    [-48.5, -21], [-41.5, -21], [-39.5, -11], [-48.4, -11]
+   ],
+   "muro": "#cf8f80",
+   "zocalo": "#5b3030",
+   "madera": "#37546b",
+   "ventana": "postigos"
+  },
+  {
+   "id": "p3",
+   "pisos": 1,
+   "contorno": [
+    [-48.6, -29.3], [-43.1, -29], [-41.5, -21], [-48.5, -21]
+   ],
+   "muro": "#d9a34a",
+   "zocalo": "#5c3a22",
+   "madera": "#6a3524",
+   "ventana": "volada"
+  }
+ ]
+}
