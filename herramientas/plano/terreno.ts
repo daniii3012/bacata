@@ -108,7 +108,8 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number 
         if (d < reach) depth.set(index, Math.max(depth.get(index) ?? 0, 2.6 * (1 - d / reach)));
       }
     }
-    for (const [index, cut] of depth) heights[index] -= cut;
+    // Bajo una vía no se excava: ahí queda el puente.
+    for (const [index, cut] of depth) heights[index] -= cut * (1 - weight[index]);
   }
   return grid;
 }

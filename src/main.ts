@@ -1,0 +1,178 @@
+import * as THREE from 'three';
+import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
+import { Minimap } from './calle/minimapa.ts';
+import { SolidWorld } from './calle/mundo-solido.ts';
+import { Drive, within, type Input } from './calle/recorrido.ts';
+import { Traffic } from './calle/transito.ts';
+import { VEHICLES } from './calle/vehiculos.ts';
+import { Labels, type Label } from './mapa/etiquetas.ts';
+import { buildCity } from './mundo/ciudad.ts';
+import { cableRoutes, funicularTrack } from './mundo/lugares.ts';
+import { loadPlan, Path, type Place, type Point } from './mundo/plano.ts';
+import { shared, THEMES, type Theme } from './mundo/tema.ts';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+type Mode = 'mapa' | 'recorrer' | 'sobrevuelo';
+
+async function start() {
+  const plan = await loadPlan(), t = plan.terrain;
+  const canvas = $<HTMLCanvasElement>('escena');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 20, 26000);
+  const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
+  scene.add(city.group);
+  const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), traffic = new Traffic(plan, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
+  drive.group.visible = false; drive.convoy.visible = false; scene.add(drive.group, drive.convoy, traffic.group);
+  const zoneOf = new Map(plan.zones.map((z) => [z.id, z]));
+
+  // Luz y cielo -------------------------------------------------------------
+  const sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight(); scene.add(sun, sun.target, ambient);
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(12000, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sky: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, night: shared.night }, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }', fragmentShader: `varying vec3 v; uniform vec3 sky, horizon; uniform float night; float h(vec3 p){ return fract(sin(dot(floor(p), vec3(12.98,78.23,37.71))) * 43758.5); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(vec3(i,1.)),h(vec3(i+vec2(1,0),1.)),f.x), mix(h(vec3(i+vec2(0,1),1.)),h(vec3(i+vec2(1,1),1.)),f.x), f.y); }
+    void main(){ float up = max(v.y, 0.); vec3 c = mix(horizon, sky, pow(smoothstep(0., .62, up), .7)); vec2 q = v.xz / (up + .16) * 1.5; float cloud = n(q)*.55 + n(q*2.1+7.)*.3 + n(q*4.3)*.15; c = mix(c, mix(vec3(1.), horizon*1.1, .35) * (1. - night*.82), smoothstep(.5,.78,cloud) * smoothstep(.02,.22,up) * .72); c += step(.9975, h(v*210.)) * night * smoothstep(.1,.4,up) * (1.-smoothstep(.5,.7,cloud)); gl_FragColor = vec4(c, 1.);
+    #include <colorspace_fragment>
+    }` })); dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
+  let theme: Theme = 'dia', mode: Mode = 'mapa';
+  const light = (next: Theme) => {
+    theme = next; const k = THEMES[next]; document.body.dataset.hora = next;
+    dome.material.uniforms.sky.value.set(k.sky); dome.material.uniforms.horizon.value.set(k.horizon);
+    sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower; shared.night.value = k.night;
+    haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
+  };
+  const haze = () => { const k = THEMES[theme]; scene.fog = new THREE.FogExp2(k.horizon, mode === 'mapa' ? k.fog * 0.42 : k.fog * 2.7); };
+  let dirty = 3;
+
+  // Transporte dibujado sobre el mapa ----------------------------------------
+  const network = new THREE.Group(); network.visible = false; scene.add(network);
+  const paths = new Map(plan.avenues.map((a) => [a.id, a.line]));
+  const draw = (line: Point[], color: string, lift: number) => { const path = new Path(line), points: THREE.Vector3[] = []; for (let d = 0; d <= path.length + 20; d += 20) { const p = path.sample(d); points.push(new THREE.Vector3(p.x, t.height(p.x, p.y) + lift, -p.y)); } const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(8, points.length), 7, 6), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.94 })); mesh.renderOrder = 20; network.add(mesh); };
+  for (const l of plan.lines) for (const line of l.trazado ? [l.trazado] : (l.ejes ?? []).map((id) => paths.get(id)!)) draw(line, l.color, l.modo ? 24 : 12);
+  draw(funicularTrack(plan), '#7a4a3a', 14); draw(cableRoutes(plan)[1].line, '#9a4b3c', 22);
+
+  // Etiquetas ------------------------------------------------------------------
+  const up = (p: Point, lift = 0) => new THREE.Vector3(p[0], t.height(...p) + lift, -p[1]);
+  const labels: Label[] = [
+    ...plan.zones.map((z): Label => { const s = plan.districts.filter((d) => d.distrito === z.id).flatMap((d) => d.semillas), c: Point = z.id === 'cerros' ? [1010, 720] : z.id === 'sabana' ? [-2580, 520] : z.id === 'paramo' ? [-330, -1790] : [s.reduce((a, p) => a + p[0], 0) / s.length, s.reduce((a, p) => a + p[1], 0) / s.length]; return { id: `z:${z.id}`, text: z.nombre, kind: 'distrito', color: z.color, at: up(c, 60), weight: 100, near: 2300, far: 99999 }; }),
+    ...plan.districts.map((d): Label => ({ id: `b:${d.id}`, text: d.nombre, kind: 'barrio', at: up(d.semillas[0], 26), weight: 20, near: 350, far: 2900 })),
+    ...plan.places.map((p): Label => ({ id: p.id, text: p.nombre, kind: 'lugar', level: p.nivel, color: p.nivel === 'A' ? '#a9472c' : p.nivel === 'B' ? '#c67a3c' : '#7e8a86', at: up(p.pos, (p.alto ?? 4) + 8), weight: p.nivel === 'A' ? 60 + p.puntaje : p.nivel === 'B' ? 30 + p.puntaje : 10 + p.puntaje, near: 0, far: p.nivel === 'A' ? (p.puntaje >= 4.6 ? 99999 : 4600) : p.nivel === 'B' ? 2700 : 1500 })),
+    ...plan.lines.flatMap((l) => l.paradas.map((s): Label => ({ id: `t:${l.id}:${s.nombre}`, text: s.nombre, kind: 'parada', color: l.color, at: up(s.pos, 14), weight: s.tipo === 'portal' ? 80 : 50, near: 0, far: s.tipo === 'portal' ? 99999 : 3600 }))),
+    ...plan.views.map((v): Label => ({ id: `v:${v.id}`, text: v.nombre, kind: 'mirador', at: up(v.desde, 12), weight: 70, near: 0, far: 99999 })),
+  ];
+  const names = new Labels($('etiquetas'), labels, (l) => (l.kind === 'mirador' ? lookFrom(plan.views.find((v) => `v:${v.id}` === l.id)!) : select(plan.places.find((p) => p.id === l.id)!)));
+
+  // Cámara del mapa --------------------------------------------------------------
+  const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 8200, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
+  type Shot = { target: THREE.Vector3; distance: number; polar: number; azimuth: number };
+  const read = (): Shot => ({ target: controls.target.clone(), distance: controls.getDistance(), polar: controls.getPolarAngle(), azimuth: controls.getAzimuthalAngle() });
+  const pose = (s: Shot) => { controls.target.copy(s.target); camera.position.setFromSphericalCoords(s.distance, s.polar, s.azimuth).add(s.target); camera.lookAt(s.target); };
+  let flight: { from: Shot; to: Shot; at: number; time: number } | undefined;
+  const fly = (to: Partial<Shot>, time = 1.5) => { const from = read(), next = { ...from, ...to }; next.azimuth = from.azimuth + Math.atan2(Math.sin(next.azimuth - from.azimuth), Math.cos(next.azimuth - from.azimuth)); if (calm) { pose(next); dirty = 3; return; } flight = { from, to: next, at: 0, time }; };
+  // De entrada se mira de occidente a oriente: la ciudad contra los cerros.
+  const home: Shot = { target: new THREE.Vector3(-420, 20, -330), distance: innerWidth < innerHeight ? 7600 : 5400, polar: 0.96, azimuth: -1.12 };
+  controls.addEventListener('start', () => (flight = undefined)); controls.addEventListener('change', () => (dirty = 3));
+
+  const card = $('ficha'), panels = ['cabecera', 'distritos', 'ficha', 'entrar', 'controles'].map((id) => $(id));
+  let chosen: Place | undefined;
+  const districtOf = (p: Point) => { let best = Infinity, found = plan.districts[0]; for (const b of plan.blocks) { const q = b.rings[0][0], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; found = plan.districts[b.district]; } } return best < 260 ? found : undefined; };
+  function select(place: Place, move = true) {
+    chosen = place; names.selected = place.id; const d = districtOf(place.pos), z = d ? zoneOf.get(d.distrito)! : undefined;
+    const levels = { A: 'Modelo propio, hecho a mano', B: 'Piezas del barrio con detalles propios', C: 'Piezas del barrio' };
+    card.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar">×</button><h2></h2><p class="donde"></p><p class="esencia"></p><dl><dt>Construcción</dt><dd>${levels[place.nivel]}</dd><dt>Interior</dt><dd>${place.interior ? 'Se puede entrar' : 'Solo por fuera'}</dd></dl><button type="button" class="principal">Empezar aquí</button>`;
+    card.querySelector('h2')!.textContent = place.nombre; card.querySelector('.donde')!.textContent = d && z ? `${d.nombre} · ${z.nombre}` : 'Fuera de la ciudad'; card.querySelector('.esencia')!.textContent = `${place.esencia}.`;
+    card.querySelector<HTMLElement>('.cerrar')!.onclick = close; card.querySelector<HTMLElement>('.principal')!.onclick = () => enter(place.pos);
+    card.hidden = false; if (move) fly({ target: up(place.pos, (place.alto ?? 6) * 0.4), distance: Math.max(230, (place.alto ?? 10) * 4.2, Math.max(...(place.planta ?? [30, 30])) * 3.4), polar: 1.02 }); dirty = 3;
+  }
+  function close() { card.hidden = true; chosen = undefined; names.selected = ''; dirty = 3; }
+  function lookFrom(view: (typeof plan.views)[number]) { const to = plan.places.find((p) => p.id === view.hacia)!; enter(view.desde, Math.atan2(to.pos[0] - view.desde[0], to.pos[1] - view.desde[1])); }
+
+  for (const z of plan.zones) {
+    const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--color', z.color); b.innerHTML = '<b></b><span></span>'; b.querySelector('b')!.textContent = z.nombre; b.querySelector('span')!.textContent = z.promesa;
+    b.onclick = () => { for (const o of $('distritos').querySelectorAll('button')) o.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); close(); const at = labels.find((l) => l.id === `z:${z.id}`)!.at; fly({ target: at.clone().setY(at.y - 60), distance: z.id === 'cerros' || z.id === 'sabana' ? 3300 : 1700, polar: 0.92 }); };
+    $('distritos').append(b);
+  }
+  for (const [id, k] of Object.entries(THEMES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.hora = id; b.textContent = k.nombre; b.onclick = () => light(id as Theme); $('horas').append(b); }
+  for (const b of $('capas').querySelectorAll('button')) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const kind = { lugares: 'lugar', transporte: 'parada', miradores: 'mirador' }[b.dataset.capa!]!; if (on) names.layers.add(kind); else names.layers.delete(kind); if (b.dataset.capa === 'transporte') network.visible = on; dirty = 3; };
+  $('inclinar').onclick = () => { const flat = controls.getPolarAngle() > 0.2; $('inclinar').setAttribute('aria-pressed', String(flat)); fly({ polar: flat ? 0.02 : 0.96, azimuth: flat ? 0 : home.azimuth }, 1); };
+  $('norte').onclick = () => fly(home); $('recorrer').onclick = () => enter(chosen?.pos ?? [-14, -30], chosen ? undefined : 1.1); $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave();
+
+  // Buscador ----------------------------------------------------------------------
+  const search = $<HTMLInputElement>('buscar'), list = $('resultados');
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const entries = [...plan.places.map((p) => ({ text: p.nombre, note: districtOf(p.pos)?.nombre ?? 'Afueras', weight: p.puntaje + (p.nivel === 'A' ? 3 : 0), go: () => select(p) })), ...plan.districts.map((d) => ({ text: d.nombre, note: 'Barrio', weight: 3, go: () => { close(); fly({ target: up(d.semillas[0]), distance: 620, polar: 0.95 }); } }))];
+  let cursor = 0, found: typeof entries = [];
+  const paint = () => { list.replaceChildren(...found.map((e, i) => { const li = document.createElement('li'); li.role = 'option'; li.ariaSelected = String(i === cursor); const s = document.createElement('small'); s.textContent = e.note; li.append(e.text, s); li.onpointerdown = (ev) => { ev.preventDefault(); pick(i); }; return li; })); list.hidden = !found.length; search.setAttribute('aria-expanded', String(!!found.length)); };
+  const pick = (i: number) => { const e = found[i]; if (!e) return; search.value = ''; found = []; paint(); search.blur(); e.go(); };
+  search.oninput = () => { const q = plain(search.value.trim()); cursor = 0; found = q ? entries.filter((e) => plain(e.text).includes(q)).sort((a, b) => Number(plain(b.text).startsWith(q)) - Number(plain(a.text).startsWith(q)) || b.weight - a.weight).slice(0, 8) : []; paint(); };
+  search.onkeydown = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length); paint(); } else if (e.key === 'Enter') pick(cursor); else if (e.key === 'Escape') { found = []; paint(); search.blur(); } }; search.onblur = () => { found = []; paint(); };
+
+  // Recorrer -------------------------------------------------------------------------
+  const album = new Set<string>(JSON.parse(localStorage.getItem('album') ?? '[]'));
+  const tally = () => ($('album-cuenta').textContent = `${album.size} de ${plan.places.length} lugares visitados`);
+  let hide = 0; const notice = (title: string, text: string, time = 4200) => { $('aviso').innerHTML = '<b></b><span></span>'; $('aviso').querySelector('b')!.textContent = title; $('aviso').querySelector('span')!.textContent = text; $('aviso').classList.add('visible'); clearTimeout(hide); hide = window.setTimeout(() => $('aviso').classList.remove('visible'), time); };
+  const keys = new Set<string>(); const stick = { x: 0, y: 0 }; const drag = { x: 0, y: 0 };
+  const ride = (id: string) => { drive.choose(id); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
+  VEHICLES.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id; b.title = v.frase; const k = document.createElement('kbd'); k.textContent = i < 10 ? String((i + 1) % 10) : ''; if (i < 10) b.append(k); b.append(v.nombre); b.onclick = () => ride(v.id); $('medios').append(b); });
+  const setMode = (next: Mode) => { mode = next; document.body.dataset.modo = next; const map = next === 'mapa'; controls.enabled = map; $('hud').hidden = map; $('medios').hidden = $('tablero').hidden = $('minimapa').hidden = next !== 'recorrer'; $('palanca').hidden = next !== 'recorrer'; drive.group.visible = drive.convoy.visible = next === 'recorrer'; camera.near = map ? 20 : 0.35; camera.far = map ? 26000 : 14000; camera.fov = map ? 34 : 60; camera.updateProjectionMatrix(); haze(); const reach = next === 'recorrer' ? 150 : 1; sun.castShadow = next === 'recorrer'; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 1400 }); sun.shadow.camera.updateProjectionMatrix(); dirty = 3; };
+  let before: Shot = home;
+  function enter(at: Point, heading?: number) { if (mode === 'mapa') before = read(); setMode('recorrer'); if (!$('medios').querySelector('[aria-pressed="true"]')) ride('pie'); else ride(drive.vehicle.manejo === 'riel' ? 'pie' : drive.vehicle.id); drive.place(at[0], at[1], heading); tally(); lastDistrict = -2; }
+  function leave() { const s = mode === 'recorrer' ? { ...before, target: new THREE.Vector3(drive.x, drive.z, -drive.y), distance: 900 } : before; setMode('mapa'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); pose({ ...s, distance: Math.min(s.distance, 420) }); fly(s, 1.2); }
+  // Sobrevuelo guiado: sale del helipuerto y muestra la ciudad de una vez.
+  let flightTime = 0; const over = new THREE.CatmullRomCurve3(([['helipuerto', 90], ['simon-bolivar', 190], ['el-campin', 170], ['colpatria', 230], ['monserrate', 210], ['santuario-carmen', 260], ['veinte-julio', 200], ['transmicable', 230], ['banderas', 220], ['salitre-magico', 190], ['mirador-suba', 210], ['usaquen', 230], ['mirador-calera', 190], ['embalse-san-rafael', 210], ['la-calera', 260]] as [string, number][]).map(([id, h]) => { const p = plan.places.find((o) => o.id === id)!.pos; return new THREE.Vector3(p[0], t.height(...p) + h, -p[1]); }));
+  function tour() { before = read(); flightTime = 0; setMode('sobrevuelo'); notice('Sobrevuelo', 'Dos minutos por encima de la ciudad. Abre el mapa cuando quieras bajar.', 6000); }
+
+  addEventListener('keydown', (e) => { if (e.target instanceof HTMLInputElement) return; if (mode === 'mapa') { if (e.key === 'Escape') close(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'm') { leave(); return; } if (mode === 'recorrer' && /^\d$/.test(e.key)) { ride(VEHICLES[(Number(e.key) + 9) % 10].id); return; } keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
+  addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+  let held: { id: number; x: number; y: number; moved: number } | undefined;
+  canvas.addEventListener('pointerdown', (e) => { held = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; if (mode !== 'mapa') canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => { if (!held || held.id !== e.pointerId) return; const dx = e.clientX - held.x, dy = e.clientY - held.y; held.x = e.clientX; held.y = e.clientY; held.moved += Math.abs(dx) + Math.abs(dy); if (mode === 'recorrer') { drag.x += dx * 0.0052; drag.y += dy * 0.0035; } });
+  addEventListener('pointerup', () => (held = undefined)); addEventListener('pointercancel', () => (held = undefined));
+  const pad = $('palanca'), knob = pad.firstElementChild as HTMLElement; const push = (e: PointerEvent) => { const r = pad.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), k = Math.max(1, Math.hypot(x, y)); stick.x = x / k; stick.y = -y / k; knob.style.transform = `translate(${stick.x * 38}px, ${-stick.y * 38}px)`; };
+  pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); push(e); }); pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) push(e); }); for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, () => { stick.x = stick.y = 0; knob.style.transform = ''; });
+  const input = (): Input => { const on = (...k: string[]) => (k.some((c) => keys.has(c)) ? 1 : 0); const i = { throttle: THREE.MathUtils.clamp(on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + stick.y, -1, 1), steer: THREE.MathUtils.clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.x, -1, 1), run: !!on('ShiftLeft', 'ShiftRight') || Math.hypot(stick.x, stick.y) > 0.92, handbrake: !!on('Space'), look: drag.x, tilt: drag.y }; drag.x = drag.y = 0; return i; };
+
+  let lastDistrict = -2, tick = 0;
+  const report = () => {
+    const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = s.avenue;
+    if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 600 ? 'Los Cerros' : drive.y < -1500 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
+    for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); notice(p.nombre, p.esencia); break; }
+    minimap.draw(drive.x, drive.y, drive.heading, drive.speed, album);
+  };
+
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; }; addEventListener('resize', resize); resize();
+  light('dia'); pose(home); setMode('mapa'); tally();
+  const query = new URLSearchParams(location.hash.slice(1));
+  if (query.get('hora')) light(query.get('hora') as Theme);
+  if (query.get('lugar')) { const p = plan.places.find((o) => o.id === query.get('lugar')); if (p) { select(p, false); pose({ target: up(p.pos, (p.alto ?? 6) * 0.4), distance: Number(query.get('d') ?? 320), polar: Number(query.get('p') ?? 1.02), azimuth: Number(query.get('a') ?? home.azimuth) }); } }
+  if (query.get('mapa')) { const [x, y, d, p, a] = query.get('mapa')!.split(',').map(Number); pose({ target: up([x, y]), distance: d, polar: p, azimuth: a }); }
+  if (query.get('calle')) { const [x, y, g] = query.get('calle')!.split(',').map(Number); enter([x, y], Number.isFinite(g) ? (g * Math.PI) / 180 : undefined); if (query.get('en')) ride(query.get('en')!); }
+
+  let last = performance.now(); const sunAt = new THREE.Vector3();
+  const frame = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; tick++; shared.time.value += dt;
+    const k = THEMES[theme]; sunAt.set(...k.sunAt).normalize();
+    if (mode === 'mapa') {
+      if (flight) { flight.at = Math.min(1, flight.at + dt / flight.time); const u = flight.at, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = flight.from, b = flight.to; pose({ target: a.target.clone().lerp(b.target, e), distance: a.distance * Math.pow(b.distance / a.distance, e), polar: a.polar + (b.polar - a.polar) * e, azimuth: a.azimuth + (b.azimuth - a.azimuth) * e }); if (u === 1) flight = undefined; dirty = 3; }
+      else { controls.update(); const c = controls.target, [x0, y0, x1, y1] = plan.limits; c.x = THREE.MathUtils.clamp(c.x, x0, x1); c.z = THREE.MathUtils.clamp(c.z, -y1, -y0); }
+      const floor = t.height(camera.position.x, -camera.position.z) + 26; if (camera.position.y < floor) camera.position.y = floor;
+      const far = controls.getDistance(); camera.near = Math.max(2, far * 0.02); camera.updateProjectionMatrix();
+      traffic.group.visible = far < 3600; if (traffic.group.visible) traffic.update(dt, undefined, 1);
+      sun.position.copy(controls.target).addScaledVector(sunAt, 4000); sun.target.position.copy(controls.target);
+      if (dirty > 0) { names.update(camera, far, innerWidth, innerHeight, panels); dirty--; }
+    } else if (mode === 'recorrer') {
+      traffic.group.visible = true; traffic.update(dt, drive); drive.update(dt, input()); drive.aim(camera, dt);
+      sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
+      if (tick % 6 === 0) report();
+    } else {
+      flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
+    }
+    dome.position.copy(camera.position); renderer.render(scene, camera); requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  requestAnimationFrame(() => $('carga').classList.add('fuera')); setTimeout(() => $('carga').remove(), 900);
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+}
+start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

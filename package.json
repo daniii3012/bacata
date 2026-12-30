@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Una Bogotá condensada para recorrer a pie desde el navegador",
+  "description": "Una Bogotá propia para recorrer y conducir desde el navegador",
   "license": "MIT",
   "engines": {
     "node": ">=22.18"

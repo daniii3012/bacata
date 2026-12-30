@@ -4,3 +4,4 @@ public/mundo/
 .DS_Store
 *.log
 .vite/
+.claude/

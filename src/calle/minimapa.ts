@@ -1,0 +1,29 @@
+// Minimapa: el plano pintado una sola vez y girado según hacia dónde se avanza.
+import { GROUND } from '../mundo/tema.ts';
+import type { Plan, Ring } from '../mundo/plano.ts';
+
+const SCALE = 0.42;
+export class Minimap {
+  private map = document.createElement('canvas');
+  constructor(private plan: Plan, private target: HTMLCanvasElement) {
+    const [x0, y0, x1, y1] = plan.limits; this.map.width = (x1 - x0) * SCALE; this.map.height = (y1 - y0) * SCALE;
+    const g = this.map.getContext('2d')!; g.setTransform(SCALE, 0, 0, -SCALE, -x0 * SCALE, y1 * SCALE);
+    const shape = (rings: Ring[], color: string) => { g.fillStyle = color; g.beginPath(); for (const r of rings) { r.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); } g.fill('evenodd'); };
+    const stroke = (line: Ring, width: number, color: string) => { g.strokeStyle = color; g.lineWidth = width; g.lineJoin = g.lineCap = 'round'; g.beginPath(); line.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
+    g.fillStyle = GROUND.pasture; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (const p of plan.perimeters) shape([p], '#f7f3e8');
+    for (const b of plan.blocks) shape(b.rings, '#d3cab6');
+    for (const v of plan.greens) if (v.tipo !== 'lago') shape([v.ring], v.tipo === 'plaza' ? '#cdb089' : v.tipo === 'asfalto' ? '#8b8d90' : '#9dbb74');
+    for (const r of plan.rivers) stroke(r.line, r.ancho, '#6da3b8');
+    for (const v of plan.greens) if (v.tipo === 'lago') shape([v.ring], '#6da3b8');
+    for (const a of plan.avenues) stroke(a.line, Math.max(9, a.ancho * 0.72), a.tipo === 'troncal' ? '#e0a08d' : a.tipo === 'sendero' ? '#c7a878' : '#fffaf0');
+    for (const p of plan.places) if (p.planta) { g.save(); g.translate(...p.pos); g.rotate((-p.giro * Math.PI) / 180); g.fillStyle = p.nivel === 'A' ? '#a9472c' : '#c98a5e'; g.fillRect(-p.planta[0] / 2, -p.planta[1] / 2, ...p.planta); g.restore(); }
+  }
+  draw(x: number, y: number, heading: number, speed: number, found: Set<string>) {
+    const g = this.target.getContext('2d')!, size = this.target.width, [x0, , , y1] = this.plan.limits, zoom = 1.75 - Math.min(0.75, Math.abs(speed) / 34);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = GROUND.pasture; g.fillRect(0, 0, size, size);
+    g.translate(size / 2, size * 0.62); g.rotate(-heading); g.scale(zoom, zoom); g.drawImage(this.map, -(x - x0) * SCALE, -(y1 - y) * SCALE);
+    for (const p of this.plan.places) { const dx = (p.pos[0] - x) * SCALE, dy = -(p.pos[1] - y) * SCALE; if (Math.abs(dx) > size || Math.abs(dy) > size) continue; g.beginPath(); g.arc(dx, dy, (p.nivel === 'A' ? 6.5 : 4.6) / zoom, 0, 7); g.fillStyle = found.has(p.id) ? '#3f7d6e' : '#a9472c'; g.fill(); g.lineWidth = 2 / zoom; g.strokeStyle = '#fffaf0'; g.stroke(); }
+    g.setTransform(1, 0, 0, 1, size / 2, size * 0.62); g.beginPath(); g.moveTo(0, -15); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fillStyle = '#27302f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fffaf0'; g.stroke();
+  }
+}

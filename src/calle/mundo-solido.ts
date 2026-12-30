@@ -1,0 +1,90 @@
+// Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
+import type { Collider } from '../mundo/ciudad.ts';
+import type { Plan, Point, Ring } from '../mundo/plano.ts';
+
+const CELL = 24, FINE = 2.5;
+export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3;
+
+export class SolidWorld {
+  private cells = new Map<number, number[]>();
+  private surface: Uint8Array;
+  private columns: number; private rows: number;
+  constructor(private plan: Plan, private colliders: Collider[]) {
+    colliders.forEach((c, i) => {
+      const xs = c.ring.map((p) => p[0]), ys = c.ring.map((p) => p[1]);
+      for (let x = Math.floor((Math.min(...xs) - 2) / CELL); x <= Math.floor((Math.max(...xs) + 2) / CELL); x++) for (let y = Math.floor((Math.min(...ys) - 2) / CELL); y <= Math.floor((Math.max(...ys) + 2) / CELL); y++) { const k = x * 8192 + y; (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(i); }
+    });
+    const [x0, y0, x1, y1] = plan.limits;
+    this.columns = Math.ceil((x1 - x0) / FINE); this.rows = Math.ceil((y1 - y0) / FINE);
+    this.surface = new Uint8Array(this.columns * this.rows);
+    for (const p of plan.perimeters) this.paint(p, STREET);
+    for (const b of plan.blocks) this.paint(b.rings[0], BLOCK);
+    for (const r of plan.rivers) if (r.ancho > 6) this.stroke(r.line, r.ancho - 1, WATER);
+    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' || g.tipo === 'plaza' ? STREET : FIELD, WATER);
+    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER);
+    for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, STREET);
+  }
+  private paint(ring: Ring, value: number, keep = -1) {
+    const [x0, y0] = this.plan.limits, ys = ring.map((p) => p[1]);
+    for (let row = Math.max(0, Math.floor((Math.min(...ys) - y0) / FINE)); row <= Math.min(this.rows - 1, (Math.max(...ys) - y0) / FINE); row++) {
+      const y = y0 + (row + 0.5) * FINE, cuts: number[] = [];
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > y !== ring[j][1] > y) cuts.push(((ring[j][0] - ring[i][0]) * (y - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]);
+      cuts.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < cuts.length; i += 2) for (let c = Math.max(0, Math.ceil((cuts[i] - x0) / FINE - 0.5)); c <= Math.min(this.columns - 1, Math.floor((cuts[i + 1] - x0) / FINE - 0.5)); c++) if (this.surface[row * this.columns + c] !== keep) this.surface[row * this.columns + c] = value;
+    }
+  }
+  private stroke(line: Ring, width: number, value: number) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]], size = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / size, (b[1] - a[1]) / size], h = width / 2, e = Math.min(2, h);
+      this.paint([[a[0] - u[0] * e - u[1] * h, a[1] - u[1] * e + u[0] * h], [b[0] + u[0] * e - u[1] * h, b[1] + u[1] * e + u[0] * h], [b[0] + u[0] * e + u[1] * h, b[1] + u[1] * e - u[0] * h], [a[0] - u[0] * e + u[1] * h, a[1] - u[1] * e - u[0] * h]], value);
+    }
+  }
+  at(x: number, y: number) {
+    const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
+    return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];
+  }
+  /** Saca un círculo de los edificios. Devuelve el punto corregido y la normal del choque. */
+  resolve(x: number, y: number, radius: number, feet: number): { x: number; y: number; hit?: Point } {
+    let hit: Point | undefined;
+    for (let pass = 0; pass < 3; pass++) {
+      let moved = false;
+      for (const i of this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) ?? []) {
+        const { ring, top } = this.colliders[i];
+        if (top < feet + 0.6) continue;
+        let best = Infinity, nx = 0, ny = 0, within = false;
+        for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
+          const [ax, ay] = ring[j], [bx, by] = ring[k], dx = bx - ax, dy = by - ay;
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), ox = x - ax - dx * t, oy = y - ay - dy * t, d = Math.hypot(ox, oy);
+          if (d < best) { best = d; nx = ox / (d || 1); ny = oy / (d || 1); }
+          if (by > y !== ay > y && x < ((ax - bx) * (y - by)) / (ay - by) + bx) within = !within;
+        }
+        if (!within && best >= radius) continue;
+        const push = within ? best + radius : radius - best, sign = within ? -1 : 1;
+        x += nx * push * sign; y += ny * push * sign; hit = [nx * sign, ny * sign]; moved = true;
+      }
+      if (!moved) break;
+    }
+    return { x, y, hit };
+  }
+  /** Altura del techo sobre un punto, o −∞ si está despejado. */
+  roof(x: number, y: number) {
+    let top = -Infinity;
+    for (const i of this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) ?? []) {
+      const { ring, top: t } = this.colliders[i]; if (t <= top) continue;
+      let within = false;
+      for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) if (ring[k][1] > y !== ring[j][1] > y && x < ((ring[j][0] - ring[k][0]) * (y - ring[k][1])) / (ring[j][1] - ring[k][1]) + ring[k][0]) within = !within;
+      if (within) top = t;
+    }
+    return top;
+  }
+  /** Punto libre más cercano, de preferencia sobre calle. */
+  free(x: number, y: number, radius = 2): Point {
+    const t = this.plan.terrain;
+    for (const wanted of [STREET, -1]) for (let r = 0; r < 160; r += 3) for (let a = 0; a < 360; a += Math.max(12, 220 / (r + 1))) {
+      const px = x + r * Math.cos((a * Math.PI) / 180), py = y + r * Math.sin((a * Math.PI) / 180), s = this.at(px, py);
+      if (s === WATER || (wanted >= 0 && s !== wanted)) continue;
+      const q = this.resolve(px, py, radius, t.height(px, py)); if (!q.hit) return [px, py];
+    }
+    return [x, y];
+  }
+}

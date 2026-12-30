@@ -1,0 +1,258 @@
+// Levanta la ciudad a partir del plano: relieve, suelo, edificios, árboles y agua.
+import * as THREE from 'three';
+import { landmarks } from './lugares.ts';
+import { metro } from './metro.ts';
+import { Drape, Solid, tone, type Facade } from './malla.ts';
+import { centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
+import { facadeMaterial, GROUND, groundMaterial, ROOFS, WALLS } from './tema.ts';
+
+const TILE = 640;
+export type Collider = { ring: Ring; top: number };
+export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: THREE.InstancedMesh[] };
+
+export async function buildCity(plan: Plan, progress: (share: number, text: string) => void, options: { treeShare: number }): Promise<City> {
+  const group = new THREE.Group();
+  const breathe = () => new Promise((resolve) => setTimeout(resolve));
+  progress(0.1, 'Levantando los cerros'); await breathe();
+  group.add(relief(plan));
+  progress(0.3, 'Trazando calles y andenes'); await breathe();
+  const { meshes, water } = ground(plan);
+  group.add(...meshes);
+  progress(0.55, 'Construyendo barrio por barrio'); await breathe();
+  const colliders: Collider[] = [];
+  const facades = facadeMaterial();
+  group.add(...buildings(plan, facades, colliders));
+  progress(0.8, 'Poniendo los lugares en su sitio'); await breathe();
+  group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders));
+  progress(0.92, 'Sembrando urapanes y eucaliptos'); await breathe();
+  const trees = plant(plan, options.treeShare);
+  group.add(...trees);
+  progress(1, 'Listo');
+  return { group, colliders, water, trees };
+}
+
+/** Color del campo según altura, pendiente y zona. */
+function landColor(plan: Plan, x: number, y: number, z: number, slope: number): [number, number, number] {
+  const patch = Math.sin(x * 0.011 + Math.sin(y * 0.013) * 2) * Math.cos(y * 0.009);
+  const paramo = y < -1750 && z > 120;
+  let base = tone(paramo ? GROUND.paramo : GROUND.pasture, 1 + patch * 0.07);
+  const wood = paramo ? 0 : Math.min(1, Math.max(0, (slope - 0.13) / 0.22) + Math.max(0, (z - 90) / 170) * 0.8);
+  const leaf = tone(patch > 0.25 ? GROUND.pine : GROUND.forest, 0.92 + patch * 0.1);
+  base = [0, 1, 2].map((i) => base[i] + (leaf[i] - base[i]) * wood) as typeof base;
+  const stone = Math.min(1, Math.max(0, (slope - 0.95) / 0.5));
+  const rock = tone(GROUND.rock);
+  return [0, 1, 2].map((i) => base[i] + (rock[i] - base[i]) * stone) as typeof base;
+}
+
+function relief(plan: Plan) {
+  const t = plan.terrain, group = new THREE.Group();
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const urban = new Uint8Array(t.columns * t.rows);
+  for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.columns; c++) if (plan.perimeters.some((p) => inside([t.x0 + c * t.step, t.y0 + r * t.step], p))) urban[r * t.columns + c] = 1;
+  const size = 80;
+  for (let r0 = 0; r0 < t.rows - 1; r0 += size) for (let c0 = 0; c0 < t.columns - 1; c0 += size) {
+    const rows = Math.min(size, t.rows - 1 - r0), columns = Math.min(size, t.columns - 1 - c0);
+    const position = new Float32Array((rows + 1) * (columns + 1) * 3), color = new Float32Array(position.length), index: number[] = [];
+    let k = 0;
+    for (let r = r0; r <= r0 + rows; r++) for (let c = c0; c <= c0 + columns; c++) {
+      const x = t.x0 + c * t.step, y = t.y0 + r * t.step, z = t.at(c, r);
+      position.set([x, z, -y], k * 3); color.set(landColor(plan, x, y, z, t.slope(x, y, t.step)), k * 3); k++;
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
+      const g = (r0 + r) * t.columns + c0 + c;
+      // Dentro de la ciudad el suelo lo pone la capa urbana.
+      if (urban[g] && urban[g + 1] && urban[g + t.columns] && urban[g + t.columns + 1]) continue;
+      const a = r * (columns + 1) + c, b = a + 1, d = a + columns + 1, e = d + 1;
+      index.push(a, b, d, b, e, d);
+    }
+    if (!index.length) continue;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(color, 3)); geometry.setIndex(index);
+    const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
+}
+
+function ground(plan: Plan) {
+  const t = plan.terrain;
+  const layers = Array.from({ length: 6 }, () => new Drape(t));
+  const [, streets, avenues, blocks, parks, marks] = layers;
+  for (const p of plan.perimeters) streets.polygon([p], tone(GROUND.asphalt));
+  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || d.tipologia === 'inglesa' ? '#a9b184' : GROUND.block));
+  for (const b of plan.blocks) blocks.polygon(b.rings, blockTones[b.district], 0.14);
+  for (const a of plan.avenues) {
+    const half = a.ancho / 2;
+    if (a.tipo === 'sendero') { avenues.ribbon(a.line, -half, half, tone(GROUND.dirt), 0.03); continue; }
+    if (a.tipo === 'peatonal') { avenues.ribbon(a.line, -half, half, tone('#c2a184'), 0.03); marks.ribbon(a.line, -1.1, 1.1, tone(a.id === 'eje-ambiental' ? GROUND.water : '#a9583f'), 0.04, a.id === 'eje-ambiental' ? undefined : [5, 5]); continue; }
+    avenues.ribbon(a.line, -half, half, tone(GROUND.avenue), 0.02);
+    if (a.tipo === 'rural') { marks.ribbon(a.line, -0.16, 0.16, tone(GROUND.yellow), 0.04, [6, 8]); for (const s of [-half + 0.7, half - 0.7]) marks.ribbon(a.line, s - 0.1, s + 0.1, tone(GROUND.line), 0.04); continue; }
+    if (a.tipo === 'troncal') {
+      // Dos carriles de TransMilenio por sentido, junto al separador.
+      marks.ribbon(a.line, -7.6, 7.6, tone(GROUND.troncal), 0.03);
+      marks.ribbon(a.line, -1.3, 1.3, tone(GROUND.curb), 0.05);
+    } else if (a.ancho >= 20) marks.ribbon(a.line, -1.2, 1.2, tone(GROUND.park), 0.05);
+    else marks.ribbon(a.line, -0.14, 0.14, tone(GROUND.yellow), 0.05);
+    const start = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0;
+    for (let lane = start + 3.3; lane < half - 2.4; lane += 3.3) for (const s of [-lane, lane]) marks.ribbon(a.line, s - 0.09, s + 0.09, tone(GROUND.line), 0.05, [3.5, 6]);
+  }
+  const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c' };
+  for (const g of plan.greens) {
+    if (g.tipo === 'lago') continue;
+    (g.tipo === 'asfalto' ? marks : parks).polygon([g.ring], tone(greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
+    if (g.id.startsWith('pista')) {
+      const [a, b, c, d] = g.ring, start: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], end: Point = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+      const line = Array.from({ length: 60 }, (_, i): Point => [start[0] + ((end[0] - start[0]) * i) / 59, start[1] + ((end[1] - start[1]) * i) / 59]);
+      marks.ribbon(line, -0.6, 0.6, tone(GROUND.line), 0.08, [30, 22]);
+    }
+  }
+  // Cada lugar trae su propio piso: atrio de piedra en las plazas y andén alrededor de los edificios.
+  for (const p of plan.places) if (p.planta) {
+    const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), plaza = p.categoria === 'plaza', extra = p.despeje ?? 3;
+    const at = ([x, y]: Point): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c];
+    const w = p.planta[0] / 2 + extra, h = p.planta[1] / 2 + extra;
+    if (!plaza && plan.greens.some((g) => g.tipo !== 'plaza' && inside(p.pos, g.ring))) continue;
+    parks.polygon([([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(at)], tone(plaza ? GROUND.plaza : GROUND.block), plaza ? 0.2 : 0.16);
+    if (plaza) for (let v = -Math.floor(h / 10) * 10; v <= h; v += 10) marks.ribbon([at([-w, v]), at([w, v])], -0.35, 0.35, tone('#a98f6d'), 0.24);
+  }
+  // Senderos que cruzan los parques grandes.
+  for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) marks.ribbon([p, c], -1.4, 1.4, tone(GROUND.path), 0.2); }
+
+  const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1, { flatShading: true })); mesh.receiveShadow = true; mesh.renderOrder = i; return mesh; });
+
+  const water: THREE.Mesh[] = [];
+  const wet = new Drape(t);
+  for (const r of plan.rivers) wet.ribbon(r.line, -r.ancho / 2, r.ancho / 2, tone(r.id === 'rio-bogota' ? '#6e8a72' : GROUND.water), 0);
+  const pools = new Drape(t);
+  const humedal = plan.greens.find((g) => g.id === 'humedal');
+  if (humedal) { const c = centroid(humedal.ring); for (const [k, dx, dy] of [[0.46, -0.2, 0.05], [0.34, 0.42, -0.12], [0.22, 0.05, 0.6]]) pools.polygon([humedal.ring.map((p): Point => [c[0] + (p[0] - c[0]) * k + dx * 170, c[1] + (p[1] - c[1]) * k + dy * 70])], tone(GROUND.water), 0.24); }
+  // El río va por debajo de las avenidas: donde se cruzan se lee un puente.
+  const shine = (layer: number) => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: '#cfe3ee', polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer * 6 });
+  const river = new THREE.Mesh(wet.geometry(), shine(1.5)), pond = new THREE.Mesh(pools.geometry(), shine(5)); pond.renderOrder = 6; water.push(river, pond);
+  for (const g of plan.greens) if (g.tipo === 'lago') {
+    const level = Math.min(...g.ring.map((p) => t.height(...p))) + 0.35;
+    const shape = new THREE.Shape(g.ring.map(([x, y]) => new THREE.Vector2(x, y)));
+    const lake = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshPhongMaterial({ color: GROUND.water, shininess: 120, specular: '#dbeaf2', polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -40 }));
+    // El agua es un plano: se sube hasta cubrir el relieve bajo ella.
+    let top = level; for (const p of g.ring) for (const k of [0, 0.35, 0.7]) { const c = centroid(g.ring); top = Math.max(top, t.height(c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k) + 0.2); }
+    lake.rotation.x = -Math.PI / 2; lake.position.y = Math.min(top, level + 3); lake.renderOrder = 7; water.push(lake);
+  }
+  return { meshes: [...meshes, ...water], water };
+}
+
+const FACADES: Record<string, Facade> = { colonial: 1, pueblo: 1, republicano: 5, torres: 2, comercio: 5, inglesa: 1, ladrillo: 2, 'ladrillo-ladera': 2, casa: 1, popular: 1, ladera: 1, conjunto: 1, 'conjunto-alto': 2, bodega: 4, oficinas: 3 };
+
+export function raise(solid: Solid, b: Building, type: string) {
+  const next = seeded(Math.floor(b.tint * 9973 + b.ring[0][0] * 7 + b.ring[0][1] * 13));
+  const wall = tone(WALLS[type][Math.floor(next() * WALLS[type].length)], 0.92 + next() * 0.16);
+  const roofs = ROOFS[b.roof === 'teja' ? 'teja' : b.roof === 'aguda' ? 'aguda' : b.roof === 'terraza' ? 'terraza' : b.roof === 'diente' ? 'diente' : 'plana'];
+  const roof = tone(roofs[Math.floor(next() * roofs.length)], 0.94 + next() * 0.12);
+  const foot = b.base - 0.6, top = b.base + b.height;
+  let kind = FACADES[type];
+  if (type === 'torres' && next() < 0.5) kind = 3;
+  if ((type === 'casa' || type === 'popular') && next() < 0.28) kind = 5;
+  const center = centroid(b.ring);
+  const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
+  const seed = next();
+  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base); solid.hip(b.ring, top, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
+  if (b.roof === 'escalonada' && b.height > 14) {
+    const cut = top - 3.1;
+    solid.walls(b.ring, foot, cut, wall, kind, seed, b.base); solid.cap(b.ring, cut - 0.05, roof);
+    const up = shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base); solid.cap(up, top, roof); return;
+  }
+  if (b.roof === 'diente' && b.ring.length <= 6) { solid.walls(b.ring, foot, top, wall, kind, seed, b.base); solid.hip(b.ring, top, 0.24, roof, 0.95); return; }
+  solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base); solid.cap(b.ring, top, roof);
+  const box = (at: Point, w: number, h: number, color: [number, number, number], z = top) => { const r: Ring = [[at[0] - w, at[1] - w], [at[0] + w, at[1] - w], [at[0] + w, at[1] + w], [at[0] - w, at[1] + w]]; solid.walls(r, z, z + h, color); solid.cap(r, z + h, color); };
+  if (b.roof === 'terraza') { if (next() < 0.6) box(shrinkPoint(b.ring[0], center, 0.55), 1.3, 2.3, wall); if (next() < 0.45) box(shrinkPoint(b.ring[2 % b.ring.length], center, 0.5), 0.6, 1.7, tone('#33475c')); }
+  else if (b.height > 24) box(center, 3, 3.4, tone('#8b8780'));
+}
+const shrinkPoint = (p: Point, c: Point, k: number): Point => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k];
+
+function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) {
+  const tiles = new Map<string, Solid>();
+  for (const b of plan.buildings) {
+    const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
+    let solid = tiles.get(key);
+    if (!solid) tiles.set(key, (solid = new Solid()));
+    raise(solid, b, plan.districts[b.district].tipologia);
+    colliders.push({ ring: b.ring, top: b.base + b.height });
+  }
+  return [...tiles.values()].map((solid) => { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'edificios'; return mesh; });
+}
+
+/** Árboles por lugar: urapanes en parques, eucaliptos y pinos en ladera, frailejones en el páramo. */
+function plant(plan: Plan, share: number) {
+  const next = seeded(20301), t = plan.terrain;
+  const round: number[][] = [], tall: number[][] = [], frail: number[][] = [];
+  const lakes = plan.greens.filter((g) => g.tipo === 'lago').map((g) => g.ring);
+  const near = (ring: Ring, x: number, y: number, r: number) => ring.some((p, i) => { const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], k = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - p[0] - dx * k, y - p[1] - dy * k) < r; });
+  const solids = plan.places.filter((p) => p.planta);
+  const clear = (x: number, y: number) => !lakes.some((l) => inside([x, y], l) || near(l, x, y, 4)) && !solids.some((p) => Math.hypot(p.pos[0] - x, p.pos[1] - y) < Math.hypot(...p.planta!) / 2 + 2);
+  for (const g of plan.greens) {
+    if (!['parque', 'humedal'].includes(g.tipo)) continue;
+    const xs = g.ring.map((p) => p[0]), ys = g.ring.map((p) => p[1]), c = centroid(g.ring);
+    const count = ((Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)) / 190) * share;
+    for (let i = 0; i < count; i++) {
+      const x = Math.min(...xs) + next() * (Math.max(...xs) - Math.min(...xs)), y = Math.min(...ys) + next() * (Math.max(...ys) - Math.min(...ys));
+      if (!inside([x, y], g.ring) || !clear(x, y)) continue;
+      if (g.tipo === 'humedal' && !near(g.ring, x, y, 26)) continue;
+      if (g.ring.some((p) => { const l = new Path([p, c]); return l.nearest(x, y).distance < 3.4; })) continue;
+      (next() < 0.8 ? round : tall).push([x, y, 0.75 + next() * 0.75]);
+    }
+  }
+  // Arbolado de avenidas: hilera a cada lado, con huecos.
+  for (const a of plan.avenues) {
+    if (['sendero', 'peatonal'].includes(a.tipo)) continue;
+    const path = new Path(a.line), rural = a.tipo === 'rural';
+    for (let d = 9; d < path.length; d += (rural ? 26 : 17) / Math.max(0.35, share)) for (const s of [-1, 1]) {
+      if (next() < (rural ? 0.5 : 0.36)) continue;
+      const p = path.sample(d + next() * 4), off = rural ? a.ancho / 2 + 3 + next() * 4 : a.ancho / 2 - 1.2;
+      const x = p.x + p.dy * s * off, y = p.y - p.dx * s * off;
+      if (rural && plan.perimeters.some((r) => inside([x, y], r))) continue;
+      if (!rural && plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y))) continue;
+      (rural && next() < 0.7 ? tall : round).push([x, y, rural ? 0.8 + next() * 0.6 : 0.55 + next() * 0.4]);
+    }
+  }
+  const [x0, y0, x1, y1] = plan.limits;
+  const tries = 52000 * share;
+  for (let i = 0; i < tries; i++) {
+    const x = x0 + next() * (x1 - x0), y = y0 + next() * (y1 - y0), z = t.height(x, y);
+    if (plan.perimeters.some((r) => inside([x, y], r)) || !clear(x, y)) continue;
+    const slope = t.slope(x, y), paramo = y < -1750 && z > 120;
+    if (paramo) { if (slope < 0.7) frail.push([x, y, 0.7 + next() * 0.8]); continue; }
+    const chance = Math.min(0.95, Math.max(0, slope - 0.12) * 2.2 + Math.max(0, z - 90) / 300) + 0.025;
+    if (slope > 1.25 || next() > chance || plan.avenues.some((a) => a.tipo !== 'sendero' && crosses(a, x, y)) || plan.greens.some((g) => ['pista', 'cultivo'].includes(g.tipo) && inside([x, y], g.ring))) continue;
+    (next() < 0.55 ? tall : round).push([x, y, 0.9 + next() * 0.9]);
+  }
+  const crown = new THREE.IcosahedronGeometry(1, 0); crown.scale(2.5, 2.3, 2.5); crown.translate(0, 4.4, 0);
+  const spear = new THREE.ConeGeometry(1.9, 9.5, 6); spear.translate(0, 6.4, 0);
+  const rosette = new THREE.ConeGeometry(0.85, 0.9, 7); rosette.rotateX(Math.PI); rosette.translate(0, 1.7, 0);
+  const trunk = (h: number, r: number) => { const g = new THREE.CylinderGeometry(r * 0.8, r, h, 5); g.translate(0, h / 2, 0); return g; };
+  const make = (spots: number[][], leaf: THREE.BufferGeometry, wood: THREE.BufferGeometry, tones: string[], bark: string) => [leaf, wood].flatMap((geometry, part) => {
+    // Por zonas, para que la cámara descarte lo que no ve.
+    const zones = new Map<string, number[][]>();
+    for (const s of spots) { const key = `${Math.floor(s[0] / 1100)},${Math.floor(s[1] / 1100)}`; (zones.get(key) ?? zones.set(key, []).get(key)!).push(s); }
+    return [...zones.values()].map((list) => {
+      const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ flatShading: true }), list.length);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+      list.forEach(([x, y, s], i) => { q.setFromAxisAngle(up, x * 3 + y); m.compose(new THREE.Vector3(x, t.height(x, y) - 0.1, -y), q, new THREE.Vector3(s, s * (0.88 + ((x * 7.3) % 1 + 1) % 1 * 0.3), s)); mesh.setMatrixAt(i, m); mesh.setColorAt(i, new THREE.Color(...tone(part ? bark : tones[Math.abs(Math.floor(x + y)) % tones.length]))); });
+      mesh.castShadow = true; mesh.computeBoundingSphere(); mesh.name = part ? 'troncos' : 'copas';
+      return mesh;
+    });
+  });
+  return [...make(round, crown, trunk(3, 0.28), ['#6f9450', '#7ea158', '#5f8648', '#8aa65a'], '#6d5a45'), ...make(tall, spear, trunk(3.4, 0.26), ['#4d7350', '#5a7f58', '#456a4c'], '#7a6a56'), ...make(frail, rosette, trunk(1.5, 0.22), ['#b8bd86', '#a7b07a', '#c7c795'], '#6e5b3e')];
+}
+const boxes = new WeakMap<object, number[]>();
+function crosses(a: Plan['avenues'][number], x: number, y: number) {
+  let b = boxes.get(a);
+  if (!b) { const xs = a.line.map((p) => p[0]), ys = a.line.map((p) => p[1]); boxes.set(a, (b = [Math.min(...xs) - a.ancho, Math.min(...ys) - a.ancho, Math.max(...xs) + a.ancho, Math.max(...ys) + a.ancho])); }
+  if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) return false;
+  const reach = a.ancho / 2 + 2;
+  for (let i = 1; i < a.line.length; i++) {
+    const p = a.line[i - 1], q = a.line[i];
+    if (Math.min(p[0], q[0]) - reach > x || Math.max(p[0], q[0]) + reach < x || Math.min(p[1], q[1]) - reach > y || Math.max(p[1], q[1]) + reach < y) continue;
+    const dx = q[0] - p[0], dy = q[1] - p[1], k = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - p[0] - dx * k, y - p[1] - dy * k) < reach) return true;
+  }
+  return false;
+}

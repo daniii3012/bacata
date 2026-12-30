@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bogotá</title>
+<meta name="description" content="Una Bogotá propia para recorrer a pie, en bici, en buseta o en TransMilenio desde el navegador.">
+<meta name="theme-color" content="#dfe6e0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5573a' d='M0 32 13 9l6 9 4-6 9 20z'/%3E%3Cpath fill='%23f3efe4' d='M11 9V5h1V3h2v2h1v4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body data-modo="carga">
+<canvas id="escena" tabindex="0" aria-label="Mapa en tres dimensiones de la ciudad"></canvas>
+<div id="etiquetas" aria-hidden="true"></div>
+
+<section id="carga" role="status"><h1>Bogotá</h1><p id="carga-texto">Abriendo el plano</p><progress id="carga-barra" max="1" value="0"></progress></section>
+
+<header id="cabecera">
+  <h1>Bogotá</h1>
+  <label class="buscar"><span class="oculto">Buscar un lugar o barrio</span><input id="buscar" type="search" placeholder="Buscar un lugar o barrio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="resultados"></label>
+  <ul id="resultados" role="listbox" hidden></ul>
+</header>
+
+<nav id="distritos" aria-label="Distritos"></nav>
+
+<aside id="ficha" aria-live="polite" hidden></aside>
+
+<div id="controles">
+  <div class="grupo" id="capas" role="group" aria-label="Capas del mapa">
+    <button type="button" data-capa="lugares" aria-pressed="true">Lugares</button>
+    <button type="button" data-capa="transporte" aria-pressed="false">Transporte</button>
+    <button type="button" data-capa="miradores" aria-pressed="false">Miradores</button>
+  </div>
+  <div class="grupo" id="horas" role="group" aria-label="Hora del día"></div>
+  <div class="grupo" id="camara" role="group" aria-label="Cámara">
+    <button type="button" id="inclinar" aria-pressed="false">Desde arriba</button>
+    <button type="button" id="norte">Ver los cerros</button>
+  </div>
+</div>
+<div id="entrar"><button type="button" class="principal" id="recorrer">Recorrer la ciudad</button><button type="button" class="secundario" id="sobrevolar">Sobrevolarla</button></div>
+
+<section id="hud" hidden>
+  <div id="donde"><strong id="barrio"></strong><span id="calle"></span></div>
+  <div id="tablero"><output id="velocidad">0</output><span>km/h</span><small id="recorrido"></small></div>
+  <div id="medios" role="group" aria-label="Medio de transporte"></div>
+  <canvas id="minimapa" width="360" height="360" aria-hidden="true"></canvas>
+  <div id="album"><span id="album-cuenta"></span></div>
+  <p id="aviso" role="status"></p>
+  <button type="button" id="volver">Abrir el mapa</button>
+  <p id="teclas"></p>
+  <div id="palanca" aria-hidden="true"><i></i></div>
+</section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 // Convierte los datos de autor (datos/*.json) en el plano de la ciudad: vías, manzanas, lotes y volúmenes.
 // Uso: npm run plano
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
+import { area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, ribbonsNear, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
+import { follow, stops, type Line } from './lineas.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -10,13 +11,14 @@ const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(ne
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; nodos: (string | Point)[]; papel: string };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
 export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; patio?: boolean; avenida?: number };
-export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
+export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
 export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; cerrado?: boolean };
 export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
 export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number };
 
 export async function buildCity() {
-  const [nodes, avenues, districts, typologies, places, greens, waters, relief] = await Promise.all([
+  const [lines, nodes, avenues, districts, typologies, places, greens, waters, relief] = await Promise.all([
+    load<Line[]>('transmilenio'),
     load<Record<string, Point>>('nodos'), load<Avenue[]>('avenidas'), load<District[]>('barrios'), load<Typology[]>('tipologias'),
     load<Place[]>('lugares'), load<Green[]>('verdes'), load<Water[]>('aguas'), load<Relief>('relieve'),
   ]);
@@ -32,6 +34,14 @@ export async function buildCity() {
   const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
   const parks = greens.filter((g) => !['lago', 'asfalto', 'cultivo'].includes(g.tipo)).map((g) => g.poligono);
   const parcels = places.filter((p) => p.planta).map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
+
+  // Rieles: el viaducto y el tren siguen su avenida con curvas amplias.
+  const tracks = new Map(lines.filter((l) => l.trazado).map((l) => [l.id, l.modo === 'cable' ? l.trazado! : follow(l.trazado!, roads, l.modo === 'viaducto' ? 24 : 12)]));
+  const stations = stops(lines, tracks, roads, [...parcels, ...parks, ...greens.filter((g) => g.tipo === 'lago').map((g) => g.poligono)], asphalt);
+  const corridor = lines.filter((l) => l.modo === 'viaducto').map((l) => ({ line: tracks.get(l.id)!, width: 13 }));
+  // Celdas de 60 m por donde pasa el viaducto: solo ahí vale la pena medir con precisión.
+  const passes = new Set(corridor.flatMap(({ line }) => line.flatMap(([x, y]) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${Math.floor(x / 60) + i},${Math.floor(y / 60) + j}`)))));
+  const annexes = stations.flatMap((s) => (s.acceso ? [rectangle(s.acceso.pos, [17, 27], s.acceso.giro)] : []));
 
   const urban = [relief.perimetro, ...(relief.pueblos ?? []).map((p) => p.contorno)];
 
@@ -117,6 +127,8 @@ export async function buildCity() {
   const buildings: Building[] = [];
   const pockets: Ring[] = [];
   const keepOut = [...parcels, ...parks];
+  // Plazas que deben quedar abiertas hasta la fachada de los edificios que las rodean.
+  const open = places.filter((p) => p.planta && p.despeje).map((p) => rectangle(p.pos, [p.planta![0] + 2 * p.despeje!, p.planta![1] + 2 * p.despeje!], p.giro));
   const curbs = roads.filter((r) => r.tipo !== 'peatonal').flatMap((r) => r.line.slice(1).map((b, i) => ({ a: r.line[i], b, reach: r.ancho / 2 + 26 })));
   const nearAvenue = (p: Point) => curbs.some(({ a, b, reach }) => Math.abs(p[0] - (a[0] + b[0]) / 2) < reach + 14 && Math.abs(p[1] - (a[1] + b[1]) / 2) < reach + 14 && distanceToLine(p, [a, b]) < reach);
 
@@ -130,7 +142,9 @@ export async function buildCity() {
     if (size < 260 || (size < 1500 && next() < 0.06)) { pockets.push(shape.outer); return; }
     const add = (ring: Ring, bonus = 0) => {
       const outline = clean(ring);
-      if (outline.length < 3 || Math.abs(area(outline)) < 24) return;
+      if (outline.length < 3 || Math.abs(area(outline)) < 24 || open.some((ring) => inside(centroid(outline), ring)) || annexes.some((ring) => Math.hypot(ring[0][0] - outline[0][0], ring[0][1] - outline[0][1]) < 120 && intersection([ring], [outline]).length)) return;
+      const c = centroid(outline), under = passes.has(`${Math.floor(c[0] / 60)},${Math.floor(c[1] / 60)}`) ? ribbonsNear(corridor, c, 45) : [];
+      if (under.length && intersection(under, [outline]).length) return;
       const spread = Math.pow(next(), 1.5);
       const count = Math.round(floors[0] + (floors[1] - floors[0]) * spread) + bonus;
       const base = Math.min(...outline.map((p) => sample(terrain, p)));
@@ -207,7 +221,7 @@ export async function buildCity() {
     }
   });
 
-  return { nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets };
+  return { nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -233,7 +247,8 @@ async function write(city: City) {
     aguas: city.rivers.map((r) => ({ ...r, eje: dm(r.eje) })),
     distritos: await load('distritos'),
     vistas: await load('vistas'),
-    transmilenio: await load('transmilenio'),
+    transmilenio: city.lines.map((l) => (city.tracks.has(l.id) ? { ...l, trazado: city.tracks.get(l.id)!.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]) } : l)),
+    estaciones: city.stations.map((s) => ({ ...s, pos: s.pos.map((v) => +v.toFixed(1)), giro: +s.giro.toFixed(1), acceso: s.acceso && { pos: s.acceso.pos.map((v) => +v.toFixed(1)), giro: +s.acceso.giro.toFixed(1) } })),
     terreno: { x0: city.terrain.x0, y0: city.terrain.y0, paso: city.terrain.step, columnas: city.terrain.columns, filas: city.terrain.rows },
   };
   await writeFile(new URL('plano.json', out), JSON.stringify(plan));
