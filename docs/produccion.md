@@ -136,14 +136,18 @@ A esa guía se le suma el encargo:
 
 Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco piezas y la 5 al final.
 
+## Segundo encargo, terminado
+
+**Los barrios de teja.** La Candelaria, Egipto, Usaquén, Usme y La Calera se arman solos con las piezas del Chorro. El Museo Botero ya es casona de patio, y la Luis Ángel Arango y el centro García Márquez tienen su forma propia.
+
 ## Siguiente encargo
 
-**El resto de La Candelaria.** El armador ya existe, así que el trabajo es escribir fichas de cuadra y sumar piezas:
+**El Centro republicano.** Las casas ya están; faltan los edificios que las rodean:
 
 | Parte | Frente | Contenido |
 |---|---|---|
-| 1 | Plano | Reglas para que cada manzana colonial se arme sola con las piezas del Chorro |
-| 2 | Piezas | Portones, balcones corridos, ventanas de esquina y zócalos que falten |
-| 3 | Lugares | Fachadas del Teatro Colón y el Museo Botero |
-| 4 | Motor | Carga por celdas y descarte de lo que no se ve |
+| 1 | Piezas | Familia republicana: ventana con frontón, balcón de hierro, cornisa, pilastra, portada y mansarda |
+| 2 | Lugares | Teatro Colón, Catedral, Capitolio, Palacio Liévano, Santuario del Carmen y Egipto |
+| 3 | Plano | Reglas para armar las manzanas republicanas y la Séptima peatonal |
+| 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |
 | 5 | Sonido | Voces para tres pregones |

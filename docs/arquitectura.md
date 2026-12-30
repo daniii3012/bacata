@@ -21,7 +21,8 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/mundo/` | Relieve, suelo, edificios, lugares y metro |
 | `piezas/` | Programas de Blender que modelan las piezas y pintan los materiales |
 | `public/arte/` | Piezas y materiales ya hechos, listos para cargar |
-| `src/piezas/` | Armado de las cuadras de autor: casas, pisos, interiores, murales y reparto de piezas |
+| `src/piezas/` | Armado de casas: cuadras de autor, manzanas de teja, pisos, interiores, murales y reparto de piezas |
+| `src/mundo/colonial.ts` | Convierte los edificios del plano en casas con ficha. No dibuja, así que se puede probar sin navegador |
 | `src/arte/` | Luz, aire, materiales, árboles, gente, vehículos y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
 | `src/sonido/` | Ambiente sintetizado |
@@ -41,7 +42,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Edificios:** el casco de toda la ciudad está siempre. Los marcos, balcones, avisos y rejas aparecen alrededor de quien juega.
 - **Cuadras de autor:** se arman con piezas modeladas cuando quien juega está a menos de 210 m. Más lejos se ve el casco sencillo.
 - **Gente:** ocho personas modeladas, con tres niveles de detalle. El paso, los gestos y las posturas los calcula la tarjeta gráfica.
-- **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor son texturas pintadas por programa. En ningún caso hay fotos.
+- **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
 - **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
 
 ## Rendimiento

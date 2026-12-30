@@ -9,13 +9,15 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | | |
 |---|---|
 | ![El cuentero y su corrillo](docs/capturas/chorro-cuentero.jpg) | ![La chichería por dentro](docs/capturas/chorro-chicheria.jpg) |
+| ![Una calle de La Candelaria](docs/capturas/candelaria-calle.jpg) | ![Tejados y patios del centro](docs/capturas/candelaria-tejados.jpg) |
+| ![La subida de Egipto de noche](docs/capturas/egipto-noche.jpg) | ![Una calle de Usaquén](docs/capturas/usaquen-calle.jpg) |
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
 | ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la Caracas](docs/capturas/metro.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
 
-La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
+La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
 
 Está pensada para computador. En celular hoy abre, pero no se prueba ni se promete.
 
@@ -70,7 +72,7 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | `npm run revisar` | Muestra las medidas de la composición |
 | `npm run fichas` | Actualiza la lista de lugares |
 
-Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=296,-62,90&en=pie`.
+Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=296,-62,90&en=pie`. Para caminar por La Candelaria, `#calle=205,-120,20&en=pie`.
 
 Las piezas ya vienen listas. Para volver a hacerlas hace falta [Blender](https://www.blender.org) 5.3; los pasos están en [producción](docs/produccion.md#cómo-se-hacen-las-piezas).
 

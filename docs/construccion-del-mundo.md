@@ -85,7 +85,7 @@ No se modela la biblioteca completa a ciegas. Primero se termina **una zona pequ
 | Piezas modeladas | 18 de fachada, 41 de calle y del lugar, y 8 personas |
 | Copias colocadas en la cuadra | Cerca de 29.600 |
 | Tiempo por cuadro | De 22 a 25 ms a 1944 × 1215, en un M3 Pro que tenía otro programa pesado abierto |
-| Triángulos en escena | 7,6 millones. Ninguna pieza domina: el siguiente ahorro está en no dibujar lo que queda detrás de la cámara |
+| Triángulos en escena | 7,6 millones. Ninguna pieza domina |
 | Peso de todas las piezas | 9,5 MB |
 
 Tres decisiones quedan para el resto de la ciudad:
@@ -94,13 +94,48 @@ Tres decisiones quedan para el resto de la ciudad:
 - **La sombra suave va pintada en cada pieza.** Da más volumen que cualquier efecto de pantalla y no cuesta nada al dibujar.
 - **El sonido se sintetiza.** Cubre bien el ambiente sin pesar un solo archivo. Los pregones sí necesitan voces grabadas.
 
+## Los barrios de teja
+
+Con las piezas del Chorro se levantaron cinco barrios completos. Nadie escribió sus casas una por una: `src/mundo/colonial.ts` toma cada edificio del plano y le da ficha propia, y el mismo armador de la cuadra patrón la construye.
+
+![Una calle de La Candelaria con las torres del centro al fondo](capturas/candelaria-calle.jpg)
+
+| Barrio | Casas | Con patio | Negocios | Carácter |
+|---|---|---|---|---|
+| La Candelaria | 206 | 85 | 68 | Todos los colores, ventanas voladas y balcones |
+| Egipto | 158 | 58 | 16 | Más gastado, con rejas y murales |
+| Usaquén | 356 | 28 | 144 | Cal limpia y muchos letreros |
+| La Calera | 187 | 11 | 42 | Cal, madera oscura y piedra |
+| Usme | 153 | 3 | 33 | Cal y dos o tres colores |
+
+Reglas que le dan verdad:
+
+- **El vecino manda.** Una casa evita el color de las que tiene pegadas.
+- **La casa se acomoda a la loma.** El zócalo baja con la calle y, donde sobra muro, aparece un semisótano.
+- **Las casas hondas se abren en patio**, con corredor, columnas y un árbol.
+- **La calle también es del barrio.** Piedra en la calzada, andén de laja o de gres, sardinel, cuneta, cables y placas con nombres de calle a la manera colonial.
+
+![Tejados y patios alrededor del Museo Botero](capturas/candelaria-tejados.jpg)
+
+### Cómo se cargan
+
+De lejos, cada manzana es un volumen sencillo. A 105 m se levanta casa por casa, sin pasar de unos milisegundos por cuadro, y a 165 m se suelta. Las piezas van en celdas de 9 m y solo se dibujan las que caben en la vista.
+
+| Medida | Resultado |
+|---|---|
+| Manzanas levantadas a la vez | De 9 a 32 |
+| Copias en memoria y dibujadas | Hasta 270.000 y cerca de 30.000 |
+| Manejar a 90 km/h | Todo queda listo a unos 100 m |
+| Tirón más largo al levantar | De 8 a 14 ms, una vez de cada muchas |
+| Tiempo por cuadro | De 19 a 27 ms a 1944 × 1215, con otro programa pesado abierto |
+
 ## Orden de construcción
 
 | Etapa | Qué se construye | Qué queda resuelto |
 |---|---|---|
 | 1. Cuadra patrón ✔ | Chorro de Quevedo y el Embudo | Calidad y presupuesto por pieza. Queda pendiente llegar a 60 cuadros por segundo |
-| 2. Carga por zonas | La ciudad en celdas de 160 m que entran y salen de memoria | Subir el detalle sin llenar la memoria |
-| 3. El Centro completo | Familias colonial y republicana, Plaza de Bolívar, la Séptima | El primer distrito terminado de punta a punta |
+| 2. Carga por zonas ✔ | Manzanas que se levantan al acercarse, estrenadas en los barrios de teja | Subir el detalle sin llenar la memoria |
+| 3. El Centro completo, en curso | Familia colonial ✔ y republicana, Plaza de Bolívar, la Séptima | El primer distrito terminado de punta a punta |
 | 4. Chapinero y Los Mercados | Familias inglesa, de ladrillo y de bodega | La columna de la Caracas con el metro |
 | 5. El Sur y La Loma | Familia popular y de ladera | La mejor vista de la ciudad, a la altura de lo que se ve |
 | 6. El Norte, Suba y Los Parques | Torre, conjunto, agua y vegetación | El resto de la ciudad densa |
