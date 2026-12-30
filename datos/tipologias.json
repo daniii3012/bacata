@@ -1,0 +1,17 @@
+[
+  {"id":"colonial","nombre":"Casa colonial","lote":330,"pisos":[1,2],"alturaPiso":3.7,"cubierta":"teja","fondo":22,"patio":true,"avenida":0},
+  {"id":"republicano","nombre":"Centro republicano y moderno","lote":360,"pisos":[3,9],"alturaPiso":3.5,"cubierta":"plana","fondo":24,"avenida":4},
+  {"id":"torres","nombre":"Centro de torres","lote":620,"pisos":[7,22],"alturaPiso":3.4,"cubierta":"plana","fondo":28,"avenida":5},
+  {"id":"comercio","nombre":"Comercio popular","lote":190,"pisos":[2,5],"alturaPiso":3.2,"cubierta":"plana","fondo":22,"avenida":1},
+  {"id":"inglesa","nombre":"Casa de estilo inglés","lote":250,"pisos":[2,3],"alturaPiso":3.1,"cubierta":"aguda","fondo":15,"retiro":2.5,"avenida":2},
+  {"id":"ladrillo","nombre":"Edificio de ladrillo","lote":480,"pisos":[4,8],"alturaPiso":3,"cubierta":"escalonada","fondo":24,"retiro":2,"avenida":3},
+  {"id":"ladrillo-ladera","nombre":"Ladrillo en ladera","lote":560,"pisos":[5,12],"alturaPiso":3,"cubierta":"escalonada","fondo":22,"retiro":4,"avenida":1},
+  {"id":"casa","nombre":"Casa de barrio","lote":130,"pisos":[2,3],"alturaPiso":2.9,"cubierta":"mixta","fondo":16,"avenida":1},
+  {"id":"popular","nombre":"Casa popular","lote":92,"pisos":[1,4],"alturaPiso":2.8,"cubierta":"terraza","fondo":14,"avenida":1},
+  {"id":"ladera","nombre":"Autoconstrucción en ladera","lote":66,"pisos":[1,3],"alturaPiso":2.7,"cubierta":"terraza","fondo":11,"avenida":0},
+  {"id":"conjunto","nombre":"Conjunto residencial","bloque":[42,12],"pisos":[5,6],"alturaPiso":2.8,"cubierta":"plana","separacion":17},
+  {"id":"conjunto-alto","nombre":"Torres residenciales","bloque":[24,20],"pisos":[10,18],"alturaPiso":2.8,"cubierta":"plana","separacion":15},
+  {"id":"bodega","nombre":"Bodega industrial","lote":1500,"pisos":[2,3],"alturaPiso":4,"cubierta":"diente","fondo":60,"avenida":0},
+  {"id":"oficinas","nombre":"Oficinas y hoteles","bloque":[34,30],"pisos":[7,15],"alturaPiso":3.6,"cubierta":"plana","separacion":24},
+  {"id":"pueblo","nombre":"Casa de pueblo","lote":210,"pisos":[1,2],"alturaPiso":3.3,"cubierta":"teja","fondo":18,"patio":true,"avenida":0}
+]

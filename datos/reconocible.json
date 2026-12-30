@@ -1,0 +1,14 @@
+[
+  {"regla":"Monserrate está al oriente y casi encima del centro","a":"monserrate","b":"plaza-bolivar","eje":"x","signo":1,"maximo":650},
+  {"regla":"Guadalupe está al sur de Monserrate","a":"guadalupe","b":"monserrate","eje":"y","signo":-1,"maximo":450},
+  {"regla":"Usaquén está al norte de Chapinero","a":"usaquen","b":"lourdes","eje":"y","signo":1},
+  {"regla":"Chapinero está al norte del centro","a":"lourdes","b":"plaza-bolivar","eje":"y","signo":1},
+  {"regla":"El aeropuerto está al occidente de todo","a":"el-dorado","b":"simon-bolivar","eje":"x","signo":-1},
+  {"regla":"El Simón Bolívar queda al occidente de Chapinero","a":"simon-bolivar","b":"lourdes","eje":"x","signo":-1},
+  {"regla":"Kennedy está al suroccidente del centro","a":"banderas","b":"plaza-bolivar","eje":"x","signo":-1},
+  {"regla":"Ciudad Bolívar está al sur de Kennedy","a":"transmicable","b":"banderas","eje":"y","signo":-1},
+  {"regla":"Suba está al noroccidente","a":"suba-plaza","b":"el-campin","eje":"y","signo":1},
+  {"regla":"El 20 de Julio está al sur de La Candelaria","a":"veinte-julio","b":"santuario-carmen","eje":"y","signo":-1},
+  {"regla":"El páramo cierra el sur","a":"sumapaz","b":"usme-pueblo","eje":"y","signo":-1},
+  {"regla":"La Mariposa de San Victorino está al occidente de la plaza","a":"san-victorino","b":"plaza-bolivar","eje":"x","signo":-1}
+]

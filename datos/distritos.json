@@ -1,0 +1,13 @@
+[
+  {"id":"centro","nombre":"El Centro","color":"#c8553d","promesa":"Quinientos años en veinte cuadras","contraste":"Teja baja contra torres de vidrio"},
+  {"id":"mercados","nombre":"Los Mercados","color":"#e09f3e","promesa":"Todo se vende y todo suena","contraste":"Estación de tren, flores y repuestos"},
+  {"id":"chapinero","nombre":"Chapinero","color":"#7b5ea7","promesa":"De la casa inglesa al bar de madrugada","contraste":"Tejados agudos contra vitrinas"},
+  {"id":"norte","nombre":"El Norte","color":"#3f7d6e","promesa":"Ladrillo, árboles y vitrinas","contraste":"Un pueblo empedrado entre torres"},
+  {"id":"suba","nombre":"Suba","color":"#2f8f9d","promesa":"La loma que mira a los cerros","contraste":"Pueblo antiguo sobre barrio denso"},
+  {"id":"parques","nombre":"Los Parques","color":"#6a994e","promesa":"El corazón verde y el agua","contraste":"Lago, humedal, campus y montaña rusa"},
+  {"id":"dorado","nombre":"El Dorado","color":"#5b7c99","promesa":"Aviones, bodegas y murales","contraste":"Muros enormes contra un pueblo del tren"},
+  {"id":"kennedy","nombre":"Kennedy","color":"#d1495b","promesa":"Supermanzanas, rumba y despensa","contraste":"Orden moderno contra autoconstrucción"},
+  {"id":"sur","nombre":"El Sur","color":"#b5651d","promesa":"Oficios, fe y barrio de verdad","contraste":"Vitrinas de zapatos y procesiones"},
+  {"id":"loma","nombre":"La Loma","color":"#e4572e","promesa":"Color, escaleras y la mejor vista","contraste":"Cabinas rojas sobre techos de zinc"},
+  {"id":"paramo","nombre":"El Páramo","color":"#8a9a5b","promesa":"Niebla, frailejones y silencio","contraste":"El campo empieza donde acaba la calle"}
+]

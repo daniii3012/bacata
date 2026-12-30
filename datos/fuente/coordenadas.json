@@ -1,0 +1,746 @@
+{
+ "plaza-bolivar": {
+  "lat": 4.59817,
+  "lon": -74.076,
+  "osm": "relation/13663349",
+  "tipo": "square"
+ },
+ "capitolio": {
+  "lat": 4.59721,
+  "lon": -74.07662,
+  "osm": "relation/7445709",
+  "tipo": "government"
+ },
+ "palacio-lievano": {
+  "lat": 4.59866,
+  "lon": -74.07731,
+  "osm": "relation/7445708",
+  "tipo": "government"
+ },
+ "palacio-justicia": {
+  "lat": 4.59891,
+  "lon": -74.07525,
+  "osm": "relation/9452213",
+  "tipo": "courthouse"
+ },
+ "casa-narino": {
+  "lat": 4.59551,
+  "lon": -74.07755,
+  "osm": "way/24457202",
+  "tipo": "government"
+ },
+ "teatro-colon": {
+  "lat": 4.59668,
+  "lon": -74.07442,
+  "osm": "way/24457189",
+  "tipo": "theatre"
+ },
+ "museo-botero": {
+  "lat": 4.59669,
+  "lon": -74.07309,
+  "osm": "relation/9452217",
+  "tipo": "museum"
+ },
+ "luis-angel-arango": {
+  "lat": 4.5972,
+  "lon": -74.07291,
+  "osm": "way/24251972",
+  "tipo": "library"
+ },
+ "chorro-quevedo": {
+  "lat": 4.59723,
+  "lon": -74.06971,
+  "osm": "way/449279151",
+  "tipo": "pedestrian"
+ },
+ "plazoleta-rosario": {
+  "lat": 4.60074,
+  "lon": -74.07307,
+  "osm": "relation/13663336",
+  "tipo": "square"
+ },
+ "museo-oro": {
+  "lat": 4.60184,
+  "lon": -74.07185,
+  "osm": "node/3638090405",
+  "tipo": "museum"
+ },
+ "iglesia-san-francisco": {
+  "lat": 4.60195,
+  "lon": -74.07321,
+  "osm": "way/406356689",
+  "tipo": "church"
+ },
+ "avianca": {
+  "lat": 4.60254,
+  "lon": -74.07239,
+  "osm": "way/537979334",
+  "tipo": "office"
+ },
+ "eje-ambiental": {
+  "lat": 4.60127,
+  "lon": -74.06956,
+  "osm": "way/553780324",
+  "tipo": "park"
+ },
+ "u-andes": {
+  "lat": 4.6014,
+  "lon": -74.0649,
+  "osm": "relation/12923963",
+  "tipo": "university"
+ },
+ "quinta-bolivar": {
+  "lat": 4.60257,
+  "lon": -74.06285,
+  "osm": "way/617655800",
+  "tipo": "museum"
+ },
+ "monserrate": {
+  "lat": 4.60562,
+  "lon": -74.05549,
+  "osm": "way/99625014",
+  "tipo": "place_of_worship"
+ },
+ "funicular": {
+  "lat": 4.60319,
+  "lon": -74.05906,
+  "osm": "way/99625017",
+  "tipo": "funicular"
+ },
+ "guadalupe": {
+  "lat": 4.59143,
+  "lon": -74.05458,
+  "osm": "node/349432002",
+  "tipo": "peak"
+ },
+ "san-victorino": {
+  "lat": 4.6021,
+  "lon": -74.07852,
+  "osm": "relation/13647952",
+  "tipo": "pedestrian"
+ },
+ "estacion-sabana": {
+  "lat": 4.60723,
+  "lon": -74.0832,
+  "osm": "way/408001920",
+  "tipo": "building"
+ },
+ "voto-nacional": {
+  "lat": 4.60233,
+  "lon": -74.08241,
+  "osm": "way/24535656",
+  "tipo": "place_of_worship"
+ },
+ "tercer-milenio": {
+  "lat": 4.59761,
+  "lon": -74.08124,
+  "osm": "way/24524626",
+  "tipo": "park"
+ },
+ "bacata": {
+  "lat": 4.60505,
+  "lon": -74.07016,
+  "osm": "way/706225264",
+  "tipo": "residential"
+ },
+ "biblioteca-nacional": {
+  "lat": 4.60956,
+  "lon": -74.06853,
+  "osm": "relation/9443057",
+  "tipo": "library"
+ },
+ "teatro-gaitan": {
+  "lat": 4.60876,
+  "lon": -74.07092,
+  "osm": "way/24429605",
+  "tipo": "theatre"
+ },
+ "colpatria": {
+  "lat": 4.61099,
+  "lon": -74.07025,
+  "osm": "way/955123534",
+  "tipo": "office"
+ },
+ "torres-parque": {
+  "lat": 4.61229,
+  "lon": -74.06763,
+  "osm": "way/24368652",
+  "tipo": "apartments"
+ },
+ "plaza-toros": {
+  "lat": 4.6131,
+  "lon": -74.06843,
+  "osm": "relation/19012716",
+  "tipo": "stadium"
+ },
+ "planetario": {
+  "lat": 4.61206,
+  "lon": -74.06882,
+  "osm": "way/24251993",
+  "tipo": "museum"
+ },
+ "parque-independencia": {
+  "lat": 4.61133,
+  "lon": -74.06858,
+  "osm": "way/24251926",
+  "tipo": "wood"
+ },
+ "centro-internacional": {
+  "lat": 4.61298,
+  "lon": -74.07062,
+  "osm": "way/24251997",
+  "tipo": "hotel"
+ },
+ "museo-nacional": {
+  "lat": 4.61552,
+  "lon": -74.06841,
+  "osm": "way/24518462",
+  "tipo": "museum"
+ },
+ "cementerio-central": {
+  "lat": 4.61745,
+  "lon": -74.07588,
+  "osm": "way/23994570",
+  "tipo": "cemetery"
+ },
+ "parque-nacional": {
+  "lat": 4.62389,
+  "lon": -74.06157,
+  "osm": "way/404741327",
+  "tipo": "park"
+ },
+ "javeriana": {
+  "lat": 4.62871,
+  "lon": -74.06365,
+  "osm": "way/40739535",
+  "tipo": "university"
+ },
+ "park-way": {
+  "lat": 4.631,
+  "lon": -74.0745,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "u-nacional": {
+  "lat": 4.63851,
+  "lon": -74.0854,
+  "osm": "relation/10307846",
+  "tipo": "university"
+ },
+ "el-campin": {
+  "lat": 4.64595,
+  "lon": -74.07761,
+  "osm": "way/24020167",
+  "tipo": "stadium"
+ },
+ "movistar-arena": {
+  "lat": 4.64926,
+  "lon": -74.07732,
+  "osm": "way/24020172",
+  "tipo": "stadium"
+ },
+ "parque-hippies": {
+  "lat": 4.64543,
+  "lon": -74.06194,
+  "osm": "way/24306049",
+  "tipo": "park"
+ },
+ "quinta-camacho": {
+  "lat": 4.65482,
+  "lon": -74.05994,
+  "osm": "way/24411982",
+  "tipo": "park"
+ },
+ "avenida-chile": {
+  "lat": 4.6572,
+  "lon": -74.05773,
+  "osm": "way/24715701",
+  "tipo": "mall"
+ },
+ "gimnasio-moderno": {
+  "lat": 4.65946,
+  "lon": -74.05592,
+  "osm": "way/24429673",
+  "tipo": "school"
+ },
+ "zona-t": {
+  "lat": 4.66884,
+  "lon": -74.05347,
+  "osm": "node/12967063730",
+  "tipo": "fast_food"
+ },
+ "andino": {
+  "lat": 4.6669,
+  "lon": -74.05311,
+  "osm": "way/24577224",
+  "tipo": "mall"
+ },
+ "el-virrey": {
+  "lat": 4.6743,
+  "lon": -74.05679,
+  "osm": "way/320694006",
+  "tipo": "park"
+ },
+ "parque-93": {
+  "lat": 4.67677,
+  "lon": -74.04829,
+  "osm": "way/24577301",
+  "tipo": "park"
+ },
+ "museo-chico": {
+  "lat": 4.67397,
+  "lon": -74.04406,
+  "osm": "way/663327841",
+  "tipo": "museum"
+ },
+ "usaquen": {
+  "lat": 4.69516,
+  "lon": -74.03096,
+  "osm": "way/24715375",
+  "tipo": "park"
+ },
+ "hacienda-santa-barbara": {
+  "lat": 4.69289,
+  "lon": -74.03249,
+  "osm": "way/24827269",
+  "tipo": "mall"
+ },
+ "unicentro": {
+  "lat": 4.70216,
+  "lon": -74.04128,
+  "osm": "relation/5147441",
+  "tipo": "mall"
+ },
+ "country-club": {
+  "lat": 4.712,
+  "lon": -74.04111,
+  "osm": "way/28256878",
+  "tipo": "golf_course"
+ },
+ "parque-country": {
+  "lat": 4.70654,
+  "lon": -74.03819,
+  "osm": "way/29620585",
+  "tipo": "park"
+ },
+ "portal-norte": {
+  "lat": 4.76125,
+  "lon": -74.05018,
+  "osm": "way/223033195",
+  "tipo": "parking"
+ },
+ "san-rafael-suba": {
+  "lat": 4.729,
+  "lon": -74.08,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "portal-suba": {
+  "lat": 4.74645,
+  "lon": -74.09471,
+  "osm": "relation/8237776",
+  "tipo": "bus_station"
+ },
+ "juan-amarillo": {
+  "lat": 4.72078,
+  "lon": -74.09865,
+  "osm": "way/60854904",
+  "tipo": "lake"
+ },
+ "santa-maria-lago": {
+  "lat": 4.69449,
+  "lon": -74.09473,
+  "osm": "way/28299384",
+  "tipo": "park"
+ },
+ "portal-80": {
+  "lat": 4.7099,
+  "lon": -74.11127,
+  "osm": "relation/20085224",
+  "tipo": "bus_station"
+ },
+ "titan-plaza": {
+  "lat": 4.6948,
+  "lon": -74.08646,
+  "osm": "way/47165675",
+  "tipo": "mall"
+ },
+ "simon-bolivar": {
+  "lat": 4.65875,
+  "lon": -74.09413,
+  "osm": "way/23592328",
+  "tipo": "park"
+ },
+ "virgilio-barco": {
+  "lat": 4.65695,
+  "lon": -74.0883,
+  "osm": "relation/3065208",
+  "tipo": "library"
+ },
+ "jardin-botanico": {
+  "lat": 4.6679,
+  "lon": -74.10009,
+  "osm": "way/24587421",
+  "tipo": "garden"
+ },
+ "salitre-magico": {
+  "lat": 4.66835,
+  "lon": -74.09098,
+  "osm": "way/24546981",
+  "tipo": "theme_park"
+ },
+ "palacio-deportes": {
+  "lat": 4.65532,
+  "lon": -74.08406,
+  "osm": "way/24559366",
+  "tipo": "sports_centre"
+ },
+ "maloka": {
+  "lat": 4.65543,
+  "lon": -74.10949,
+  "osm": "way/177045756",
+  "tipo": "museum"
+ },
+ "terminal-salitre": {
+  "lat": 4.65756,
+  "lon": -74.11367,
+  "osm": "node/2356822268",
+  "tipo": "bus_stop"
+ },
+ "gran-estacion": {
+  "lat": 4.64709,
+  "lon": -74.10148,
+  "osm": "way/1412371886",
+  "tipo": "mall"
+ },
+ "corferias": {
+  "lat": 4.63047,
+  "lon": -74.08869,
+  "osm": "relation/13699548",
+  "tipo": "events_venue"
+ },
+ "gobernacion": {
+  "lat": 4.63996,
+  "lon": -74.09664,
+  "osm": "way/1459420731",
+  "tipo": "footway"
+ },
+ "el-dorado": {
+  "lat": 4.70209,
+  "lon": -74.14771,
+  "osm": "way/175759487",
+  "tipo": "aerodrome"
+ },
+ "portal-eldorado": {
+  "lat": 4.68178,
+  "lon": -74.12153,
+  "osm": "node/5168315248",
+  "tipo": "bus_stop"
+ },
+ "zona-industrial": {
+  "lat": 4.627,
+  "lon": -74.108,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "paloquemao": {
+  "lat": 4.61628,
+  "lon": -74.08419,
+  "osm": "way/713156703",
+  "tipo": "marketplace"
+ },
+ "mundo-aventura": {
+  "lat": 4.62284,
+  "lon": -74.13431,
+  "osm": "way/26930352",
+  "tipo": "theme_park"
+ },
+ "plaza-americas": {
+  "lat": 4.61914,
+  "lon": -74.13519,
+  "osm": "relation/17651327",
+  "tipo": "mall"
+ },
+ "banderas": {
+  "lat": 4.63127,
+  "lon": -74.14827,
+  "osm": "way/425617875",
+  "tipo": "monument"
+ },
+ "corabastos": {
+  "lat": 4.63112,
+  "lon": -74.16126,
+  "osm": "relation/11350664",
+  "tipo": "administrative"
+ },
+ "portal-americas": {
+  "lat": 4.62942,
+  "lon": -74.17245,
+  "osm": "relation/19796670",
+  "tipo": "bus_station"
+ },
+ "timiza": {
+  "lat": 4.61046,
+  "lon": -74.15653,
+  "osm": "way/690771830",
+  "tipo": "residential"
+ },
+ "portal-sur": {
+  "lat": 4.59719,
+  "lon": -74.16938,
+  "osm": "relation/19781525",
+  "tipo": "bus_station"
+ },
+ "san-juan-dios": {
+  "lat": 4.58969,
+  "lon": -74.0877,
+  "osm": "way/734298685",
+  "tipo": "hospital"
+ },
+ "portal-20-julio": {
+  "lat": 4.56564,
+  "lon": -74.09763,
+  "osm": "relation/8237821",
+  "tipo": "bus_station"
+ },
+ "el-tunal": {
+  "lat": 4.57188,
+  "lon": -74.13411,
+  "osm": "way/1377259992",
+  "tipo": "park"
+ },
+ "portal-tunal": {
+  "lat": 4.5685,
+  "lon": -74.13975,
+  "osm": "way/78282064",
+  "tipo": "station"
+ },
+ "transmicable": {
+  "lat": 4.55008,
+  "lon": -74.15877,
+  "osm": "way/612784218",
+  "tipo": "station"
+ },
+ "portal-usme": {
+  "lat": 4.5313,
+  "lon": -74.11952,
+  "osm": "relation/20085222",
+  "tipo": "bus_station"
+ },
+ "usme-pueblo": {
+  "lat": 4.471,
+  "lon": -74.1254,
+  "osm": "node/7087000388",
+  "tipo": "neighbourhood"
+ },
+ "heroes": {
+  "lat": 4.66709,
+  "lon": -74.06021,
+  "osm": "node/3896028884",
+  "tipo": "bus_stop"
+ },
+ "cad": {
+  "lat": 4.62505,
+  "lon": -74.08145,
+  "osm": "way/1467711516",
+  "tipo": "distr"
+ },
+ "concejo": {
+  "lat": 4.60326,
+  "lon": -74.11945,
+  "osm": "way/449883880",
+  "tipo": "park"
+ },
+ "aguas": {
+  "lat": 4.603,
+  "lon": -74.06084,
+  "osm": "node/12536828938",
+  "tipo": "station"
+ },
+ "la-perseverancia": {
+  "lat": 4.61643,
+  "lon": -74.06596,
+  "osm": "way/98937994",
+  "tipo": "marketplace"
+ },
+ "observatorio": {
+  "lat": 4.5962,
+  "lon": -74.0775,
+  "osm": "way/24472344",
+  "tipo": "yes"
+ },
+ "u-distrital": {
+  "lat": 4.6137,
+  "lon": -74.064,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "embajada": {
+  "lat": 4.63854,
+  "lon": -74.09627,
+  "osm": "node/2396771985",
+  "tipo": "bus_stop"
+ },
+ "compensar": {
+  "lat": 4.65988,
+  "lon": -74.09876,
+  "osm": "node/14055046500",
+  "tipo": "bus_stop"
+ },
+ "mirador-calera": {
+  "lat": 4.6741,
+  "lon": -74.03795,
+  "osm": "node/322777742",
+  "tipo": "viewpoint"
+ },
+ "cantarrana": {
+  "lat": 4.49248,
+  "lon": -74.11971,
+  "osm": "way/758806791",
+  "tipo": "residential"
+ },
+ "gabriel-garcia": {
+  "lat": 4.59766,
+  "lon": -74.07399,
+  "osm": "way/58868712",
+  "tipo": "community_centre"
+ },
+ "casa-poesia": {
+  "lat": 4.59864,
+  "lon": -74.07064,
+  "osm": "relation/10413761",
+  "tipo": "museum"
+ },
+ "catedral-primada": {
+  "lat": 4.5978,
+  "lon": -74.0751,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "santuario-carmen": {
+  "lat": 4.5941,
+  "lon": -74.075,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "centro-memoria": {
+  "lat": 4.6188,
+  "lon": -74.0767,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "lourdes": {
+  "lat": 4.6495,
+  "lon": -74.0624,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "calle-100": {
+  "lat": 4.6793,
+  "lon": -74.0406,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "julio-mario": {
+  "lat": 4.7566,
+  "lon": -74.0626,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "suba-plaza": {
+  "lat": 4.741,
+  "lon": -74.0839,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "humedal-cordoba": {
+  "lat": 4.702,
+  "lon": -74.069,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "siete-agosto": {
+  "lat": 4.6573,
+  "lon": -74.0703,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "engativa-pueblo": {
+  "lat": 4.7153,
+  "lon": -74.1417,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "fontibon-plaza": {
+  "lat": 4.6733,
+  "lon": -74.1447,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "el-tintal": {
+  "lat": 4.643,
+  "lon": -74.1548,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "bosa-plaza": {
+  "lat": 4.6099,
+  "lon": -74.1847,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "restrepo": {
+  "lat": 4.5853,
+  "lon": -74.1025,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "veinte-julio": {
+  "lat": 4.5682,
+  "lon": -74.0955,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "primero-mayo": {
+  "lat": 4.572,
+  "lon": -74.088,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "biblioteca-tunal": {
+  "lat": 4.5721,
+  "lon": -74.13,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "castellana-nqs": {
+  "lat": 4.6821,
+  "lon": -74.0609,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "media-torta": {
+  "lat": 4.5999,
+  "lon": -74.0659,
+  "osm": "overpass",
+  "tipo": "verificado"
+ },
+ "fragmentos": {
+  "lat": 4.5913,
+  "lon": -74.0783,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "cerro-cable": {
+  "lat": 4.6433,
+  "lon": -74.044,
+  "osm": null,
+  "tipo": "aproximado"
+ },
+ "peaje-andes": {
+  "lat": 4.817,
+  "lon": -74.034,
+  "osm": null,
+  "tipo": "aproximado"
+ }
+}

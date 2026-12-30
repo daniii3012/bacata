@@ -1,0 +1,35 @@
+{
+  "name": "bogota",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Una Bogotá condensada para recorrer a pie desde el navegador",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "plano": "node herramientas/plano/generar.ts",
+    "revisar": "node herramientas/plano/revisar.ts",
+    "fichas": "node herramientas/fichas.ts",
+    "dev": "npm run plano && vite",
+    "build": "npm run plano && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tipos": "tsc --noEmit",
+    "test": "node --test \"pruebas/*.test.ts\""
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "clipper-lib": "^6.4.2",
+    "earcut": "^3.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/clipper-lib": "^6.4.0",
+    "@types/earcut": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

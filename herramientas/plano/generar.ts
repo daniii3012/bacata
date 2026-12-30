@@ -1,0 +1,244 @@
+// Convierte los datos de autor (datos/*.json) en el plano de la ciudad: vías, manzanas, lotes y volúmenes.
+// Uso: npm run plano
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
+import { buildTerrain, sample, type Relief } from './terreno.ts';
+
+const ROOT = new URL('../../', import.meta.url);
+const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`datos/${name}.json`, ROOT), 'utf8'));
+
+export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; nodos: (string | Point)[]; papel: string };
+export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
+export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; patio?: boolean; avenida?: number };
+export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
+export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; cerrado?: boolean };
+export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
+export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number };
+
+export async function buildCity() {
+  const [nodes, avenues, districts, typologies, places, greens, waters, relief] = await Promise.all([
+    load<Record<string, Point>>('nodos'), load<Avenue[]>('avenidas'), load<District[]>('barrios'), load<Typology[]>('tipologias'),
+    load<Place[]>('lugares'), load<Green[]>('verdes'), load<Water[]>('aguas'), load<Relief>('relieve'),
+  ]);
+  const kind = new Map(typologies.map((t) => [t.id, t]));
+
+  const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
+  const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho }) => ({ line, width: ancho })), rivers);
+
+  const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
+  const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));
+  const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
+  const parks = greens.filter((g) => g.tipo !== 'lago').map((g) => g.poligono);
+  const parcels = places.filter((p) => p.planta).map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
+
+  // 1. Las avenidas y el agua parten el perímetro en sectores.
+  const faces = shapes(difference([relief.perimetro], [...asphalt, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
+
+  // 2. Cada sector se reparte entre los barrios que tienen semilla dentro.
+  const blocks: { shape: Shape; district: number }[] = [];
+  const streets: { line: Ring; width: number; district: number }[] = [];
+  const voids = [...parks, ...parcels];
+  for (const face of faces) {
+    const seeds = districts.flatMap((d, index) => d.semillas.map((point) => ({ point, index })));
+    let mine = seeds.filter(({ point }) => inside(point, face.outer) && !face.holes.some((h) => inside(point, h)));
+    if (!mine.length) {
+      const middle = centroid(face.outer);
+      mine = [seeds.reduce((a, b) => (Math.hypot(a.point[0] - middle[0], a.point[1] - middle[1]) <= Math.hypot(b.point[0] - middle[0], b.point[1] - middle[1]) ? a : b))];
+    }
+    for (const index of new Set(mine.map((s) => s.index))) {
+      const cells: Ring[] = [];
+      for (const seed of mine.filter((s) => s.index === index)) {
+        let cell: Ring = [[-1500, -1200], [1000, -1200], [1000, 1900], [-1500, 1900]];
+        for (const other of mine) {
+          if (other.index === index) continue;
+          const n: Point = [other.point[0] - seed.point[0], other.point[1] - seed.point[1]];
+          const limit = (other.point[0] ** 2 + other.point[1] ** 2 - seed.point[0] ** 2 - seed.point[1] ** 2) / 2;
+          cell = halfPlane(cell, n, limit);
+        }
+        cells.push(cell);
+      }
+      const several = new Set(mine.map((s) => s.index)).size > 1;
+      const own = intersection([face.outer, ...face.holes], several ? offset(union(cells), -districts[index].calle / 2) : union(cells));
+      divide(own, index);
+    }
+  }
+
+  // 3. Calles locales según la trama del barrio y, por diferencia, las manzanas.
+  function divide(cell: Ring[], index: number) {
+    const d = districts[index];
+    if (!cell.length) return;
+    const points = cell.flat();
+    const middle = d.semillas[0];
+    const angle = (d.giro * Math.PI) / 180;
+    const east: Point = [Math.cos(angle), -Math.sin(angle)], north: Point = [Math.sin(angle), Math.cos(angle)];
+    const local = (p: Point): Point => [(p[0] - middle[0]) * east[0] + (p[1] - middle[1]) * east[1], (p[0] - middle[0]) * north[0] + (p[1] - middle[1]) * north[1]];
+    const bend = d.curva ?? 0;
+    const world = ([u, v]: Point): Point => {
+      const du = bend * noise(u / 170, v / 120, index), dv = bend * noise(u / 120, v / 170, index + 50);
+      return [middle[0] + (u + du) * east[0] + (v + dv) * north[0], middle[1] + (u + du) * east[1] + (v + dv) * north[1]];
+    };
+    const range = points.map(local);
+    const u0 = Math.min(...range.map((p) => p[0])) - 30, u1 = Math.max(...range.map((p) => p[0])) + 30;
+    const v0 = Math.min(...range.map((p) => p[1])) - 30, v1 = Math.max(...range.map((p) => p[1])) + 30;
+    const next = random(`calles ${d.id}`);
+    const lines: Ring[] = [];
+    const sweep = (from: number, to: number, gap: number, make: (at: number) => Ring) => {
+      const start = -Math.round(-from / gap) * gap + gap / 2;
+      for (let at = start - gap; at < to; at += gap) {
+        const jitter = (next() - 0.5) * gap * 0.14;
+        if (at > from) lines.push(make(at + jitter));
+      }
+    };
+    const run = (from: number, to: number, point: (at: number) => Point) => {
+      const line: Ring = [];
+      const steps = bend ? Math.ceil((to - from) / 12) : 1;
+      for (let i = 0; i <= steps; i++) line.push(world(point(from + ((to - from) * i) / steps)));
+      return line;
+    };
+    sweep(u0, u1, d.manzana[0] + d.calle, (u) => run(v0, v1, (v) => [u, v]));
+    sweep(v0, v1, d.manzana[1] + d.calle, (v) => run(u0, u1, (u) => [u, v]));
+
+    const near = voids.filter((ring) => intersection([ring], cell).length);
+    const free = difference(cell, near.length ? offset(union(near), 0.02) : []);
+    const cut = union(lines.flatMap((line) => ribbon(line, d.calle)));
+    const pieces = shapes(offset(offset(difference(free, cut), -1.6), 1.6));
+    for (const line of lines) streets.push({ line, width: d.calle, district: index });
+    for (const shape of pieces) {
+      const outer = clean(shape.outer);
+      if (outer.length >= 3 && Math.abs(area(outer)) > 130) blocks.push({ shape: { outer, holes: shape.holes.map((h) => clean(h)).filter((h) => h.length > 2) }, district: index });
+    }
+  }
+
+  // 4. Lotes y volúmenes.
+  const buildings: Building[] = [];
+  const pockets: Ring[] = [];
+  const keepOut = [...parcels, ...parks];
+  const nearAvenue = (p: Point) => roads.some((r) => r.tipo !== 'peatonal' && distanceToLine(p, r.line) < r.ancho / 2 + 26);
+
+  blocks.forEach(({ shape, district }, number) => {
+    const d = districts[district];
+    const type = kind.get(d.tipologia)!;
+    const next = random(`${d.id} ${number}`);
+    const floors = d.pisos ?? type.pisos;
+    const size = Math.abs(area(shape.outer));
+    const middle = centroid(shape.outer);
+    if (size < 260 || (size < 1500 && next() < 0.06)) { pockets.push(shape.outer); return; }
+    const add = (ring: Ring, bonus = 0) => {
+      const outline = clean(ring);
+      if (outline.length < 3 || Math.abs(area(outline)) < 24) return;
+      const spread = Math.pow(next(), 1.5);
+      const count = Math.round(floors[0] + (floors[1] - floors[0]) * spread) + bonus;
+      const base = Math.min(...outline.map((p) => sample(terrain, p)));
+      let roof = type.cubierta;
+      if (roof === 'mixta') roof = next() < 0.45 ? 'teja' : 'terraza';
+      buildings.push({ ring: outline, height: count * type.alturaPiso, roof, district, tint: Math.floor(next() * 256), base });
+    };
+
+    if (type.bloque) {
+      // Conjuntos: barras o torres sueltas dentro de la manzana, separadas por jardín.
+      const angle = d.giro + (next() < 0.5 ? 90 : 0);
+      const [w, depth] = type.bloque;
+      const gap = type.separacion!;
+      const yard = offset([shape.outer, ...shape.holes], -7);
+      if (!yard.length) { pockets.push(shape.outer); return; }
+      const bounds = Math.sqrt(size) * 1.1;
+      const a = (angle * Math.PI) / 180;
+      let placed = 0;
+      for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+        const u = i * (w + gap * 0.7), v = j * (depth + gap);
+        if (Math.abs(u) > bounds || Math.abs(v) > bounds) continue;
+        const at: Point = [middle[0] + u * Math.cos(a) + v * Math.sin(a), middle[1] - u * Math.sin(a) + v * Math.cos(a)];
+        const ring = rectangle(at, [w, depth], angle);
+        const kept = intersection([ring], yard);
+        if (kept.length !== 1 || Math.abs(area(kept[0])) < w * depth * 0.6) continue;
+        add(kept[0]);
+        placed++;
+      }
+      if (placed) return;
+    }
+
+    const target = type.lote ?? 340;
+    const lots: Ring[] = [];
+    const split = (ring: Ring, depth: number) => {
+      const b = box(ring);
+      if (!b) return;
+      if (depth > 9 || (Math.abs(area(ring)) < target * 1.45 && b.length < b.width * 2.6)) { lots.push(ring); return; }
+      const at = b.min + b.length * (0.5 + (next() - 0.5) * 0.16);
+      split(halfPlane(ring, b.long, at), depth + 1);
+      split(halfPlane(ring, [-b.long[0], -b.long[1]], -at), depth + 1);
+    };
+    split(shape.outer, 0);
+
+    for (const lot of lots) {
+      const ring = clean(lot);
+      if (ring.length < 3 || Math.abs(area(ring)) < 28) continue;
+      // El frente es el lado más largo que da a la calle; sin frente, el lote es patio de manzana.
+      let front: { size: number; normal: Point; limit: number } | undefined;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const m: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (length < 3 || distanceToLine(m, [...shape.outer, shape.outer[0]]) > 0.4) continue;
+        if (front && front.size >= length) continue;
+        let normal: Point = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+        const c = centroid(ring);
+        if ((c[0] - m[0]) * normal[0] + (c[1] - m[1]) * normal[1] < 0) normal = [-normal[0], -normal[1]];
+        front = { size: length, normal, limit: m[0] * normal[0] + m[1] * normal[1] };
+      }
+      if (!front) continue;
+      const sidewalk = 2.4 + (type.retiro ?? 0);
+      let body = halfPlane(ring, [-front.normal[0], -front.normal[1]], -(front.limit + sidewalk));
+      body = halfPlane(body, front.normal, front.limit + sidewalk + (type.fondo ?? 24) * (0.86 + next() * 0.28));
+      if (body.length < 3) continue;
+      // Los demás lados a la calle también dejan andén.
+      const inner = offset([shape.outer, ...shape.holes], -sidewalk);
+      const kept = intersection([body], inner);
+      const clear = kept.length ? difference(kept, keepOut.filter((k) => Math.hypot(k[0][0] - middle[0], k[0][1] - middle[1]) < 260 && intersection([k], kept).length)) : [];
+      if (!clear.length) continue;
+      const main = clear.reduce((a, b) => (Math.abs(area(a)) > Math.abs(area(b)) ? a : b));
+      const bonus = type.avenida && nearAvenue(centroid(main)) ? Math.round(type.avenida * (0.4 + next() * 0.6)) : 0;
+      if (next() < 0.03) continue;
+      add(main, bonus);
+    }
+  });
+
+  return { nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets };
+}
+
+export type City = Awaited<ReturnType<typeof buildCity>>;
+
+async function write(city: City) {
+  const out = new URL('public/mundo/', ROOT);
+  await mkdir(out, { recursive: true });
+  const dm = (ring: Ring) => ring.flatMap(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
+  const roofs = ['plana', 'teja', 'aguda', 'escalonada', 'terraza', 'diente'];
+  const plan = {
+    limites: city.relief.limites,
+    perimetro: dm(city.relief.perimetro),
+    avenidas: city.avenues.map(({ id, nombre, tipo, ancho, line }) => ({ id, nombre, tipo, ancho, eje: dm(line) })),
+    barrios: city.districts,
+    manzanas: city.blocks.map(({ shape, district }) => ({ b: district, p: dm(shape.outer), h: shape.holes.map(dm) })),
+    bolsillos: city.pockets.map(dm),
+    cubiertas: roofs,
+    // [barrio, altura en dm, cubierta, tono, base en dm, ...contorno en dm]
+    edificios: city.buildings.map((b) => [b.district, Math.round(b.height * 10), roofs.indexOf(b.roof), b.tint, Math.round(b.base * 10), ...dm(b.ring)]),
+    lugares: city.places,
+    verdes: city.greens.map((g) => ({ ...g, poligono: dm(g.poligono) })),
+    aguas: city.rivers.map((r) => ({ ...r, eje: dm(r.eje) })),
+    distritos: await load('distritos'),
+    vistas: await load('vistas'),
+    transmilenio: await load('transmilenio'),
+    terreno: { x0: city.terrain.x0, y0: city.terrain.y0, paso: city.terrain.step, columnas: city.terrain.columns, filas: city.terrain.rows },
+  };
+  await writeFile(new URL('plano.json', out), JSON.stringify(plan));
+  await writeFile(new URL('terreno.bin', out), Buffer.from(Int16Array.from(city.terrain.heights, (h) => Math.round(h * 50)).buffer));
+}
+
+if (process.argv[1] && import.meta.url === new URL(`file://${encodeURI(process.argv[1])}`).href) {
+  const start = performance.now();
+  const city = await buildCity();
+  await write(city);
+  const urban = Math.abs(area(city.relief.perimetro)) / 1e6;
+  console.log(`Plano: ${city.blocks.length} manzanas, ${city.buildings.length} edificios, ${urban.toFixed(2)} km² urbanos, ${((performance.now() - start) / 1000).toFixed(1)} s`);
+}

@@ -1,0 +1,125 @@
+# id | nombre | consulta para OpenStreetMap (vacía: se ubica a mano)
+plaza-bolivar | Plaza de Bolívar | Plaza de Bolívar, La Candelaria, Bogotá
+catedral-primada | Catedral Primada | Catedral Primada de Colombia, Bogotá
+capitolio | Capitolio Nacional | Capitolio Nacional, Bogotá
+palacio-lievano | Palacio Liévano | Palacio Liévano, Bogotá
+palacio-justicia | Palacio de Justicia | Palacio de Justicia, Bogotá
+casa-narino | Casa de Nariño | Casa de Nariño, Bogotá
+santuario-carmen | Santuario del Carmen | Santuario Nuestra Señora del Carmen, La Candelaria, Bogotá
+teatro-colon | Teatro Colón | Teatro Colón, Bogotá
+museo-botero | Museo Botero | Museo Botero, Bogotá
+luis-angel-arango | Biblioteca Luis Ángel Arango | Biblioteca Luis Ángel Arango, Bogotá
+chorro-quevedo | Chorro de Quevedo | Chorro de Quevedo, Bogotá
+plazoleta-rosario | Plazoleta del Rosario | Plazoleta del Rosario, Bogotá
+museo-oro | Museo del Oro | Museo del Oro, Bogotá
+iglesia-san-francisco | Iglesia de San Francisco | Iglesia de San Francisco, Bogotá
+avianca | Edificio Avianca | Edificio Avianca, Bogotá
+eje-ambiental | Eje Ambiental | Parque de los Periodistas, Bogotá
+u-andes | Universidad de los Andes | Universidad de los Andes, Bogotá
+quinta-bolivar | Quinta de Bolívar | Quinta de Bolívar, Bogotá
+monserrate | Santuario de Monserrate | Basílica del Señor de Monserrate, Bogotá
+funicular | Estación del funicular | Funicular de Monserrate, Bogotá
+guadalupe | Cerro de Guadalupe | Cerro de Guadalupe, Bogotá
+san-victorino | San Victorino y La Mariposa | Plaza San Victorino, Bogotá
+estacion-sabana | Estación de la Sabana | Estación de la Sabana, Bogotá
+voto-nacional | Basílica del Voto Nacional | Basílica del Voto Nacional, Bogotá
+tercer-milenio | Parque Tercer Milenio | Parque Tercer Milenio, Bogotá
+bacata | BD Bacatá | BD Bacatá, Bogotá
+biblioteca-nacional | Biblioteca Nacional | Biblioteca Nacional de Colombia, Bogotá
+teatro-gaitan | Teatro Jorge Eliécer Gaitán | Teatro Jorge Eliécer Gaitán, Bogotá
+colpatria | Torre Colpatria | Torre Colpatria, Bogotá
+torres-parque | Torres del Parque | Torres del Parque, Bogotá
+plaza-toros | Plaza de Toros La Santamaría | Plaza de Toros La Santamaría, Bogotá
+planetario | Planetario de Bogotá | Planetario de Bogotá, Bogotá
+parque-independencia | Parque de la Independencia | Parque de la Independencia, Bogotá
+centro-internacional | Centro Internacional | Hotel Tequendama, Bogotá
+museo-nacional | Museo Nacional | Museo Nacional de Colombia, Bogotá
+cementerio-central | Cementerio Central | Cementerio Central, Bogotá
+centro-memoria | Centro de Memoria | Centro de Memoria, Paz y Reconciliación, Bogotá
+parque-nacional | Parque Nacional | Parque Nacional Enrique Olaya Herrera, Bogotá
+javeriana | Universidad Javeriana | Pontificia Universidad Javeriana, Bogotá
+park-way | Park Way de La Soledad | Parkway, La Soledad, Bogotá
+u-nacional | Universidad Nacional | Universidad Nacional de Colombia, Bogotá
+el-campin | Estadio El Campín | Estadio Nemesio Camacho El Campín, Bogotá
+movistar-arena | Movistar Arena | Movistar Arena, Bogotá
+lourdes | Basílica de Lourdes | Basílica Nuestra Señora de Lourdes, Chapinero, Bogotá
+parque-hippies | Parque de los Hippies | Parque de los Hippies, Bogotá
+quinta-camacho | Quinta Camacho y Zona G | Quinta Camacho, Bogotá
+avenida-chile | Avenida Chile | Centro Comercial Avenida Chile, Bogotá
+gimnasio-moderno | Gimnasio Moderno | Gimnasio Moderno, Bogotá
+zona-t | Zona T y Zona Rosa | Zona T, Bogotá
+andino | Centro Andino | Centro Comercial Andino, Bogotá
+el-virrey | Parque El Virrey | Parque El Virrey, Bogotá
+parque-93 | Parque de la 93 | Parque de la 93, Bogotá
+museo-chico | Museo del Chicó | Museo del Chicó, Bogotá
+calle-100 | World Trade Center y Calle 100 | World Trade Center, Calle 100, Bogotá
+usaquen | Plaza de Usaquén | Parque de Usaquén, Bogotá
+hacienda-santa-barbara | Hacienda Santa Bárbara | Hacienda Santa Bárbara, Bogotá
+unicentro | Unicentro | Unicentro, Bogotá
+country-club | Country Club | Country Club de Bogotá
+parque-country | Parque El Country | Parque El Country, Bogotá
+portal-norte | Portal del Norte | Portal Norte, TransMilenio, Bogotá
+julio-mario | Biblioteca Julio Mario Santo Domingo | Biblioteca Julio Mario Santo Domingo, Bogotá
+san-rafael-suba | Mirador de los Cerros de Suba | Cerro de Suba, Bogotá
+suba-plaza | Plaza fundacional de Suba | Parque Principal de Suba, Bogotá
+portal-suba | Portal de Suba | Portal Suba, Bogotá
+humedal-cordoba | Humedal de Córdoba | Humedal de Córdoba, Bogotá
+juan-amarillo | Humedal Juan Amarillo | Humedal Juan Amarillo, Bogotá
+santa-maria-lago | Humedal Santa María del Lago | Humedal Santa María del Lago, Bogotá
+portal-80 | Portal de la 80 | Portal 80, Bogotá
+titan-plaza | Titán Plaza | Titán Plaza, Bogotá
+siete-agosto | Siete de Agosto | Plaza de Mercado Siete de Agosto, Bogotá
+simon-bolivar | Parque Simón Bolívar | Parque Metropolitano Simón Bolívar, Bogotá
+virgilio-barco | Biblioteca Virgilio Barco | Biblioteca Pública Virgilio Barco, Bogotá
+jardin-botanico | Jardín Botánico | Jardín Botánico José Celestino Mutis, Bogotá
+salitre-magico | Salitre Mágico | Salitre Mágico, Bogotá
+palacio-deportes | Palacio de los Deportes | Palacio de los Deportes, Bogotá
+maloka | Maloka | Maloka, Bogotá
+terminal-salitre | Terminal de Transporte | Terminal de Transporte Salitre, Bogotá
+gran-estacion | Gran Estación | Gran Estación, Bogotá
+corferias | Corferias | Corferias, Bogotá
+gobernacion | Gobernación de Cundinamarca | Gobernación de Cundinamarca, Bogotá
+el-dorado | Aeropuerto El Dorado | Aeropuerto Internacional El Dorado, Bogotá
+portal-eldorado | Portal El Dorado | Portal El Dorado, Bogotá
+engativa-pueblo | Plaza de Engativá | Parque Principal de Engativá, Bogotá
+fontibon-plaza | Plaza de Fontibón | Parque Principal de Fontibón, Bogotá
+zona-industrial | Zona Industrial de Puente Aranda | Puente Aranda, Bogotá
+paloquemao | Plaza de Paloquemao | Plaza de Mercado de Paloquemao, Bogotá
+mundo-aventura | Mundo Aventura | Mundo Aventura, Bogotá
+plaza-americas | Plaza de las Américas | Centro Comercial Plaza de las Américas, Bogotá
+banderas | Monumento a las Banderas | Monumento a las Banderas, Bogotá
+corabastos | Corabastos | Corabastos, Bogotá
+el-tintal | Biblioteca El Tintal | Biblioteca Pública El Tintal, Bogotá
+portal-americas | Portal Américas | Portal Américas, Bogotá
+timiza | Parque Timiza | Parque Timiza, Bogotá
+bosa-plaza | Plaza de Bosa | Parque Principal de Bosa, Bogotá
+portal-sur | Portal del Sur | Portal Sur, Bogotá
+restrepo | Barrio Restrepo | Plaza de Mercado El Restrepo, Bogotá
+san-juan-dios | Hospital San Juan de Dios | Hospital San Juan de Dios, Bogotá
+veinte-julio | Santuario del Divino Niño | Santuario del Divino Niño Jesús, 20 de Julio, Bogotá
+portal-20-julio | Portal 20 de Julio | Portal 20 de Julio, Bogotá
+primero-mayo | Velódromo Primero de Mayo | Velódromo Primero de Mayo, Bogotá
+el-tunal | Parque El Tunal | Parque El Tunal, Bogotá
+biblioteca-tunal | Biblioteca El Tunal | Biblioteca Pública Gabriel García Márquez, Tunal, Bogotá
+portal-tunal | Portal del Tunal | Portal Tunal, Bogotá
+transmicable | Estación Mirador del Paraíso | Mirador del Paraíso, Ciudad Bolívar, Bogotá
+portal-usme | Portal de Usme | Portal Usme, Bogotá
+usme-pueblo | Usme Pueblo | Usme Centro, Bogotá
+heroes | Los Héroes | Estación Héroes, Bogotá
+castellana-nqs | La Castellana | La Castellana, TransMilenio, Bogotá
+cad | Centro Administrativo Distrital | Centro Administrativo Distrital, Bogotá
+concejo | Ciudad Montes | Parque Ciudad Montes, Bogotá
+aguas | Las Aguas | Estación Las Aguas, Bogotá
+media-torta | La Media Torta | Teatro al Aire Libre La Media Torta, Bogotá
+la-perseverancia | Plaza de La Perseverancia | Plaza de Mercado La Perseverancia, Bogotá
+fragmentos | Fragmentos | Fragmentos, Bogotá
+observatorio | Observatorio Astronómico | Observatorio Astronómico Nacional, Bogotá
+u-distrital | Universidad Distrital | Universidad Distrital Francisco José de Caldas, Carrera 7, Bogotá
+embajada | Ciudad Salitre | Embajada de los Estados Unidos, Bogotá
+compensar | Compensar Avenida 68 | Compensar Avenida 68, Bogotá
+cerro-cable | Cerro del Cable | Cerro del Cable, Bogotá
+mirador-calera | Mirador de La Calera | Mirador La Paloma, La Calera
+peaje-andes | Peaje de los Andes | Peaje Andes, Autopista Norte
+cantarrana | Parque Cantarrana | Parque Cantarrana, Bogotá
+gabriel-garcia | Centro Cultural Gabriel García Márquez | Centro Cultural Gabriel García Márquez, Bogotá
+casa-poesia | Casa de Poesía Silva | Casa de Poesía Silva, Bogotá
