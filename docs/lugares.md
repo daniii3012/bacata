@@ -31,7 +31,7 @@ Quinientos años en veinte cuadras. Teja baja contra torres de vidrio.
 | El Septimazo | El Centro | A | 4,3 | Estatuas humanas, ajedrez, cantantes y obleas en plena Séptima |
 | Centro Cultural Gabriel García Márquez | La Candelaria | B | 4,0 | Círculos de ladrillo de Salmona que enmarcan la catedral y los cerros |
 | Museo Botero | La Candelaria | B | 4,0 | Casa colonial de patio con figuras redondas |
-| Callejón del Embudo | La Candelaria | B | 4,0 | Murales, chicha y paredes que casi se tocan |
+| Callejón del Embudo | Egipto | B | 4,0 | Murales, chicha y paredes que casi se tocan |
 | Planetario de Bogotá | Centro Internacional | B | 3,9 | La cúpula blanca al lado de la plaza de toros |
 | Centro Internacional | Centro Internacional | B | 3,8 | Tequendama, San Martín y las torres que hacen el perfil |
 | Teatro Colón | La Candelaria | B | 3,7 | Fachada neoclásica en una calle angosta y una sala roja y dorada |

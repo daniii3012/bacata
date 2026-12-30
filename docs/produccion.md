@@ -10,12 +10,12 @@ Cómo se reparte el trabajo para que varias personas o equipos avancen a la vez 
 | **Plano** | Composición, vías, relieve, límites | `datos/`, `herramientas/plano/` | Plano que pasa las pruebas |
 | **Piezas** | Biblioteca modular por familia | `piezas/` | glTF con sus tres versiones |
 | **Lugares** | Los 40 principales, uno por uno | `piezas/lugares/` | Modelo final y su ficha |
-| **Imagen** | Texturas pintadas, murales, avisos, láminas del álbum | `imagenes/` | PNG con su ficha |
-| **Motor** | Carga por zonas, dibujo, rendimiento | `src/arte/`, `src/mundo/` | Código y medidas |
+| **Imagen** | Texturas pintadas, murales, avisos, láminas del álbum | `piezas/materiales/`, `imagenes/` | PNG con su ficha |
+| **Motor** | Carga por zonas, dibujo, rendimiento | `src/arte/`, `src/mundo/`, `src/piezas/` | Código y medidas |
 | **Calle** | Vehículos, gente, tránsito, rutinas | `src/calle/` | Sistemas que se pueden recorrer |
-| **Sonido** | Ambientes, pregones, vehículos | `sonidos/` | OGG con su ficha |
+| **Sonido** | Ambientes, pregones, vehículos | `src/sonido/`, `sonidos/` | OGG con su ficha |
 
-Las carpetas `piezas/`, `imagenes/` y `sonidos/` se crean con la primera entrega.
+Las carpetas `imagenes/` y `sonidos/` se crean con la primera entrega.
 
 **Regla de oro:** un frente no edita las carpetas de otro. Si necesita un cambio, lo pide.
 
@@ -24,7 +24,7 @@ Las carpetas `piezas/`, `imagenes/` y `sonidos/` se crean con la primera entrega
 | Hito | Termina cuando | Frentes |
 |---|---|---|
 | 0. La ciudad existe ✔ | Se recorre completa en todos los medios y el estilo está elegido | Dirección, Plano, Motor |
-| 1. Cuadra patrón | El Chorro de Quevedo pasa la prueba de arte y se conocen el costo y el presupuesto por pieza | Piezas, Lugares, Imagen, Motor |
+| 1. Cuadra patrón ✔ | El Chorro de Quevedo pasa la prueba de arte y se conocen el costo y el presupuesto por pieza | Piezas, Lugares, Imagen, Motor |
 | 2. Carga por zonas | La memoria no crece al recorrer la ciudad de punta a punta | Motor |
 | 3. El Centro | Un distrito completo, sin zonas a medias | Todos |
 | 4. Chapinero y Los Mercados | La Caracas y el metro, de 1.º de Mayo a la 72 | Todos |
@@ -45,13 +45,45 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 | Origen | Abajo y al centro, sobre el plano de la pared |
 | Módulo | Anchos de 1,2, 1,5, 2,4 o 3,0 m. Pisos de 2,6 m en vivienda, 3,4 m en comercio y 4,2 m en colonial |
 | Cantos | Ningún canto vivo a menos de 60 m: siempre un bisel de 1 a 3 cm |
-| Versiones | `_a` completa, `_b` al 25 % y `_c` al 5 % de los triángulos |
-| Presupuesto de `_a` | Pequeña 300 a 800, ventana o puerta 800 a 2.500, balcón o portada 2.500 a 6.000 |
-| Color | Tres zonas pintadas en los vértices: principal, secundario y desgaste. El tono lo pone el barrio |
-| Nombre | `familia_tipo_variante_version`, por ejemplo `colonial_balcon_03_a.glb` |
+| Versiones | `_a` completa y `_b` sencilla. Las personas llevan además `_c` |
+| Presupuesto de `_a` | Pequeña hasta 1.000, ventana o puerta 1.500 a 7.500, persona 13.000, árbol 18.000 |
+| Primer color, `COLOR_0` | Rojo: sombra propia. Verde: canto gastado. Azul: azar. Alfa: número del material dividido entre 255 |
+| Segundo color, `COLOR_1` | Color propio que multiplica al del barrio. Alfa: 1 menos la luz de lámpara |
+| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua e impreso, numerados de 0 a 17 |
+| Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial.glb` |
 | Prueba | Captura de frente, a 45° y a contraluz |
 
-Los presupuestos son de partida. Los corrige la cuadra patrón.
+Los presupuestos salen de la cuadra patrón.
+
+### Contrato de una persona
+
+Cambia tres cosas frente a una pieza:
+
+- El segundo color guarda en su alfa la prenda: 0 piel, 1 arriba, 2 abajo, 3 pelo, 4 acento, 5 color fijo. Así cada copia escoge su ropa.
+- El atributo `_HUESO` dice qué mueve cada punto: parte del cuerpo, lado, cuánto sigue al hombro o la cadera, y cuánto al codo o la rodilla.
+- Mira hacia +Y en Blender y mide entre 1,70 y 1,75 m.
+
+## Cómo se hacen las piezas
+
+Cada familia es un programa que se corre con Blender y deja su archivo en `public/arte/piezas/`:
+
+```bash
+blender -b -P piezas/colonial/fachada.py
+```
+
+```bash
+blender -b -P piezas/calle/menudo.py
+```
+
+```bash
+blender -b -P piezas/lugares/chorro.py
+```
+
+```bash
+blender -b -P piezas/gente/personas.py
+```
+
+Una pieza modelada a mano sirve igual, siempre que cumpla el contrato.
 
 ## Contrato de una imagen
 
@@ -89,9 +121,9 @@ A esa guía se le suma el encargo:
 4. Se corre `npm test`. Si falla, no se revisa.
 5. Dirección compara con la [prueba de arte](direccion-de-arte.md#prueba-de-aceptación) y aprueba o devuelve con razones.
 
-## Primer encargo
+## Primer encargo, cumplido
 
-**La cuadra patrón.** Lugar: `chorro-quevedo`. Área: 150 × 150 m.
+**La cuadra patrón.** Lugar: `chorro-quevedo`. Área: 150 × 150 m. Queda como modelo para los que siguen; solo falta el pregón.
 
 | Parte | Frente | Contenido |
 |---|---|---|
@@ -103,3 +135,15 @@ A esa guía se le suma el encargo:
 | 6 | Sonido | Pasos en piedra, música detrás de una puerta, un pregón |
 
 Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco piezas y la 5 al final.
+
+## Siguiente encargo
+
+**El resto de La Candelaria.** El armador ya existe, así que el trabajo es escribir fichas de cuadra y sumar piezas:
+
+| Parte | Frente | Contenido |
+|---|---|---|
+| 1 | Plano | Reglas para que cada manzana colonial se arme sola con las piezas del Chorro |
+| 2 | Piezas | Portones, balcones corridos, ventanas de esquina y zócalos que falten |
+| 3 | Lugares | Fachadas del Teatro Colón y el Museo Botero |
+| 4 | Motor | Carga por celdas y descarte de lo que no se ve |
+| 5 | Sonido | Voces para tres pregones |

@@ -2,18 +2,20 @@
 
 Una Bogotá propia para recorrer desde el navegador: a pie, en bici, en buseta, en TransMilenio, en cable o en metro.
 
-![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg)
+![El Chorro de Quevedo](docs/capturas/chorro-dia.jpg)
 
 No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al oriente, 168 lugares, 83 barrios y suficiente ladrillo, neblina y cables para que un bogotano la reconozca apenas la ve.
 
 | | |
 |---|---|
+| ![El cuentero y su corrillo](docs/capturas/chorro-cuentero.jpg) | ![La chichería por dentro](docs/capturas/chorro-chicheria.jpg) |
+| ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
 | ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la Caracas](docs/capturas/metro.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
 
-Primera etapa terminada: la ciudad completa existe, se recorre en once medios de transporte y tiene su estilo definido. Lo que sigue es subir el detalle, cuadra por cuadra. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
+La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
 
 Está pensada para computador. En celular hoy abre, pero no se prueba ni se promete.
 
@@ -42,6 +44,8 @@ La primera vez tarda unos segundos en generar la ciudad.
 | Arrastrar | Mirar alrededor |
 | M o Esc | Abrir el mapa |
 
+El sonido empieza con el primer clic y se apaga arriba a la derecha.
+
 ## Documentos
 
 | Documento | De qué trata |
@@ -65,6 +69,10 @@ La primera vez tarda unos segundos en generar la ciudad.
 | `npm test` | Comprueba el plano |
 | `npm run revisar` | Muestra las medidas de la composición |
 | `npm run fichas` | Actualiza la lista de lugares |
+
+Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=296,-62,90&en=pie`.
+
+Las piezas ya vienen listas. Para volver a hacerlas hace falta [Blender](https://www.blender.org) 5.3; los pasos están en [producción](docs/produccion.md#cómo-se-hacen-las-piezas).
 
 ## Licencia
 

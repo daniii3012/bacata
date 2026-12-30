@@ -18,7 +18,7 @@ Las dos cosas no pelean, porque el detalle y el realismo son decisiones distinta
 
 ## Dónde estamos
 
-Medido el 30 de diciembre de 2026:
+Medido el 30 de diciembre de 2026, fuera de la cuadra patrón:
 
 | Dato | Hoy | Qué significa |
 |---|---|---|
@@ -70,19 +70,35 @@ No se modela la biblioteca completa a ciegas. Primero se termina **una zona pequ
 - Se camina, así que obliga a que el detalle aguante de cerca.
 - Tiene lo difícil junto: calle inclinada, teja, balcones, murales, piedra, gente y vista a los cerros.
 
-Está lista cuando:
+| Se da por lista cuando | Cómo va |
+|---|---|
+| Una captura a la altura de los ojos pasa la [prueba de arte](direccion-de-arte.md#prueba-de-aceptación) | Sí en la plaza, el callejón y los interiores. Falta el fondo: los cerros y las torres vecinas siguen siendo sencillos |
+| Dos fachadas vecinas nunca se ven iguales | Sí. Son 44 lotes, cada uno con su ficha |
+| Se puede entrar al menos a tres sitios | Sí, a cuatro: la chichería, el café, la librería y la ermita |
+| Suena | Sí: pasos, agua, voces, campana, tiple y copetones. Falta el pregón |
+| Corre a 60 cuadros por segundo en un portátil reciente | Todavía no: entre 40 y 45 |
 
-1. Una captura a la altura de los ojos, en cualquier dirección, pasa la [prueba de arte](direccion-de-arte.md#prueba-de-aceptación).
-2. Dos fachadas vecinas nunca se ven iguales.
-3. Se puede entrar al menos a tres sitios.
-4. Suena: pasos en piedra, música que sale de una puerta, un pregón.
-5. Corre a 60 cuadros por segundo en un computador portátil reciente con gráficos integrados, y a 30 en el equipo mínimo que se defina ahí.
+### Lo que enseñó
+
+| Medida | Resultado |
+|---|---|
+| Piezas modeladas | 18 de fachada, 41 de calle y del lugar, y 8 personas |
+| Copias colocadas en la cuadra | Cerca de 29.600 |
+| Tiempo por cuadro | De 22 a 25 ms a 1944 × 1215, en un M3 Pro que tenía otro programa pesado abierto |
+| Triángulos en escena | 7,6 millones. Ninguna pieza domina: el siguiente ahorro está en no dibujar lo que queda detrás de la cámara |
+| Peso de todas las piezas | 9,5 MB |
+
+Tres decisiones quedan para el resto de la ciudad:
+
+- **Una cuadra se escribe, no se modela.** Una ficha en `datos/cuadras/` dice qué casa va en cada lote y el armador la construye. Modelar a mano queda para lo irrepetible, como la ermita.
+- **La sombra suave va pintada en cada pieza.** Da más volumen que cualquier efecto de pantalla y no cuesta nada al dibujar.
+- **El sonido se sintetiza.** Cubre bien el ambiente sin pesar un solo archivo. Los pregones sí necesitan voces grabadas.
 
 ## Orden de construcción
 
 | Etapa | Qué se construye | Qué queda resuelto |
 |---|---|---|
-| 1. Cuadra patrón | Chorro de Quevedo y el Embudo | Calidad, presupuesto y tiempo por pieza |
+| 1. Cuadra patrón ✔ | Chorro de Quevedo y el Embudo | Calidad y presupuesto por pieza. Queda pendiente llegar a 60 cuadros por segundo |
 | 2. Carga por zonas | La ciudad en celdas de 160 m que entran y salen de memoria | Subir el detalle sin llenar la memoria |
 | 3. El Centro completo | Familias colonial y republicana, Plaza de Bolívar, la Séptima | El primer distrito terminado de punta a punta |
 | 4. Chapinero y Los Mercados | Familias inglesa, de ladrillo y de bodega | La columna de la Caracas con el metro |

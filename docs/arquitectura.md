@@ -16,10 +16,15 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | Carpeta | Qué contiene |
 |---|---|
 | `datos/` | Lugares, barrios, avenidas, líneas, ríos, relieve, vistas y reglas de orientación. Es la fuente de verdad |
+| `datos/cuadras/` | Fichas de las cuadras de autor: lotes, plaza, callejón y qué hay en cada casa |
 | `herramientas/plano/` | Generador y revisor del plano |
 | `src/mundo/` | Relieve, suelo, edificios, lugares y metro |
+| `piezas/` | Programas de Blender que modelan las piezas y pintan los materiales |
+| `public/arte/` | Piezas y materiales ya hechos, listos para cargar |
+| `src/piezas/` | Armado de las cuadras de autor: casas, pisos, interiores, murales y reparto de piezas |
 | `src/arte/` | Luz, aire, materiales, árboles, gente, vehículos y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
+| `src/sonido/` | Ambiente sintetizado |
 | `src/mapa/` | Etiquetas del mapa |
 | `pruebas/` | Lo que no se puede romper |
 
@@ -34,13 +39,16 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 
 - **Relieve y vías:** cada vía tiene una pendiente máxima según su tipo, las que se cruzan llegan a la misma altura y la ladera se corta o se rellena a los lados.
 - **Edificios:** el casco de toda la ciudad está siempre. Los marcos, balcones, avisos y rejas aparecen alrededor de quien juega.
-- **Materiales:** se calculan en la tarjeta gráfica a partir de la posición, sin fotos.
+- **Cuadras de autor:** se arman con piezas modeladas cuando quien juega está a menos de 210 m. Más lejos se ve el casco sencillo.
+- **Gente:** ocho personas modeladas, con tres niveles de detalle. El paso, los gestos y las posturas los calcula la tarjeta gráfica.
+- **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor son texturas pintadas por programa. En ningún caso hay fotos.
 - **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
 
 ## Rendimiento
 
 Está sin optimizar. Queda pendiente, en este orden:
 
+1. No dibujar las piezas que quedan detrás de la cámara.
 1. Cargar la ciudad por celdas de 160 m.
 2. Repartir de nuevo el presupuesto: menos en árboles, más en fachadas.
 3. No dibujar lo que tapa otro edificio.

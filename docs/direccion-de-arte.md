@@ -58,6 +58,17 @@ Rasgos que cuenta su equipo, según [este resumen de la entrevista](https://www.
 - **Detalle donde se camina.** Lo inalcanzable se simplifica para que se sienta lejos.
 - **Hitos agrandados.** Los lugares que orientan crecen un poco. Aquí ya lo hacemos con Monserrate y Guadalupe.
 
+### Arcane (Fortiche, 2021): la pintura
+
+Es la referencia del acabado. Se toma la forma de pintar, no sus personajes ni su ciudad:
+
+- **La pincelada se ve.** Paredes, telas y piel llevan trazos anchos que siguen la forma, no ruido parejo.
+- **La sombra tiene color.** Va hacia el violeta en los muros y hacia el rojo en la piel, nunca al gris.
+- **Un filo de luz separa las siluetas** del fondo, sobre todo al atardecer y de noche.
+- **Los rostros son angulosos,** con pómulos y nariz marcados, sin buscar realismo.
+
+La paleta es la nuestra: cal, ladrillo, teja, verde de monte y colores de fachada bogotana.
+
 ### Assassin's Creed Unity, Watch Dogs y GTA IV: la densidad
 
 De estos tres no se toma el acabado realista. Se toma **cuánto hay para mirar**:
@@ -66,7 +77,7 @@ De estos tres no se toma el acabado realista. Se toma **cuánto hay para mirar**
 - **Watch Dogs:** la capa de infraestructura. Postes, cables, cajas, cámaras, avisos y ductos cuentan quién vive ahí.
 - **GTA IV:** barrios que se distinguen con los ojos entrecerrados, por su basura, sus tiendas y su gente.
 
-La versión de hoy todavía no llega a esa densidad. Cómo se alcanza está en [construcción del mundo](construccion-del-mundo.md).
+El Chorro de Quevedo ya está en esa densidad. El resto de la ciudad todavía no. Cómo se alcanza está en [construcción del mundo](construccion-del-mundo.md).
 
 ### Lo que lo vuelve Bogotá
 
@@ -76,7 +87,7 @@ La versión de hoy todavía no llega a esa densidad. Cómo se alcanza está en [
 - Tanques de agua, cables, rejas, avisos pintados, paraderos, bicis y perros.
 - El rojo de TransMilenio, el amarillo de los taxis y las ruanas como acentos sobre una ciudad de ladrillo y gris.
 
-**En una frase:** la luz de Forever Ago, la materia de Ocarina, la densidad de Unity y el clima de Bogotá.
+**En una frase:** la pintura de Arcane, la luz de Forever Ago, la materia de Ocarina, la densidad de Unity y el clima de Bogotá.
 
 ## Prueba de aceptación
 
