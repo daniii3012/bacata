@@ -88,15 +88,22 @@ export class Drape {
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.position.done(), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(this.color.done(), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.color.done(), 3)); g.computeVertexNormals();
     return g;
   }
 }
 
-/** Clases de fachada que entiende el material: 0 lisa, 1 ventanas sueltas, 2 franjas de vidrio, 3 torre de vidrio, 4 bodega, 5 vitrina abajo. */
-export type Facade = 0 | 1 | 2 | 3 | 4 | 5;
+/** Clases de fachada que entiende el material: 0 lisa, 1 ventanas sueltas, 2 franjas de vidrio, 3 torre de vidrio, 4 bodega, 5 vitrina abajo, 6 vidrio limpio de estación. Con `plaster` se suma 10: pañete pintado en vez de ladrillo. */
+export type Facade = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Volúmenes con atributos de fachada: `facade` = metros a lo largo, metros sobre el piso, clase + azar. */
+const BAY: Record<number, [number, number]> = { 0: [3, 3], 1: [3.1, 2.8], 2: [5.4, 3.4], 3: [1.7, 3.4], 4: [7, 8], 5: [3.4, 3.1], 6: [2.2, 2.6] };
+/** Módulo de ventana ajustado para que quepa un número entero en el ancho y en el alto. */
+export function bay(kind: number, seed: number, size: number, tall: number): [number, number] {
+  const [w, h] = BAY[kind], want = kind === 1 ? w - 0.3 + seed * 0.9 : w;
+  return [Math.min(9.9, size / Math.max(1, Math.round(size / want))), Math.min(9.4, tall / Math.max(1, Math.round(tall / h)))];
+}
+const pack = ([w, h]: [number, number]) => Math.floor(w * 100) + h / 10;
+/** Volúmenes con atributos de fachada: `facade` = metros a lo largo, metros sobre el piso, clase + azar, módulo empacado. */
 export class Solid {
   private position = new Numbers(1 << 14);
   private color = new Numbers(1 << 14);
@@ -104,27 +111,20 @@ export class Solid {
   private index: number[] = [];
   private count = 0;
 
-  quad(points: number[][], color: [number, number, number], facade: number[] = [0, 0, 0, 0, 0, 0, 0, 0], kind = 0) {
-    points.forEach((p, i) => { this.position.push(p[0], p[2], -p[1]); this.color.push(...color); this.facade.push(facade[i * 2] ?? 0, facade[i * 2 + 1] ?? 0, kind); });
+  quad(points: number[][], color: [number, number, number], facade: number[] = [0, 0, 0, 0, 0, 0, 0, 0], kind = 10, module = pack(BAY[Math.floor(kind) % 10])) {
+    points.forEach((p, i) => { this.position.push(p[0], p[2], -p[1]); this.color.push(...color); this.facade.push(facade[i * 2] ?? 0, facade[i * 2 + 1] ?? 0, kind, module); });
     this.index.push(this.count, this.count + 1, this.count + 2);
     if (points.length === 4) this.index.push(this.count, this.count + 2, this.count + 3);
     this.count += points.length;
   }
-  walls(ring: Ring, z0: number, z1: number, color: [number, number, number], kind: Facade = 0, seed = 0, ground = z0) {
-    const ccw = signed(ring) > 0;
-    let run = 0;
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[ccw ? i : ring.length - 1 - i], b = ring[ccw ? (i + 1) % ring.length : (2 * ring.length - 2 - i) % ring.length];
-      const size = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (size < 0.05) continue;
-      // Cada pared empieza su propia cuenta para que las ventanas queden centradas.
-      this.quad([[...a, z0], [...b, z0], [...b, z1], [...a, z1]], color, [0, z0 - ground, size, z0 - ground, size, z1 - ground, 0, z1 - ground], kind + ((seed + run * 0.013) % 1) * 0.98);
-      run += size;
+  walls(ring: Ring, z0: number, z1: number, color: [number, number, number], kind: Facade = 0, seed = 0, ground = z0, tall = z1 - ground, plaster = true) {
+    for (const { a, b, size, luck } of wallsOf(ring, seed)) {
+      this.quad([[...a, z0], [...b, z0], [...b, z1], [...a, z1]], color, [0, z0 - ground, size, z0 - ground, size, z1 - ground, 0, z1 - ground], (size < 2 && kind < 4 ? 0 : kind) + luck + (plaster ? 10 : 0), pack(bay(kind, luck, size, Math.max(1, tall))));
     }
   }
   cap(ring: Ring, z: number, color: [number, number, number]) {
     const flat = ring.flat(), index = earcut(flat);
-    for (const p of ring) { this.position.push(p[0], z, -p[1]); this.color.push(...color); this.facade.push(0, 0, 0); }
+    for (const p of ring) { this.position.push(p[0], z, -p[1]); this.color.push(...color); this.facade.push(0, 0, 0, 300.3); }
     for (let i = 0; i < index.length; i += 3) this.index.push(this.count + index[i], this.count + index[i + 1], this.count + index[i + 2]);
     this.count += ring.length;
   }
@@ -138,7 +138,7 @@ export class Solid {
     for (let i = 0; i < ring.length; i++) {
       const a = ring[ccw ? i : ring.length - 1 - i], c = ring[ccw ? (i + 1) % ring.length : (2 * ring.length - 2 - i) % ring.length];
       const ra = side(a), rc = side(c);
-      this.quad(ra === rc ? [[...a, z], [...c, z], rc] : [[...a, z], [...c, z], rc, ra], color);
+      this.quad(ra === rc ? [[...a, z], [...c, z], rc] : [[...a, z], [...c, z], rc, ra], color, undefined, 0);
     }
     return rise;
   }
@@ -147,12 +147,21 @@ export class Solid {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.position.done(), 3));
     g.setAttribute('color', new THREE.BufferAttribute(this.color.done(), 3));
-    g.setAttribute('facade', new THREE.BufferAttribute(this.facade.done(), 3));
+    g.setAttribute('facade', new THREE.BufferAttribute(this.facade.done(), 4));
     g.setIndex(this.count > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.index), 1) : new THREE.BufferAttribute(new Uint16Array(this.index), 1));
     return g;
   }
 }
 
+/** Paredes de un contorno en orden, con su suerte: la usan el muro y el relieve cercano para coincidir. Cada una empieza su propia cuenta y las ventanas quedan centradas. */
+export function wallsOf(ring: Ring, seed: number) {
+  const ccw = signed(ring) > 0, out: { a: Point; b: Point; size: number; luck: number }[] = []; let run = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[ccw ? i : ring.length - 1 - i], b = ring[ccw ? (i + 1) % ring.length : (2 * ring.length - 2 - i) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (size < 0.05) continue; out.push({ a, b, size, luck: ((seed + run * 0.013) % 1) * 0.98 }); run += size;
+  }
+  return out;
+}
 const signed = (ring: Ring) => ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
 
 export function boxOf(ring: Ring) {

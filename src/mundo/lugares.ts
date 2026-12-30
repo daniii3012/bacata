@@ -1,19 +1,23 @@
-// Volumetrías provisionales de los lugares: siluetas simples para leer el mapa y probar la escala.
-// Cada héroe se reemplaza por su modelo final sin tocar el resto (ver docs/produccion).
+// Lugares emblemáticos armados por piezas. La Plaza de Bolívar marca el nivel de acabado;
+// los demás tienen la silueta correcta y esperan su modelo final (ver docs/produccion.md).
 import * as THREE from 'three';
+import { figure, People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
 
 const C = { stone: '#dccfae', white: '#f3efe4', brick: '#b5573a', dark: '#5f5a55', teja: '#a9553a', concrete: '#b5b0a6', glass: '#6f8796', steel: '#8f979c', red: '#c5362c', yellow: '#e7b73a', green: '#5d8a55', copper: '#6f9c8c', wood: '#8a6241', bamboo: '#c79a55', paper: '#efeadb', asphalt: '#6a6b70' };
 
+/** Muros con ventanas de los lugares: el detalle cercano les pone marcos y cornisas. */
+export const placeWalls: { ring: Ring; base: number; from: number; height: number; kind: Facade; seed: number; color: string }[] = [];
 class Kit {
   private c: number; private s: number;
   constructor(readonly solid: Solid, readonly place: Place, readonly z: number, private colliders: Collider[]) { const a = (place.giro * Math.PI) / 180; this.c = Math.cos(a); this.s = Math.sin(a); }
   at([x, y]: Point): Point { return [this.place.pos[0] + x * this.c + y * this.s, this.place.pos[1] - x * this.s + y * this.c]; }
   prism(ring: Ring, z0: number, h: number, color: string, facade: Facade = 0, roof?: string) {
     const world = ring.map((p) => this.at(p)), base = this.z + z0;
-    this.solid.walls(world, z0 === 0 ? base - 3 : base, base + h, tone(color), facade, 0.31, this.z);
+    this.solid.walls(world, z0 === 0 ? base - 3 : base, base + h, tone(color), facade, 0.31, this.z, z0 + h, color !== C.brick && color !== '#b0532f');
+    if (h > 2.5) placeWalls.push({ ring: world, base: this.z, from: z0, height: z0 + h, kind: facade, seed: 0.31, color });
     this.solid.cap(world, base + h, tone(roof ?? color, roof ? 1 : 0.9));
     if (z0 < 2 && h > 1) this.colliders.push({ ring: world, top: base + h });
     return this;
@@ -44,6 +48,17 @@ class Kit {
     return this;
   }
   row(count: number, step: number, draw: (offset: number, i: number) => void) { for (let i = 0; i < count; i++) draw((i - (count - 1) / 2) * step, i); return this; }
+  /** Vano con arco sobre una cara: `face` 0 sur, 1 oriente, 2 norte, 3 occidente; `u` corre a lo largo de la cara y `out` es su distancia al centro. */
+  opening(face: 0 | 1 | 2 | 3, u: number, out: number, z0: number, w: number, h: number, frame: string, color = '#231f1d', round = true) {
+    const turn = (p: number, d: number): Point => ([[p, -d], [d, p], [-p, d], [-d, -p]] as Point[])[face], at = (p: number, z: number, d: number) => [...this.at(turn(u + p, out + d)), this.z + z0 + z], r = w / 2, spring = round ? h - r : h, n = 8;
+    const outline = (k: number): [number, number][] => [[-r - k, 0], ...(round ? Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = Math.PI * (1 - i / n); return [Math.cos(a) * (r + k), spring + Math.sin(a) * (r + k)]; }) : [[-r - k, spring + k], [r + k, spring + k]] as [number, number][]), [r + k, 0]];
+    const inner = outline(0), outer = outline(Math.min(0.45, w * 0.16)), dark = tone(color), pale = tone(frame, 1.08);
+    for (let i = 1; i + 1 < inner.length; i++) this.solid.quad([at(...inner[0], 0.05), at(...inner[i + 1], 0.05), at(...inner[i], 0.05)], dark);
+    for (let i = 0; i + 1 < inner.length; i++) { this.solid.quad([at(...inner[i], 0.28), at(...inner[i + 1], 0.28), at(...outer[i + 1], 0.28), at(...outer[i], 0.28)], pale); this.solid.quad([at(...inner[i], 0.05), at(...inner[i + 1], 0.05), at(...inner[i + 1], 0.28), at(...inner[i], 0.28)], tone(frame, 0.7)); this.solid.quad([at(...outer[i], 0), at(...outer[i], 0.28), at(...outer[i + 1], 0.28), at(...outer[i + 1], 0)], tone(frame, 0.9)); }
+    return this;
+  }
+  /** Columna con basa y capitel. */
+  column(x: number, y: number, r: number, h: number, color: string, z0 = 0) { return this.box(x, y, r * 2.9, r * 2.9, r * 0.7, color, z0).cylinder(x, y, r, h - r * 1.6, color, z0 + r * 0.7, 0, 18).box(x, y, r * 2.8, r * 2.8, r * 0.9, color, z0 + h - r * 0.9); }
   beam(a: [number, number, number], b: [number, number, number], r: number, color: string) {
     const p = [...this.at([a[0], a[1]]), this.z + a[2]], q = [...this.at([b[0], b[1]]), this.z + b[2]];
     beam(this.solid, p, q, r, color); return this;
@@ -65,6 +80,8 @@ const church = (k: Kit, w: number, d: number, h: number, wall: string, roof: str
   const nave = h * 0.42, t = w * 0.26;
   k.box(0, 2, w * 0.74, d - 6, nave, wall, 0, 0).gable(0, 2, w * 0.76, d - 5, nave, 0.9, roof);
   for (const x of towers === 2 ? [-w / 2 + t / 2, w / 2 - t / 2] : [0]) k.box(x, -d / 2 + t / 2 + 0.5, t, t, h * 0.68, wall).taper(rect(x, -d / 2 + t / 2 + 0.5, t * 1.08, t * 1.08), h * 0.68, [[0.7, h * 0.08 * spire], [0.01, h * 0.32]], roof);
+  const front = d / 2 - 0.5; for (const x of towers === 2 ? [-w / 2 + t / 2, w / 2 - t / 2] : [0]) { const c = d / 2 - t / 2 - 0.5; k.opening(0, x, front, h * 0.48, t * 0.42, h * 0.15, wall).opening(0, x, front, h * 0.28, t * 0.3, h * 0.1, wall); for (const s of [1, 3] as const) { const y = -c; k.opening(s, s === 1 ? y : -y, (s === 1 ? x : -x) + t / 2, h * 0.48, t * 0.42, h * 0.15, wall); } }
+  k.opening(0, 0, towers === 2 ? d / 2 - 5 : front, 0, Math.min(3.6, t * 0.6), Math.min(5.4, nave * 0.62), wall, '#4a2f1f'); const bays = Math.max(3, Math.round(d / 7)); for (const s of [1, 3] as const) for (let i = 0; i < bays; i++) k.opening(s, ((i + 0.5) / bays - 0.5) * (d - 10) + (s === 1 ? 3 : -3), w * 0.37, nave * 0.3, 1.5, nave * 0.5, wall, '#33424a');
 };
 const market = (k: Kit, w: number, d: number, h: number, color: string) => { k.box(0, 0, w, d, h * 0.55, color, 0, 5, C.concrete); const n = Math.max(2, Math.round(w / 14)); k.row(n, w / n, (x) => k.arch(x, 0, w / n - 0.6, d - 2, h * 0.42, C.paper, true, h * 0.55)); };
 const portal = (k: Kit, w: number, d: number, h: number) => { const long = d >= w; k.row(3, (long ? w : d) / 3, (o) => { if (long) k.arch(o, 0, w / 3 - 3, d, h * 0.34, C.red, true, h * 0.58); else k.arch(0, o, w, d / 3 - 3, h * 0.34, C.red, false, h * 0.58); k.row(5, (long ? d : w) / 5.5, (p) => k.box(long ? o : p, long ? p : o, 0.8, 0.8, h * 0.6, C.steel)); if (long) k.box(o, 0, 3.6, d * 0.94, 1, C.concrete); else k.box(0, o, w * 0.94, 3.6, 1, C.concrete); }); };
@@ -73,10 +90,32 @@ const deck = (k: Kit) => { k.cylinder(0, 0, 5, 0.6, C.wood, 0.4, 0, 12); for (le
 const wheel = (k: Kit, x: number, y: number, r: number, color: string) => { const hub = r + 5; for (const s of [-2, 2]) { k.beam([x - r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white).beam([x + r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white); } const n = 18; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; const p: [number, number, number] = [x + Math.cos(a) * r, y, hub + Math.sin(a) * r]; k.beam(p, [x + Math.cos(b) * r, y, hub + Math.sin(b) * r], 0.45, color); if (i % 2 === 0) k.beam([x, y, hub], p, 0.16, C.white); k.box(p[0], y, 2.2, 2.4, 2.2, [C.red, C.yellow, C.green, '#4f86b8'][i % 4], p[2] - 2.6); } };
 
 const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> = {
-  'plaza-bolivar': (k) => { k.box(0, 0, 9, 9, 1.4, C.stone).box(0, 0, 3.4, 3.4, 3, C.stone, 1.4).box(0, 0, 1.2, 1.2, 3, '#4d5a50', 4.4); },
-  'catedral-primada': (k, w, d, h) => { k.box(2, 0, w - 6, d * 0.6, 17, C.stone, 0, 0).gable(2, 0, w - 6, d * 0.6, 17, 0.5, C.teja).box(4, 0, w - 14, d, 10, C.stone, 0, 0, C.teja).box(-w / 2 + 3, 0, 5, d * 0.62, 20, C.stone); for (const y of [-d / 2 + 5, d / 2 - 5]) k.box(-w / 2 + 5, y, 10, 10, 27, C.stone).cylinder(-w / 2 + 5, y, 4.4, 6, C.stone, 27, 0, 8).dome(-w / 2 + 5, y, 4.6, 33, C.dark, 1.3, 8).cone(-w / 2 + 5, y, 0.8, 5, h - 6, C.yellow); k.cylinder(12, 0, 6, 5, C.stone, 20, 0, 10).dome(12, 0, 6.2, 25, C.dark, 1, 10); },
-  capitolio: (k, w, d, h) => { k.box(-w * 0.34, 0, w * 0.32, d, h * 0.8, C.stone, 0, 1).box(w * 0.34, 0, w * 0.32, d, h * 0.8, C.stone, 0, 1).box(0, -d * 0.2, w * 0.4, d * 0.6, h * 0.86, C.stone, 0, 1); k.row(8, w * 0.044, (x) => k.cylinder(x, d * 0.36, 1.1, h * 0.72, C.paper, 0, 0, 8)); k.box(0, d * 0.32, w * 0.38, 9, 3, C.stone, h * 0.72).box(0, d * 0.42, w * 0.4, 5, 1, C.stone); },
-  'palacio-lievano': (k, w, d, h) => { k.box(0, 0, w, d, h * 0.72, C.stone, 0, 1).taper(rect(0, 0, w + 1, d + 1), h * 0.72, [[0.86, h * 0.26]], '#5d6166').box(0, 0, w * 0.84, d * 0.86, 0.4, '#6d7075', h * 0.97); k.row(12, d / 12.4, (y) => k.box(w / 2 + 1.4, y, 0.9, 1.4, 5, C.stone)).box(w / 2 + 1, 0, 3, d, 1, C.stone, 5); },
+  'plaza-bolivar': (k) => { k.box(0, 0, 9, 9, 1.4, C.stone).box(0, 0, 3.4, 3.4, 3, C.stone, 1.4).box(0, 0, 4.2, 4.2, 0.4, C.stone, 4.4); },
+  // Catedral: frente al occidente con tres portadas, dos torres de campanas y cúpula sobre el crucero.
+  'catedral-primada': (k, w, d, h) => {
+    const s = C.stone, X = w / 2, f = 1.5; k.box(3, 0, w - 12, d * 0.5, 17, s).gable(3, 0, w - 11, d * 0.52, 17, 0.5, C.teja).box(4, 0, w - 16, d - 2, 10, s, 0, 0, C.teja).box(-X + 4 + f, 0, 6, d - 18, 14.5, s).box(-X + 4 + f, 0, 5, d * 0.36, 5, s, 14.5);
+    k.taper([[-X + 1 + f, -d * 0.19], [-X + 7 + f, -d * 0.19], [-X + 7 + f, d * 0.19], [-X + 1 + f, d * 0.19]], 19.5, [[0.5, 1.6], [0.01, 2.9]], s);
+    for (const y of [-d / 2 + 5, d / 2 - 5]) {
+      k.box(-X + 5.4, y, 10, 10, 15, s).box(-X + 5.4, y, 10.8, 10.8, 0.7, C.paper, 15).box(-X + 5.4, y, 8.6, 8.6, 9.5, s, 15.7).box(-X + 5.4, y, 9.4, 9.4, 0.6, C.paper, 25.2).cylinder(-X + 5.4, y, 3.7, 5.2, s, 25.8, 0, 8).dome(-X + 5.4, y, 3.9, 31, C.dark, 1.15, 12).cylinder(-X + 5.4, y, 0.8, 1.8, s, 35.2, 0, 8).cone(-X + 5.4, y, 0.9, 2.2, 37, C.dark).beam([-X + 5.4, y, 38.8], [-X + 5.4, y, h + 1], 0.09, C.yellow);
+      for (const face of [0, 1, 2, 3] as const) { const u = [-X + 5.4, y, X - 5.4, -y][face], out = [-y, -X + 5.4, y, X - 5.4][face]; k.opening(face, u, out + 4.3, 17.4, 2.5, 6, C.paper); if (face === 3) k.opening(3, u, out + 5, 0.3, 2.5, 5, C.paper, '#4a2f1f').opening(3, u, out + 5, 8.6, 1.7, 3.6, C.paper, '#33424a'); }
+    }
+    for (const y of [-7, 0, 7]) k.opening(3, -y, X - 1 - f, 0.3, y ? 2.6 : 3.6, y ? 5.2 : 7, C.paper, '#4a2f1f'); for (const y of [-7, 7]) k.opening(3, -y, X - 1 - f, 8.4, 1.8, 3.6, C.paper, '#33424a'); k.opening(3, 0, X - 1 - f, 9, 2.4, 4, C.paper, '#33424a');
+    for (const y of [-10.4, -3.7, 3.7, 10.4]) k.column(-X + f + 0.3, y, 0.55, 14, C.paper); k.box(-X - 2, 0, 5, d + 3, 0.5, '#b7aa92');
+    k.cylinder(X * 0.36, 0, 6, 6, s, 20, 0, 16).dome(X * 0.36, 0, 6.3, 26, C.dark, 1, 18).cylinder(X * 0.36, 0, 1.2, 2.4, s, 32, 0, 8).cone(X * 0.36, 0, 1.4, 2, 34.4, C.dark);
+    for (const face of [0, 2] as const) for (let i = 0; i < 6; i++) k.opening(face, (face ? -1 : 1) * (-X + 16 + i * ((w - 26) / 5)), d / 2 - 1, 2.6, 1.8, 4.6, C.paper, '#33424a');
+  },
+  // Capitolio: columnata abierta hacia la plaza entre dos cuerpos con ventanas altas.
+  capitolio: (k, w, d, h) => {
+    const s = C.stone, H = h * 0.8; for (const x of [-1, 1]) { k.box(x * w * 0.34, 0, w * 0.32, d, H, s).box(x * w * 0.34, 0, w * 0.33, d + 1.2, 1, C.paper, H); for (let i = 0; i < 5; i++) for (const [z, t] of [[1.4, 4.4], [H * 0.55, 3.8]]) for (const face of [0, 2] as const) k.opening(face, (face ? -1 : 1) * (x * w * 0.34 + (i - 2) * w * 0.06), d / 2, z, 1.7, t, C.paper, '#33424a', false); }
+    k.box(0, -d * 0.14, w * 0.37, d * 0.62, H, s).box(0, d * 0.36, w * 0.37, d * 0.26, 1.1, s).box(0, d * 0.36, w * 0.37, d * 0.28, H * 0.2, s, H * 0.82).box(0, d * 0.36, w * 0.38, d * 0.3, 0.9, C.paper, H * 1.01).box(0, 0, w * 0.2, d * 0.4, h * 0.12, s, H);
+    for (const y of [d * 0.46, d * 0.33]) k.row(6, w * 0.066, (x) => k.column(x, y, 1.05, H * 0.82 - 1.1, C.paper, 1.1)); for (let i = 0; i < 5; i++) k.box(0, d * 0.5 + 2.2 - i * 0.5, w * 0.37, 1, 0.22 * (i + 1), '#c9bc9f'); for (let i = -1; i <= 1; i++) k.opening(2, i * w * 0.1, d * 0.17, 1.1, 2.6, 6, C.paper, '#4a2f1f');
+  },
+  // Palacio Liévano: portales de arco en el primer piso y mansarda gris.
+  'palacio-lievano': (k, w, d, h) => {
+    const H = h * 0.72, n = 15, step = d / n; k.box(0, 0, w, d, H, C.stone).box(0, 0, w + 1, d + 1, 0.7, C.paper, H).box(0, 0, w + 0.5, d + 0.4, 0.5, C.paper, 5.6).taper(rect(0, 0, w + 0.6, d + 0.6), H + 0.7, [[0.9, h * 0.2], [0.86, h * 0.24]], '#575c63').box(0, 0, w * 0.84, d * 0.85, 0.4, '#6d7075', h * 0.94);
+    for (let i = 0; i < n; i++) { const y = (i - (n - 1) / 2) * step; k.opening(1, y, w / 2, 0.1, step * 0.66, 5, C.paper).opening(1, y, w / 2, 6.8, 1.5, 3, C.paper, '#33424a', false).opening(3, -y, w / 2, 1, 1.5, 3, C.paper, '#33424a', false).opening(3, -y, w / 2, 6.8, 1.5, 3, C.paper, '#33424a', false); if (i % 2 === 0) k.box(w / 2 - 1.2, y, 1.6, 1.9, 2.4, C.paper, H + 0.7).opening(1, y, w / 2 - 0.4, H + 1.1, 0.9, 1.7, C.paper, '#33424a'); }
+    for (const y of [-d / 2 + 4, 0, d / 2 - 4]) k.taper(rect(0, y, w + 1, 8), H + 0.7, [[0.78, h * 0.22], [0.5, h * 0.34]], '#4b5057');
+  },
   'palacio-justicia': (k, w, d, h) => { k.box(0, 0, w, d, h * 0.7, '#d5bd8f', 0, 2).box(0, 2, w * 0.72, d * 0.7, h * 0.3, '#d5bd8f', h * 0.7, 2).box(0, -d / 2 - 1, w * 0.3, 3, h * 0.55, '#c9b083'); },
   'casa-narino': (k, w, d, h) => { k.box(0, 0, w, d * 0.7, h * 0.72, C.paper, 0, 1, C.teja).box(0, d * 0.38, w * 0.34, 8, h * 0.8, C.paper).row(6, 4, (x) => k.cylinder(x, d * 0.48, 0.8, h * 0.62, C.white, 0, 0, 8)); },
   observatorio: (k, w, _d, h) => { k.cylinder(0, 0, w * 0.46, h * 0.82, C.white, 0, 1, 8).cylinder(0, 0, w * 0.28, h * 0.2, C.white, h * 0.8, 0, 8).dome(0, 0, w * 0.27, h, C.copper, 0.8, 8); },
@@ -119,7 +158,7 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   heroes: (k) => { k.box(0, 0, 14, 8, 1, C.stone).box(-3, 0, 3, 4, 9, C.stone, 1).box(3, 0, 3, 4, 6, C.stone, 1); },
   transmicable: (k, w, d, h) => { k.box(0, 0, w, d * 0.6, 4, C.concrete, 0, 5).arch(0, 0, w, d * 0.8, h * 0.6, C.red, false, 4); },
   'puente-guadua': (k, w, d, h) => { for (const x of [-1, 1]) { for (let i = 0; i < 9; i++) { const y = (i / 8 - 0.5) * d, z = 6 + Math.sin((i / 8) * Math.PI) * 3, y2 = ((i + 1) / 8 - 0.5) * d, z2 = 6 + Math.sin(((i + 1) / 8) * Math.PI) * 3; if (i < 8) k.beam([x * w * 0.18, y, z], [x * w * 0.18, y2, z2], 0.4, C.bamboo); k.beam([x * w * 0.18, y, z], [x * w * 0.18, y, z + 4], 0.2, C.bamboo); } k.beam([x * w * 0.2, -d / 2, 0], [x * w * 0.2, -d / 4, 8], 0.45, C.bamboo).beam([x * w * 0.2, d / 2, 0], [x * w * 0.2, d / 4, 8], 0.45, C.bamboo); } k.gable(0, 0, w * 0.6, d, h - 1.4, 0.6, '#8b6a3f', 1); },
-  'puente-comun': (k, w, d, h) => { for (const x of [-w / 2, w / 2]) k.box(x, 0, 1, d, 1.4, C.stone, 1.2); for (let i = -2; i <= 2; i++) k.box(0, i * d * 0.19, w + 3, 3, 3.6, C.stone, -3); for (const x of [-1, 1]) for (const y of [-1, 1]) k.taper(rect(x * w * 0.5, y * d * 0.5, 2, 2), 0, [[0.9, h * 0.7], [0.01, h]], C.stone); },
+  'puente-comun': (k, w, d, h) => { for (const x of [-w / 2, w / 2]) k.box(x, 0, 1, d, 1.4, C.stone, 1.2); for (let i = -2; i <= 2; i++) k.box(0, i * d * 0.19, w + 3, 3, 2.9, C.stone, -3); for (const x of [-1, 1]) for (const y of [-1, 1]) k.taper(rect(x * w * 0.5, y * d * 0.5, 2, 2), 0, [[0.9, h * 0.7], [0.01, h]], C.stone); },
   'palo-ahorcado': (k) => { k.beam([0, 0, -1], [0.6, 0.3, 7], 0.5, '#8a7558').beam([0.6, 0.3, 6], [3, 0.6, 10], 0.3, '#8a7558').beam([0.6, 0.3, 6.4], [-1.8, 1, 10.4], 0.3, '#8a7558').dome(3, 0.6, 3, 9, '#5d7f4d', 0.7, 7).dome(-2, 1, 3.2, 9.6, '#64874f', 0.7, 7).dome(0.6, 0, 2.6, 11, '#6d8f55', 0.8, 7); },
   'cerro-cable': (k, _w, _d, h) => { for (const [x, y, z] of [[0, 0, h], [14, 6, h * 0.8], [-12, -8, h * 0.66]] as const) for (let i = 0; i < 6; i++) k.beam([x, y, (z * i) / 6], [x, y, (z * (i + 1)) / 6], 0.9 - i * 0.1, i % 2 ? C.white : C.red); k.box(6, -4, 9, 6, 4, C.concrete); },
   'parque-nacional': (k, _w, _d, h) => { k.box(0, 0, 7, 7, 3, C.brick).box(0, 0, 4, 4, h - 6, C.brick, 3).box(0, 0, 4.6, 4.6, 3, C.stone, h - 6).taper(rect(0, 0, 5, 5), h - 3, [[0.01, 4]], C.teja); },
@@ -160,6 +199,12 @@ const BY_KIND: Record<string, (k: Kit, w: number, d: number, h: number) => void>
   arte: (k, w, d, h) => { k.box(0, 0, w, d, h, '#8d8b86', 0, 2, '#4d4c4a'); }, deporte: (k, w, d, h) => stadium(k, w, d, h, C.concrete),
 };
 
+/** Bolívar de pie en su plaza, de bronce. */
+function statue(plan: Plan) {
+  const p = plan.places.find((o) => o.id === 'plaza-bolivar')!, bronze = '#3f4a3f', one = new People(figure('saco'), 1, { skin: bronze, top: bronze, pants: '#36403a', dark: '#2f3833', extra: '#465245' }); one.mesh.frustumCulled = true;
+  one.mesh.scale.setScalar(1.75); one.mesh.position.set(p.pos[0], plan.terrain.height(0, 0) + 4.9, -p.pos[1]); one.mesh.rotation.y = Math.PI - (p.giro * Math.PI) / 180; one.step(0, 0.7, 0.35); return one.mesh;
+}
+
 export function landmarks(plan: Plan, material: THREE.Material, colliders: Collider[]) {
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>();
@@ -174,7 +219,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ?? 6);
   }
   const extra = new Solid();
-  greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group);
+  greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   return group;
 }

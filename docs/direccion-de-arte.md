@@ -10,7 +10,19 @@ También se descarta el fotorrealismo: compite por presupuesto, envejece mal y y
 
 ## Lo que buscamos
 
-**Ilustración con materia.** Proporciones reales, luz de cuadro y superficies que se sienten hechas de algo.
+**Profundidad de AAA, acabado estilizado.** Así lo definió Daniel.
+
+- **Profundidad:** capas de detalle, relieve real, vegetación densa, gente, clima y vida en la calle.
+- **Estilización:** formas limpias, color escogido y luz de cuadro, en lugar de copiar la realidad.
+
+Como corre en navegador, el detalle completo vive alrededor de quien juega y baja por anillos:
+
+| Distancia | Qué se ve |
+|---|---|
+| 0 a 60 m | Marcos, balcones, puertas, avisos, pasto, hojas, gente, cables |
+| 60 a 200 m | Relieve principal, árboles con hojas, tránsito, postes |
+| 200 m a 1 km | Volumen con fachada pintada por material, copas simplificadas |
+| Más de 1 km | Silueta, color y neblina |
 
 | Tema | Así sí | Así no |
 |---|---|---|

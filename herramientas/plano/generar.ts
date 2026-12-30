@@ -16,6 +16,9 @@ export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; 
 export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
 export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number };
 
+/** Pendiente máxima por tipo de vía: por una arteria pasa un articulado; por un sendero, solo quien camina. */
+export const GRADE: Record<string, number> = { troncal: 0.07, arteria: 0.08, avenida: 0.09, secundaria: 0.13, peatonal: 0.12, rural: 0.13, sendero: 0.48 };
+
 export async function buildCity() {
   const [lines, nodes, avenues, districts, typologies, places, greens, waters, relief] = await Promise.all([
     load<Line[]>('transmilenio'),
@@ -27,7 +30,7 @@ export async function buildCity() {
 
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho }) => ({ line, width: ancho })), rivers);
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers);
 
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
   const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));

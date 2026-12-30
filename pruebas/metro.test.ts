@@ -20,3 +20,14 @@ test('cada estación del metro tiene edificio de acceso y espacio propio', () =>
   for (const s of metro) assert.ok(s.acceso, s.nombre);
   for (const a of metro) for (const b of metro) if (a !== b) assert.ok(Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]) > 110, `${a.nombre} y ${b.nombre}`);
 });
+test('ninguna estación tapa una avenida que cruza', () => {
+  // Un vagón de TransMilenio mide 62 m con sus dos módulos; el andén del metro va elevado y no estorba.
+  const cut: string[] = [];
+  for (const s of city.stations.filter((o) => o.tipo === 'bus')) for (const r of city.avenues) {
+    if (['sendero', 'peatonal'].includes(r.tipo)) continue;
+    const g = (s.giro * Math.PI) / 180, at = (d: number): [number, number] => [s.pos[0] + Math.sin(g) * d, s.pos[1] + Math.cos(g) * d];
+    if (distanceToLine(at(-31), r.line) < 5 && distanceToLine(at(31), r.line) < 5) continue;
+    for (let d = -30; d <= 30; d += 5) if (distanceToLine(at(d), r.line) < r.ancho / 2 - 1) { cut.push(`${s.nombre} sobre ${r.nombre}`); break; }
+  }
+  assert.deepEqual(cut, []);
+});

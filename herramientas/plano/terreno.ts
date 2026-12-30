@@ -52,7 +52,39 @@ function chasm(relief: Relief, p: Point) {
   return depth;
 }
 
-export function buildTerrain(relief: Relief, roads: { line: Ring; width: number }[], water: { eje: Ring; ancho: number }[]): Grid {
+/** Perfil que respeta una pendiente máxima: el promedio entre rellenar los huecos y cortar las lomas. */
+function ease(line: Ring, z: number[], grade: number) {
+  const gap = line.map((p, i) => (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * grade : 0)), fill = [...z], cut = [...z];
+  for (let i = 1; i < z.length; i++) { fill[i] = Math.max(fill[i], fill[i - 1] - gap[i]); cut[i] = Math.min(cut[i], cut[i - 1] + gap[i]); }
+  for (let i = z.length - 2; i >= 0; i--) { fill[i] = Math.max(fill[i], fill[i + 1] - gap[i + 1]); cut[i] = Math.min(cut[i], cut[i + 1] + gap[i + 1]); }
+  return z.map((_, i) => (fill[i] + cut[i]) / 2);
+}
+
+/** Altura de cada vértice de cada vía, con las alturas de los cruces compartidas. */
+function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number }[]) {
+  const levels = roads.map(({ line }) => {
+    let z = line.map((p) => sample(grid, p));
+    for (let pass = 0; pass < 6; pass++) z = z.map((value, i) => (i === 0 || i === z.length - 1 ? value : (z[i - 1] + value * 2 + z[i + 1]) / 4));
+    return z;
+  });
+  const boxes = roads.map(({ line }) => [Math.min(...line.map((p) => p[0])), Math.min(...line.map((p) => p[1])), Math.max(...line.map((p) => p[0])), Math.max(...line.map((p) => p[1]))]);
+  const meets: { a: number; i: number; b: number; j: number }[] = [];
+  roads.forEach((ra, a) => ra.line.forEach(([x, y], i) => roads.forEach((rb, b) => {
+    if (a === b) return; const near = Math.min(ra.width, rb.width) / 2 + 3, o = boxes[b];
+    if (x < o[0] - near || y < o[1] - near || x > o[2] + near || y > o[3] + near) return;
+    let best = Infinity, j = 0; rb.line.forEach((p, n) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < best) { best = d; j = n; } });
+    if (best < near + 5 && [j - 1, j].some((n) => n >= 0 && n + 1 < rb.line.length && distanceToLine([x, y], [rb.line[n], rb.line[n + 1]]) < near)) meets.push({ a, i, b, j });
+  })));
+  // Una vía corta que sube mucho no puede cumplir la norma: toma la pendiente pareja que la lleva arriba.
+  const steepest = roads.map(({ line, grade }, r) => Math.max(grade, (1.1 * Math.abs(levels[r].at(-1)! - levels[r][0])) / line.reduce((sum, p, i) => sum + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)));
+  for (let round = 0; round < 120; round++) {
+    roads.forEach(({ line }, r) => { levels[r] = ease(line, levels[r], steepest[r]); });
+    for (const { a, i, b, j } of meets) { const wa = roads[a].width, wb = roads[b].width, z = (levels[a][i] * wa + levels[b][j] * wb) / (wa + wb); levels[a][i] = levels[b][j] = z; }
+  }
+  return levels;
+}
+
+export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[]): Grid {
   const [x0, y0, x1, y1] = relief.limites;
   const step = relief.paso;
   const columns = Math.round((x1 - x0) / step) + 1, rows = Math.round((y1 - y0) / step) + 1;
@@ -66,34 +98,36 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number 
   }
   const grid = { x0, y0, step, columns, rows, heights };
 
-  // Cada vía se asienta: perfil suavizado a lo largo y mezcla con la ladera a los lados.
-  const profiles = roads.map(({ line, width }) => {
-    let z = line.map((p) => sample(grid, p));
-    for (let pass = 0; pass < 6; pass++) z = z.map((value, i) => (i === 0 || i === z.length - 1 ? value : (z[i - 1] + value * 2 + z[i + 1]) / 4));
-    return { line, width, z };
-  });
-  const target = new Float32Array(heights.length), weight = new Float32Array(heights.length);
-  for (const { line, width, z } of profiles) {
-    const flat = width / 2 + 3, reach = flat + 20;
+  // Cada vía se asienta: su perfil no pasa de la pendiente que admite, en los cruces todas llegan a la
+  // misma altura, y la ladera se corta o se rellena a los lados.
+  const levels = profiles(grid, roads), weight = new Float32Array(heights.length), sum = new Float32Array(heights.length), total = new Float32Array(heights.length);
+  const near = new Float32Array(heights.length).fill(Infinity), level = new Float32Array(heights.length);
+  roads.forEach(({ line, width }, r) => {
+    const z = levels[r], flat = width / 2 + 3, touched: number[] = [], spread = new Map<number, number>();
     for (let i = 1; i < line.length; i++) {
       const [ax, ay] = line[i - 1], [bx, by] = line[i];
+      // Cuanto más hondo el corte, más ancho el talud.
+      const cut = Math.max(Math.abs(z[i - 1] - sample(grid, line[i - 1])), Math.abs(z[i] - sample(grid, line[i]))), reach = flat + Math.max(20, Math.min(80, cut * 1.8));
       const dx = bx - ax, dy = by - ay, size = dx * dx + dy * dy || 1;
       const c0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - x0) / step)), c1 = Math.min(columns - 1, Math.ceil((Math.max(ax, bx) + reach - x0) / step));
       const r0 = Math.max(0, Math.floor((Math.min(ay, by) - reach - y0) / step)), r1 = Math.min(rows - 1, Math.ceil((Math.max(ay, by) + reach - y0) / step));
       for (let row = r0; row <= r1; row++) for (let column = c0; column <= c1; column++) {
         const x = x0 + column * step, y = y0 + row * step;
         const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / size));
-        const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
-        if (d > reach) continue;
-        const k = d <= flat ? 1 : 1 - (d - flat) / (reach - flat);
-        const index = row * columns + column;
-        if (k > weight[index]) { weight[index] = k; target[index] = z[i - 1] + (z[i] - z[i - 1]) * t; }
+        const d = Math.hypot(x - ax - t * dx, y - ay - t * dy), index = row * columns + column;
+        if (d > reach || d >= near[index]) continue;
+        if (near[index] === Infinity) touched.push(index);
+        near[index] = d; level[index] = z[i - 1] + (z[i] - z[i - 1]) * t; spread.set(index, reach);
       }
     }
-  }
-  for (let i = 0; i < heights.length; i++) {
+    for (const index of touched) {
+      const d = near[index], k = d <= flat ? 1 : 1 - (d - flat) / (spread.get(index)! - flat), pull = Math.pow(d <= flat ? 4 - (3 * d) / flat : k, 5) + 1e-9;
+      weight[index] = Math.max(weight[index], k); sum[index] += level[index] * pull; total[index] += pull; near[index] = Infinity;
+    }
+  });
+  for (let i = 0; i < heights.length; i++) if (weight[i]) {
     const k = weight[i] * weight[i] * (3 - 2 * weight[i]);
-    heights[i] += (target[i] - heights[i]) * k;
+    heights[i] += (sum[i] / total[i] - heights[i]) * k;
   }
   // Los ríos excavan su cauce.
   for (const { eje, ancho } of water) {

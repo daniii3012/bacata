@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
-import { centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
-import { facadeMaterial, GROUND, groundMaterial, ROOFS, WALLS } from './tema.ts';
+import { area, centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
+import { Trees, type Species, type Spot } from '../arte/arboles.ts';
+import { facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
+import { GROUND, ROOFS, WALLS } from './tema.ts';
 
 const TILE = 640;
 export type Collider = { ring: Ring; top: number };
-export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: THREE.InstancedMesh[] };
+export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees };
 
 export async function buildCity(plan: Plan, progress: (share: number, text: string) => void, options: { treeShare: number }): Promise<City> {
   const group = new THREE.Group();
@@ -26,7 +28,7 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders));
   progress(0.92, 'Sembrando urapanes y eucaliptos'); await breathe();
   const trees = plant(plan, options.treeShare);
-  group.add(...trees);
+  group.add(trees.group);
   progress(1, 'Listo');
   return { group, colliders, water, trees };
 }
@@ -36,27 +38,28 @@ function landColor(plan: Plan, x: number, y: number, z: number, slope: number): 
   const patch = Math.sin(x * 0.011 + Math.sin(y * 0.013) * 2) * Math.cos(y * 0.009);
   const paramo = y < -1750 && z > 120;
   let base = tone(paramo ? GROUND.paramo : GROUND.pasture, 1 + patch * 0.07);
-  const wood = paramo ? 0 : Math.min(1, Math.max(0, (slope - 0.13) / 0.22) + Math.max(0, (z - 90) / 170) * 0.8);
+  const wood = paramo ? 0 : Math.min(1, Math.max(0, (slope - 0.1) / 0.16) + Math.max(0, (z - 90) / 170) * 0.8);
   const leaf = tone(patch > 0.25 ? GROUND.pine : GROUND.forest, 0.92 + patch * 0.1);
   base = [0, 1, 2].map((i) => base[i] + (leaf[i] - base[i]) * wood) as typeof base;
-  const stone = Math.min(1, Math.max(0, (slope - 0.95) / 0.5));
+  const stone = Math.min(1, Math.max(0, (slope - 1.35) / 0.7) * 0.7);
   const rock = tone(GROUND.rock);
   return [0, 1, 2].map((i) => base[i] + (rock[i] - base[i]) * stone) as typeof base;
 }
 
 function relief(plan: Plan) {
   const t = plan.terrain, group = new THREE.Group();
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const material = landMaterial();
   const urban = new Uint8Array(t.columns * t.rows);
   for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.columns; c++) if (plan.perimeters.some((p) => inside([t.x0 + c * t.step, t.y0 + r * t.step], p))) urban[r * t.columns + c] = 1;
   const size = 80;
   for (let r0 = 0; r0 < t.rows - 1; r0 += size) for (let c0 = 0; c0 < t.columns - 1; c0 += size) {
     const rows = Math.min(size, t.rows - 1 - r0), columns = Math.min(size, t.columns - 1 - c0);
-    const position = new Float32Array((rows + 1) * (columns + 1) * 3), color = new Float32Array(position.length), index: number[] = [];
+    const position = new Float32Array((rows + 1) * (columns + 1) * 3), normal = new Float32Array(position.length), color = new Float32Array(position.length), index: number[] = [];
     let k = 0;
     for (let r = r0; r <= r0 + rows; r++) for (let c = c0; c <= c0 + columns; c++) {
       const x = t.x0 + c * t.step, y = t.y0 + r * t.step, z = t.at(c, r);
-      position.set([x, z, -y], k * 3); color.set(landColor(plan, x, y, z, t.slope(x, y, t.step)), k * 3); k++;
+      const gx = (t.at(Math.min(t.columns - 1, c + 1), r) - t.at(Math.max(0, c - 1), r)) / (2 * t.step), gy = (t.at(c, Math.min(t.rows - 1, r + 1)) - t.at(c, Math.max(0, r - 1))) / (2 * t.step), s = Math.hypot(gx, gy, 1);
+      normal.set([-gx / s, 1 / s, gy / s], k * 3); position.set([x, z, -y], k * 3); color.set(landColor(plan, x, y, z, t.slope(x, y, t.step)), k * 3); k++;
     }
     for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
       const g = (r0 + r) * t.columns + c0 + c;
@@ -67,7 +70,7 @@ function relief(plan: Plan) {
     }
     if (!index.length) continue;
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(color, 3)); geometry.setIndex(index);
+    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3)); geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(color, 3)); geometry.setIndex(index);
     const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true;
     group.add(mesh);
   }
@@ -80,7 +83,11 @@ function ground(plan: Plan) {
   const [, streets, avenues, blocks, parks, marks] = layers;
   for (const p of plan.perimeters) streets.polygon([p], tone(GROUND.asphalt));
   const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || d.tipologia === 'inglesa' ? '#a9b184' : GROUND.block));
-  for (const b of plan.blocks) blocks.polygon(b.rings, blockTones[b.district], 0.14);
+  for (const b of plan.blocks) {
+    blocks.polygon(b.rings, blockTones[b.district], 0.14);
+    // Donde la manzana es jardín, el andén va aparte por todo el borde.
+    if (blockTones[b.district] !== tone(GROUND.block)) { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
+  }
   for (const a of plan.avenues) {
     const half = a.ancho / 2;
     if (a.tipo === 'sendero') { avenues.ribbon(a.line, -half, half, tone(GROUND.dirt), 0.03); continue; }
@@ -118,7 +125,7 @@ function ground(plan: Plan) {
   // Senderos que cruzan los parques grandes.
   for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) marks.ribbon([p, c], -1.4, 1.4, tone(GROUND.path), 0.2); }
 
-  const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1, { flatShading: true })); mesh.receiveShadow = true; mesh.renderOrder = i; return mesh; });
+  const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1)); mesh.receiveShadow = true; mesh.renderOrder = i; return mesh; });
 
   const water: THREE.Mesh[] = [];
   const wet = new Drape(t);
@@ -142,27 +149,31 @@ function ground(plan: Plan) {
 
 const FACADES: Record<string, Facade> = { colonial: 1, pueblo: 1, republicano: 5, torres: 2, comercio: 5, inglesa: 1, ladrillo: 2, 'ladrillo-ladera': 2, casa: 1, popular: 1, ladera: 1, conjunto: 1, 'conjunto-alto': 2, bodega: 4, oficinas: 3 };
 
-export function raise(solid: Solid, b: Building, type: string) {
+/** Carácter de un edificio: color, cubierta y clase de fachada. Siempre sale igual para el mismo edificio. */
+export function traits(b: Building, type: string) {
   const next = seeded(Math.floor(b.tint * 9973 + b.ring[0][0] * 7 + b.ring[0][1] * 13));
   const wall = tone(WALLS[type][Math.floor(next() * WALLS[type].length)], 0.92 + next() * 0.16);
   const roofs = ROOFS[b.roof === 'teja' ? 'teja' : b.roof === 'aguda' ? 'aguda' : b.roof === 'terraza' ? 'terraza' : b.roof === 'diente' ? 'diente' : 'plana'];
   const roof = tone(roofs[Math.floor(next() * roofs.length)], 0.94 + next() * 0.12);
-  const foot = b.base - 0.6, top = b.base + b.height;
   let kind = FACADES[type];
   if (type === 'torres' && next() < 0.5) kind = 3;
   if ((type === 'casa' || type === 'popular') && next() < 0.28) kind = 5;
-  const center = centroid(b.ring);
+  // Ladrillo a la vista solo si el tono es de ladrillo; lo demás va pañetado y pintado.
+  const hsl = new THREE.Color().setRGB(...wall).getHSL({ h: 0, s: 0, l: 0 }), brick = !['colonial', 'pueblo'].includes(type) && hsl.h > 0.015 && hsl.h < 0.075 && hsl.s > 0.28;
+  return { next, wall, roof, kind, seed: next(), plaster: !brick };
+}
+export function raise(solid: Solid, b: Building, type: string) {
+  const { next, wall, roof, kind, seed, plaster } = traits(b, type), foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring);
   const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
-  const seed = next();
-  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base); solid.hip(b.ring, top, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
+  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
   if (b.roof === 'escalonada' && b.height > 14) {
     const cut = top - 3.1;
-    solid.walls(b.ring, foot, cut, wall, kind, seed, b.base); solid.cap(b.ring, cut - 0.05, roof);
-    const up = shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base); solid.cap(up, top, roof); return;
+    solid.walls(b.ring, foot, cut, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, cut - 0.05, roof);
+    const up = shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base, b.height, plaster); solid.cap(up, top, roof); return;
   }
-  if (b.roof === 'diente' && b.ring.length <= 6) { solid.walls(b.ring, foot, top, wall, kind, seed, b.base); solid.hip(b.ring, top, 0.24, roof, 0.95); return; }
-  solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base); solid.cap(b.ring, top, roof);
-  const box = (at: Point, w: number, h: number, color: [number, number, number], z = top) => { const r: Ring = [[at[0] - w, at[1] - w], [at[0] + w, at[1] - w], [at[0] + w, at[1] + w], [at[0] - w, at[1] + w]]; solid.walls(r, z, z + h, color); solid.cap(r, z + h, color); };
+  if (b.roof === 'diente' && b.ring.length <= 6) { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); solid.hip(b.ring, top, 0.24, roof, 0.95); return; }
+  solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, top, roof);
+  const box = (at: Point, w: number, h: number, color: [number, number, number], z = top) => { const r: Ring = [[at[0] - w, at[1] - w], [at[0] + w, at[1] - w], [at[0] + w, at[1] + w], [at[0] - w, at[1] + w]]; solid.walls(r, z, z + h, color, 0, seed, z, h, plaster); solid.cap(r, z + h, tone('#8d877c')); };
   if (b.roof === 'terraza') { if (next() < 0.6) box(shrinkPoint(b.ring[0], center, 0.55), 1.3, 2.3, wall); if (next() < 0.45) box(shrinkPoint(b.ring[2 % b.ring.length], center, 0.5), 0.6, 1.7, tone('#33475c')); }
   else if (b.height > 24) box(center, 3, 3.4, tone('#8b8780'));
 }
@@ -224,23 +235,8 @@ function plant(plan: Plan, share: number) {
     if (slope > 1.25 || next() > chance || plan.avenues.some((a) => a.tipo !== 'sendero' && crosses(a, x, y)) || plan.greens.some((g) => ['pista', 'cultivo'].includes(g.tipo) && inside([x, y], g.ring))) continue;
     (next() < 0.55 ? tall : round).push([x, y, 0.9 + next() * 0.9]);
   }
-  const crown = new THREE.IcosahedronGeometry(1, 0); crown.scale(2.5, 2.3, 2.5); crown.translate(0, 4.4, 0);
-  const spear = new THREE.ConeGeometry(1.9, 9.5, 6); spear.translate(0, 6.4, 0);
-  const rosette = new THREE.ConeGeometry(0.85, 0.9, 7); rosette.rotateX(Math.PI); rosette.translate(0, 1.7, 0);
-  const trunk = (h: number, r: number) => { const g = new THREE.CylinderGeometry(r * 0.8, r, h, 5); g.translate(0, h / 2, 0); return g; };
-  const make = (spots: number[][], leaf: THREE.BufferGeometry, wood: THREE.BufferGeometry, tones: string[], bark: string) => [leaf, wood].flatMap((geometry, part) => {
-    // Por zonas, para que la cámara descarte lo que no ve.
-    const zones = new Map<string, number[][]>();
-    for (const s of spots) { const key = `${Math.floor(s[0] / 1100)},${Math.floor(s[1] / 1100)}`; (zones.get(key) ?? zones.set(key, []).get(key)!).push(s); }
-    return [...zones.values()].map((list) => {
-      const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ flatShading: true }), list.length);
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-      list.forEach(([x, y, s], i) => { q.setFromAxisAngle(up, x * 3 + y); m.compose(new THREE.Vector3(x, t.height(x, y) - 0.1, -y), q, new THREE.Vector3(s, s * (0.88 + ((x * 7.3) % 1 + 1) % 1 * 0.3), s)); mesh.setMatrixAt(i, m); mesh.setColorAt(i, new THREE.Color(...tone(part ? bark : tones[Math.abs(Math.floor(x + y)) % tones.length]))); });
-      mesh.castShadow = true; mesh.computeBoundingSphere(); mesh.name = part ? 'troncos' : 'copas';
-      return mesh;
-    });
-  });
-  return [...make(round, crown, trunk(3, 0.28), ['#6f9450', '#7ea158', '#5f8648', '#8aa65a'], '#6d5a45'), ...make(tall, spear, trunk(3.4, 0.26), ['#4d7350', '#5a7f58', '#456a4c'], '#7a6a56'), ...make(frail, rosette, trunk(1.5, 0.22), ['#b8bd86', '#a7b07a', '#c7c795'], '#6e5b3e')];
+  const pick = (list: number[][], kinds: [Species, number][]): Spot[] => list.map(([x, y, size]) => { let h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; const kind = kinds.find(([, share]) => (h -= share) < 0)?.[0] ?? kinds[0][0]; return { x, y, size, kind }; });
+  return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]])]);
 }
 const boxes = new WeakMap<object, number[]>();
 function crosses(a: Plan['avenues'][number], x: number, y: number) {

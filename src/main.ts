@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
+import { Cabins } from './calle/cabinas.ts';
 import { Minimap } from './calle/minimapa.ts';
-import { SolidWorld } from './calle/mundo-solido.ts';
+import { FIELD, SolidWorld } from './calle/mundo-solido.ts';
 import { Drive, within, type Input } from './calle/recorrido.ts';
 import { Traffic } from './calle/transito.ts';
 import { VEHICLES } from './calle/vehiculos.ts';
@@ -9,7 +10,12 @@ import { Labels, type Label } from './mapa/etiquetas.ts';
 import { buildCity } from './mundo/ciudad.ts';
 import { cableRoutes, funicularTrack } from './mundo/lugares.ts';
 import { loadPlan, Path, type Place, type Point } from './mundo/plano.ts';
-import { shared, THEMES, type Theme } from './mundo/tema.ts';
+import { THEMES, type Theme } from './mundo/tema.ts';
+import { air, dress, grain, skyDome } from './arte/aire.ts';
+import { Grass } from './arte/arboles.ts';
+import { Detail } from './arte/detalle.ts';
+import { Crowd } from './arte/gente.ts';
+import { Lens } from './arte/lente.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -19,31 +25,34 @@ type Mode = 'mapa' | 'recorrer' | 'sobrevuelo';
 async function start() {
   const plan = await loadPlan(), t = plan.terrain;
   const canvas = $<HTMLCanvasElement>('escena');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  air.uGrain.value = grain();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }), lens = new Lens(renderer);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.1 : 1.35)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 20, 26000);
   const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
   scene.add(city.group);
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), traffic = new Traffic(plan, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
-  drive.group.visible = false; drive.convoy.visible = false; scene.add(drive.group, drive.convoy, traffic.group);
+  const grass = new Grass(t, (x, y) => world.at(x, y) === FIELD && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
+  const crowd = new Crowd(plan, mobile ? 0.5 : 1); const detail = new Detail(plan, world); scene.add(crowd.group, detail.group);
+  drive.group.visible = false; drive.convoy.visible = false;
+  const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });
+  clothe(city.group); clothe(traffic.group);
+  const cabins = new Cabins(plan); scene.add(drive.group, drive.convoy, traffic.group, cabins.group);
   const zoneOf = new Map(plan.zones.map((z) => [z.id, z]));
 
   // Luz y cielo -------------------------------------------------------------
   const sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight(); scene.add(sun, sun.target, ambient);
-  sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.5;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(12000, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sky: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, night: shared.night }, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }', fragmentShader: `varying vec3 v; uniform vec3 sky, horizon; uniform float night; float h(vec3 p){ return fract(sin(dot(floor(p), vec3(12.98,78.23,37.71))) * 43758.5); }
-    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(vec3(i,1.)),h(vec3(i+vec2(1,0),1.)),f.x), mix(h(vec3(i+vec2(0,1),1.)),h(vec3(i+vec2(1,1),1.)),f.x), f.y); }
-    void main(){ float up = max(v.y, 0.); vec3 c = mix(horizon, sky, pow(smoothstep(0., .62, up), .7)); vec2 q = v.xz / (up + .16) * 1.5; float cloud = n(q)*.55 + n(q*2.1+7.)*.3 + n(q*4.3)*.15; c = mix(c, mix(vec3(1.), horizon*1.1, .35) * (1. - night*.82), smoothstep(.5,.78,cloud) * smoothstep(.02,.22,up) * .72); c += step(.9975, h(v*210.)) * night * smoothstep(.1,.4,up) * (1.-smoothstep(.5,.7,cloud)); gl_FragColor = vec4(c, 1.);
-    #include <colorspace_fragment>
-    }` })); dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12;
+  const dome = skyDome(); scene.add(dome);
   let theme: Theme = 'dia', mode: Mode = 'mapa';
   const light = (next: Theme) => {
     theme = next; const k = THEMES[next]; document.body.dataset.hora = next;
-    dome.material.uniforms.sky.value.set(k.sky); dome.material.uniforms.horizon.value.set(k.horizon);
-    sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower; shared.night.value = k.night;
+    air.uSky.value.set(k.sky); air.uHaze.value.set(k.haze); air.uGlow.value.set(k.glow); air.uSunTone.value.set(k.sun); air.uNight.value = k.night; air.uWet.value = k.wet; air.uClouds.value = k.clouds; air.uSun.value.set(...k.sunAt).normalize();
+    sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower;
+    Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation }); lens.look.shade.set(k.shade); lens.look.light.set(k.light);
     haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
   };
-  const haze = () => { const k = THEMES[theme]; scene.fog = new THREE.FogExp2(k.horizon, mode === 'mapa' ? k.fog * 0.42 : k.fog * 2.7); };
+  const haze = () => { air.uThick.value = THEMES[theme].thick * (mode === 'mapa' ? 0.1 : 1); lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
   let dirty = 3;
 
   // Transporte dibujado sobre el mapa ----------------------------------------
@@ -114,9 +123,9 @@ async function start() {
   const tally = () => ($('album-cuenta').textContent = `${album.size} de ${plan.places.length} lugares visitados`);
   let hide = 0; const notice = (title: string, text: string, time = 4200) => { $('aviso').innerHTML = '<b></b><span></span>'; $('aviso').querySelector('b')!.textContent = title; $('aviso').querySelector('span')!.textContent = text; $('aviso').classList.add('visible'); clearTimeout(hide); hide = window.setTimeout(() => $('aviso').classList.remove('visible'), time); };
   const keys = new Set<string>(); const stick = { x: 0, y: 0 }; const drag = { x: 0, y: 0 };
-  const ride = (id: string) => { drive.choose(id); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
+  const ride = (id: string) => { drive.choose(id); clothe(drive.group); clothe(drive.convoy); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
   VEHICLES.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id; b.title = v.frase; const k = document.createElement('kbd'); k.textContent = i < 10 ? String((i + 1) % 10) : ''; if (i < 10) b.append(k); b.append(v.nombre); b.onclick = () => ride(v.id); $('medios').append(b); });
-  const setMode = (next: Mode) => { mode = next; document.body.dataset.modo = next; const map = next === 'mapa'; controls.enabled = map; $('hud').hidden = map; $('medios').hidden = $('tablero').hidden = $('minimapa').hidden = next !== 'recorrer'; $('palanca').hidden = next !== 'recorrer'; drive.group.visible = drive.convoy.visible = next === 'recorrer'; camera.near = map ? 20 : 0.35; camera.far = map ? 26000 : 14000; camera.fov = map ? 34 : 60; camera.updateProjectionMatrix(); haze(); const reach = next === 'recorrer' ? 150 : 1; sun.castShadow = next === 'recorrer'; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 1400 }); sun.shadow.camera.updateProjectionMatrix(); dirty = 3; };
+  const setMode = (next: Mode) => { mode = next; document.body.dataset.modo = next; const map = next === 'mapa'; controls.enabled = map; $('hud').hidden = map; $('medios').hidden = $('tablero').hidden = $('minimapa').hidden = next !== 'recorrer'; $('palanca').hidden = next !== 'recorrer'; drive.group.visible = drive.convoy.visible = next === 'recorrer'; camera.near = map ? 20 : 0.35; camera.far = map ? 26000 : 14000; camera.fov = map ? 34 : 60; camera.updateProjectionMatrix(); haze(); const reach = next === 'recorrer' ? 120 : 1; sun.castShadow = next === 'recorrer'; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 1400 }); sun.shadow.camera.updateProjectionMatrix(); dirty = 3; };
   let before: Shot = home;
   function enter(at: Point, heading?: number) { if (mode === 'mapa') before = read(); setMode('recorrer'); if (!$('medios').querySelector('[aria-pressed="true"]')) ride('pie'); else ride(drive.vehicle.manejo === 'riel' ? 'pie' : drive.vehicle.id); drive.place(at[0], at[1], heading); tally(); lastDistrict = -2; }
   function leave() { const s = mode === 'recorrer' ? { ...before, target: new THREE.Vector3(drive.x, drive.z, -drive.y), distance: 900 } : before; setMode('mapa'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); pose({ ...s, distance: Math.min(s.distance, 420) }); fly(s, 1.2); }
@@ -142,7 +151,7 @@ async function start() {
     minimap.draw(drive.x, drive.y, drive.heading, drive.speed, album);
   };
 
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; }; addEventListener('resize', resize); resize();
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lens.size(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; }; addEventListener('resize', resize); resize();
   light('dia'); pose(home); setMode('mapa'); tally();
   const query = new URLSearchParams(location.hash.slice(1));
   if (query.get('hora')) light(query.get('hora') as Theme);
@@ -152,27 +161,29 @@ async function start() {
 
   let last = performance.now(); const sunAt = new THREE.Vector3();
   const frame = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; tick++; shared.time.value += dt;
-    const k = THEMES[theme]; sunAt.set(...k.sunAt).normalize();
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; tick++; air.uTime.value += dt;
+    sunAt.copy(air.uSun.value); air.uBase.value = mode === 'mapa' ? 0 : drive.z;
     if (mode === 'mapa') {
       if (flight) { flight.at = Math.min(1, flight.at + dt / flight.time); const u = flight.at, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = flight.from, b = flight.to; pose({ target: a.target.clone().lerp(b.target, e), distance: a.distance * Math.pow(b.distance / a.distance, e), polar: a.polar + (b.polar - a.polar) * e, azimuth: a.azimuth + (b.azimuth - a.azimuth) * e }); if (u === 1) flight = undefined; dirty = 3; }
       else { controls.update(); const c = controls.target, [x0, y0, x1, y1] = plan.limits; c.x = THREE.MathUtils.clamp(c.x, x0, x1); c.z = THREE.MathUtils.clamp(c.z, -y1, -y0); }
       const floor = t.height(camera.position.x, -camera.position.z) + 26; if (camera.position.y < floor) camera.position.y = floor;
       const far = controls.getDistance(); camera.near = Math.max(2, far * 0.02); camera.updateProjectionMatrix();
-      traffic.group.visible = far < 3600; if (traffic.group.visible) traffic.update(dt, undefined, 1);
+      traffic.group.visible = far < 3600; if (traffic.group.visible) traffic.update(dt);
       sun.position.copy(controls.target).addScaledVector(sunAt, 4000); sun.target.position.copy(controls.target);
       if (dirty > 0) { names.update(camera, far, innerWidth, innerHeight, panels); dirty--; }
     } else if (mode === 'recorrer') {
-      traffic.group.visible = true; traffic.update(dt, drive); drive.update(dt, input()); drive.aim(camera, dt);
+      traffic.group.visible = true; traffic.update(dt, drive, drive); drive.update(dt, input()); drive.aim(camera, dt);
       sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
+      const s = Math.sin(drive.heading), c = Math.cos(drive.heading), lit = drive.vehicle.manejo !== 'pie' && drive.vehicle.id !== 'cable', nose = Math.min(9, drive.vehicle.wheelbase * 0.8 + 0.6); air.uHead.value.set(drive.x + s * nose, drive.z + 0.9, -(drive.y + c * nose), lit ? 1 : 0); air.uHeadWay.value.set(s, -0.07, -c).normalize();
       if (tick % 6 === 0) report();
     } else {
       flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
-    dome.position.copy(camera.position); renderer.render(scene, camera); requestAnimationFrame(frame);
+    city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', detail.standing); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
+    cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   requestAnimationFrame(() => $('carga').classList.add('fuera')); setTimeout(() => $('carga').remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

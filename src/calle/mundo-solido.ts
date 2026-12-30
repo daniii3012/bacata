@@ -3,9 +3,13 @@ import type { Collider } from '../mundo/ciudad.ts';
 import type { Plan, Point, Ring } from '../mundo/plano.ts';
 
 const CELL = 24, FINE = 2.5;
-export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3;
+export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4;
+/** Cuánto sube cada piso sobre el terreno, para que nadie camine hundido. */
+export const LIFT = [0.2, 0.05, 0, 0.17, 0.24];
 
 export class SolidWorld {
+  /** Cosas del andén y carros parqueados que hay cerca: círculos x, y, radio. */
+  obstacles: [number, number, number][] = [];
   private cells = new Map<number, number[]>();
   private surface: Uint8Array;
   private columns: number; private rows: number;
@@ -20,9 +24,10 @@ export class SolidWorld {
     for (const p of plan.perimeters) this.paint(p, STREET);
     for (const b of plan.blocks) this.paint(b.rings[0], BLOCK);
     for (const r of plan.rivers) if (r.ancho > 6) this.stroke(r.line, r.ancho - 1, WATER);
-    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' || g.tipo === 'plaza' ? STREET : FIELD, WATER);
+    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : FIELD, WATER);
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER);
-    for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, STREET);
+    for (const p of plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = p.planta[0] / 2 + (p.despeje ?? 3), h = p.planta[1] / 2 + (p.despeje ?? 3); this.paint(([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(([x, y]): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), PLAZA); }
+    for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
   }
   private paint(ring: Ring, value: number, keep = -1) {
     const [x0, y0] = this.plan.limits, ys = ring.map((p) => p[1]);
@@ -62,6 +67,7 @@ export class SolidWorld {
         const push = within ? best + radius : radius - best, sign = within ? -1 : 1;
         x += nx * push * sign; y += ny * push * sign; hit = [nx * sign, ny * sign]; moved = true;
       }
+      for (const [ox, oy, r] of this.obstacles) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
       if (!moved) break;
     }
     return { x, y, hit };
@@ -82,7 +88,7 @@ export class SolidWorld {
     const t = this.plan.terrain;
     for (const wanted of [STREET, -1]) for (let r = 0; r < 160; r += 3) for (let a = 0; a < 360; a += Math.max(12, 220 / (r + 1))) {
       const px = x + r * Math.cos((a * Math.PI) / 180), py = y + r * Math.sin((a * Math.PI) / 180), s = this.at(px, py);
-      if (s === WATER || (wanted >= 0 && s !== wanted)) continue;
+      if (s === WATER || (wanted >= 0 && s !== wanted && s !== PLAZA)) continue;
       const q = this.resolve(px, py, radius, t.height(px, py)); if (!q.hit) return [px, py];
     }
     return [x, y];

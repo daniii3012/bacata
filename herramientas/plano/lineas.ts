@@ -36,6 +36,16 @@ export function follow(points: Ring, roads: Road[], radius: number): Ring {
   return ease(resample(out.filter((p, i) => !i || length(p, out[i - 1]) > 0.5), 4), Math.round(radius / 4));
 }
 
+/** Avenidas que cortan un tramo del eje. La propia avenida corre paralela y no cuenta. */
+export function crossings(track: Ring, middle: number, half: number, roads: Road[]) {
+  const [from, to] = [track[middle - half], track[middle + half]];
+  return roads.filter((r) => {
+    if (['sendero', 'peatonal'].includes(r.tipo) || (distanceToLine(from, r.line) < 2.5 && distanceToLine(to, r.line) < 2.5)) return false;
+    for (let k = -half; k <= half; k++) if (distanceToLine(track[middle + k], r.line) < r.ancho / 2 + 3) return true;
+    return false;
+  });
+}
+
 export function stops(lines: Line[], tracks: Map<string, Ring>, roads: Road[], solid: Ring[], asphalt: Ring[]): Stop[] {
   const out: Stop[] = [];
   for (const line of lines) {
@@ -50,7 +60,7 @@ export function stops(lines: Line[], tracks: Map<string, Ring>, roads: Road[], s
       for (let shift = -26; shift <= 26; shift++) {
         const i = from + shift; if (i < half || i > track.length - 1 - half) continue;
         const angle = (k: number) => Math.atan2(track[k + 1][1] - track[k - 1][1], track[k + 1][0] - track[k - 1][0]), bend = Math.abs(Math.sin(angle(i + half - 1) - angle(i - half + 1)));
-        const crossed = roads.filter((r) => !['sendero', 'peatonal'].includes(r.tipo) && [-half, -half / 2, 0, half / 2, half].some((k) => { const q = track[i + Math.round(k)], d = distanceToLine(q, r.line); return d < r.ancho / 2 + 4 && d > 1.6; })).length;
+        const crossed = crossings(track, i, half, roads).length;
         const taken = out.some((s) => s.tipo === (line.modo ? 'metro' : 'bus') && length(s.pos, track[i]) < half * 8 + 6) ? 6 : 0;
         const c = crossed * 3 + bend * 8 + taken + Math.abs(shift) * 0.05; if (c < cost) { cost = c; best = i; }
       }

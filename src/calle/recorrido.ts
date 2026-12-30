@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { cableRoutes, funicularTrack } from '../mundo/lugares.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
-import { FIELD, SolidWorld, STREET, WATER } from './mundo-solido.ts';
+import type { People } from '../arte/gente.ts';
+import { FIELD, LIFT, SolidWorld, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
 
 export type Input = { throttle: number; steer: number; run: boolean; handbrake: boolean; look: number; tilt: number };
 export type Status = { speed: number; travelled: number; seconds: number; district: number; avenue: string; surface: number };
-const SKIN = 0.06;
 
 export class Drive {
   readonly group = new THREE.Group();
@@ -20,7 +20,7 @@ export class Drive {
   readonly convoy = new THREE.Group();
   private wagons: { node: THREE.Object3D; back: number }[] = [];
   private rail?: { path: Path; at: number; lift: number; end: number; height?: (d: number) => number };
-  private pitch = 0; private roll = 0; private orbit = 0; private lift = 0; private idle = 0; private steerNow = 0; private stride = 0; private sway = 0;
+  private pitch = 0; private roll = 0; private orbit = 0; private lift = 0; private idle = 0; private steerNow = 0; private stride = 0; private step = 0; private sway = 0;
   private eye = new THREE.Vector3(); private fresh = true;
   private districtAt: (x: number, y: number) => number;
   readonly paths: { nombre: string; path: Path; reach: number; tipo: string }[];
@@ -71,8 +71,10 @@ export class Drive {
     this.orbit += input.look; this.lift = THREE.MathUtils.clamp(this.lift + input.tilt, -0.35, 0.9);
     this.idle = input.look || input.tilt ? 0 : this.idle + dt;
     if (this.idle > 1.6 && Math.abs(this.speed) > 1.5) { this.orbit *= Math.exp(-dt * 2); this.lift *= Math.exp(-dt * 1.4); }
-    this.settle(dt);
+    this.spinWheels(dt); this.settle(dt);
   }
+  /** Las ruedas giran con el avance y las delanteras con el timón. */
+  private spinWheels(dt: number) { for (const root of [this.body, this.convoy]) root.traverse((o) => { if (!o.name.startsWith('rueda')) return; o.rotation.x -= (this.speed * dt) / o.userData.r; if (o.name === 'rueda-giro') o.rotation.y = -this.steerNow * 0.5; }); }
   private walk(dt: number, input: Input) {
     const top = input.run ? this.vehicle.top : 2.1, wantX = input.steer, wantY = input.throttle, size = Math.hypot(wantX, wantY);
     const aim = this.heading + this.orbit;
@@ -83,8 +85,8 @@ export class Drive {
     }
     const goal = Math.min(1, size) * top * this.grade(1); this.speed += (goal - this.speed) * Math.min(1, dt * 9);
     this.advance(dt);
-    this.stride += this.speed * dt * 2.5;
-    for (const [name, s] of [['izquierda', 1], ['derecha', -1]] as const) { const leg = this.body.getObjectByName(name); if (leg) leg.rotation.x = Math.sin(this.stride) * s * Math.min(0.75, this.speed * 0.22); }
+    this.stride += (this.speed / (0.42 + this.speed * 0.16)) * dt * 2.6;
+    const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4));
   }
   private grade(sign: number) {
     const t = this.plan.terrain, d = 2.4, h = t.height(this.x + Math.sin(this.heading) * d * sign, this.y + Math.cos(this.heading) * d * sign) - t.height(this.x, this.y);
@@ -136,7 +138,7 @@ export class Drive {
     const t = this.plan.terrain, v = this.vehicle, half = Math.max(0.6, v.wheelbase / 2), s = Math.sin(this.heading), c = Math.cos(this.heading);
     const front = t.height(this.x + s * half, this.y + c * half), back = t.height(this.x - s * half, this.y - c * half), left = t.height(this.x - c * v.radius, this.y + s * v.radius), right = t.height(this.x + c * v.radius, this.y - s * v.radius);
     const k = Math.min(1, dt * 12); this.pitch += (Math.atan2(front - back, half * 2) - this.pitch) * k; this.roll += (Math.atan2(left - right, v.radius * 2) - this.roll) * k;
-    const lift = this.rail ? this.rail.lift : this.world.at(this.x, this.y) >= STREET ? SKIN + 0.05 : SKIN;
+    this.step += (LIFT[this.world.at(this.x, this.y)] - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
     if (this.rail && this.vehicle.id === 'cable') { const n = Math.max(1, Math.round(this.rail.path.length / 130)), step = this.rail.path.length / n, i = Math.min(n - 1, Math.floor(this.rail.at / step)), a = this.rail.path.sample(i * step), b = this.rail.path.sample((i + 1) * step), u = this.rail.at / step - i; this.z = t.height(a.x, a.y) * (1 - u) + t.height(b.x, b.y) * u + lift; this.pitch = this.roll = 0; }
     else if (this.rail?.height) { const h = this.rail.height, d = this.rail.at; this.z = h(d) + lift; this.pitch = Math.atan2(h(d + 8) - h(d - 8), 16); this.roll = 0; }
     else this.z = Math.max((front + back) / 2, t.height(this.x, this.y)) + lift;
@@ -153,6 +155,8 @@ export class Drive {
     if (v.id !== 'cable') for (let d = 1.4; d <= reach; d += 0.7) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(1.6, d - 0.8); break; } }
     const want = new THREE.Vector3(this.x - Math.sin(a) * reach, 0, -(this.y - Math.cos(a) * reach));
     want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), t.height(want.x, -want.z) + 0.9);
+    // Pasa por encima de los carros parqueados en vez de atravesarlos.
+    if (this.world.obstacles.some(([ox, oy, r]) => r > 0.6 && Math.hypot(ox - want.x, oy + want.z) < 2)) want.y += 0.9;
     if (this.fresh) { this.eye.copy(want); this.fresh = false; } else { const k = 1 - Math.exp(-dt * 9); this.eye.lerp(want, k); }
     camera.position.copy(this.eye); camera.lookAt(target);
     const fov = 60 + Math.min(16, Math.abs(this.speed) * 0.55); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
