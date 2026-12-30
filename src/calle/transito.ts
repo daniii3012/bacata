@@ -1,50 +1,70 @@
-// Tránsito de ambiente: carros, taxis, buses y articulados que siguen las avenidas y frenan ante quien conduce.
+// Tránsito de ambiente: cada carril es una fila que guarda distancia, los buses paran donde les piden y las motos se cuelan entre carriles.
 import * as THREE from 'three';
+import { air } from '../arte/aire.ts';
 import { Path, seeded, type Plan } from '../mundo/plano.ts';
-import { bodywork } from '../arte/carroceria.ts';
-import { trafficModels } from './vehiculos.ts';
+import { vestir } from '../vehiculos/catalogo.ts';
+import type { Flota, Gesto, Traje } from '../vehiculos/flota.ts';
+import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
-type Car = { path: Path; at: number; way: 1 | -1; lane: number; top: number; speed: number; kind: number };
+/** `u` es lo andado por la trompa desde donde empieza su sentido. */
+type Carro = { modelo: string; traje: Traje; u: number; top: number; speed: number; freno: number; rodado: number; parada: number; espera: number; /** Última posición conocida. */ x: number; y: number };
+type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[] };
+/** De cada cien que pasan, cuántos son de cada uno. */
+const CIUDAD: [string, number][] = [['compacto', 21], ['sedan', 17], ['campero', 13], ['zapatico', 16], ['motociclista', 12], ['domicilio', 6], ['zonal', 6], ['buseta', 4], ['amigo', 3], ['ye', 2]];
+const CAMPO: [string, number][] = [['campero', 34], ['sedan', 16], ['compacto', 14], ['motociclista', 20], ['buseta', 10], ['amigo', 6]];
+const TRONCAL: [string, number][] = [['articulado', 42], ['biarticulado', 34], ['electrico', 24]];
+/** Metros de carril por vehículo: entre menos, más trancón. */
+const AIRE: Record<string, number> = { troncal: 25, arteria: 23, avenida: 25, secundaria: 36, rural: 170 };
+const BUSES = new Set(['zonal', 'buseta', 'dual']), MOTOS = new Set(['motociclista', 'domicilio']);
+const VELOZ: Record<string, number> = { zonal: 9.5, buseta: 10, dual: 10.5, articulado: 13, biarticulado: 12.5, electrico: 13, motociclista: 13.5, domicilio: 14, amigo: 9.5, zapatico: 12.5 };
 
 export class Traffic {
-  readonly group = new THREE.Group();
-  private cars: Car[] = [];
-  private meshes: THREE.InstancedMesh[] = [];
-  constructor(private plan: Plan, amount: number) {
-    const next = seeded(77);
-    const kinds: { model: () => THREE.Group; share: number; top: number }[] = [...trafficModels.carro.map((model) => ({ model, share: 0.12, top: 11 })), { model: trafficModels.taxi, share: 0.2, top: 12 }, { model: trafficModels.bus, share: 0.08, top: 9 }, { model: trafficModels.articulated, share: 0, top: 12 }];
-    const counts = kinds.map(() => 0);
-    const roads = plan.avenues.filter((a) => !['peatonal', 'sendero'].includes(a.tipo)).map((a) => ({ a, path: new Path(a.line) }));
-    for (const { a, path } of roads) {
-      const n = Math.round((path.length / (a.tipo === 'rural' ? 420 : 62)) * amount);
-      for (let i = 0; i < n; i++) {
-        let pick = next(), kind = 0; for (; kind < kinds.length - 2 && pick > kinds[kind].share; kind++) pick -= kinds[kind].share;
-        const half = a.ancho / 2, inner = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0, lanes = Math.max(1, Math.floor((half - inner - 1.6) / 3.3));
-        const lane = inner + 1.7 + Math.floor(next() * lanes) * 3.3;
-        this.cars.push({ path, at: next() * path.length, way: next() < 0.5 ? 1 : -1, lane, top: kinds[kind].top * (0.8 + next() * 0.45), speed: 8, kind }); counts[kind]++;
+  private filas: Fila[] = [];
+  private next = seeded(77);
+  private base = new THREE.Matrix4(); private tic = 0;
+  constructor(private plan: Plan, private flota: Flota, amount: number) {
+    const next = this.next, saca = (de: [string, number][]) => { let p = next() * de.reduce((s, [, n]) => s + n, 0); for (const [id, n] of de) if ((p -= n) < 0) return id; return de[0][0]; };
+    for (const a of plan.avenues) {
+      if (['peatonal', 'sendero'].includes(a.tipo)) continue;
+      const path = new Path(a.line), rural = a.tipo === 'rural', half = a.ancho / 2, inner = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0, lanes = Math.max(1, Math.floor((half - inner - 1.6) / 3.3)), n = Math.round(((path.length * lanes) / (AIRE[a.tipo] ?? 26)) * amount);
+      for (const way of [1, -1] as const) {
+        const carriles: Carro[][] = Array.from({ length: lanes }, () => []), entre: Carro[][] = Array.from({ length: Math.max(0, lanes - 1) }, () => []);
+        for (let i = 0; i < n; i++) {
+          let id = saca(rural ? CAMPO : CIUDAD); if (a.id === 'septima' && id === 'zonal') id = 'dual'; if (id === 'dual' && lanes < 2) id = 'zonal';
+          const c = this.carro(id), fila = MOTOS.has(id) && entre.length ? entre[Math.floor(next() * entre.length)] : carriles[BUSES.has(id) ? lanes - 1 : Math.floor(next() * lanes)]; fila.push(c);
+        }
+        carriles.forEach((carros, k) => this.formar(path, way, inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => this.formar(path, way, inner + 3.35 + k * 3.3, carros));
+        if (a.tipo === 'troncal') this.formar(path, way, 4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))));
       }
-      if (a.tipo === 'troncal') for (let d = 60 + next() * 160; d < path.length; d += 330 / amount) for (const way of [1, -1] as const) this.cars.push({ path, at: (d + (way > 0 ? 0 : 150)) % path.length, way, lane: 4.3, top: 12.5, speed: 10, kind: kinds.length - 1 }), counts[kinds.length - 1]++;
     }
-    this.meshes = kinds.map(({ model }, i) => {
-      const mesh = new THREE.InstancedMesh(merge(model()), bodywork, Math.max(1, counts[i]));
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.count = counts[i]; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; this.group.add(mesh); return mesh;
-    });
   }
-  /** Con `reach` solo dibuja los que están a esa distancia de `eye`. */
-  update(dt: number, player?: { x: number; y: number }, eye?: { x: number; y: number }, reach = 750) {
-    const used = this.meshes.map(() => 0);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), t = this.plan.terrain;
-    for (const car of this.cars) {
-      const now = car.path.sample(car.at), dx = now.dx * car.way, dy = now.dy * car.way, x = now.x + dy * car.lane, y = now.y - dx * car.lane;
-      let goal = car.top;
-      if (player) { const ax = player.x - x, ay = player.y - y, ahead = ax * dx + ay * dy, side = Math.abs(ax * dy - ay * dx); if (ahead > -2 && ahead < 15 && side < 2.6) goal = 0; }
-      car.speed += THREE.MathUtils.clamp(goal - car.speed, -14 * dt, 4 * dt);
-      car.at += car.speed * car.way * dt; if (car.at > car.path.length) car.at = 0; if (car.at < 0) car.at = car.path.length;
-      if (eye && Math.hypot(eye.x - x, eye.y - y) > reach) continue;
-      const z = t.height(x, y), front = t.height(x + dx * 2, y + dy * 2);
-      e.set(Math.atan2(front - z, 2), -Math.atan2(dx, dy), 0, 'YXZ'); m.compose(p.set(x, z + 0.07, -y), q.setFromEuler(e), s); this.meshes[car.kind].setMatrixAt(used[car.kind]++, m);
+  private carro(modelo: string): Carro { const next = this.next; return { modelo, traje: vestir(modelo, next), u: 0, top: (VELOZ[modelo] ?? 11.5) * (0.82 + next() * 0.4), speed: 7, freno: 0, rodado: 0, parada: BUSES.has(modelo) || modelo === 'zapatico' ? 60 + next() * 400 : Infinity, espera: 0, x: 9e9, y: 9e9 }; }
+  /** Reparte la fila por toda la vía con espacios desiguales. */
+  private formar(path: Path, way: 1 | -1, lane: number, carros: Carro[]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (c.parada < Infinity) c.parada += c.u; }); this.filas.push({ path, way, lane, carros }); }
+  private largo(modelo: string) { return this.flota.modelos.get(modelo)?.ficha.largo ?? (modelo.includes('articulado') || modelo === 'electrico' ? 19 : 5); }
+
+  /** Avanza todo y anota en la flota lo que quede a menos de `reach` de `eye`. */
+  update(dt: number, player?: { x: number; y: number }, eye?: { x: number; y: number }, reach = 520) {
+    const t = this.plan.terrain, noche = air.uNight.value > 0.2; this.tic++;
+    for (const f of this.filas) {
+      const { path, way, lane, carros } = f, L = path.length;
+      // La cinta gira de a poco en cada quiebre del eje para que nadie dé brincos de lado.
+      const punto = (u: number, fino = true) => { const d = way > 0 ? u : L - u, c = path.sample(d); if (!fino) return { x: c.x + c.dy * way * lane, y: c.y - c.dx * way * lane, dx: c.dx * way, dy: c.dy * way }; const a = path.sample(d - 4), b = path.sample(d + 4), dx = (b.x - a.x) * way, dy = (b.y - a.y) * way, l = Math.hypot(dx, dy) || 1; return { x: c.x + (dy / l) * lane, y: c.y - (dx / l) * lane, dx: dx / l, dy: dy / l }; };
+      for (let i = 0; i < carros.length; i++) {
+        const c = carros[i], lider = carros[(i + 1) % carros.length], largo = this.largo(c.modelo), distante = !!eye && Math.hypot(eye.x - c.x, eye.y - c.y) > reach + 60, p = distante && (this.tic + i) % 24 ? undefined : punto(c.u, !distante); let goal = c.top, detenido = false;
+        if (lider !== c) { let gap = lider.u - c.u; if (gap < 0) gap += L; gap -= this.largo(lider.modelo) + 2.2; goal = Math.min(goal, Math.max(0, gap * 0.8)); }
+        if (c.parada < Infinity) { const falta = c.parada - c.u; if (falta < 40) goal = Math.min(goal, Math.sqrt(Math.max(0, falta) * 4.4)); if (falta < 0.5) { detenido = true; goal = 0; if ((c.espera += dt) > 4.5 + c.traje.suerte * 4) { c.espera = 0; c.parada = c.u + 140 + this.next() * 420; } } }
+        if (p) { c.x = p.x; c.y = p.y; }
+        if (player && p) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }
+        const cambio = THREE.MathUtils.clamp(goal - c.speed, -9 * dt, 2.8 * dt); c.speed = Math.max(0, c.speed + cambio); c.freno += ((cambio < -1.6 * dt || c.speed < 0.3 ? 1 : 0) - c.freno) * Math.min(1, dt * 9);
+        c.u += c.speed * dt; c.rodado += c.speed * dt; if (c.u > L) { c.u = largo; if (c.parada < Infinity) c.parada = 80 + this.next() * 300; }
+        if (!p || (eye ? Math.hypot(eye.x - p.x, eye.y - p.y) > reach : i % 3)) continue;
+        const ficha = this.flota.modelos.get(c.modelo)?.ficha; if (!ficha) continue;
+        const cerca = !!eye && Math.hypot(eye.x - p.x, eye.y - p.y) < 170, gesto: Gesto = { freno: c.freno, direccional: detenido || (c.parada - c.u < 25 && c.speed > 1) ? 1 : 0, luces: noche ? 1 : 0.3, rodado: c.rodado, timon: 0 };
+        const alto = (atras: number) => { const q = punto(Math.max(0, c.u - atras), cerca); return { ...q, z: t.height(q.x, q.y) + 0.07 }; }, tramos = porLaVia(ficha.tramos.map((s) => s.largo), alto);
+        tramos.forEach((s, k) => { const nx = Math.cos(s.rumbo) * 0.9, ny = -Math.sin(s.rumbo) * 0.9, ladeo = MOTOS.has(c.modelo) ? 0 : Math.atan2(t.height(s.x + nx, s.y + ny) - t.height(s.x - nx, s.y - ny), 1.8); postura(this.base, s.x, s.y, s.z, s.rumbo, s.cabeceo, ladeo); this.flota.tramo(c.modelo, k, this.base, c.traje, gesto); if (k) this.flota.fuelle(c.modelo, this.base, vuelta(s.rumbo - tramos[k - 1].rumbo), tramos[k - 1].cabeceo - s.cabeceo, c.traje.suerte); });
+      }
     }
-    this.meshes.forEach((mesh, i) => { mesh.count = used[i]; mesh.instanceMatrix.needsUpdate = true; });
   }
 }
 /** Junta un modelo entero en una sola geometría para repetirlo por miles. */

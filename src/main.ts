@@ -13,7 +13,7 @@ import { loadPlan, Path, type Place, type Point } from './mundo/plano.ts';
 import { THEMES, type Theme } from './mundo/tema.ts';
 import { air, dress, grain, skyDome } from './arte/aire.ts';
 import { Grass } from './arte/arboles.ts';
-import { Detail } from './arte/detalle.ts';
+import { Detail, type Parqueado } from './arte/detalle.ts';
 import { cargarGente, Crowd, type Quieto } from './arte/gente.ts';
 import { Lens } from './arte/lente.ts';
 import { Barrio } from './piezas/cuadra.ts';
@@ -22,6 +22,9 @@ import { Manzanas } from './piezas/manzanas.ts';
 import { pintadas } from './piezas/pintadas.ts';
 import { pintura } from './piezas/pintura.ts';
 import { Ambiente } from './sonido/ambiente.ts';
+import { BARRIO, CATALOGO, RUTAS } from './vehiculos/catalogo.ts';
+import { Flota, type Traje } from './vehiculos/flota.ts';
+import { avisos, materia } from './vehiculos/materia.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -40,15 +43,17 @@ async function start() {
   const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
   const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 } }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto);
   const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas, reparto)); scene.add(reparto.grupo, manzanas.grupo, ...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()));
-  const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), traffic = new Traffic(plan, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
+  const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), traffic = new Traffic(plan, flota, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
   manzanas.conocer(world); world.fijos = barrios.flatMap((b) => b.fijos()); world.techos = barrios.flatMap((b) => b.techos());
   const grass = new Grass(t, (x, y) => world.at(x, y) === FIELD && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
   const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = barrios.flatMap((b) => b.gente()); for (const b of barrios) crowd.rondar(b.rutas(world)); const detail = new Detail(plan, world, barrios.flatMap((b) => b.faroles())); scene.add(crowd.group, detail.group);
   const ambiente = new Ambiente(barrios.flatMap((b) => b.focos()));
   drive.group.visible = false; drive.convoy.visible = false;
   const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });
-  clothe(city.group); clothe(traffic.group);
-  const cabins = new Cabins(plan); scene.add(drive.group, drive.convoy, traffic.group, cabins.group);
+  clothe(city.group);
+  // Los vehículos llegan de a pocos: la ciudad abre sin esperarlos.
+  for (const c of CATALOGO) void flota.cargar(c.modelo).then(() => (dirty = 3));
+  const cabins = new Cabins(plan); scene.add(drive.group, drive.convoy, flota.grupo, cabins.group);
   const zoneOf = new Map(plan.zones.map((z) => [z.id, z]));
 
   // Luz y cielo -------------------------------------------------------------
@@ -116,7 +121,7 @@ async function start() {
   for (const [id, k] of Object.entries(THEMES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.hora = id; b.textContent = k.nombre; b.onclick = () => light(id as Theme); $('horas').append(b); }
   for (const b of $('capas').querySelectorAll('button')) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const kind = { lugares: 'lugar', transporte: 'parada', miradores: 'mirador' }[b.dataset.capa!]!; if (on) names.layers.add(kind); else names.layers.delete(kind); if (b.dataset.capa === 'transporte') network.visible = on; dirty = 3; };
   $('inclinar').onclick = () => { const flat = controls.getPolarAngle() > 0.2; $('inclinar').setAttribute('aria-pressed', String(flat)); fly({ polar: flat ? 0.02 : 0.96, azimuth: flat ? 0 : home.azimuth }, 1); };
-  $('norte').onclick = () => fly(home); $('recorrer').onclick = () => enter(chosen?.pos ?? [-14, -30], chosen ? undefined : 1.1); $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave();
+  $('norte').onclick = () => fly(home); $('recorrer').onclick = () => enter(chosen?.pos ?? [-14, -30], chosen ? undefined : 1.1); $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave(); $('ver-vehiculos').onclick = () => { location.hash = 'vitrina'; location.reload(); };
   const callar = (suena: boolean) => { ambiente.poner(suena); $('sonido').setAttribute('aria-pressed', String(suena)); try { localStorage.setItem('sonido', suena ? 'si' : 'no'); } catch { /* sin memoria no pasa nada */ } };
   $('sonido').onclick = () => callar(!ambiente.encendido); try { if (localStorage.getItem('sonido') === 'no') callar(false); } catch { /* igual */ }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (mode === 'recorrer' || e === 'pointerdown') ambiente.arrancar(); });
@@ -136,8 +141,8 @@ async function start() {
   const tally = () => ($('album-cuenta').textContent = `${album.size} de ${plan.places.length} lugares visitados`);
   let hide = 0; const notice = (title: string, text: string, time = 4200) => { $('aviso').innerHTML = '<b></b><span></span>'; $('aviso').querySelector('b')!.textContent = title; $('aviso').querySelector('span')!.textContent = text; $('aviso').classList.add('visible'); clearTimeout(hide); hide = window.setTimeout(() => $('aviso').classList.remove('visible'), time); };
   const keys = new Set<string>(); const stick = { x: 0, y: 0 }; const drag = { x: 0, y: 0 };
-  const ride = (id: string) => { drive.choose(id); clothe(drive.group); clothe(drive.convoy); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
-  VEHICLES.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id; b.title = v.frase; const k = document.createElement('kbd'); k.textContent = i < 10 ? String((i + 1) % 10) : ''; if (i < 10) b.append(k); b.append(v.nombre); b.onclick = () => ride(v.id); $('medios').append(b); });
+  const ride = (id: string, traje?: Traje) => { drive.choose(id, traje); clothe(drive.group); clothe(drive.convoy); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar. F para subirte a lo que esté parqueado.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano y F, bajarse.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
+  VEHICLES.filter((v) => !v.oculto).forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id; b.title = v.frase; const k = document.createElement('kbd'); k.textContent = i < 10 ? String((i + 1) % 10) : ''; if (i < 10) b.append(k); b.append(v.nombre); b.onclick = () => ride(v.id); $('medios').append(b); });
   const setMode = (next: Mode) => { mode = next; document.body.dataset.modo = next; const map = next === 'mapa'; controls.enabled = map; $('hud').hidden = map; $('medios').hidden = $('tablero').hidden = $('minimapa').hidden = next !== 'recorrer'; $('palanca').hidden = next !== 'recorrer'; drive.group.visible = drive.convoy.visible = next === 'recorrer'; camera.near = map ? 20 : 0.35; camera.far = map ? 26000 : 14000; camera.fov = map ? 34 : 60; camera.updateProjectionMatrix(); haze(); const reach = next === 'recorrer' ? 120 : 1; sun.castShadow = next === 'recorrer'; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 1400 }); sun.shadow.camera.updateProjectionMatrix(); dirty = 3; };
   let before: Shot = home;
   function enter(at: Point, heading?: number) { if (mode === 'mapa') before = read(); setMode('recorrer'); if (!$('medios').querySelector('[aria-pressed="true"]')) ride('pie'); else ride(drive.vehicle.manejo === 'riel' ? 'pie' : drive.vehicle.id); drive.place(at[0], at[1], heading); tally(); lastDistrict = -2; }
@@ -146,7 +151,7 @@ async function start() {
   let flightTime = 0; const over = new THREE.CatmullRomCurve3(([['helipuerto', 90], ['simon-bolivar', 190], ['el-campin', 170], ['colpatria', 230], ['monserrate', 210], ['santuario-carmen', 260], ['veinte-julio', 200], ['transmicable', 230], ['banderas', 220], ['salitre-magico', 190], ['mirador-suba', 210], ['usaquen', 230], ['mirador-calera', 190], ['embalse-san-rafael', 210], ['la-calera', 260]] as [string, number][]).map(([id, h]) => { const p = plan.places.find((o) => o.id === id)!.pos; return new THREE.Vector3(p[0], t.height(...p) + h, -p[1]); }));
   function tour() { before = read(); flightTime = 0; setMode('sobrevuelo'); notice('Sobrevuelo', 'Dos minutos por encima de la ciudad. Abre el mapa cuando quieras bajar.', 6000); }
 
-  addEventListener('keydown', (e) => { if (e.target instanceof HTMLInputElement) return; if (mode === 'mapa') { if (e.key === 'Escape') close(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'm') { leave(); return; } if (mode === 'recorrer' && /^\d$/.test(e.key)) { ride(VEHICLES[(Number(e.key) + 9) % 10].id); return; } keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
+  addEventListener('keydown', (e) => { if (e.target instanceof HTMLInputElement) return; if (mode === 'mapa') { if (e.key === 'Escape') close(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'm') { leave(); return; } if (mode === 'recorrer' && /^\d$/.test(e.key)) { ride(VEHICLES[(Number(e.key) + 9) % 10].id); return; } if (e.code === 'KeyF' && !e.repeat) { subir(); return; } keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); });
   addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   let held: { id: number; x: number; y: number; moved: number } | undefined;
   canvas.addEventListener('pointerdown', (e) => { held = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; if (mode !== 'mapa') canvas.setPointerCapture(e.pointerId); });
@@ -155,6 +160,20 @@ async function start() {
   const pad = $('palanca'), knob = pad.firstElementChild as HTMLElement; const push = (e: PointerEvent) => { const r = pad.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), k = Math.max(1, Math.hypot(x, y)); stick.x = x / k; stick.y = -y / k; knob.style.transform = `translate(${stick.x * 38}px, ${-stick.y * 38}px)`; };
   pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); push(e); }); pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) push(e); }); for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, () => { stick.x = stick.y = 0; knob.style.transform = ''; });
   const input = (): Input => { const on = (...k: string[]) => (k.some((c) => keys.has(c)) ? 1 : 0); const i = { throttle: THREE.MathUtils.clamp(on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown') + stick.y, -1, 1), steer: THREE.MathUtils.clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + stick.x, -1, 1), run: !!on('ShiftLeft', 'ShiftRight') || Math.hypot(stick.x, stick.y) > 0.92, handbrake: !!on('Space'), look: drag.x, tilt: drag.y }; drag.x = drag.y = 0; return i; };
+
+  // Subirse a lo que esté parqueado y dejarlo donde uno se baje.
+  let cerca: Parqueado | undefined; const boton = $('subir');
+  const ofrecer = () => {
+    const libre = drive.vehicle.manejo === 'libre' && !!drive.montura; cerca = drive.vehicle.manejo === 'pie' ? detail.alcance(drive.x, drive.y) : undefined; boton.hidden = !cerca && !(libre && Math.abs(drive.speed) < 1.2);
+    if (!boton.hidden) boton.lastElementChild!.textContent = cerca ? `Subirse: ${CATALOGO.find((c) => c.id === cerca!.modelo)?.nombre ?? 'vehículo'}` : 'Bajarse';
+  };
+  const subir = () => {
+    if (mode !== 'recorrer') return; ofrecer(); if (boton.hidden) return;
+    if (cerca) { const p = cerca, v = VEHICLES.find((o) => o.modelo === (p.modelo === 'moto' ? 'motociclista' : p.modelo)); if (!v) return; detail.sacar(p); detail.update(drive.x, drive.y, true); ride(v.id, p.traje); drive.place(p.x, p.y, p.rumbo); if (v.id === 'familiar') notice('La camioneta gris', 'Solo hay una en toda la ciudad, y la encontraste.', 5200); }
+    else { const q = drive.montura!, x = drive.x, y = drive.y, h = drive.heading, moto = q.modelo === 'motociclista', s = Math.sin(h), c = Math.cos(h); detail.dejar({ modelo: moto ? 'moto' : q.modelo, traje: q.traje, tramos: q.tramos.map((m) => m.clone()), dobla: q.dobla, x, y, rumbo: h, solid: (moto ? [0] : [-1.3, 0, 1.3]).map((e) => [x + s * e, y + c * e, moto ? 0.5 : 0.95]) }); ride('pie'); drive.place(x - c * 1.9, y + s * 1.9, h); }
+    ofrecer();
+  };
+  boton.onclick = subir;
 
   let lastDistrict = -2, tick = 0;
   const report = () => {
@@ -173,6 +192,8 @@ async function start() {
   if (query.get('calle')) { const [x, y, g] = query.get('calle')!.split(',').map(Number); enter([x, y], Number.isFinite(g) ? (g * Math.PI) / 180 : undefined); if (query.get('en')) ride(query.get('en')!); }
 
   let last = performance.now(); const sunAt = new THREE.Vector3(), mira = new THREE.Vector3();
+  /** Un cuadro de la flota: de cerca con todo el detalle y al fondo con lo justo. */
+  const rodar = (anotar?: () => void) => { flota.abrir(camera, 13, 62); anotar?.(); flota.cerrar(); };
   const frame = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; tick++; air.uTime.value += dt;
     sunAt.copy(air.uSun.value); air.uBase.value = mode === 'mapa' ? 0 : drive.z;
@@ -181,16 +202,16 @@ async function start() {
       else { controls.update(); const c = controls.target, [x0, y0, x1, y1] = plan.limits; c.x = THREE.MathUtils.clamp(c.x, x0, x1); c.z = THREE.MathUtils.clamp(c.z, -y1, -y0); }
       const floor = t.height(camera.position.x, -camera.position.z) + 26; if (camera.position.y < floor) camera.position.y = floor;
       const far = controls.getDistance(); camera.near = Math.max(2, far * 0.02); camera.updateProjectionMatrix();
-      traffic.group.visible = far < 3600; if (traffic.group.visible) traffic.update(dt);
+      rodar(far < 3600 ? () => traffic.update(dt) : undefined);
       sun.position.copy(controls.target).addScaledVector(sunAt, 4000); sun.target.position.copy(controls.target);
       if (dirty > 0) { names.update(camera, far, innerWidth, innerHeight, panels); dirty--; }
     } else if (mode === 'recorrer') {
-      traffic.group.visible = true; traffic.update(dt, drive, drive); drive.update(dt, input()); drive.aim(camera, dt);
+      drive.update(dt, input()); drive.aim(camera, dt); rodar(() => { traffic.update(dt, drive, drive); drive.dibujar(flota); detail.dibujar(flota); });
       sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
       const s = Math.sin(drive.heading), c = Math.cos(drive.heading), lit = drive.vehicle.manejo !== 'pie' && drive.vehicle.id !== 'cable', nose = Math.min(9, drive.vehicle.wheelbase * 0.8 + 0.6); air.uHead.value.set(drive.x + s * nose, drive.z + 0.9, -(drive.y + c * nose), lit ? 1 : 0); air.uHeadWay.value.set(s, -0.07, -c).normalize();
-      if (tick % 6 === 0) report();
+      if (tick % 6 === 0) { report(); ofrecer(); }
     } else {
-      flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
+      flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); rodar(() => traffic.update(dt)); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
     city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); if (mode === 'recorrer' && tick % 8 === 0) detail.alumbrar(drive.x, drive.y); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', [...detail.standing, ...vecinos, ...manzanas.gente], camera.position);
     ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer' }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
@@ -200,6 +221,7 @@ async function start() {
   };
   requestAnimationFrame(frame);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, detail, ambiente, barrios, manzanas, reparto, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, flota, traffic, ride, subir, detail, ambiente, barrios, manzanas, reparto, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
-start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });
+const abrir = location.hash.startsWith('#vitrina') ? () => import('./vehiculos/vitrina.ts').then((v) => v.vitrina($<HTMLCanvasElement>('escena'))) : start;
+abrir().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

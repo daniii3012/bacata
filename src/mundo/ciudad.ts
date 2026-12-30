@@ -232,18 +232,21 @@ function plant(plan: Plan, share: number) {
       (grove() < 0.75 ? round : tall).push([x, y, 0.85 + grove() * 0.75]);
     }
   }
-  // Arbolado de avenidas: hilera a cada lado, con huecos.
+  // Arbolado de avenidas: hilera en cada andén, con huecos, y otra más rala en el separador.
+  const casillas = new Map<string, Ring[]>(), anden = (x: number, y: number) => (casillas.get(`${Math.floor(x / 60)},${Math.floor(y / 60)}`) ?? []).some((r) => inside([x, y], r));
+  for (const b of plan.blocks) { const r = b.rings[0], xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 60); i <= Math.floor(Math.max(...xs) / 60); i++) for (let j = Math.floor(Math.min(...ys) / 60); j <= Math.floor(Math.max(...ys) / 60); j++) { const k = `${i},${j}`; (casillas.get(k) ?? casillas.set(k, []).get(k)!).push(r); } }
   for (const a of plan.avenues) {
     if (['sendero', 'peatonal'].includes(a.tipo)) continue;
     const path = new Path(a.line), rural = a.tipo === 'rural';
     for (let d = 9; d < path.length; d += (rural ? 26 : 17) / Math.max(0.35, share)) for (const s of [-1, 1]) {
       if (next() < (rural ? 0.5 : 0.36)) continue;
-      const p = path.sample(d + next() * 4), off = rural ? a.ancho / 2 + 3 + next() * 4 : a.ancho / 2 - 1.2;
+      const p = path.sample(d + next() * 4), off = rural ? a.ancho / 2 + 3 + next() * 4 : a.ancho / 2 + 1.25;
       const x = p.x + p.dy * s * off, y = p.y - p.dx * s * off;
       if (rural && plan.perimeters.some((r) => inside([x, y], r))) continue;
-      if (!rural && plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y))) continue;
+      if (!rural && (!anden(x, y) || plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y)))) continue;
       (rural && next() < 0.7 ? tall : round).push([x, y, rural ? 0.8 + next() * 0.6 : 0.55 + next() * 0.4]);
     }
+    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const p = path.sample(d + next() * 6); if (!plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
   }
   const [x0, y0, x1, y1] = plan.limits;
   const tries = 52000 * share;

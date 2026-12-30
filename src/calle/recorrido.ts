@@ -6,16 +6,24 @@ import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
 import { FIELD, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
+import { air } from '../arte/aire.ts';
+import { vestir } from '../vehiculos/catalogo.ts';
+import type { Flota, Gesto, Traje } from '../vehiculos/flota.ts';
+import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
 export type Input = { throttle: number; steer: number; run: boolean; handbrake: boolean; look: number; tilt: number };
 export type Status = { speed: number; travelled: number; seconds: number; district: number; avenue: string; surface: number };
 
+const CORRE = new THREE.Matrix4();
 export class Drive {
   readonly group = new THREE.Group();
   vehicle: Vehicle = VEHICLES[0];
   x = 0; y = 0; z = 0; heading = 0; speed = 0; travelled = 0; seconds = 0;
   private body = new THREE.Group();
-  private trailer?: { node: THREE.Object3D; heading: number };
+  /** Lo que se maneja cuando viene de la flota: modelo, pintura y dónde quedó cada cuerpo la última vez. */
+  montura?: { modelo: string; traje: Traje; tramos: THREE.Matrix4[]; dobla: number; nariz: number };
+  /** Eje de cada remolque: sigue al pasador sin resbalar de lado. */
+  private cola: { x: number; y: number }[] = []; private rodado = 0; private freno = 0; private cruce = 0; private peso = 0; private antes = 0;
   /** Vagones que siguen la curva por su cuenta; van sueltos en la escena. */
   readonly convoy = new THREE.Group();
   private wagons: { node: THREE.Object3D; back: number }[] = [];
@@ -34,12 +42,12 @@ export class Drive {
     this.districtAt = (x, y) => { let best = 170, found = -1; const i = Math.floor(x / size / 4), j = Math.floor(y / size / 4); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [cx, cy, d] of cells.get((i + a) * 4096 + j + b) ?? []) { const q = Math.hypot(cx - x, cy - y); if (q < best) { best = q; found = d; } } return found; };
   }
 
-  choose(id: string) {
+  choose(id: string, traje?: Traje) {
     const next = VEHICLES.find((v) => v.id === id)!;
-    this.vehicle = next; this.body.clear(); this.convoy.clear(); this.speed = 0; this.trailer = undefined; this.fresh = true;
-    const model = next.build(); this.body.add(model);
+    this.vehicle = next; this.body.clear(); this.convoy.clear(); this.speed = 0; this.cola = []; this.fresh = true; this.peso = this.sway = this.cruce = 0;
+    this.montura = next.modelo ? { modelo: next.modelo, traje: traje ?? vestir(next.modelo, Math.random, next.color), tramos: [], dobla: 0, nariz: next.wheelbase / 2 + 0.9 } : undefined;
+    const model = next.build?.() ?? new THREE.Group(); this.body.add(model);
     this.wagons = model.children.filter((c) => c.name === 'vagon').map((node) => ({ node, back: node.position.z })); for (const w of this.wagons) this.convoy.add(w.node);
-    const hinge = model.getObjectByName('remolque'); if (hinge) this.trailer = { node: hinge, heading: this.heading };
     if (next.manejo === 'riel') this.board(id);
     else { this.rail = undefined; [this.x, this.y] = this.world.free(this.x, this.y, next.radius + 0.6); if (next.manejo === 'libre') this.align(); }
     this.settle();
@@ -48,15 +56,17 @@ export class Drive {
   private board(id: string) {
     const over = id === 'metro' ? viaduct(this.plan) : undefined;
     const line = id === 'cable' ? cableRoutes(this.plan)[0].line : id === 'funicular' ? funicularTrack(this.plan) : this.plan.lines.find((l) => l.modo === 'tren')!.trazado!;
-    const path = over?.path ?? new Path(line), near = path.nearest(this.x, this.y), tail = this.wagons.at(-1)?.back ?? 0, end = (over?.built ?? path.length) - (over ? 34 : 2);
+    const path = over?.path ?? new Path(line), near = path.nearest(this.x, this.y), tail = this.largo(), end = (over?.built ?? path.length) - (over ? 34 : 2);
     this.rail = { path, end, height: over?.height, at: THREE.MathUtils.clamp(near.distance < 80 ? near.where : 0, tail + 2, end), lift: id === 'cable' ? 22 : id === 'funicular' ? 0.5 : over ? 0.24 : 0.3 };
     // Arranca fuera de la estación, con la cámara corrida para que la pilona no tape la cabina.
     this.orbit = id === 'cable' ? 0.4 : id === 'metro' ? -0.3 : 0; this.rail.at = Math.max(this.rail.at, id === 'cable' ? 50 : id === 'funicular' ? 36 : 0);
     this.halls = over ? this.plan.stations.filter((o) => o.tipo === 'metro').map((o) => path.nearest(...o.pos).where) : [];
     const s = path.sample(this.rail.at); this.x = s.x; this.y = s.y; this.heading = Math.atan2(s.dx, s.dy);
   }
+  /** Cuánto tren va detrás de la cabina. */
+  private largo() { return this.vehicle.id === 'metro' ? 123 : (this.wagons.at(-1)?.back ?? 0); }
   place(x: number, y: number, heading?: number) {
-    [this.x, this.y] = this.world.free(x, y, this.vehicle.radius + 0.6); this.speed = 0; this.fresh = true;
+    this.cola = []; [this.x, this.y] = this.world.free(x, y, this.vehicle.radius + 0.6); this.speed = 0; this.fresh = true;
     if (heading !== undefined) this.heading = heading; else this.align();
     if (this.vehicle.manejo === 'riel') this.board(this.vehicle.id);
     this.settle();
@@ -77,6 +87,10 @@ export class Drive {
     this.orbit += input.look; this.lift = THREE.MathUtils.clamp(this.lift + input.tilt, -0.35, 0.9);
     this.idle = input.look || input.tilt ? 0 : this.idle + dt;
     if (this.idle > 1.6 && Math.abs(this.speed) > 1.5) { this.orbit *= Math.exp(-dt * 2); this.lift *= Math.exp(-dt * 1.4); }
+    this.rodado += this.speed * dt; const golpe = dt > 0 ? (this.speed - this.antes) / dt : 0; this.antes = this.speed;
+    // Al frenar se clava de trompa y al arrancar se sienta: la carrocería pesa.
+    this.peso += (THREE.MathUtils.clamp(golpe * 0.0062, -0.055, 0.04) - this.peso) * Math.min(1, dt * 6); this.freno += ((v.manejo !== 'pie' && (input.handbrake || (input.throttle < 0 && this.speed > 0.3)) ? 1 : 0) - this.freno) * Math.min(1, dt * 14);
+    this.cruce = Math.abs(input.steer) > 0.5 && Math.abs(this.speed) < 9 ? this.cruce + dt * Math.sign(input.steer) : 0;
     this.spinWheels(dt); this.settle(dt);
   }
   /** Las ruedas giran con el avance y las delanteras con el timón. */
@@ -118,7 +132,6 @@ export class Drive {
     const turn = (this.speed / v.wheelbase) * Math.tan(this.steerNow * limit); this.heading += THREE.MathUtils.clamp(turn, -1.9, 1.9) * dt;
     this.sway += (THREE.MathUtils.clamp(turn * this.speed * (v.wheelbase < 1.5 ? 0.045 : -0.006), -0.6, 0.6) - this.sway) * Math.min(1, dt * 7);
     this.advance(dt);
-    if (this.trailer) { const gap = Math.sin(this.heading - this.trailer.heading); this.trailer.heading += (this.speed / v.trailer!) * gap * dt; const bend = THREE.MathUtils.clamp(Math.atan2(Math.sin(this.heading - this.trailer.heading), Math.cos(this.heading - this.trailer.heading)), -0.85, 0.85); this.trailer.heading = this.heading - bend; this.trailer.node.rotation.y = bend; }
   }
   private advance(dt: number) {
     const v = this.vehicle, t = this.plan.terrain, total = this.speed * dt, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.8));
@@ -139,7 +152,7 @@ export class Drive {
   private ride(dt: number, input: Input) {
     const r = this.rail!, v = this.vehicle;
     const goal = input.throttle * v.top; this.speed += THREE.MathUtils.clamp(goal - this.speed, -v.brake * dt, v.power * dt);
-    r.at += this.speed * dt; const tail = this.wagons.at(-1)?.back ?? 0; if (r.at < tail || r.at > r.end) { r.at = THREE.MathUtils.clamp(r.at, tail, r.end); this.speed = 0; }
+    r.at += this.speed * dt; const tail = this.largo(); if (r.at < tail || r.at > r.end) { r.at = THREE.MathUtils.clamp(r.at, tail, r.end); this.speed = 0; }
     const s = r.path.sample(r.at); this.x = s.x; this.y = s.y; this.heading += Math.atan2(Math.sin(Math.atan2(s.dx, s.dy) - this.heading), Math.cos(Math.atan2(s.dx, s.dy) - this.heading)) * Math.min(1, dt * 4);
   }
   private settle(dt = 1) {
@@ -153,6 +166,25 @@ export class Drive {
     for (const w of this.wagons) { const r = this.rail!, h = (d: number) => { const p = r.path.sample(Math.max(0, d)); return (r.height ? r.height(d) : t.height(p.x, p.y)) + r.lift; }, d = r.at - w.back, a = r.path.sample(Math.max(0, d + 5)), b = r.path.sample(Math.max(0, d - 5)); w.node.position.set((a.x + b.x) / 2, h(d), -(a.y + b.y) / 2); w.node.rotation.set(Math.atan2(h(d + 5) - h(d - 5), 10), -Math.atan2(a.x - b.x, a.y - b.y), 0, 'YXZ'); }
     this.group.position.set(this.x, this.z, -this.y);
     this.body.rotation.set(v.manejo === 'pie' ? 0 : this.pitch, 0, v.manejo === 'pie' ? 0 : -this.roll * 0.9 - this.sway, 'YXZ'); this.group.rotation.y = -this.heading;
+  }
+  /** Anota en la flota el vehículo que se maneja, con todos sus cuerpos. */
+  dibujar(flota: Flota) {
+    const q = this.montura, m = q && flota.modelos.get(q.modelo)?.ficha; if (!q || !m) return;
+    const noche = air.uNight.value > 0.2, gesto: Gesto = { freno: this.freno, direccional: Math.abs(this.cruce) > 0.25 ? (Math.sign(this.cruce) as -1 | 1) : 0, luces: noche ? 1 : 0.3, rodado: this.rodado, timon: this.steerNow * this.vehicle.steer * 0.8 }, t = this.plan.terrain;
+    const pon = (n: number, k: number, dobla = 0, cabecea = 0) => { flota.tramo(q.modelo, n, q.tramos[k], q.traje, gesto); if (k) flota.fuelle(q.modelo, q.tramos[k], dobla, cabecea, q.traje.suerte); }, matriz = (k: number) => (q.tramos[k] ??= new THREE.Matrix4());
+    if (this.rail) {
+      const r = this.rail, orden = q.modelo === 'metro' ? [0, 1, 1, 1, 1, 2] : m.tramos.map((_, i) => i), todos = porLaVia(orden.map((i) => m.tramos[i].largo), (atras) => { const d = Math.max(0, r.at + 11 - atras), s = r.path.sample(d); return { x: s.x, y: s.y, z: (r.height ? r.height(d) : t.height(s.x, s.y)) + r.lift }; });
+      todos.forEach((p, k) => { postura(matriz(k), p.x, p.y, p.z, p.rumbo, p.cabeceo); pon(orden[k], k, k ? vuelta(p.rumbo - todos[k - 1].rumbo) : 0, k ? todos[k - 1].cabeceo - p.cabeceo : 0); }); return;
+    }
+    // El punto que se maneja queda en la mitad de los ejes del primer cuerpo.
+    const ejes = m.tramos[0].ruedas.map((r) => r.z), cabeceo = this.pitch + (this.vehicle.wheelbase > 1.5 ? this.peso : 0); q.nariz = (Math.min(...ejes) + Math.max(...ejes)) / 2;
+    postura(matriz(0), this.x, this.y, this.z, this.heading, cabeceo, -this.roll * 0.9 - this.sway).multiply(CORRE.makeTranslation(0, 0, -q.nariz)); pon(0, 0);
+    let rumbo = this.heading, alza = cabeceo; const P = new THREE.Vector3(0, 0, m.tramos[0].largo).applyMatrix4(q.tramos[0]);
+    for (let k = 1; k < m.tramos.length; k++) {
+      const f = m.tramos[k], e = Math.max(...f.ruedas.map((r) => r.z)), x = P.x, y = -P.z, eje = (this.cola[k - 1] ??= { x: x - Math.sin(rumbo) * e, y: y - Math.cos(rumbo) * e });
+      const dobla = THREE.MathUtils.clamp(vuelta(Math.atan2(x - eje.x, y - eje.y) - rumbo), -0.85, 0.85), mio = rumbo + dobla; eje.x = x - Math.sin(mio) * e; eje.y = y - Math.cos(mio) * e;
+      const sube = Math.atan2(P.y - t.height(eje.x, eje.y) - this.step, e); postura(matriz(k), x, y, P.y, mio, sube); pon(k, k, dobla, alza - sube); q.dobla = dobla; rumbo = mio; alza = sube; P.set(0, 0, f.largo).applyMatrix4(q.tramos[k]);
+    }
   }
   aim(camera: THREE.PerspectiveCamera, dt: number) {
     const v = this.vehicle, t = this.plan.terrain, [far, high] = v.camera, a = this.heading + this.orbit;

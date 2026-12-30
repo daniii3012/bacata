@@ -1,7 +1,7 @@
 // Detalle cercano: lo que se ve cuando se camina. Se arma por edificio y por manzana, solo alrededor de quien juega.
 import * as THREE from 'three';
 import { air, dress } from './aire.ts';
-import { bodywork, car, GLASS, LAMP, MATTE, METAL, motorbike, PAINT, Shell } from './carroceria.ts';
+import { bodywork, GLASS, LAMP, MATTE, METAL, PAINT, Shell } from './carroceria.ts';
 import { OPENINGS } from './materia.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import { merge } from '../calle/transito.ts';
@@ -10,6 +10,9 @@ import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
 import { area, centroid, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
+import { vestir } from '../vehiculos/catalogo.ts';
+import type { Flota, Traje } from '../vehiculos/flota.ts';
+import { postura } from '../vehiculos/pose.ts';
 
 type Batch = { m: number[]; c: number[]; u?: number[] };
 type Scene = Map<string, Batch>;
@@ -87,12 +90,13 @@ const PIECES: Record<string, () => THREE.Group> = {
   placa: () => one((s) => s.box(0.06, 2.9, 0.06, ['#6d7376', METAL], [0, 1.45, 0]).box(0.78, 0.22, 0.03, ['#1d6b47', PAINT], [0, 2.78, 0.02]).box(0.7, 0.05, 0.035, ['#f2f0e6', PAINT], [0, 2.78, 0.022])),
   carrito: () => one((s) => { s.box(1.25, 0.62, 0.68, ['#b8bdbe', METAL], [0, 0.72, 0]).box(1.35, 0.05, 0.78, ['#d9dcda', METAL], [0, 1.05, 0]).box(1.2, 0.3, 0.02, [white, PAINT], [0, 0.74, 0.35]); for (const x of [-0.45, 0.45]) s.add(new THREE.TorusGeometry(0.2, 0.035, 6, 14).rotateY(Math.PI / 2), ['#1f2123', MATTE], [x, 0.23, 0.3]); const n = 10; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 2.55, 0, Math.cos(a) * 1.15, 2.16, Math.sin(a) * 1.15, Math.cos(b) * 1.15, 2.16, Math.sin(b) * 1.15], 3)); g.computeVertexNormals(); const N = g.attributes.normal; if (N.getY(0) < 0) for (let k = 0; k < 9; k++) (N.array as Float32Array)[k] *= -1; s.add(g, [i % 2 ? '#f0e6cf' : white, MATTE]); } s.box(0.035, 1.5, 0.035, ['#cfd2d1', METAL], [0, 1.8, 0]); for (let i = 0; i < 9; i++) s.ball(0.085, 0.085, 0.085, [['#d9812b', '#c33f2d', '#e6bd3a', '#7f9c3a'][i % 4], PAINT], [-0.48 + (i % 5) * 0.23, 1.14, i < 5 ? 0.2 : -0.05]); for (const x of [0.3, 0.46]) s.add(new THREE.CylinderGeometry(0.06, 0.07, 0.34, 9), [x > 0.4 ? '#2f5f86' : '#a23a2c', PAINT], [x, 1.24, -0.2]); }),
   matera: () => one((s) => { s.box(1.5, 0.5, 0.6, ['#b7afa0', MATTE], [0, 0.25, 0]); for (let i = 0; i < 12; i++) s.ball(0.19, 0.16, 0.17, [['#4f7a3a', '#6a9244', '#3e6431'][i % 3], MATTE], [-0.6 + (i % 6) * 0.24, 0.6 + (i % 3) * 0.05, i < 6 ? 0.12 : -0.12]); for (let i = 0; i < 9; i++) s.ball(0.045, 0.045, 0.045, [i % 2 ? '#d8452f' : '#e9bd3c', PAINT], [-0.6 + i * 0.15, 0.78, (i % 3) * 0.1 - 0.1]); }),
-  sedan: () => car({ color: white }), compacto: () => car({ color: white, trunk: 0, length: 3.7, tall: 1.5 }), camioneta: () => car({ color: white, trunk: 0, length: 4.3, tall: 1.72, width: 0.93 }), motico: () => motorbike(white),
 };
 function one(make: (s: Shell) => unknown) { const s = new Shell(), g = new THREE.Group(); make(s); g.add(s.mesh()); return g; }
 const ROOM: Record<string, number> = { bloque: 16000, reja: 900, balcon: 520, sardinel: 3600, puerta: 320, cables: 320, poste: 320, farol: 320, bolardo: 520, placa: 260, matera: 260, tanque: 260, 'balcon-colonial': 260 };
-const CARS = ['#cfccc2', '#6d767b', '#27405c', '#8a2a24', '#2d3034', '#b8b9b4', '#3f5a4a', '#a88a52', '#7b2f3a'], DOORS = ['#5b3a24', '#2f4a3c', '#6d2a22', '#1f3a52', '#3a3633', '#7a5a34'], TOLDOS = ['#a5342a', '#2b6650', '#c98a2b', '#2b5784', '#7a3b52'];
+const DOORS = ['#5b3a24', '#2f4a3c', '#6d2a22', '#1f3a52', '#3a3633', '#7a5a34'], TOLDOS = ['#a5342a', '#2b6650', '#c98a2b', '#2b5784', '#7a3b52'];
 const NEAR = 66;
+/** Vehículo quieto: `tramos` lleva la matriz de cada cuerpo. */
+export type Parqueado = { modelo: string; traje: Traje; tramos: THREE.Matrix4[]; dobla?: number; x: number; y: number; rumbo: number; solid: [number, number, number][] };
 
 export class Detail {
   readonly group = new THREE.Group();
@@ -109,6 +113,7 @@ export class Detail {
     // Cada manzana aparece en todas las celdas que toca su borde.
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     this.crossings();
+    const casas = plan.blocks.flatMap((b, i) => (!b.autor && plan.districts[b.district].tipologia === 'casa' ? [i] : [])), desde = Math.floor(casas.length * 0.618); this.gris = casas.find((n, i) => i >= desde && this.aparcar(n).length > 2) ?? -1;
   }
   private mesh(name: string, mesh: THREE.InstancedMesh) { mesh.frustumCulled = false; mesh.count = 0; mesh.castShadow = !['cables', 'sardinel', 'aviso', 'mural', 'reja'].includes(name); mesh.receiveShadow = true; mesh.setColorAt(0, C.set(white)); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.meshes.set(name, mesh); this.group.add(mesh); }
   /** Semáforos donde se cruzan dos avenidas. */
@@ -186,12 +191,32 @@ export class Detail {
         if (next() < 0.55) post('caneca', 7 + next() * (size - 14), 0.25); if (next() < 0.3) post('banca', 6 + next() * (size - 12), 0.5); post('placa', 1.2, 0.08);
         if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx) }); }
         if (busy && next() < 0.5) { const d = 9 + next() * (size - 18), f = at(d, -0.95); this.put(scene, 'carrito', f, [0, 0, 0], [1, 1, 1], TOLDOS[Math.floor(next() * TOLDOS.length)], undefined, Math.PI); solid.push([f.x, f.y, 0.7]); const v = at(d + 0.2, -0.15); people.push({ x: v.x, y: v.y, turn: Math.atan2(-dy, dx) }); }
-        // Carros parqueados contra el andén, solo en calles de barrio.
-        if (!wide) for (let d = 7; d < size - 7; d += 5.4) if (next() < (teja ? 0.1 : 0.27)) { const f = at(d, 1.15); f.z -= 0.1; if (this.world.at(f.x, f.y) !== 1) continue; const moto = next() < 0.2, name = moto ? 'motico' : ['sedan', 'compacto', 'compacto', 'camioneta'][Math.floor(next() * 4)]; this.put(scene, name, f, [0, 0, 0], [1, 1, 1], CARS[Math.floor(next() * CARS.length)], undefined, moto ? 0.5 : (next() < 0.5 ? 1 : -1) * Math.PI / 2 + (next() - 0.5) * 0.05); for (const o of moto ? [0] : [-1.2, 0, 1.2]) solid.push([f.x + dx * o, f.y + dy * o, moto ? 0.5 : 0.9]); }
       }
     });
     return { scene, solid, people, lamps };
   }
+  /** Carros parqueados contra el andén de una manzana, solo en calles de barrio. */
+  private aparcar(index: number): Parqueado[] {
+    const out: Parqueado[] = [], block = this.plan.blocks[index], t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 197 + 41), teja = esDeTeja(this.plan.districts[block.district].tipologia);
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 16) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size, sitio = (d: number, fuera: number): Point => [a[0] + dx * d + dy * fuera, a[1] + dy * d - dx * fuera];
+      for (let d = 7; d < size - 7; d += 5.5) {
+        const gris = index === this.gris && !out.length; if (!gris && next() > (teja ? 0.12 : 0.34)) continue; const [x, y] = sitio(d, 1.15); if (this.world.at(x, y) !== 1 || this.nearAvenue(...sitio(d, 4))) continue;
+        const dado = next(), modelo = gris ? 'familiar' : dado < 0.2 ? 'moto' : dado < 0.45 ? 'compacto' : dado < 0.66 ? 'sedan' : dado < 0.84 ? 'campero' : dado < 0.93 ? 'amigo' : dado < 0.97 ? 'zapatico' : 'ye', traje = vestir(modelo, next);
+        // Casi todos miran con el tránsito; siempre hay uno al revés.
+        const moto = modelo === 'moto', con = next() < 0.88 ? -1 : 1, rumbo = Math.atan2(dx * con, dy * con) + (moto ? 0.75 : (next() - 0.5) * 0.045), s = Math.sin(rumbo), c = Math.cos(rumbo), medio = moto ? 1 : 2.1, alto = (e: number, l = 0) => t.height(x + s * e + c * l, y + c * e - s * l) + 0.04;
+        const m = postura(new THREE.Matrix4(), x + s * medio, y + c * medio, alto(medio), rumbo, Math.atan2(alto(1.3) - alto(-1.3), 2.6), moto ? -0.13 : Math.atan2(alto(0, 0.8) - alto(0, -0.8), 1.6));
+        out.push({ modelo, traje, tramos: [m], x, y, rumbo, solid: (moto ? [0] : [-1.3, 0, 1.3]).map((e) => [x + s * e, y + c * e, moto ? 0.5 : 0.95]) });
+      }
+    }); return out;
+  }
+  /** La camioneta gris: hay una sola en toda la ciudad. */ private gris = -1;
+  private aparcados = new Map<number, Parqueado[]>(); private dejados: Parqueado[] = []; private visibles: Parqueado[] = [];
+  /** El parqueado que quedó al alcance de la mano. */
+  alcance(x: number, y: number) { let mejor: Parqueado | undefined, d = 2.6; for (const p of this.visibles) { if (Math.abs(p.x - x) + Math.abs(p.y - y) > 14) continue; const q = Math.min(...p.solid.map(([a, b]) => Math.hypot(a - x, b - y))); if (q < d) { d = q; mejor = p; } } return mejor; }
+  sacar(p: Parqueado) { for (const l of [...this.aparcados.values(), this.dejados]) { const i = l.indexOf(p); if (i >= 0) l.splice(i, 1); } this.last.set(9e9, 9e9); }
+  dejar(p: Parqueado) { this.dejados.push(p); if (this.dejados.length > 14) this.dejados.shift(); this.last.set(9e9, 9e9); }
+  dibujar(flota: Flota) { for (const p of this.visibles) p.tramos.forEach((m, n) => { flota.tramo(p.modelo, n, m, p.traje); if (n) flota.fuelle(p.modelo, m, p.dobla ?? 0, 0, p.traje.suerte); }); }
   private roads?: Map<string, { a: Point; b: Point; reach: number }[]>;
   private nearAvenue(x: number, y: number) {
     if (!this.roads) { this.roads = new Map(); for (const v of this.plan.avenues) for (let i = 1; i < v.line.length; i++) { const a = v.line[i - 1], b = v.line[i], r = v.ancho / 2 + 5, s = { a, b, reach: v.ancho / 2 + 3 }; for (let cx = Math.floor((Math.min(a[0], b[0]) - r) / 60); cx <= Math.floor((Math.max(a[0], b[0]) + r) / 60); cx++) for (let cy = Math.floor((Math.min(a[1], b[1]) - r) / 60); cy <= Math.floor((Math.max(a[1], b[1]) + r) / 60); cy++) { const k = `${cx},${cy}`; (this.roads.get(k) ?? this.roads.set(k, []).get(k)!).push(s); } } }
@@ -217,6 +242,9 @@ export class Detail {
     placeWalls.forEach((p, n) => { if (p.ring.some((q) => Math.hypot(q[0] - x, q[1] - y) < 105)) lay(`l${n}`, () => this.place(p)); });
     lay(`s${i},${j}`, () => { const scene: Scene = new Map(), solid: [number, number, number][] = []; for (const f of this.corners) if (Math.hypot(f.x - x, f.y - y) < 130) { this.put(scene, 'semaforo', f, [0, 0, 0]); solid.push([f.x, f.y, 0.2]); } return { scene, solid, people: [], lamps: [] }; });
     this.lamps = lamps;
+    // Los parqueados se ven mucho más allá que el resto del detalle: son los que alargan la calle.
+    const lejos = new Set<number>(); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) for (const n of this.kerbs.get(`${i + a},${j + b}`) ?? []) lejos.add(n);
+    this.visibles = [...this.dejados]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!)); for (const p of this.visibles) if (Math.hypot(p.x - x, p.y - y) < 60) solids.push(...p.solid);
     this.world.obstacles = solids; if (this.cache.size > 2600) this.cache.clear();
     for (const [name, mesh] of this.meshes) { mesh.count = used.get(name) ?? 0; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true; const crop = this.crops.get(name); if (crop) crop.needsUpdate = true; }
   }
