@@ -142,12 +142,13 @@ Una avenida vacía no parece Bogotá. El [catálogo de vehículos](vehiculos.md)
 | Parqueados visibles | Cerca de 460 en un barrio |
 | Peso de los 17 modelos | 31 MB, se bajan mientras ya se puede caminar |
 | Triángulos de toda la flota en la Caracas | Unos 700.000 |
-| Lo que cuesta mover el tránsito | Unos 4 ms por cuadro. Hay que bajarlo |
+| Lo que cuesta mover el tránsito | Unos 2 ms por cuadro |
 
 Reglas que le dan verdad:
 
 - **La mezcla dice dónde se está.** Articulados solo en las troncales, busetas y zonales en las avenidas, carros viejos en los barrios.
 - **Nadie anda solo.** Se guarda distancia, se frena, el bus para y pone la direccional, la moto se cuela.
+- **El semáforo manda.** Son 104 cruces y en cada uno las vías se turnan. Se frena detrás de la cebra, no se bloquea la esquina y de ahí sale el trancón.
 - **De noche la calle se pinta.** Haces tibios adelante, rojo atrás al frenar y el salón prendido en los buses.
 
 ![La Calle 80 de noche](capturas/ochenta-noche.jpg)

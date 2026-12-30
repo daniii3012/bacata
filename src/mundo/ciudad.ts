@@ -4,6 +4,7 @@ import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
 import { esDeTeja, vecino } from './colonial.ts';
+import { CEBRA, cruces, libres, LINEA, trozo } from './cruces.ts';
 import { area, centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
 import { Trees, type Species, type Spot } from '../arte/arboles.ts';
 import { facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
@@ -91,20 +92,32 @@ function ground(plan: Plan) {
     // Donde la manzana es jardín, el andén va aparte por todo el borde.
     if (blockTones[b.district] !== tone(GROUND.block)) { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
   }
+  const red = cruces(plan.avenues);
   for (const a of plan.avenues) {
     const half = a.ancho / 2;
     if (a.tipo === 'sendero') { avenues.ribbon(a.line, -half, half, tone(GROUND.dirt), 0.03); continue; }
     if (a.tipo === 'peatonal') { avenues.ribbon(a.line, -half, half, tone('#c2a184'), 0.03); marks.ribbon(a.line, -1.1, 1.1, tone(a.id === 'eje-ambiental' ? GROUND.water : '#a9583f'), 0.04, a.id === 'eje-ambiental' ? undefined : [5, 5]); continue; }
     avenues.ribbon(a.line, -half, half, tone(GROUND.avenue), 0.02);
     if (a.tipo === 'rural') { marks.ribbon(a.line, -0.16, 0.16, tone(GROUND.yellow), 0.04, [6, 8]); for (const s of [-half + 0.7, half - 0.7]) marks.ribbon(a.line, s - 0.1, s + 0.1, tone(GROUND.line), 0.04); continue; }
-    if (a.tipo === 'troncal') {
-      // Dos carriles de TransMilenio por sentido, junto al separador.
-      marks.ribbon(a.line, -7.6, 7.6, tone(GROUND.troncal), 0.03);
-      marks.ribbon(a.line, -1.3, 1.3, tone(GROUND.curb), 0.05);
-    } else if (a.ancho >= 20) marks.ribbon(a.line, -1.2, 1.2, tone(GROUND.park), 0.05);
-    else marks.ribbon(a.line, -0.14, 0.14, tone(GROUND.yellow), 0.05);
-    const start = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0;
-    for (let lane = start + 3.3; lane < half - 2.4; lane += 3.3) for (const s of [-lane, lane]) marks.ribbon(a.line, s - 0.09, s + 0.09, tone(GROUND.line), 0.05, [3.5, 6]);
+    const path = new Path(a.line), pasos = red.pasos.get(a.id) ?? [], inicio = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0;
+    // El separador y las líneas se cortan en los cruces.
+    for (const [desde, hasta] of libres(path, pasos)) {
+      const linea = trozo(path, desde, hasta), corta = trozo(path, Math.min(hasta, desde ? desde + CEBRA + 2 : 0), Math.max(desde, hasta < path.length ? hasta - CEBRA - 2 : hasta));
+      if (a.tipo === 'troncal') {
+        // Dos carriles de TransMilenio por sentido, junto al separador.
+        marks.ribbon(linea, -7.6, 7.6, tone(GROUND.troncal), 0.03);
+        marks.ribbon(corta, -1.3, 1.3, tone(GROUND.curb), 0.05);
+      } else if (a.ancho >= 20) marks.ribbon(corta, -1.2, 1.2, tone(GROUND.park), 0.05);
+      else marks.ribbon(corta, -0.14, 0.14, tone(GROUND.yellow), 0.05);
+      for (let lane = inicio + 3.3; lane < half - 2.4; lane += 3.3) for (const s of [-lane, lane]) marks.ribbon(corta, s - 0.09, s + 0.09, tone(GROUND.line), 0.05, [3.5, 6]);
+    }
+    // Cebra y línea de pare a cada lado del cruce.
+    for (const q of pasos) for (const w of [1, -1]) {
+      const cebra = w > 0 ? q.de - CEBRA : q.a + CEBRA, pare = w > 0 ? q.de - LINEA : q.a + LINEA; if (pare < 4 || pare > path.length - 4) continue;
+      const cruza = (d: number, lado: number): Point => { const p = path.sample(d); return [p.x + p.dy * lado, p.y - p.dx * lado]; };
+      marks.ribbon([cruza(cebra, -half + 0.5), cruza(cebra, half - 0.5)], -1.6, 1.6, tone(GROUND.line), 0.055, [0.5, 0.6]);
+      marks.ribbon([cruza(pare, w * (inicio && a.tipo !== 'troncal' ? 1.3 : 0.25)), cruza(pare, w * (half - 0.4))], -0.2, 0.2, tone(GROUND.line), 0.055);
+    }
   }
   const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c' };
   for (const g of plan.greens) {
@@ -237,7 +250,7 @@ function plant(plan: Plan, share: number) {
   for (const b of plan.blocks) { const r = b.rings[0], xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 60); i <= Math.floor(Math.max(...xs) / 60); i++) for (let j = Math.floor(Math.min(...ys) / 60); j <= Math.floor(Math.max(...ys) / 60); j++) { const k = `${i},${j}`; (casillas.get(k) ?? casillas.set(k, []).get(k)!).push(r); } }
   for (const a of plan.avenues) {
     if (['sendero', 'peatonal'].includes(a.tipo)) continue;
-    const path = new Path(a.line), rural = a.tipo === 'rural';
+    const path = new Path(a.line), rural = a.tipo === 'rural', pasos = cruces(plan.avenues).pasos.get(a.id) ?? [];
     for (let d = 9; d < path.length; d += (rural ? 26 : 17) / Math.max(0.35, share)) for (const s of [-1, 1]) {
       if (next() < (rural ? 0.5 : 0.36)) continue;
       const p = path.sample(d + next() * 4), off = rural ? a.ancho / 2 + 3 + next() * 4 : a.ancho / 2 + 1.25;
@@ -246,7 +259,7 @@ function plant(plan: Plan, share: number) {
       if (!rural && (!anden(x, y) || plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y)))) continue;
       (rural && next() < 0.7 ? tall : round).push([x, y, rural ? 0.8 + next() * 0.6 : 0.55 + next() * 0.4]);
     }
-    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const p = path.sample(d + next() * 6); if (!plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
+    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const u = d + next() * 6, p = path.sample(u); if (!pasos.some((q) => u > q.de - 9 && u < q.a + 9) && !plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
   }
   const [x0, y0, x1, y1] = plan.limits;
   const tries = 52000 * share;

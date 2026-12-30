@@ -48,7 +48,7 @@ const HAZ = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, ble
   fragmentShader: `uniform float uNight; varying vec2 u; varying vec4 vT, vE; varying float vLejos; void main(){
     // u.y va de 0 pegado al carro a 1 en la punta del haz.
     float abre = .3 + u.y * .55, lado = (abs(u.x) - .34 * (1. - u.y * .5)) / abre * 1.9, dos = exp(-lado * lado), largo = smoothstep(0., .16, u.y) * pow(clamp(1. - u.y, 0., 1.), 1.7), haz = dos * largo * smoothstep(1., .7, abs(u.x));
-    float charco = exp(-dot(vec2(u.x * 1.5, u.y * 2.4), vec2(u.x * 1.5, u.y * 2.4))) * smoothstep(1., .6, abs(u.x)) * smoothstep(1., .5, u.y);
+    float charco = exp(-dot(vec2(u.x * 1.5, u.y * 2.4), vec2(u.x * 1.5, u.y * 2.4))) * smoothstep(1., .6, abs(u.x)) * smoothstep(1., .5, u.y) * smoothstep(0., .22, u.y);
     gl_FragColor = vec4(vT.rgb * mix(haz, charco, vT.a) * uNight * exp(-vLejos * .006), 1.); }` });
 const CLASE: Record<string, number> = { ruta: 0, 'ruta-atras': 0, 'ruta-lado': 0, nombre: 1, numero: 2, placa: 3, metro: 4, particular: 5, taxi: 6, tabla: 7, barrio: 8 };
 const ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -94,7 +94,7 @@ export class Flota {
     if (air.uNight.value > 0.05 && g.luces > 0.5 && id !== 'metro') {
       const moto = m.ficha.ancho < 1, w = m.ficha.ancho, luz = (largoHaz: number, z: number, ancho: number, r: number, v: number, a: number, rojo: number, voltea: boolean) => { this.M.multiplyMatrices(base, this.R.compose(this.P.set(0, 0.05, z), voltea ? this.Q.setFromAxisAngle(ARRIBA, Math.PI) : this.Q.identity(), this.E3.set(ancho, 1, largoHaz))); this.haces.poner(this.M, r, v, a, rojo, g.freno, 0, g.luces, traje.suerte); };
       if (!n) luz(13, -6.5, moto ? 3.4 : w * 2.5, 0.4, 0.32, 0.2, 0, false);
-      if (n === m.tramos.length - 1) luz(4.4, largo + 2.2, w * 2.2, 0.1 + g.freno * 0.42, 0.012 + g.freno * 0.03, 0.01, 1, true);
+      if (n === m.tramos.length - 1) luz(5.4, largo + 1.5, w * 2.2, 0.1 + g.freno * 0.42, 0.012 + g.freno * 0.03, 0.01, 1, true);
     }
     for (const r of t.ruedas) {
       // La misma rueda sirve a los dos lados: se voltea dándole media vuelta.

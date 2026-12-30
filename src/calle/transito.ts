@@ -4,11 +4,15 @@ import { air } from '../arte/aire.ts';
 import { Path, seeded, type Plan } from '../mundo/plano.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Gesto, Traje } from '../vehiculos/flota.ts';
+import { PARE } from '../mundo/cruces.ts';
+import type { Semaforos } from './semaforos.ts';
 import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
 /** `u` es lo andado por la trompa desde donde empieza su sentido. */
-type Carro = { modelo: string; traje: Traje; u: number; top: number; speed: number; freno: number; rodado: number; parada: number; espera: number; /** Última posición conocida. */ x: number; y: number };
-type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[] };
+type Carro = { modelo: string; traje: Traje; u: number; top: number; speed: number; freno: number; rodado: number; parada: number; espera: number; /** Última posición conocida, cuándo se movió y cuál cruce sigue. */ x: number; y: number; visto: number; sigue: number };
+/** Un cruce visto desde la fila: dónde se para y dónde ya se salió. */
+type Alto = { alto: number; salida: number; cruce: number; turno: number };
+type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[]; altos: Alto[] };
 /** De cada cien que pasan, cuántos son de cada uno. */
 const CIUDAD: [string, number][] = [['compacto', 21], ['sedan', 17], ['campero', 13], ['zapatico', 16], ['motociclista', 12], ['domicilio', 6], ['zonal', 6], ['buseta', 4], ['amigo', 3], ['ye', 2]];
 const CAMPO: [string, number][] = [['campero', 34], ['sedan', 16], ['compacto', 14], ['motociclista', 20], ['buseta', 10], ['amigo', 6]];
@@ -21,44 +25,57 @@ const VELOZ: Record<string, number> = { zonal: 9.5, buseta: 10, dual: 10.5, arti
 export class Traffic {
   private filas: Fila[] = [];
   private next = seeded(77);
-  private base = new THREE.Matrix4(); private tic = 0;
-  constructor(private plan: Plan, private flota: Flota, amount: number) {
+  private base = new THREE.Matrix4(); private tic = 0; private reloj = 0;
+  constructor(private plan: Plan, private flota: Flota, private semaforos: Semaforos, amount: number) {
     const next = this.next, saca = (de: [string, number][]) => { let p = next() * de.reduce((s, [, n]) => s + n, 0); for (const [id, n] of de) if ((p -= n) < 0) return id; return de[0][0]; };
     for (const a of plan.avenues) {
       if (['peatonal', 'sendero'].includes(a.tipo)) continue;
       const path = new Path(a.line), rural = a.tipo === 'rural', half = a.ancho / 2, inner = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0, lanes = Math.max(1, Math.floor((half - inner - 1.6) / 3.3)), n = Math.round(((path.length * lanes) / (AIRE[a.tipo] ?? 26)) * amount);
       for (const way of [1, -1] as const) {
+        const L = path.length, altos = (semaforos.red.pasos.get(a.id) ?? []).map((q): Alto => ({ cruce: q.cruce, turno: q.turno, alto: (way > 0 ? q.de : L - q.a) - PARE, salida: (way > 0 ? q.a : L - q.de) + 1.5 })).filter((q) => q.alto > 6).sort((q, r) => q.alto - r.alto);
         const carriles: Carro[][] = Array.from({ length: lanes }, () => []), entre: Carro[][] = Array.from({ length: Math.max(0, lanes - 1) }, () => []);
         for (let i = 0; i < n; i++) {
           let id = saca(rural ? CAMPO : CIUDAD); if (a.id === 'septima' && id === 'zonal') id = 'dual'; if (id === 'dual' && lanes < 2) id = 'zonal';
           const c = this.carro(id), fila = MOTOS.has(id) && entre.length ? entre[Math.floor(next() * entre.length)] : carriles[BUSES.has(id) ? lanes - 1 : Math.floor(next() * lanes)]; fila.push(c);
         }
-        carriles.forEach((carros, k) => this.formar(path, way, inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => this.formar(path, way, inner + 3.35 + k * 3.3, carros));
-        if (a.tipo === 'troncal') this.formar(path, way, 4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))));
+        carriles.forEach((carros, k) => this.formar(path, way, altos, inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => this.formar(path, way, altos, inner + 3.35 + k * 3.3, carros));
+        if (a.tipo === 'troncal') this.formar(path, way, altos, 4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))));
       }
     }
   }
-  private carro(modelo: string): Carro { const next = this.next; return { modelo, traje: vestir(modelo, next), u: 0, top: (VELOZ[modelo] ?? 11.5) * (0.82 + next() * 0.4), speed: 7, freno: 0, rodado: 0, parada: BUSES.has(modelo) || modelo === 'zapatico' ? 60 + next() * 400 : Infinity, espera: 0, x: 9e9, y: 9e9 }; }
+  private carro(modelo: string): Carro { const next = this.next; return { modelo, traje: vestir(modelo, next), u: 0, top: (VELOZ[modelo] ?? 11.5) * (0.82 + next() * 0.4), speed: 7, freno: 0, rodado: 0, parada: BUSES.has(modelo) || modelo === 'zapatico' ? 60 + next() * 400 : Infinity, espera: 0, x: 9e9, y: 9e9, visto: 0, sigue: 0 }; }
   /** Reparte la fila por toda la vía con espacios desiguales. */
-  private formar(path: Path, way: 1 | -1, lane: number, carros: Carro[]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (c.parada < Infinity) c.parada += c.u; }); this.filas.push({ path, way, lane, carros }); }
+  private formar(path: Path, way: 1 | -1, altos: Alto[], lane: number, carros: Carro[]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (c.parada < Infinity) c.parada += c.u; }); this.filas.push({ path, way, lane, carros, altos }); }
   private largo(modelo: string) { return this.flota.modelos.get(modelo)?.ficha.largo ?? (modelo.includes('articulado') || modelo === 'electrico' ? 19 : 5); }
 
   /** Avanza todo y anota en la flota lo que quede a menos de `reach` de `eye`. */
   update(dt: number, player?: { x: number; y: number }, eye?: { x: number; y: number }, reach = 520) {
-    const t = this.plan.terrain, noche = air.uNight.value > 0.2; this.tic++;
+    const t = this.plan.terrain, noche = air.uNight.value > 0.2; this.tic++; this.reloj += dt; const cuadro = dt;
     for (const f of this.filas) {
-      const { path, way, lane, carros } = f, L = path.length;
+      const { path, way, lane, carros, altos } = f, L = path.length;
       // La cinta gira de a poco en cada quiebre del eje para que nadie dé brincos de lado.
       const punto = (u: number, fino = true) => { const d = way > 0 ? u : L - u, c = path.sample(d); if (!fino) return { x: c.x + c.dy * way * lane, y: c.y - c.dx * way * lane, dx: c.dx * way, dy: c.dy * way }; const a = path.sample(d - 4), b = path.sample(d + 4), dx = (b.x - a.x) * way, dy = (b.y - a.y) * way, l = Math.hypot(dx, dy) || 1; return { x: c.x + (dy / l) * lane, y: c.y - (dx / l) * lane, dx: dx / l, dy: dy / l }; };
       for (let i = 0; i < carros.length; i++) {
-        const c = carros[i], lider = carros[(i + 1) % carros.length], largo = this.largo(c.modelo), distante = !!eye && Math.hypot(eye.x - c.x, eye.y - c.y) > reach + 60, p = distante && (this.tic + i) % 24 ? undefined : punto(c.u, !distante); let goal = c.top, detenido = false;
+        const c = carros[i], lider = carros[(i + 1) % carros.length], distante = !!eye && Math.hypot(eye.x - c.x, eye.y - c.y) > reach + 60;
+        // A lo lejos nadie ve los detalles: esos se mueven uno de cada ocho cuadros, con pasos más largos.
+        if (distante && (this.tic + i) % 8) continue;
+        const largo = this.largo(c.modelo), p = punto(c.u, !distante), dt = distante ? Math.min(0.5, this.reloj - c.visto) : cuadro; let goal = c.top, detenido = false; c.visto = this.reloj;
         if (lider !== c) { let gap = lider.u - c.u; if (gap < 0) gap += L; gap -= this.largo(lider.modelo) + 2.2; goal = Math.min(goal, Math.max(0, gap * 0.8)); }
+        while (c.sigue < altos.length && altos[c.sigue].alto < c.u - 1.2) c.sigue++;
+        const q = altos[c.sigue], tramo = q ? q.alto - c.u : 99;
+        if (tramo < 60) {
+          const l = this.semaforos.luz(q.cruce, q.turno); let alto = l === 2 || (l === 1 && tramo > (c.speed * c.speed) / 9);
+          // Con el otro lado lleno no se bloquea el cruce.
+          if (!alto && lider !== c && lider.u > q.alto + 1 && lider.speed < 1.5 && lider.u - this.largo(lider.modelo) < q.salida + largo + 1) alto = true;
+          if (alto) goal = Math.min(goal, Math.sqrt(Math.max(0, tramo - 0.3) * 4.8));
+          if (c.parada > q.alto - 1 && c.parada < q.salida + largo) c.parada = q.salida + largo + 3;
+        }
         if (c.parada < Infinity) { const falta = c.parada - c.u; if (falta < 40) goal = Math.min(goal, Math.sqrt(Math.max(0, falta) * 4.4)); if (falta < 0.5) { detenido = true; goal = 0; if ((c.espera += dt) > 4.5 + c.traje.suerte * 4) { c.espera = 0; c.parada = c.u + 140 + this.next() * 420; } } }
-        if (p) { c.x = p.x; c.y = p.y; }
-        if (player && p) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }
+        c.x = p.x; c.y = p.y;
+        if (player && !distante) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }
         const cambio = THREE.MathUtils.clamp(goal - c.speed, -9 * dt, 2.8 * dt); c.speed = Math.max(0, c.speed + cambio); c.freno += ((cambio < -1.6 * dt || c.speed < 0.3 ? 1 : 0) - c.freno) * Math.min(1, dt * 9);
-        c.u += c.speed * dt; c.rodado += c.speed * dt; if (c.u > L) { c.u = largo; if (c.parada < Infinity) c.parada = 80 + this.next() * 300; }
-        if (!p || (eye ? Math.hypot(eye.x - p.x, eye.y - p.y) > reach : i % 3)) continue;
+        c.u += c.speed * dt; c.rodado += c.speed * dt; if (c.u > L) { c.u = largo; c.sigue = 0; if (c.parada < Infinity) c.parada = 80 + this.next() * 300; }
+        if (eye ? Math.hypot(eye.x - p.x, eye.y - p.y) > reach : i % 3) continue;
         const ficha = this.flota.modelos.get(c.modelo)?.ficha; if (!ficha) continue;
         const cerca = !!eye && Math.hypot(eye.x - p.x, eye.y - p.y) < 170, gesto: Gesto = { freno: c.freno, direccional: detenido || (c.parada - c.u < 25 && c.speed > 1) ? 1 : 0, luces: noche ? 1 : 0.3, rodado: c.rodado, timon: 0 };
         const alto = (atras: number) => { const q = punto(Math.max(0, c.u - atras), cerca); return { ...q, z: t.height(q.x, q.y) + 0.07 }; }, tramos = porLaVia(ficha.tramos.map((s) => s.largo), alto);

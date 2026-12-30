@@ -43,7 +43,9 @@ const pairs = (flat: number[], from = 0): Ring => {
 /** Suelo fino en coordenadas de la cuadra. */
 export class Parche {
   private caja: [number, number, number];
-  constructor(readonly q: Cuadra, readonly u0: number, readonly v0: number, readonly paso: number, readonly columnas: number, readonly filas: number, readonly datos: Int16Array) {
+  readonly q: Cuadra; readonly u0: number; readonly v0: number; readonly paso: number; readonly columnas: number; readonly filas: number; readonly datos: Int16Array;
+  constructor(q: Cuadra, u0: number, v0: number, paso: number, columnas: number, filas: number, datos: Int16Array) {
+    this.q = q; this.u0 = u0; this.v0 = v0; this.paso = paso; this.columnas = columnas; this.filas = filas; this.datos = datos;
     const c = mundo(q, [u0 + ((columnas - 1) * paso) / 2, v0 + ((filas - 1) * paso) / 2]); this.caja = [c[0], c[1], Math.hypot(columnas, filas) * paso * 0.5];
   }
   altura(u: number, v: number) {
@@ -56,7 +58,8 @@ export class Parche {
 
 export class Terrain {
   parches: Parche[] = [];
-  constructor(readonly x0: number, readonly y0: number, readonly step: number, readonly columns: number, readonly rows: number, readonly data: Int16Array) {}
+  readonly x0: number; readonly y0: number; readonly step: number; readonly columns: number; readonly rows: number; readonly data: Int16Array;
+  constructor(x0: number, y0: number, step: number, columns: number, rows: number, data: Int16Array) { this.x0 = x0; this.y0 = y0; this.step = step; this.columns = columns; this.rows = rows; this.data = data; }
   at(column: number, row: number) {
     const c = Math.max(0, Math.min(this.columns - 1, column)), r = Math.max(0, Math.min(this.rows - 1, row));
     return this.data[r * this.columns + c] / 50;
@@ -132,7 +135,9 @@ export const seeded = (seed: number) => () => {
 /** Camino por metros recorridos: posición y rumbo en cualquier punto de una línea. */
 export class Path {
   readonly at: number[] = [0];
-  constructor(readonly line: Ring) {
+  readonly line: Ring;
+  constructor(line: Ring) {
+    this.line = line;
     for (let i = 1; i < line.length; i++) this.at.push(this.at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
   }
   get length() { return this.at[this.at.length - 1]; }

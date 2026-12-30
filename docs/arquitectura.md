@@ -46,6 +46,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Gente:** ocho personas modeladas, con tres niveles de detalle. El paso, los gestos y las posturas los calcula la tarjeta gráfica.
 - **Vehículos:** cada modelo es un archivo `.bin` con tres niveles y la sombra de los rincones ya calculada. Tránsito, parqueados y el que se maneja pasan por la misma `Flota`, que junta en una sola orden todos los que son iguales.
 - **Tránsito:** cada carril es una fila. Los de cerca guardan distancia, frenan y paran a recoger gente en cada cuadro. Los de lejos se mueven en cuentas gruesas y no se dibujan.
+- **Cruces:** `src/mundo/cruces.ts` dice dónde se encuentran dos avenidas y a quién le toca. De ahí salen los semáforos, la cebra, el corte del separador y las paradas del tránsito.
 - **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
 - **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
 
