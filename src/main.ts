@@ -17,7 +17,8 @@ import { Detail } from './arte/detalle.ts';
 import { cargarGente, Crowd, type Quieto } from './arte/gente.ts';
 import { Lens } from './arte/lente.ts';
 import { Barrio } from './piezas/cuadra.ts';
-import { Kit } from './piezas/kit.ts';
+import { Kit, Reparto } from './piezas/kit.ts';
+import { Manzanas } from './piezas/manzanas.ts';
 import { pintadas } from './piezas/pintadas.ts';
 import { pintura } from './piezas/pintura.ts';
 import { Ambiente } from './sonido/ambiente.ts';
@@ -37,9 +38,10 @@ async function start() {
   const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
   scene.add(city.group);
   const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
-  const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas)); scene.add(...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()));
+  const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 } }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto);
+  const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas, reparto)); scene.add(reparto.grupo, manzanas.grupo, ...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()));
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), traffic = new Traffic(plan, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
-  world.fijos = barrios.flatMap((b) => b.fijos()); world.techos = barrios.flatMap((b) => b.techos());
+  manzanas.conocer(world); world.fijos = barrios.flatMap((b) => b.fijos()); world.techos = barrios.flatMap((b) => b.techos());
   const grass = new Grass(t, (x, y) => world.at(x, y) === FIELD && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
   const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = barrios.flatMap((b) => b.gente()); for (const b of barrios) crowd.rondar(b.rutas(world)); const detail = new Detail(plan, world, barrios.flatMap((b) => b.faroles())); scene.add(crowd.group, detail.group);
   const ambiente = new Ambiente(barrios.flatMap((b) => b.focos()));
@@ -190,13 +192,14 @@ async function start() {
     } else {
       flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); traffic.group.visible = true; traffic.update(dt); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
-    city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); if (mode === 'recorrer' && tick % 8 === 0) detail.alumbrar(drive.x, drive.y); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', vecinos.length ? [...detail.standing, ...vecinos] : detail.standing, camera.position);
+    city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); if (mode === 'recorrer' && tick % 8 === 0) detail.alumbrar(drive.x, drive.y); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', [...detail.standing, ...vecinos, ...manzanas.gente], camera.position);
     ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer' }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
     for (const b of barrios) if (mode === 'recorrer') b.actualizar(drive.x, drive.y, 0); else if (mode === 'mapa') b.actualizar(controls.target.x, -controls.target.z, controls.getDistance()); else b.actualizar(camera.position.x, -camera.position.z, 500);
+    { const mapa = mode === 'mapa', x = mapa ? controls.target.x : mode === 'recorrer' ? drive.x : camera.position.x, y = mapa ? -controls.target.z : mode === 'recorrer' ? drive.y : -camera.position.z; if (manzanas.actualizar(x, y, mode === 'recorrer' || (mapa && controls.getDistance() < 380))) { world.vivos = manzanas.fijos; detail.vivos = manzanas.faroles; } reparto.actualizar(x, -y, camera); }
     cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, ambiente, barrios, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, detail, ambiente, barrios, manzanas, reparto, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 start().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

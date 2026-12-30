@@ -22,37 +22,80 @@ export class Kit {
 }
 
 /** `a` tiñe la madera pintada, `b` el pañete. `luz` es lámpara propia y `suerte` varía cada copia. */
-export type Puesta = { pieza: string; m: THREE.Matrix4; x: number; z: number; a: Color; b: Color; luz: number; suerte: number };
+export type Puesta = { m: THREE.Matrix4; a: Color; b: Color; luz: number; suerte: number };
 export type Alcance = { cerca: number; lejos: number; sombra?: boolean };
 const NORMAL: Alcance = { cerca: 26, lejos: 125, sombra: true };
 
-export class Reparto {
-  readonly grupo = new THREE.Group();
-  private lotes = new Map<string, { puestas: Puesta[]; a: THREE.InstancedMesh; b: THREE.InstancedMesh; alcance: Alcance }>(); private pendientes = new Map<string, Puesta[]>(); private ultimo = new THREE.Vector2(1e9, 1e9);
-  constructor(private kit: Kit, private material: THREE.Material, private alcances: Record<string, Alcance> = {}) {}
+/** Copias de una sola obra, todavía sin mallas. */
+export class Tanda {
+  readonly puestas = new Map<string, Puesta[]>();
+  constructor(private kit: Kit) {}
   poner(pieza: string, m: THREE.Matrix4, { a = BLANCO, b = BLANCO, luz = 0, suerte = 0.5 }: { a?: Color; b?: Color; luz?: number; suerte?: number } = {}) {
     if (!this.kit.formas.has(pieza)) throw new Error(`No hay pieza «${pieza}»`);
-    (this.pendientes.get(pieza) ?? this.pendientes.set(pieza, []).get(pieza)!).push({ pieza, m, x: m.elements[12], z: m.elements[14], a, b, luz, suerte });
+    (this.puestas.get(pieza) ?? this.puestas.set(pieza, []).get(pieza)!).push({ m, a, b, luz, suerte });
   }
-  /** Reserva las mallas cuando ya se sabe cuántas copias hay de cada pieza. */
-  cerrar() {
-    for (const [pieza, puestas] of this.pendientes) {
-      const alcance = this.alcances[pieza] ?? NORMAL, forma = this.kit.formas.get(pieza)!;
-      const [a, b] = (['a', 'b'] as const).map((nivel) => { const g = new THREE.BufferGeometry(), f = forma[nivel]; g.setIndex(f.index); for (const [n, v] of Object.entries(f.attributes)) g.setAttribute(n, v); for (const n of ['tinteA', 'tinteB']) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(puestas.length * 4), 4).setUsage(THREE.DynamicDrawUsage)); const m = new THREE.InstancedMesh(g, this.material, puestas.length); m.name = `${pieza}_${nivel}`; m.count = 0; m.frustumCulled = false; m.castShadow = alcance.sombra !== false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.grupo.add(m); return m; });
-      this.lotes.set(pieza, { puestas, a, b, alcance });
+  get copias() { let n = 0; for (const l of this.puestas.values()) n += l.length; return n; }
+}
+
+const CELDA = 9, CIFRAS = 24;
+/** Copias vecinas de una pieza: matriz, tinte A y luz, tinte B y suerte, seguidas. */
+type Celda = { x: number; y: number; z: number; r: number; n: number; datos: Float32Array };
+type Clase = { alcance: Alcance; radio: number; celdas: Celda[]; a: Nivel; b: Nivel };
+type Nivel = { malla: THREE.InstancedMesh; datos: THREE.InstancedInterleavedBuffer; cabe: number };
+
+/** Reparte las piezas de todas las obras cercanas: suelta las lejanas y no dibuja lo que queda detrás. */
+export type Lista = Map<string, Celda[]>;
+export class Reparto {
+  readonly grupo = new THREE.Group(); /** Copias dibujadas en el último reparto. */ vistas = 0;
+  private clases = new Map<string, Clase>(); private obras = new Map<string, Map<string, Celda[]>>(); private apagadas = new Set<string>(); private cambio = true;
+  private donde = new THREE.Vector3(1e9, 0, 0); private ojo = new THREE.Vector3(1e9, 0, 0); private rumbo = new THREE.Vector3(); private cono = new THREE.Frustum(); private p = new THREE.Matrix4(); private v = new THREE.Vector3(); private bola = new THREE.Sphere();
+  constructor(private kit: Kit, private material: THREE.Material, private alcances: Record<string, Alcance> = {}) { this.grupo.name = 'piezas'; }
+  sumar(id: string, tanda: Tanda, base?: THREE.Matrix4) { this.poner(id, this.preparar(tanda, base)); }
+  poner(id: string, obra: Lista) { this.obras.set(id, obra); this.cambio = true; }
+  /** Reparte la tanda en celdas sin mostrarla todavía. `base` lleva las copias de su espacio al del mundo. */
+  preparar(tanda: Tanda, base?: THREE.Matrix4): Lista {
+    const obra = new Map<string, Celda[]>(), m = new THREE.Matrix4();
+    for (const [pieza, puestas] of tanda.puestas) {
+      const grupos = new Map<string, number[]>(), datos = new Float32Array(puestas.length * CIFRAS); this.clase(pieza);
+      puestas.forEach((q, i) => { (base ? m.multiplyMatrices(base, q.m) : q.m).toArray(datos, i * CIFRAS); datos.set([...q.a, q.luz, ...q.b, q.suerte], i * CIFRAS + 16); const k = `${Math.floor(datos[i * CIFRAS + 12] / CELDA)},${Math.floor(datos[i * CIFRAS + 14] / CELDA)}`; (grupos.get(k) ?? grupos.set(k, []).get(k)!).push(i); });
+      obra.set(pieza, [...grupos.values()].map((g): Celda => {
+        const d = new Float32Array(g.length * CIFRAS), min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9]; g.forEach((i, n) => { d.set(datos.subarray(i * CIFRAS, (i + 1) * CIFRAS), n * CIFRAS); for (let e = 0; e < 3; e++) { const c = datos[i * CIFRAS + 12 + e]; min[e] = Math.min(min[e], c); max[e] = Math.max(max[e], c); } });
+        return { x: (min[0] + max[0]) / 2, y: (min[1] + max[1]) / 2, z: (min[2] + max[2]) / 2, r: Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2, n: g.length, datos: d };
+      }));
     }
-    this.pendientes.clear();
+    return obra;
   }
-  /** Reparte cada copia en su nivel; `x`, `z` van en el espacio del grupo. */
-  actualizar(x: number, z: number, exacto = false) {
-    if (!exacto && this.ultimo.distanceTo(new THREE.Vector2(x, z)) < 3) return; this.ultimo.set(x, z);
-    for (const { puestas, a, b, alcance } of this.lotes.values()) {
-      let na = 0, nb = 0; const c2 = alcance.cerca ** 2, l2 = alcance.lejos ** 2;
-      for (const p of puestas) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d > l2) continue; const m = d < c2 ? a : b, i = d < c2 ? na++ : nb++; p.m.toArray(m.instanceMatrix.array, i * 16); (m.geometry.attributes.tinteA.array as Float32Array).set([p.a[0], p.a[1], p.a[2], p.luz], i * 4); (m.geometry.attributes.tinteB.array as Float32Array).set([p.b[0], p.b[1], p.b[2], p.suerte], i * 4); }
-      for (const [m, n] of [[a, na], [b, nb]] as const) { const habia = m.count; m.count = n; m.visible = n > 0; if (!n && !habia) continue; for (const at of [m.instanceMatrix, m.geometry.attributes.tinteA, m.geometry.attributes.tinteB] as THREE.InstancedBufferAttribute[]) { at.clearUpdateRanges(); at.addUpdateRange(0, n * at.itemSize); at.needsUpdate = true; } }
+  quitar(id: string) { if (this.obras.delete(id)) this.cambio = true; this.apagadas.delete(id); }
+  encender(id: string, si: boolean) { if (this.apagadas.has(id) !== si) return; if (si) this.apagadas.delete(id); else this.apagadas.add(id); this.cambio = true; }
+  private clase(pieza: string) { let c = this.clases.get(pieza); if (!c) { const f = this.kit.formas.get(pieza)!; f.a.computeBoundingSphere(); const s = f.a.boundingSphere!, alcance = this.alcances[pieza] ?? NORMAL; this.clases.set(pieza, (c = { alcance, radio: s.center.length() + s.radius, celdas: [], a: this.nivel(pieza, 'a', 32, alcance), b: this.nivel(pieza, 'b', 64, alcance) })); } return c; }
+  private nivel(pieza: string, cual: 'a' | 'b', cabe: number, alcance: Alcance): Nivel {
+    const g = new THREE.BufferGeometry(), f = this.kit.formas.get(pieza)![cual], datos = new THREE.InstancedInterleavedBuffer(new Float32Array(cabe * CIFRAS), CIFRAS); datos.setUsage(THREE.DynamicDrawUsage); g.setIndex(f.index); for (const [n, v] of Object.entries(f.attributes)) g.setAttribute(n, v);
+    g.setAttribute('tinteA', new THREE.InterleavedBufferAttribute(datos, 4, 16)); g.setAttribute('tinteB', new THREE.InterleavedBufferAttribute(datos, 4, 20));
+    const malla = new THREE.InstancedMesh(g, this.material, 0); malla.instanceMatrix = new THREE.InterleavedBufferAttribute(datos, 16, 0) as unknown as THREE.InstancedBufferAttribute; malla.name = `${pieza}_${cual}`; malla.count = 0; malla.visible = false; malla.frustumCulled = false; malla.castShadow = alcance.sombra !== false; malla.receiveShadow = true; this.grupo.add(malla); return { malla, datos, cabe };
+  }
+  private agrandar(pieza: string, cual: 'a' | 'b', c: Clase, n: number) { const viejo = c[cual]; this.grupo.remove(viejo.malla); viejo.malla.geometry.dispose(); (viejo.malla as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); c[cual] = this.nivel(pieza, cual, Math.ceil(n * 1.35), c.alcance); }
+  /** `x`, `z` es quien juega, que fija el nivel de detalle; la cámara decide qué queda a la vista. */
+  actualizar(x: number, z: number, camara: THREE.PerspectiveCamera) {
+    camara.updateMatrixWorld(); camara.getWorldDirection(this.v); const e = camara.matrixWorld.elements;
+    if (!this.cambio && Math.hypot(x - this.donde.x, z - this.donde.z) < 1.5 && this.v.dot(this.rumbo) > 0.9975 && this.bola.center.set(e[12], e[13], e[14]).distanceTo(this.ojo) < 1.5) return false;
+    if (this.cambio) { for (const [pieza, c] of this.clases) { c.celdas = []; for (const [id, o] of this.obras) if (!this.apagadas.has(id)) { const l = o.get(pieza); if (l) c.celdas.push(...l); } } this.cambio = false; }
+    this.donde.set(x, 0, z); this.rumbo.copy(this.v); this.ojo.set(e[12], e[13], e[14]); this.cono.setFromProjectionMatrix(this.p.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); this.vistas = 0;
+    for (const [pieza, c] of this.clases) {
+      const { cerca, lejos } = c.alcance, van: [Celda[], Celda[]] = [[], []]; let na = 0, nb = 0;
+      for (const q of c.celdas) {
+        const d = Math.hypot(q.x - x, q.z - z); if (d - q.r > lejos) continue; const ojo = Math.hypot(q.x - this.ojo.x, q.y - this.ojo.y, q.z - this.ojo.z);
+        // Lo que está al lado se queda aunque no se vea: su sombra sí se ve.
+        if (ojo > 20 + q.r) { this.bola.center.set(q.x, q.y, q.z); this.bola.radius = q.r + c.radio + 3 + ojo * 0.09; if (!this.cono.intersectsSphere(this.bola)) continue; }
+        if (d < cerca) { van[0].push(q); na += q.n; } else { van[1].push(q); nb += q.n; }
+      }
+      for (const [cual, lista, n] of [['a', van[0], na], ['b', van[1], nb]] as const) {
+        if (n > c[cual].cabe) this.agrandar(pieza, cual, c, n); const { malla, datos } = c[cual]; malla.count = n; malla.visible = n > 0; this.vistas += n; if (!n) continue;
+        let i = 0; const hasta = datos.array as Float32Array; for (const q of lista) { hasta.set(q.datos, i); i += q.datos.length; } datos.clearUpdateRanges(); datos.addUpdateRange(0, i); datos.needsUpdate = true;
+      }
     }
+    return true;
   }
-  get copias() { let n = 0; for (const l of this.lotes.values()) n += l.puestas.length; return n; }
+  get copias() { let n = 0; for (const o of this.obras.values()) for (const l of o.values()) for (const c of l) n += c.n; return n; }
 }
 
 /** Marco de una pared: `x` corre de a hacia b, `z` sube y `f` sale hacia la calle. En espacio de la cuadra. */
@@ -72,6 +115,7 @@ const ARRIBA = new THREE.Vector3(0, 1, 0);
 type P3 = [number, number, number];
 /** Malla que se va armando a mano con los mismos atributos de las piezas. */
 export class Masa {
+  /** Vértices que lleva. */ get tamano() { return this.n; }
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []; private dat: number[] = []; private pro: number[] = []; private ind: number[] = []; private n = 0;
   /** Polígono plano convexo o cuadrilátero en orden antihorario visto de frente. `ao` y `luz` van por vértice. */
   cara(p: P3[], mat: Material, c: Color, { uv, ao = 1, canto = 0, suerte = 0.5, luz = 0, normal }: { uv?: number[][]; ao?: number | number[]; canto?: number; suerte?: number; luz?: number | number[]; normal?: P3 } = {}) {
@@ -90,4 +134,5 @@ export class Masa {
     g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.ind, 1) : new THREE.Uint16BufferAttribute(this.ind, 1)); const m = new THREE.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m;
   }
   get triangulos() { return this.ind.length / 3; }
+  get vacia() { return !this.n; }
 }

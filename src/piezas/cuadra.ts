@@ -11,12 +11,14 @@ import { alBorde, capilla, dentro, local, mundo, trazarCasa, type Casa, type Poi
 import { enCeldas, Solid } from '../mundo/malla.ts';
 import { seeded, type CuadraViva, type Plan } from '../mundo/plano.ts';
 import { cortar, levantar } from './casa.ts';
-import { color, Marco, Masa, Reparto, type Color, type Kit } from './kit.ts';
+import { color, Marco, Masa, Tanda, type Color, type Kit, type Reparto } from './kit.ts';
 import { adornar } from './lugar.ts';
 import type { Lamina } from './pintadas.ts';
 import type { Material, Pintura } from './pintura.ts';
 
-export type Obra = { q: CuadraViva; casas: Casa[]; masa: Masa; reparto: Reparto; suelo: (u: number, v: number) => number; choques: Collider[]; fijos: [number, number, number][]; faroles: Farol[]; kit: Kit; laminas: Map<string, Lamina>; techos: { anillo: Ring; z: number }[]; techos0: Map<string, (p: Point) => number>; gente: Vecino[]; sonidos: { tipo: Foco['tipo']; p: Point; z: number; alcance: number; fuerza?: number }[] };
+/** Lo que se va levantando: muros en `masa`, piezas en `reparto` y lo que estorba, alumbra o vive ahí. */
+export type Taller = { casas: Casa[]; masa: Masa; reparto: Tanda; suelo: (u: number, v: number) => number; fijos: [number, number, number][]; faroles: Farol[]; laminas: Map<string, Lamina>; gente: Vecino[] };
+export type Obra = Taller & { q: CuadraViva; choques: Collider[]; kit: Kit; techos: { anillo: Ring; z: number }[]; techos0: Map<string, (p: Point) => number>; sonidos: { tipo: Foco['tipo']; p: Point; z: number; alcance: number; fuerza?: number }[] };
 /** Alguien en su sitio: planta, hacia dónde mira, qué hace y a qué altura si no pisa el suelo. */
 export type Vecino = { p: Point; mira: Point; quien: Quien; pose: number; z?: number };
 const PIEDRA = color('#e8dfcf'), CANTO = color('#cfc4b2');
@@ -29,19 +31,19 @@ function restar(poly: Ring, hueco: Ring): Ring[] {
 }
 
 /** Tiende un piso sobre el relieve fino, en celdas de `paso`. */
-export function tender(o: Pick<Obra, 'masa' | 'suelo'>, anillos: Ring[], mat: Material, c: Color, { paso = 1, alza = 0, huecos = [] as Ring[], ao = (_u: number, _v: number) => 1, suerte = 0.5 }) {
+export function tender(o: Pick<Taller, 'masa' | 'suelo'>, anillos: Ring[], mat: Material, c: Color, { paso = 1, u0 = 0, v0 = 0, alza = 0, huecos = [] as Ring[], ao = (_u: number, _v: number) => 1, suerte = 0.5, uv = (p: Point): number[] => p }) {
   const plano = anillos.flat(2) as number[], cortes: number[] = []; let n = 0; anillos.forEach((r, i) => { if (i) cortes.push(n); n += r.length; }); const ind = earcut(plano, cortes.length ? cortes : undefined, 2);
-  for (let i = 0; i < ind.length; i += 3) enCeldas([0, 1, 2].flatMap((k) => [plano[ind[i + k] * 2], plano[ind[i + k] * 2 + 1]]), 0, 0, paso, (cel) => {
+  for (let i = 0; i < ind.length; i += 3) enCeldas([0, 1, 2].flatMap((k) => [plano[ind[i + k] * 2], plano[ind[i + k] * 2 + 1]]), u0, v0, paso, (cel) => {
     let trozos: Ring[] = [Array.from({ length: cel.length / 2 }, (_, k) => [cel[k * 2], cel[k * 2 + 1]] as Point)]; for (const h of huecos) trozos = trozos.flatMap((t) => (t.some((p) => dentro(p, h)) || h.some((p) => dentro(p, t)) || t.some((p, k) => { const s = t[(k + 1) % t.length]; return dentro([(p[0] + s[0]) / 2, (p[1] + s[1]) / 2], h); }) ? restar(t, h) : [t]));
     for (let t of trozos) {
       let area = 0; t.forEach((p, k) => { const s = t[(k + 1) % t.length]; area += p[0] * s[1] - s[0] * p[1]; }); if (Math.abs(area) < 1e-4) continue; if (area < 0) t = [...t].reverse();
       const e = 0.35, [cx, cy] = t.reduce((s, p) => [s[0] + p[0] / t.length, s[1] + p[1] / t.length], [0, 0]), gx = (o.suelo(cx + e, cy) - o.suelo(cx - e, cy)) / (2 * e), gy = (o.suelo(cx, cy + e) - o.suelo(cx, cy - e)) / (2 * e), l = Math.hypot(gx, gy, 1);
-      o.masa.cara(t.map((p) => [p[0], o.suelo(...p) + alza, -p[1]]), mat, c, { uv: t.map((p) => [p[0], p[1]]), ao: t.map((p) => ao(...p)), suerte, normal: [-gx / l, 1 / l, gy / l] });
+      o.masa.cara(t.map((p) => [p[0], o.suelo(...p) + alza, -p[1]]), mat, c, { uv: t.map(uv), ao: t.map((p) => ao(...p)), suerte, normal: [-gx / l, 1 / l, gy / l] });
     }
   });
 }
 /** Franja a lo largo de una línea, de `f0` a `f1` metros a su derecha. */
-export function franja(o: Pick<Obra, 'masa' | 'suelo'>, linea: Ring, f0: number, f1: number, mat: Material, c: Color, { paso = 1, alza = 0.015, ao = [1, 1] as [number, number], suerte = 0.5 } = {}) {
+export function franja(o: Pick<Taller, 'masa' | 'suelo'>, linea: Ring, f0: number, f1: number, mat: Material, c: Color, { paso = 1, alza = 0.015, ao = [1, 1] as [number, number], suerte = 0.5 } = {}) {
   for (let i = 1; i < linea.length; i++) { const k = new Marco(linea[i - 1], linea[i]), n = Math.max(1, Math.round(k.largo / paso)); for (let s = 0; s < n; s++) { const a = (s * k.largo) / n, b = ((s + 1) * k.largo) / n, P = (x: number, f: number): [number, number, number] => { const p = k.planta(x, f); return [p[0], o.suelo(...p) + alza, -p[1]]; }; o.masa.cara([P(a, f1), P(b, f1), P(b, f0), P(a, f0)], mat, c, { uv: [[a, f1], [b, f1], [b, f0], [a, f0]], ao: [ao[1], ao[1], ao[0], ao[0]], suerte: (suerte + s * 0.137) % 1 }); } }
 }
 
@@ -76,11 +78,11 @@ function piso(o: Obra) {
 
 export class Barrio {
   readonly grupo = new THREE.Group(); private cerca = new THREE.Group(); private lejos = new THREE.Group(); readonly obra: Obra;
-  constructor(plan: Plan, readonly q: CuadraViva, kit: Kit, private pintura: Pintura, fachadas: THREE.Material, laminas: Map<string, Lamina>) {
-    const material = pintura.material, reparto = new Reparto(kit, material, { tejas: { cerca: 20, lejos: 130, sombra: false }, tejas_filo: { cerca: 22, lejos: 130, sombra: false }, teja_una: { cerca: 16, lejos: 90, sombra: false }, caballete: { cerca: 22, lejos: 130, sombra: false } });
+  constructor(plan: Plan, readonly q: CuadraViva, kit: Kit, private pintura: Pintura, fachadas: THREE.Material, laminas: Map<string, Lamina>, private piezas: Reparto) {
+    const material = pintura.material, reparto = new Tanda(kit);
     const suelo = q.suelo, o: Obra = (this.obra = { q, kit, reparto, masa: new Masa(), suelo, casas: q.lotes.map((l) => trazarCasa(q, l, suelo)), choques: [], fijos: [], faroles: [], laminas, techos: [], techos0: new Map(), gente: [], sonidos: [] });
     piso(o); for (const c of o.casas) o.techos0.set(c.lote.id, levantar(c, q, suelo, o.masa, reparto).techo.alto);
-    adornar(o); const m = o.masa.malla(material); m.name = `cuadra ${q.id}`; reparto.cerrar(); this.cerca.add(m, reparto.grupo);
+    adornar(o); const m = o.masa.malla(material); m.name = `cuadra ${q.id}`; this.cerca.add(m);
     // De lejos basta el volumen, el mismo del resto de la ciudad.
     const s = new Solid(); for (const b of plan.buildings) if (b.autor && plan.cuadras[b.autor[0]] === q) raise(s, b, plan.districts[b.district].tipologia); const bulto = new THREE.Mesh(s.geometry(), fachadas); bulto.castShadow = bulto.receiveShadow = true; this.lejos.add(bulto);
     // Donde se puede entrar, chocan los muros y no la casa entera.
@@ -90,10 +92,11 @@ export class Barrio {
     }
     // Todo lo cercano vive en el espacio de la cuadra.
     this.cerca.position.set(q.origen[0], 0, -q.origen[1]); this.cerca.rotation.y = (-q.giro * Math.PI) / 180; this.grupo.add(this.cerca, this.lejos);
+    this.cerca.updateMatrix(); piezas.sumar(q.id, reparto, this.cerca.matrix);
   }
   /** `x`, `y` del mundo desde donde se mira. */
   actualizar(x: number, y: number, distancia: number) {
-    const p = local(this.q, [x, y]), d = Math.hypot(p[0], p[1] - 6), ver = d < 210 && distancia < 420; this.cerca.visible = ver; this.lejos.visible = !ver; if (ver) this.obra.reparto.actualizar(p[0], -p[1]);
+    const p = local(this.q, [x, y]), d = Math.hypot(p[0], p[1] - 6), ver = d < 210 && distancia < 420; this.cerca.visible = ver; this.lejos.visible = !ver; this.piezas.encender(this.q.id, ver);
   }
   /** Lo que estorba el paso, ya en coordenadas del mundo. */
   choques() { return this.obra.choques.map((c) => ({ ring: c.ring.map((p) => mundo(this.q, p)), top: c.top })); }

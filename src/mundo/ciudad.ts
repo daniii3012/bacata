@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
+import { esDeTeja, vecino } from './colonial.ts';
 import { area, centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
 import { Trees, type Species, type Spot } from '../arte/arboles.ts';
 import { facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
@@ -120,6 +121,8 @@ function ground(plan: Plan) {
     const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), plaza = p.categoria === 'plaza', extra = p.despeje ?? 3;
     const at = ([x, y]: Point): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c];
     const w = p.planta[0] / 2 + extra, h = p.planta[1] / 2 + extra;
+    // En los barrios de teja el andén lo ponen las manzanas y lo demás es calle de piedra.
+    if (!plaza && esDeTeja(plan.districts[vecino(p.pos, plan.blocks).district].tipologia)) continue;
     if (!plaza && plan.greens.some((g) => g.tipo !== 'plaza' && inside(p.pos, g.ring))) continue;
     parks.polygon([([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(at)], tone(plaza ? GROUND.plaza : GROUND.block), plaza ? 0.2 : 0.16);
     if (plaza) for (let v = -Math.floor(h / 10) * 10; v <= h; v += 10) marks.ribbon([at([-w, v]), at([w, v])], -0.35, 0.35, tone('#a98f6d'), 0.24);
@@ -164,8 +167,9 @@ export function traits(b: Building, type: string) {
   const hsl = new THREE.Color().setRGB(...wall).getHSL({ h: 0, s: 0, l: 0 }), brick = !['colonial', 'pueblo'].includes(type) && hsl.h > 0.015 && hsl.h < 0.075 && hsl.s > 0.28;
   return { next, wall, roof, kind, seed: next(), plaster: !brick };
 }
-export function raise(solid: Solid, b: Building, type: string) {
-  const { next, wall, roof, kind, seed, plaster } = traits(b, type), foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring);
+/** `muro` cambia el color que le tocaría por suerte. */
+export function raise(solid: Solid, b: Building, type: string, muro?: [number, number, number]) {
+  const { next, wall: suerte, roof, kind, seed, plaster } = traits(b, type), foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
   const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
   if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
   if (b.roof === 'escalonada' && b.height > 14) {
@@ -185,6 +189,8 @@ function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) 
   const tiles = new Map<string, Solid>();
   for (const b of plan.buildings) {
     if (b.autor) { if (!plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
+    // Los barrios de teja los levanta `piezas/manzanas.ts`, manzana por manzana.
+    if (esDeTeja(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
     let solid = tiles.get(key);
     if (!solid) tiles.set(key, (solid = new Solid()));

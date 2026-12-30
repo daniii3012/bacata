@@ -12,6 +12,8 @@ export class SolidWorld {
   obstacles: [number, number, number][] = [];
   /** Obstáculos que no cambian: fuente, bancas y materas de las cuadras de autor. */
   fijos: [number, number, number][] = [];
+  /** Lo mismo en las manzanas de teja que están levantadas en este momento. */
+  vivos: [number, number, number][] = [];
   /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
   techos: { ring: Ring; z: number }[] = [];
   private cells = new Map<number, number[]>();
@@ -26,6 +28,7 @@ export class SolidWorld {
     this.columns = Math.ceil((x1 - x0) / FINE); this.rows = Math.ceil((y1 - y0) / FINE);
     this.surface = new Uint8Array(this.columns * this.rows);
     for (const p of plan.perimeters) this.paint(p, STREET);
+    for (const f of plan.floors) this.paint(f.rings[0], STREET);
     for (const b of plan.blocks) this.paint(b.rings[0], BLOCK);
     for (const r of plan.rivers) if (r.ancho > 6) this.stroke(r.line, r.ancho - 1, WATER);
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : FIELD, WATER);
@@ -74,7 +77,7 @@ export class SolidWorld {
         const push = within ? best + radius : radius - best, sign = within ? -1 : 1;
         x += nx * push * sign; y += ny * push * sign; hit = [nx * sign, ny * sign]; moved = true;
       }
-      for (const lista of [this.obstacles, this.fijos]) for (const [ox, oy, r] of lista) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
+      for (const lista of [this.obstacles, this.fijos, this.vivos]) for (const [ox, oy, r] of lista) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
       if (!moved) break;
     }
     return { x, y, hit };

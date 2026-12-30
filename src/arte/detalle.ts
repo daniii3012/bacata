@@ -8,6 +8,7 @@ import { merge } from '../calle/transito.ts';
 import { traits } from '../mundo/ciudad.ts';
 import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
+import { esDeTeja } from '../mundo/colonial.ts';
 import { area, centroid, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 type Batch = { m: number[]; c: number[]; u?: number[] };
@@ -97,13 +98,14 @@ export class Detail {
   readonly group = new THREE.Group();
   /** Dónde van las personas quietas: vendedoras, porteros y quien espera el bus. */
   readonly standing: Stand[] = [];
+  /** Lámparas de las manzanas de teja levantadas. */ vivos: Farol[] = [];
   private meshes = new Map<string, THREE.InstancedMesh>(); private crops = new Map<string, THREE.InstancedBufferAttribute>();
   private houses = new Map<string, Building[]>(); private kerbs = new Map<string, number[]>(); private cache = new Map<string, Chunk>(); private last = new THREE.Vector2(9e9, 9e9); private corners: Frame[] = [];
   constructor(private plan: Plan, private world: SolidWorld, private faroles: Farol[] = []) {
     for (const [name, make] of Object.entries(PIECES)) this.mesh(name, new THREE.InstancedMesh(merge(make()), bodywork, ROOM[name] ?? 160));
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
-    for (const b of plan.buildings) if (!b.autor) push(this.houses, key(...centroid(b.ring)), b);
+    for (const b of plan.buildings) if (!b.autor && !esDeTeja(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
     // Cada manzana aparece en todas las celdas que toca su borde.
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     this.crossings();
@@ -169,13 +171,14 @@ export class Detail {
   }
 
   private kerb(index: number): Chunk {
-    const lamps: [number, number, number][] = [], scene: Scene = new Map(), solid: [number, number, number][] = [], people: Stand[] = [], block = this.plan.blocks[index], type = this.plan.districts[block.district].tipologia, t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 131 + 7), wired = ['popular', 'casa', 'ladera', 'comercio', 'bodega', 'pueblo'].includes(type), busy = ['comercio', 'republicano', 'torres', 'colonial', 'popular'].includes(type);
+    const lamps: [number, number, number][] = [], scene: Scene = new Map(), solid: [number, number, number][] = [], people: Stand[] = [], block = this.plan.blocks[index], type = this.plan.districts[block.district].tipologia, t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 131 + 7), teja = esDeTeja(type), wired = ['popular', 'casa', 'ladera', 'comercio', 'bodega', 'pueblo'].includes(type), busy = ['comercio', 'republicano', 'torres', 'colonial', 'popular'].includes(type);
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 1) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size;
       const at = (d: number, out = 0): Frame => { const x = a[0] + dx * d + dy * out, y = a[1] + dy * d - dx * out; return { x, y, z: t.height(x, y) + 0.14, dx, dy }; };
       const n = Math.ceil(size / 3), step = size / n, stones = scene.get('sardinel') ?? scene.set('sardinel', { m: [], c: [] }).get('sardinel')!;
-      for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step), rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
-      const middle = at(size / 2, 6), wide = this.plan.avenues.length && this.nearAvenue(middle.x, middle.y), post = (name: string, d: number, r: number) => { const f = at(d, -0.45); if (this.world.at(f.x, f.y) !== 3 && this.world.at(f.x, f.y) !== 1) return false; this.put(scene, name, f, [0, 0, 0]); if (r) solid.push([f.x, f.y, r]); if (name === 'poste' || name === 'farol') lamps.push([f.x + dy * 1.8, f.z + 6.8, -(f.y - dx * 1.8)]); return true; };
+      // En los barrios de teja el andén, los faroles y los cables vienen con la manzana.
+      if (!teja) for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step), rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
+      const middle = at(size / 2, 6), wide = this.plan.avenues.length && this.nearAvenue(middle.x, middle.y), post = (name: string, d: number, r: number) => { if (teja) return false; const f = at(d, -0.45); if (this.world.at(f.x, f.y) !== 3 && this.world.at(f.x, f.y) !== 1) return false; this.put(scene, name, f, [0, 0, 0]); if (r) solid.push([f.x, f.y, r]); if (name === 'poste' || name === 'farol') lamps.push([f.x + dy * 1.8, f.z + 6.8, -(f.y - dx * 1.8)]); return true; };
       if (size > 14) {
         const count = Math.max(1, Math.round(size / 27)), gap = size / count, name = wired && !wide ? 'poste' : 'farol';
         for (let k = 0; k < count; k++) { const d = (k + 0.5) * gap; if (!post(name, d, 0.2)) continue; if (name !== 'poste') continue; if (next() < 0.18) post('transformador', d, 0); if (k + 1 < count) { const f = at(d, -0.45), g = at(d + gap, -0.45), b = scene.get('cables') ?? scene.set('cables', { m: [], c: [] }).get('cables')!; b.m.push(-dy, 0, -dx, 0, 0, 1, 0, 0, dx * gap, g.z - f.z, -dy * gap, 0, f.x, f.z, -f.y, 1); b.c.push(1, 1, 1); } }
@@ -184,7 +187,7 @@ export class Detail {
         if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx) }); }
         if (busy && next() < 0.5) { const d = 9 + next() * (size - 18), f = at(d, -0.95); this.put(scene, 'carrito', f, [0, 0, 0], [1, 1, 1], TOLDOS[Math.floor(next() * TOLDOS.length)], undefined, Math.PI); solid.push([f.x, f.y, 0.7]); const v = at(d + 0.2, -0.15); people.push({ x: v.x, y: v.y, turn: Math.atan2(-dy, dx) }); }
         // Carros parqueados contra el andén, solo en calles de barrio.
-        if (!wide) for (let d = 7; d < size - 7; d += 5.4) if (next() < 0.27) { const f = at(d, 1.15); f.z -= 0.1; if (this.world.at(f.x, f.y) !== 1) continue; const moto = next() < 0.2, name = moto ? 'motico' : ['sedan', 'compacto', 'compacto', 'camioneta'][Math.floor(next() * 4)]; this.put(scene, name, f, [0, 0, 0], [1, 1, 1], CARS[Math.floor(next() * CARS.length)], undefined, moto ? 0.5 : (next() < 0.5 ? 1 : -1) * Math.PI / 2 + (next() - 0.5) * 0.05); for (const o of moto ? [0] : [-1.2, 0, 1.2]) solid.push([f.x + dx * o, f.y + dy * o, moto ? 0.5 : 0.9]); }
+        if (!wide) for (let d = 7; d < size - 7; d += 5.4) if (next() < (teja ? 0.1 : 0.27)) { const f = at(d, 1.15); f.z -= 0.1; if (this.world.at(f.x, f.y) !== 1) continue; const moto = next() < 0.2, name = moto ? 'motico' : ['sedan', 'compacto', 'compacto', 'camioneta'][Math.floor(next() * 4)]; this.put(scene, name, f, [0, 0, 0], [1, 1, 1], CARS[Math.floor(next() * CARS.length)], undefined, moto ? 0.5 : (next() < 0.5 ? 1 : -1) * Math.PI / 2 + (next() - 0.5) * 0.05); for (const o of moto ? [0] : [-1.2, 0, 1.2]) solid.push([f.x + dx * o, f.y + dy * o, moto ? 0.5 : 0.9]); }
       }
     });
     return { scene, solid, people, lamps };
@@ -198,7 +201,7 @@ export class Detail {
   private lamps: [number, number, number][] = [];
   /** Escoge las lámparas que más se notan. Bajo techo solo cuentan las del cuarto. */
   alumbrar(x: number, y: number) {
-    const dentro = this.world.raso(x, y) !== undefined, peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...this.faroles.filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
+    const dentro = this.world.raso(x, y) !== undefined, peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...[...this.faroles, ...this.vivos].filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
     air.uLamps.value.forEach((v, n) => { const f = todas[n]; if (f) v.set(f[0], f[1], f[2], f[3]); else v.set(0, -9e3, 0, 0); });
   }
 

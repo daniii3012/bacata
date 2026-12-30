@@ -22,6 +22,8 @@ class Kit {
     if (z0 < 2 && h > 1) this.colliders.push({ ring: world, top: base + h });
     return this;
   }
+  /** Estorba pero no se dibuja: lo pinta otro. */
+  bulto(ring: Ring, h: number) { this.colliders.push({ ring: ring.map((p) => this.at(p)), top: this.z + h }); return this; }
   box(x: number, y: number, w: number, d: number, h: number, color: string, z0 = 0, facade: Facade = 0, roof?: string) { return this.prism(rect(x, y, w, d), z0, h, color, facade, roof); }
   cylinder(x: number, y: number, r: number, h: number, color: string, z0 = 0, facade: Facade = 0, sides = 14, ry = r) { return this.prism(circle(x, y, r, sides, ry), z0, h, color, facade); }
   /** Cuerpo que se cierra hacia arriba: agujas, cúpulas, pirámides. */
@@ -121,6 +123,18 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   observatorio: (k, w, _d, h) => { k.cylinder(0, 0, w * 0.46, h * 0.82, C.white, 0, 1, 8).cylinder(0, 0, w * 0.28, h * 0.2, C.white, h * 0.8, 0, 8).dome(0, 0, w * 0.27, h, C.copper, 0.8, 8); },
   'santuario-carmen': (k, w, d, h) => { const n = 9; for (let i = 0; i < n; i++) k.box(0, 2, w * 0.7, d - 6, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.gable(0, 2, w * 0.72, d - 5, n * 1.7, 1, '#8b3b34'); for (let i = 0; i < 13; i++) k.box(0, -d / 2 + 4.5, 8 - i * 0.12, 8 - i * 0.12, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.cone(0, -d / 2 + 4.5, 5, h - 22, 22, '#b3302c'); for (const x of [-7, 7]) for (let i = 0; i < 4; i++) k.box(x, d * (i / 4 - 0.35), 1.2, 1.2, 18, C.white).cone(x, d * (i / 4 - 0.35), 0.9, 3, 18, '#b3302c', 6); },
   'chorro-quevedo': (k) => { k.cylinder(0, 0, 4.2, 0.9, C.stone, 0, 0, 12).cylinder(0, 0, 0.7, 3, C.stone, 0.9, 0, 8).box(-10, 8, 6, 9, 5, C.white).gable(-10, 8, 6.8, 10, 5, 0.9, C.teja).box(-10, 3.2, 3, 1.4, 8, C.white); },
+  // La casona la levanta `piezas/manzanas.ts`; aquí solo queda el bulto que no deja pasar.
+  'museo-botero': (k, w, d, h) => { k.bulto(rect(0, 0, w, d), h); },
+  // Luis Ángel Arango: cuerpos largos de piedra clara, uno corrido sobre otro, y el tambor de la sala de conciertos.
+  'luis-angel-arango': (k, w, d) => {
+    const s = '#d6c6a0', t = '#bdb5a4'; k.box(0, 0, w, d, 4.6, '#c9b88f', 0, 5, t).box(0, 0, w + 1, d + 1, 0.5, C.paper, 4.6).box(0, 0, w * 0.97, d * 0.97, 5.4, s, 5.1, 2, t).box(0, 0, w + 0.4, d + 0.4, 0.6, C.paper, 10.5).box(-w * 0.14, d * 0.12, w * 0.62, d * 0.62, 3.8, '#cbbb94', 11.1, 3, t).box(-w * 0.14, d * 0.12, w * 0.65, d * 0.65, 0.5, C.paper, 14.9).cylinder(w * 0.3, -d * 0.26, 7.4, 5, '#b98a62', 11.1, 0, 24).cylinder(w * 0.3, -d * 0.26, 7.8, 0.5, C.paper, 16.1, 0, 24);
+    for (const x of [-0.42, -0.14, 0.14, 0.42]) for (const y of [-1, 1]) k.box(x * w, (y * d) / 2 + y * 0.3, 1.1, 0.9, 10.5, C.paper);
+  },
+  // García Márquez: Salmona abrió el ladrillo en círculos para enmarcar la Catedral y los cerros.
+  'gabriel-garcia': (k, w, d, h) => {
+    const b = '#b8623f', t = '#cf9a78'; k.prism(wedge(0, 0, w * 0.32, w * 0.49, 0.75, 5.5, 26), 0, h * 0.5, b, 2, t).prism(wedge(0, 0, w * 0.31, w * 0.5, 0.72, 5.53, 26), h * 0.5, 0.5, C.paper).prism(wedge(0, 0, w * 0.4, w * 0.49, 2.2, 5.2, 18), h * 0.5 + 0.5, h * 0.3, b, 2, t).cylinder(w * 0.27, -d * 0.24, w * 0.15, h * 0.92, b, 0, 0, 22).cylinder(w * 0.27, -d * 0.24, w * 0.16, 0.5, C.paper, h * 0.92, 0, 22).cylinder(0, 0, w * 0.16, 0.45, C.paper, 0, 0, 26).cylinder(0, 0, w * 0.15, 0.06, '#86a9ad', 0.42, 0, 26);
+    for (let i = 0; i < 22; i++) { const a = 0.85 + (i / 21) * 4.5; k.box(Math.cos(a) * w * 0.29, Math.sin(a) * w * 0.29, 0.55, 0.55, h * 0.46, C.paper); }
+  },
   'museo-oro': (k, w, d, h) => { k.box(0, 0, w * 0.8, d * 0.8, h * 0.4, C.dark, 0, 5).box(0, 0, w, d, h * 0.56, C.white, h * 0.4, 0).box(0, -d / 2 - 0.1, w * 0.5, 0.4, h * 0.2, C.yellow, h * 0.58); },
   avianca: (k, w, d, h) => { k.box(0, 0, w, d, 9, C.concrete, 0, 5).box(0, 0, w * 0.74, d * 0.74, h - 9, '#3f4b55', 9, 3); for (const x of [-1, 1]) for (const y of [-1, 1]) k.box(x * w * 0.36, y * d * 0.36, 2.6, 2.6, h - 3, C.concrete); k.box(0, 0, w * 0.6, d * 0.6, 5, C.concrete, h - 4); },
   bacata: (k, w, d, h) => { k.box(0, 0, w, d, 12, C.concrete, 0, 5).box(-w * 0.2, -d * 0.12, w * 0.42, d * 0.6, h - 12, '#88a0ab', 12, 3).box(w * 0.24, d * 0.14, w * 0.4, d * 0.56, h * 0.76 - 12, '#c4bfb2', 12, 2).box(-w * 0.2, -d * 0.12, w * 0.3, d * 0.42, 6, C.dark, h); },

@@ -71,7 +71,8 @@ const LUZ = `
     if (pHoja > 0.) reflectedLight.directDiffuse += base * uSunTone * vec3(.9, 1., .4) * smoothstep(.1, -.6, sol) * .5 * (1. - uNight) * ao;
     totalEmissiveRadiance += base * vec3(1., .56, .24) * max(vA.a, 1. - vPropio.a) * 1.5; }`;
 
-export type Pintura = { material: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void };
+/** `suelo` es el mismo material, pero siempre gana sobre las capas de piso de la ciudad. */
+export type Pintura = { material: THREE.MeshStandardMaterial; suelo: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void };
 export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: number; relieve: number }): Promise<Pintura> {
   const [color, relieve] = await Promise.all([arreglo('color', lados.color), arreglo('relieve', lados.relieve)]), impreso = { value: new THREE.Texture() as THREE.Texture | null };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMapIntensity: 0.8 });
@@ -92,8 +93,9 @@ export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: num
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += pLuz;').replace('#include <lights_fragment_maps>', 'vec3 sinCielo = irradiance;\n#include <lights_fragment_maps>\n irradiance = sinCielo; if (pM == 12) radiance = vec3(0.); radiance *= mix(1., .42, pPlano);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${LUZ}`);
   };
   material.customProgramCacheKey = () => 'pintura'; material.defines = { ...material.defines, USE_UV: '' }; dress(material);
+  const suelo = material.clone(); suelo.onBeforeCompile = material.onBeforeCompile; suelo.customProgramCacheKey = material.customProgramCacheKey; suelo.polygonOffset = true; suelo.polygonOffsetFactor = -5; suelo.polygonOffsetUnits = -34;
   // El cielo de cada hora se vuelve reflejo para metal, piedra mojada y agua.
   const pmrem = new THREE.PMREMGenerator(renderer), sala = new THREE.Scene(), domo = skyDome(), piso = new THREE.Mesh(new THREE.SphereGeometry(9000, 16, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48), new THREE.MeshBasicMaterial({ color: '#4a3d33', side: THREE.BackSide })); sala.add(domo, piso); let antes: THREE.WebGLRenderTarget | undefined;
-  const cielo = () => { const luz = new THREE.Color('#5a4a3e').multiplyScalar(1 - air.uNight.value * 0.92); (piso.material as THREE.MeshBasicMaterial).color.copy(luz); const r = pmrem.fromScene(sala, 0.02, 1, 20000); material.envMap = r.texture; material.needsUpdate = !antes; antes?.dispose(); antes = r; };
-  return { material, impreso, cielo };
+  const cielo = () => { const luz = new THREE.Color('#5a4a3e').multiplyScalar(1 - air.uNight.value * 0.92); (piso.material as THREE.MeshBasicMaterial).color.copy(luz); const r = pmrem.fromScene(sala, 0.02, 1, 20000); for (const m of [material, suelo]) { m.envMap = r.texture; m.needsUpdate = !antes; } antes?.dispose(); antes = r; };
+  return { material, suelo, impreso, cielo };
 }

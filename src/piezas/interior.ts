@@ -1,6 +1,7 @@
 // Interior: cuartos de verdad detrás de las puertas abiertas, con luz de lámpara horneada en cada pared.
 import { CONVERSA, DE_PIE, SENTADO, type Quien } from '../arte/gente.ts';
 import { alBorde, dado, PISO, type Casa, type Point, type Ring } from '../mundo/lote.ts';
+import { encoger } from '../mundo/colonial.ts';
 import { enCeldas } from '../mundo/malla.ts';
 import earcut from 'earcut';
 import type { Obra } from './cuadra.ts';
@@ -12,8 +13,6 @@ export type Cuarto = { anillo: Ring; piso: number; alto: number; lamparas: [numb
 
 /** Luz de lámpara que llega a un punto; la guarda cada vértice. */
 const lumbre = (c: Cuarto, u: number, z: number, v: number, fuerza = 1) => Math.min(0.95, c.lamparas.reduce((s, [a, h, b]) => s + (0.8 * fuerza) / (1 + ((u - a) ** 2 + (v - b) ** 2) * 0.42 + (z - h) ** 2 * 0.3), 0));
-/** Encoge una planta convexa hacia adentro. */
-export function encoger(r: Ring, d: number): Ring { return r.map((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length], n = (s: Point, t: Point): Point => { const l = Math.hypot(t[0] - s[0], t[1] - s[1]); return [-(t[1] - s[1]) / l, (t[0] - s[0]) / l]; }, m = n(a, p), k = n(p, b), q = 1 + m[0] * k[0] + m[1] * k[1]; return [p[0] + ((m[0] + k[0]) * d) / q, p[1] + ((m[1] + k[1]) * d) / q]; }); }
 
 export function cuarto(o: Obra, casa: Pick<Casa, 'anillo' | 'piso' | 'lados'>, alto: number, op: { muro: Color; friso?: Color; suelo: Material; tinte: Color; lamparas: Point[]; colgar: number; vigas?: boolean }): Cuarto {
   const { masa } = o, { piso, lados } = casa, anillo = encoger(casa.anillo, HONDO), c: Cuarto = { anillo, piso, alto, lamparas: op.lamparas.map(([u, v]) => [u, piso + op.colgar, v]), paredes: [], huecos: [] };

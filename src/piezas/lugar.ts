@@ -2,21 +2,21 @@
 import { CONVERSA, CUENTA, DE_PIE, SENTADO, type Quien } from '../arte/gente.ts';
 import { capilla, dado, dentro, alBorde, PISO, pisoErmita, type Casa, type Lado, type Point } from '../mundo/lote.ts';
 import { muro, tejado } from './casa.ts';
-import type { Obra } from './cuadra.ts';
+import type { Obra, Taller } from './cuadra.ts';
 import { amoblar, cuadro, cuarto, mueble } from './interior.ts';
 import { color, Marco, type Color } from './kit.ts';
 
 type Extra = { a?: Color; b?: Color; luz?: number; suerte?: number; z?: number; radio?: number; escala?: number | [number, number, number] };
 /** Planta una pieza en el suelo mirando hacia `mira`. */
-function plantar(o: Obra, pieza: string, [u, v]: Point, mira: Point | number, { z = 0, radio = 0, escala = 1, ...op }: Extra = {}) {
+export function plantar(o: Taller, pieza: string, [u, v]: Point, mira: Point | number, { z = 0, radio = 0, escala = 1, ...op }: Extra = {}) {
   const giro = typeof mira === 'number' ? mira : Math.atan2(mira[1] - v, mira[0] - u) + Math.PI / 2, e = typeof escala === 'number' ? ([escala, escala, escala] as [number, number, number]) : escala; o.reparto.poner(pieza, new Marco([u, v], [u + Math.cos(giro), v + Math.sin(giro)], o.suelo(u, v) + z).m(0, 0, 0, { escala: e }), op); if (radio) o.fijos.push([u, v, radio]);
 }
 const casaDe = (o: Obra, id: string): Casa => { const c = o.casas.find((k) => k.lote.id === id); if (!c) throw new Error(`No hay casa «${id}»`); return c; };
-const hueco = (l: Lado, x: number, w: number, z0 = 0, z1 = 3.3) => l.vanos.some((v) => v.x - v.ancho / 2 - 0.12 < x + w / 2 && v.x + v.ancho / 2 + 0.12 > x - w / 2 && v.z < z1 && v.z + v.alto > z0);
+export const hueco = (l: Lado, x: number, w: number, z0 = 0, z1 = 3.3) => l.vanos.some((v) => v.x - v.ancho / 2 - 0.12 < x + w / 2 && v.x + v.ancho / 2 + 0.12 > x - w / 2 && v.z < z1 && v.z + v.alto > z0);
 /** Lámina impresa sobre un marco de pared. */
-function lamina(o: Obra, k: Marco, nombre: string, [x, z, f]: [number, number, number], w: number, h: number, canto = 0.3, ao = 0.9) { const [u0, v0, u1, v1] = o.laminas.get(nombre)!; o.masa.cara([k.p(x - w / 2, z - h / 2, f), k.p(x + w / 2, z - h / 2, f), k.p(x + w / 2, z + h / 2, f), k.p(x - w / 2, z + h / 2, f)], 'impreso', [1, 1, 1], { uv: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], canto, ao }); }
+export function lamina(o: Taller, k: Marco, nombre: string, [x, z, f]: [number, number, number], w: number, h: number, canto = 0.3, ao = 0.9) { const [u0, v0, u1, v1] = o.laminas.get(nombre)!; o.masa.cara([k.p(x - w / 2, z - h / 2, f), k.p(x + w / 2, z - h / 2, f), k.p(x + w / 2, z + h / 2, f), k.p(x - w / 2, z + h / 2, f)], 'impreso', [1, 1, 1], { uv: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], canto, ao }); }
 
-function cuerda(o: Obra, a: [number, number, number], b: [number, number, number], comba: number, op: { bombillos?: number; banderines?: string[]; grueso?: number } = {}) {
+export function cuerda(o: Taller, a: [number, number, number], b: [number, number, number], comba: number, op: { bombillos?: number; banderines?: string[]; grueso?: number } = {}) {
   const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(8, Math.round(l / 0.5)), P = (t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - comba * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], g = (op.grueso ?? 0.012) / 2, negro = color('#1d1a19'), d = [(b[2] - a[2]) / l, -(b[0] - a[0]) / l];
   for (let i = 0; i < n; i++) { const p = P(i / n), q = P((i + 1) / n); o.masa.cara([[p[0], p[1] - g, p[2]], [q[0], q[1] - g, q[2]], [q[0], q[1] + g, q[2]], [p[0], p[1] + g, p[2]]], 'liso', negro).cara([[p[0] - d[0] * g, p[1], p[2] - d[1] * g], [q[0] - d[0] * g, q[1], q[2] - d[1] * g], [q[0] + d[0] * g, q[1], q[2] + d[1] * g], [p[0] + d[0] * g, p[1], p[2] + d[1] * g]], 'liso', negro); }
   if (op.bombillos) { const m = Math.floor(l / op.bombillos); for (let i = 1; i < m; i++) { const p = P(i / m); o.reparto.poner('bombillo', new Marco([p[0], -p[2]], [p[0] + 1, -p[2]], p[1]).m(0, 0)); } const c = P(0.5); o.faroles.push([c[0], c[1] - 0.4, -c[2], 0.2, false]); }
@@ -38,7 +38,7 @@ function ermita(o: Obra) {
 }
 
 /** Lo que cuelga y se apoya en cada fachada: faroles, bajantes, contadores, matas y avisos. */
-function fachada(o: Obra, c: Casa) {
+export function fachada(o: Taller, c: Casa) {
   const azar = dado(`fachada ${c.lote.id}`), { lote, piso } = c, pinta = color(lote.madera), hierro = color('#ffffff');
   c.lados.forEach((l, i) => {
     if (l.clase !== 'calle') return; const k = new Marco(l.a, l.b, piso), bajo = (x: number) => o.suelo(...k.planta(x, 0.3)) - piso, libre = (w: number, z0: number, z1: number, desde = 0.4) => { const s: number[] = []; for (let x = desde + w / 2; x < l.largo - desde - w / 2; x += 0.15) if (!hueco(l, x, w, z0, z1)) s.push(x); return s; };
@@ -56,12 +56,11 @@ function fachada(o: Obra, c: Casa) {
     if (i !== c.principal) return; const puerta = l.vanos.find((v) => v.clase === 'puerta');
     if (lote.aviso && puerta) {
       // Tablero sobre la puerta, y otro colgado de canto para quien viene por la calle.
-      const w = Math.min(2.7, l.largo * 0.42), h = w * 0.277, x = Math.max(w / 2 + 0.25, Math.min(l.largo - w / 2 - 0.25, puerta.x)), z = puerta.z + puerta.alto + 0.14 + h / 2; if (z + h / 2 < (l.balcon ? PISO - 0.18 : c.alto - 0.42)) { o.masa.caja(k, [x, z, 0.035], [w + 0.08, h + 0.08, 0.07], 'pintada', pinta, { canto: 0.4 }); lamina(o, k, lote.aviso, [x, z, 0.073], w, h); }
+      const pie = puerta.z + puerta.alto + 0.14, tope = l.balcon ? PISO - 0.18 : c.alto - 0.42, h = Math.min(Math.min(2.7, l.largo * 0.42) * 0.277, tope - pie - 0.01), w = h / 0.277, x = Math.max(w / 2 + 0.25, Math.min(l.largo - w / 2 - 0.25, puerta.x)), z = pie + h / 2; if (h > 0.3) { o.masa.caja(k, [x, z, 0.035], [w + 0.08, h + 0.08, 0.07], 'pintada', pinta, { canto: 0.4 }); lamina(o, k, lote.aviso, [x, z, 0.073], w, h); }
       const s = libre(0.2, 2, 3.2).filter((t) => Math.abs(t - puerta.x) > 0.9 && Math.abs(t - puerta.x) < 2.4)[0]; if (s !== undefined) { const zs = Math.max(2.62, bajo(s) + 2.75); o.reparto.poner('soporte', k.m(s, zs)); const m = new Marco(k.planta(s, 0.02), k.planta(s, 1.02), piso); o.masa.caja(m, [0.55, zs - 0.17, 0], [0.86, 0.27, 0.035], 'pintada', pinta, { canto: 0.4 }); lamina(o, m, lote.aviso, [0.55, zs - 0.17, 0.019], 0.82, 0.227); lamina(o, new Marco(k.planta(s, 1.02), k.planta(s, 0.02), piso), lote.aviso, [0.45, zs - 0.17, 0.019], 0.82, 0.227); }
     }
     if (lote.mural) { const p = puerta!, izq = p.x - p.ancho / 2 - 0.35, der = l.largo - (p.x + p.ancho / 2 + 0.35), [x0, x1] = der > izq ? [p.x + p.ancho / 2 + 0.35, l.largo - 0.12] : [0.12, izq], w = x1 - x0, z1 = c.alto - 0.42, z0 = Math.max(z1 - w * 0.5, 0.86), h = z1 - z0, [a, b, d, e] = o.laminas.get(lote.mural)!, recorte = Math.min(1, w / h / (2048 / 880)), centro = lote.mural === 'cerros' ? 0.36 : lote.mural === 'paramo' ? 0.36 : 0.5, g = d - a, u0 = a + g * Math.max(0, Math.min(1 - recorte, centro - recorte / 2)), uw = g * recorte, m = Math.ceil(w / 0.8), nz = 4; for (let s = 0; s < m; s++) for (let t = 0; t < nz; t++) { const q = [[s / m, t / nz], [(s + 1) / m, t / nz], [(s + 1) / m, (t + 1) / nz], [s / m, (t + 1) / nz]]; o.masa.cara(q.map(([r, y]) => k.p(x0 + r * w, z0 + y * h, 0.012)), 'impreso', [1, 1, 1], { uv: q.map(([r, y]) => [u0 + r * uw, b + y * (e - b)]), canto: 0.75, ao: q.map(([, y]) => (y > 0.9 ? 0.62 : y < 0.1 ? 0.85 : 1)) }); } }
   });
-  if (lote.entrar) amoblar(o, c);
 }
 
 /** Matas y árboles en los solares que quedan detrás de las casas. */
@@ -86,7 +85,7 @@ function vecinos(o: Obra) {
 
 export function adornar(o: Obra) {
   const { q, suelo } = o, azar = dado('adornos'), fuente = q.plaza.fuente, puerta = (id: string) => { const c = casaDe(o, id), l = c.lados[c.principal], v = l.vanos.find((x) => x.clase === 'puerta')!; return { c, l, k: new Marco(l.a, l.b, c.piso), v }; };
-  ermita(o); for (const c of o.casas) fachada(o, c); patios(o); vecinos(o);
+  ermita(o); for (const c of o.casas) { fachada(o, c); if (c.lote.entrar) amoblar(o, c); } patios(o); vecinos(o);
   plantar(o, 'fuente', fuente, 0.4, { radio: 2.25 });
   // Faroles de pie alrededor de la plaza.
   for (const p of [[-12.6, -12.4], [5.8, -11.6], [6.6, 11.3], [-13.4, 3.6]] as Point[]) { plantar(o, 'farol_piso', p, 0, { radio: 0.2 }); o.faroles.push([p[0], suelo(...p) + 2.85, p[1], 0.75, false]); }
