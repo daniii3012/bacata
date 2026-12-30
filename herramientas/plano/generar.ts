@@ -11,7 +11,7 @@ const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(ne
 
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; nodos: (string | Point)[]; papel: string };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
-export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; patio?: boolean; avenida?: number };
+export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; anden?: number; patio?: boolean; avenida?: number };
 export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
 export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; cerrado?: boolean };
 export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
@@ -209,7 +209,7 @@ export async function buildCity() {
         front = { size: length, normal, limit: m[0] * normal[0] + m[1] * normal[1] };
       }
       if (!front) continue;
-      const sidewalk = 2.4 + (type.retiro ?? 0);
+      const sidewalk = (type.anden ?? 2.4) + (type.retiro ?? 0);
       let body = halfPlane(ring, [-front.normal[0], -front.normal[1]], -(front.limit + sidewalk));
       body = halfPlane(body, front.normal, front.limit + sidewalk + (type.fondo ?? 24) * (0.86 + next() * 0.28));
       if (body.length < 3) continue;
@@ -240,7 +240,15 @@ export async function buildCity() {
     q.lotes.forEach((lote, i) => { const casa = trazarCasa(q, lote, (u, v) => alturaEn(q.parche, u, v)); buildings.push({ ring: lote.contorno.map((p) => mundo(q, p)), height: casa.alto, roof: 'teja', district, tint: Math.floor(casa.semilla * 256), base: casa.piso, autor: [n, i] }); });
   });
 
-  return { cuadras, nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
+  // 6. Piso de piedra: las calles de los barrios de teja, sin las avenidas que los cruzan.
+  const plazas = places.filter((p) => p.planta && p.categoria === 'plaza').map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
+  const pisos = districts.flatMap((d, index) => {
+    if (kind.get(d.tipologia)!.cubierta !== 'teja') return [];
+    const own = blocks.filter((b) => b.district === index).map((b) => b.shape.outer), zone = union(offset(union(own), d.calle * 1.05)), hoods = cuadras.map((q) => q.region.map((p) => mundo(q, p)));
+    return shapes(difference(zone, [...blocks.map((b) => b.shape.outer), ...asphalt, ...banks, ...parks, ...plazas, ...hoods])).filter((s) => Math.abs(area(s.outer)) > 40).map((shape) => ({ district: index, shape }));
+  });
+
+  return { pisos, cuadras, nodes, avenues: roads, districts, typologies, places, greens, rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -260,6 +268,7 @@ async function write(city: City) {
     // Las manzanas y casas de autor van al final de cada lista, en orden.
     cuadras: city.cuadras.map(({ parche: { alturas: _, ...rejilla }, ...q }) => ({ ...q, rejilla })),
     deAutor: { manzanas: city.blocks.filter((b) => b.autor !== undefined).length, edificios: city.buildings.filter((b) => b.autor).map((b) => b.autor) },
+    pisos: city.pisos.map(({ shape, district }) => ({ b: district, p: dm(shape.outer), h: shape.holes.map(dm) })),
     bolsillos: city.pockets.map(dm),
     cubiertas: roofs,
     // [barrio, altura en dm, cubierta, tono, base en dm, ...contorno en dm]

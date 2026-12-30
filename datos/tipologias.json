@@ -1,5 +1,5 @@
 [
-  {"id":"colonial","nombre":"Casa colonial","lote":330,"pisos":[1,2],"alturaPiso":3.7,"cubierta":"teja","fondo":22,"patio":true,"avenida":0},
+  {"id":"colonial","nombre":"Casa colonial","lote":330,"anden":1.4,"pisos":[1,2],"alturaPiso":3.7,"cubierta":"teja","fondo":22,"patio":true,"avenida":0},
   {"id":"republicano","nombre":"Centro republicano y moderno","lote":360,"pisos":[3,9],"alturaPiso":3.5,"cubierta":"plana","fondo":24,"avenida":4},
   {"id":"torres","nombre":"Centro de torres","lote":620,"pisos":[7,22],"alturaPiso":3.4,"cubierta":"plana","fondo":28,"avenida":5},
   {"id":"comercio","nombre":"Comercio popular","lote":190,"pisos":[2,5],"alturaPiso":3.2,"cubierta":"plana","fondo":22,"avenida":1},
@@ -14,5 +14,5 @@
   {"id":"bodega","nombre":"Bodega industrial","lote":1500,"pisos":[2,3],"alturaPiso":4,"cubierta":"diente","fondo":60,"avenida":0},
   {"id":"oficinas","nombre":"Oficinas y hoteles","bloque":[34,30],"pisos":[7,15],"alturaPiso":3.6,"cubierta":"plana","separacion":24},
   {"id":"campus","nombre":"Ciudad blanca","bloque":[34,30],"pisos":[7,15],"alturaPiso":3.6,"cubierta":"plana","separacion":24},
-  {"id":"pueblo","nombre":"Casa de pueblo","lote":210,"pisos":[1,2],"alturaPiso":3.3,"cubierta":"teja","fondo":18,"patio":true,"avenida":0}
+  {"id":"pueblo","nombre":"Casa de pueblo","lote":210,"anden":1.6,"pisos":[1,2],"alturaPiso":3.3,"cubierta":"teja","fondo":18,"patio":true,"avenida":0}
 ]

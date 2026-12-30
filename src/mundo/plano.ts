@@ -4,7 +4,7 @@ export type Point = [number, number];
 export type Ring = Point[];
 export type Level = 'A' | 'B' | 'C';
 export type Place = { id: string; nombre: string; nivel: Level; categoria: string; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntaje: number; interior: boolean; esencia: string };
-export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; fusiona: string[]; lema: string };
+export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; giro: number; fusiona: string[]; lema: string };
 export type Zone = { id: string; nombre: string; color: string; promesa: string; contraste: string };
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; line: Ring };
 export type Line = { id: string; nombre: string; color: string; modo?: string; estado?: string; sinConstruir?: number; ejes?: string[]; trazado?: Ring; paradas: { nombre: string; pos: Point; tipo?: string }[] };
@@ -20,6 +20,8 @@ export type Plan = {
   zones: Zone[];
   blocks: { district: number; rings: Ring[]; autor?: boolean }[];
   buildings: Building[];
+  /** Calles de piedra de los barrios de teja. */
+  floors: { district: number; rings: Ring[] }[];
   places: Place[];
   greens: { id: string; nombre: string; tipo: string; ring: Ring }[];
   rivers: { id: string; nombre: string; ancho: number; line: Ring }[];
@@ -92,6 +94,7 @@ export async function loadPlan(base = import.meta.env.BASE_URL): Promise<Plan> {
     zones: raw.distritos,
     blocks: raw.manzanas.map((m: any, i: number) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)), autor: i >= primeraManzana || undefined })),
     buildings: raw.edificios.map((e: number[], i: number) => ({ district: e[0], height: e[1] / 10, roof: raw.cubiertas[e[2]], tint: e[3] / 255, base: e[4] / 10, ring: pairs(e, 5), autor: raw.deAutor.edificios[i - primerEdificio] })),
+    floors: raw.pisos.map((m: any) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)) })),
     places: raw.lugares,
     greens: raw.verdes.map((g: any) => ({ id: g.id, nombre: g.nombre, tipo: g.tipo, ring: pairs(g.poligono) })),
     rivers: raw.aguas.map((a: any) => ({ id: a.id, nombre: a.nombre, ancho: a.ancho, line: pairs(a.eje) })),
