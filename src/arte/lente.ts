@@ -16,9 +16,10 @@ export class Lens {
     this.scene.depthTexture = new THREE.DepthTexture(4, 4, THREE.FloatType);
     this.room.add(this.quad); this.quad.frustumCulled = false;
     this.aoPass = pass(`uniform sampler2D tDepth; uniform mat4 uInv, uProj; uniform vec2 uTexel; uniform float uReach;
-      vec3 place(vec2 uv){ float d = texture2D(tDepth, uv).r; vec4 p = uInv * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
+      // Se mira el centro exacto de cada píxel: medio píxel de error raya las superficies vistas de lado.
+      vec3 place(vec2 uv){ uv = (floor(uv / uTexel) + .5) * uTexel; float d = texture2D(tDepth, uv).r; vec4 p = uInv * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
       void main(){ float raw = texture2D(tDepth, vUv).r; if (raw >= .999999) { gl_FragColor = vec4(1.); return; }
-        vec3 p = place(vUv), a = place(vUv + vec2(uTexel.x, 0.)) - p, b = p - place(vUv - vec2(uTexel.x, 0.)), c = place(vUv + vec2(0., uTexel.y)) - p, d = p - place(vUv - vec2(0., uTexel.y));
+        vec2 q = vUv + uTexel * .25; vec3 p = place(q), a = place(q + vec2(uTexel.x, 0.)) - p, b = p - place(q - vec2(uTexel.x, 0.)), c = place(q + vec2(0., uTexel.y)) - p, d = p - place(q - vec2(0., uTexel.y));
         vec3 n = normalize(cross(abs(a.z) < abs(b.z) ? a : b, abs(c.z) < abs(d.z) ? c : d));
         float reach = uReach * clamp(-p.z * .045, 1., 5.); float spin = fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) * 6.283; float shade = 0.;
         float span = min(.16, reach * uProj[1][1] / -p.z * .5);

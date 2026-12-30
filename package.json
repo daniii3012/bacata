@@ -13,6 +13,7 @@
     "plano": "node herramientas/plano/generar.ts",
     "revisar": "node herramientas/plano/revisar.ts",
     "fichas": "node herramientas/fichas.ts",
+    "catalogos": "node herramientas/catalogos.ts",
     "dev": "npm run plano && vite",
     "build": "npm run plano && tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -30,6 +31,7 @@
     "@types/earcut": "^3.0.0",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "meshoptimizer": "^1.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }
