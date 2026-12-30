@@ -12,12 +12,13 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![Una calle de La Candelaria](docs/capturas/candelaria-calle.jpg) | ![Tejados y patios del centro](docs/capturas/candelaria-tejados.jpg) |
 | ![La subida de Egipto de noche](docs/capturas/egipto-noche.jpg) | ![Una calle de Usaquén](docs/capturas/usaquen-calle.jpg) |
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
-| ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la Caracas](docs/capturas/metro.jpg) |
+| ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la avenida de la Hortúa](docs/capturas/metro.jpg) |
+| ![La Séptima en Chapinero](docs/capturas/septima-dia.jpg) | ![La 80 de noche](docs/capturas/ochenta-noche.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
 
-La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
+La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. Por las avenidas ya rueda el **tránsito bogotano**: busetas, zonales azules, articulados con fuelle, taxis zapatico, amigos fieles, motos y domiciliarios. Uno se sube a cualquiera que esté parqueado. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
 
 Está pensada para computador. En celular hoy abre, pero no se prueba ni se promete.
 
@@ -43,6 +44,7 @@ La primera vez tarda unos segundos en generar la ciudad.
 | Mayús | Correr |
 | Espacio | Freno de mano |
 | 1 a 0 | Cambiar de medio |
+| F | Subirse al vehículo de al lado, o bajarse |
 | Arrastrar | Mirar alrededor |
 | M o Esc | Abrir el mapa |
 
@@ -57,6 +59,8 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | [Plano maestro](docs/plano-maestro.md) | Tamaño, composición, límites y metro |
 | [Lugares](docs/lugares.md) | Los 168, por distrito |
 | [Transporte y exploración](docs/transporte-y-exploracion.md) | Qué se puede hacer y dónde |
+| [Vehículos](docs/vehiculos.md) | Cuáles entran, por qué y cómo se hacen |
+| [Vías y cruces](docs/vias.md) | Los pasos que se reconocen sin letrero |
 | [Dirección de arte](docs/direccion-de-arte.md) | Cómo se tiene que ver |
 | [Construcción del mundo](docs/construccion-del-mundo.md) | Lo que sigue y en qué orden |
 | [Producción](docs/produccion.md) | Frentes, hitos y contratos |
@@ -71,8 +75,11 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | `npm test` | Comprueba el plano |
 | `npm run revisar` | Muestra las medidas de la composición |
 | `npm run fichas` | Actualiza la lista de lugares |
+| `npm run catalogos` | Actualiza las páginas de vehículos y vías |
 
 Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=296,-62,90&en=pie`. Para caminar por La Candelaria, `#calle=205,-120,20&en=pie`.
+
+Para ver los vehículos de cerca, `#vitrina`.
 
 Las piezas ya vienen listas. Para volver a hacerlas hace falta [Blender](https://www.blender.org) 5.3; los pasos están en [producción](docs/produccion.md#cómo-se-hacen-las-piezas).
 

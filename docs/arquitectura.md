@@ -18,12 +18,14 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `datos/` | Lugares, barrios, avenidas, líneas, ríos, relieve, vistas y reglas de orientación. Es la fuente de verdad |
 | `datos/cuadras/` | Fichas de las cuadras de autor: lotes, plaza, callejón y qué hay en cada casa |
 | `herramientas/plano/` | Generador y revisor del plano |
+| `herramientas/vehiculos/` | Taller y horno de los vehículos: del dibujo por medidas al archivo listo |
 | `src/mundo/` | Relieve, suelo, edificios, lugares y metro |
 | `piezas/` | Programas de Blender que modelan las piezas y pintan los materiales |
 | `public/arte/` | Piezas y materiales ya hechos, listos para cargar |
 | `src/piezas/` | Armado de casas: cuadras de autor, manzanas de teja, pisos, interiores, murales y reparto de piezas |
 | `src/mundo/colonial.ts` | Convierte los edificios del plano en casas con ficha. No dibuja, así que se puede probar sin navegador |
-| `src/arte/` | Luz, aire, materiales, árboles, gente, vehículos y detalle cercano |
+| `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
+| `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
 | `src/sonido/` | Ambiente sintetizado |
 | `src/mapa/` | Etiquetas del mapa |
@@ -42,6 +44,8 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Edificios:** el casco de toda la ciudad está siempre. Los marcos, balcones, avisos y rejas aparecen alrededor de quien juega.
 - **Cuadras de autor:** se arman con piezas modeladas cuando quien juega está a menos de 210 m. Más lejos se ve el casco sencillo.
 - **Gente:** ocho personas modeladas, con tres niveles de detalle. El paso, los gestos y las posturas los calcula la tarjeta gráfica.
+- **Vehículos:** cada modelo es un archivo `.bin` con tres niveles y la sombra de los rincones ya calculada. Tránsito, parqueados y el que se maneja pasan por la misma `Flota`, que junta en una sola orden todos los que son iguales.
+- **Tránsito:** cada carril es una fila. Los de cerca guardan distancia, frenan y paran a recoger gente en cada cuadro. Los de lejos se mueven en cuentas gruesas y no se dibujan.
 - **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
 - **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
 
@@ -66,4 +70,5 @@ Sirven para revisar siempre el mismo punto:
 | `#lugar=monserrate` | El mapa sobre un lugar |
 | `#calle=262,-44&en=bici` | La calle, en un punto y un vehículo |
 | `#mapa=0,600,2500,0.9,0.4` | El mapa con una cámara exacta: x, y, distancia, inclinación y giro |
+| `#vitrina` | Los vehículos, uno por uno |
 | `&hora=dia`, `atardecer` o `noche` | La hora |

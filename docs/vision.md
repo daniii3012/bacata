@@ -16,6 +16,7 @@ Los estudios que hacen grandes ciudades de mundo abierto no reproducen un mapa. 
 4. **Diseñar vistas.** Cada llegada importante tiene un remate: Monserrate al final del Eje Ambiental, el centro encendido desde La Calera. Son 17 y también se prueban.
 5. **Contraste entre vecinos.** Cada barrio se distingue del de al lado en altura, material, color y vida de calle.
 6. **Un hito siempre cerca.** Desde cualquier avenida hay un lugar reconocible a 165 m en la mediana.
+7. **Grande por detalle, no por kilómetros.** El mapa no crece para impresionar. Lo que hace sentir enorme una ciudad es que cada cuadra tenga algo que mirar: calles con vida, interiores que se asoman, sonido propio, tráfico que uno reconoce y cosas por descubrir. Antes de sumar terreno se termina lo que ya existe.
 
 ## Qué no es
 

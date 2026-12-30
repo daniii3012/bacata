@@ -1,0 +1,37 @@
+// Pasa los catálogos de `datos/` a tablas de `docs/`: vehículos y vías. Uso: `npm run catalogos`.
+import { readFileSync, writeFileSync } from 'node:fs';
+
+type Ficha = { id: string; nombre: string; puntajes: [number, number, number, number, number]; esencia: string; dato?: string; fuente?: [string, string][]; estado: string };
+type Vehiculo = Ficha & { familia: string; modelo?: string }; type Via = Ficha & { tipo: string; donde: string; como: string };
+const PESOS = [0.3, 0.2, 0.2, 0.2, 0.1], leer = <T>(n: string) => JSON.parse(readFileSync(new URL(`../datos/${n}.json`, import.meta.url), 'utf8')) as T[];
+const puntaje = (f: Ficha) => f.puntajes.reduce((s, p, i) => s + p * PESOS[i], 0), coma = (n: number) => n.toFixed(1).replace('.', ','), orden = <T extends Ficha>(l: T[]) => [...l].sort((a, b) => puntaje(b) - puntaje(a));
+const fuentes = (f: Ficha) => (f.fuente ?? []).map(([n, u]) => `[${n}](${u})`).join(', '), dato = (f: Ficha) => [f.dato, fuentes(f)].filter(Boolean).join(' ') || '';
+
+const v = orden(leer<Vehiculo>('vehiculos')), familias = [...new Set(v.map((x) => x.familia))];
+writeFileSync(new URL('../docs/vehiculos.md', import.meta.url), `# Vehículos de la ciudad
+
+Igual que los lugares: primero se mira qué reconoce la gente y después se modela. Datos en [datos/vehiculos.json](../datos/vehiculos.json); esta página sale de \`npm run catalogos\`.
+
+El puntaje va de 1 a 5: 30 % qué tanto se ve en la calle, 20 % silueta, 20 % identidad bogotana, 20 % gusto al manejarlo y 10 % contraste con los demás.
+
+${familias.map((f) => `## ${f}\n\n| Vehículo | Puntaje | Por qué está | Lo que dicen los datos | Estado |\n|---|---|---|---|---|\n${v.filter((x) => x.familia === f).map((x) => `| ${x.nombre} | ${coma(puntaje(x))} | ${x.esencia} | ${dato(x)} | ${x.estado} |`).join('\n')}`).join('\n\n')}
+
+## Cómo se hacen
+
+- **Buses troncales y metro** vienen del simulador de TransMilenio del mismo autor. \`herramientas/vehiculos/simulador.ts\` los lee, tira lo que nadie ve y les calcula la sombra de los rincones.
+- **Todo lo demás es modelado propio.** \`herramientas/vehiculos/taller.ts\` cuenta cada carro por sus medidas: silueta de lado, planta y costado. De ahí sale el volumen; encima se cortan ventanas, puertas, farolas y juntas.
+- **Tres niveles por modelo**: de cerca unos 60.000 triángulos con salón, timón y sillas; a media distancia unos 3.000; al fondo unos 500.
+- **Sin marcas.** Se respetan las proporciones, no los emblemas.
+- Para mirarlos con calma está la **vitrina**: botón «Ver los vehículos» en el mapa, o \`#vitrina\` en la dirección.
+`);
+
+const c = orden(leer<Via>('vias')), tipos = [...new Set(c.map((x) => x.tipo))];
+writeFileSync(new URL('../docs/vias.md', import.meta.url), `# Vías y cruces reconocibles
+
+Una ciudad también se reconoce por dónde se pasa. Datos en [datos/vias.json](../datos/vias.json); esta página sale de \`npm run catalogos\`.
+
+El puntaje usa los mismos pesos de los lugares: 30 % reconocimiento, 20 % silueta, 20 % identidad, 20 % gusto al pasar y 10 % contraste. «Por confirmar» quiere decir que la forma sale de memoria y falta cotejarla con fotos o planos.
+
+${tipos.map((t) => `## ${t}\n\n| Vía o cruce | Puntaje | Qué se siente | Cómo entra al mundo | Dato | Estado |\n|---|---|---|---|---|---|\n${c.filter((x) => x.tipo === t).map((x) => `| ${x.nombre} | ${coma(puntaje(x))} | ${x.esencia} | ${x.como} | ${dato(x)} | ${x.estado} |`).join('\n')}`).join('\n\n')}
+`);
+console.log(`${v.length} vehículos y ${c.length} vías`);

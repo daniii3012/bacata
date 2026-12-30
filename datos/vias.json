@@ -1,0 +1,316 @@
+[
+ {
+  "id": "circunvalar",
+  "nombre": "Avenida Circunvalar",
+  "tipo": "Recorridos",
+  "puntajes": [
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "esencia": "Curva tras curva entre los pinos, con la ciudad entera a la izquierda",
+  "donde": "circunvalar",
+  "como": "Muro de piedra del lado del cerro, baranda y miradores del lado de la ciudad",
+  "dato": "Se empezó a pensar hacia 1961 para unir el norte con el sur por el borde de los cerros.",
+  "fuente": [
+   [
+    "El Tiempo",
+    "https://www.eltiempo.com/archivo/documento/CMS-12739562"
+   ]
+  ],
+  "estado": "Trazada"
+ },
+ {
+  "id": "veintiseis",
+  "nombre": "La 26 hacia el centro",
+  "tipo": "Recorridos",
+  "puntajes": [
+   5,
+   5,
+   5,
+   5,
+   4
+  ],
+  "esencia": "Se baja del aeropuerto derecho hacia los cerros y la ciudad se cierra encima",
+  "donde": "el-dorado, veintiseis",
+  "como": "Va hundida entre taludes de pasto desde la Caracas hasta la Quinta",
+  "estado": "Por construir"
+ },
+ {
+  "id": "septima",
+  "nombre": "La Séptima",
+  "tipo": "Recorridos",
+  "puntajes": [
+   5,
+   4,
+   5,
+   4,
+   4
+  ],
+  "esencia": "De la plaza al páramo por la misma calle",
+  "donde": "septima",
+  "como": "Con separador, dual y ladrillo a los dos lados",
+  "estado": "Construida"
+ },
+ {
+  "id": "autonorte",
+  "nombre": "Autopista Norte",
+  "tipo": "Recorridos",
+  "puntajes": [
+   5,
+   3,
+   4,
+   3,
+   3
+  ],
+  "esencia": "Ancha, recta y siempre llena",
+  "donde": "autonorte",
+  "como": "Troncal con puentes peatonales",
+  "estado": "Trazada"
+ },
+ {
+  "id": "bajada-calera",
+  "nombre": "Bajada de La Calera",
+  "tipo": "Recorridos",
+  "puntajes": [
+   5,
+   4,
+   5,
+   5,
+   5
+  ],
+  "esencia": "De noche aparece la ciudad completa en la última curva",
+  "donde": "calera",
+  "como": "Curvas con mirador y casetas de aguadepanela",
+  "estado": "Trazada"
+ },
+ {
+  "id": "veintiseis-decima",
+  "nombre": "La 26 por debajo de la Séptima y la Décima",
+  "tipo": "Pasos hundidos",
+  "puntajes": [
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "esencia": "Puente, luz, puente, luz, y al fondo Monserrate",
+  "donde": "veintiseis × septima, decima",
+  "como": "Tres puentes de concreto en arco bajo sobre la calzada hundida",
+  "dato": "Los de la Décima ya aparecen en fotos de 1967.",
+  "fuente": [
+   [
+    "IDPC",
+    "https://catalogo.idpc.gov.co/opac-tmpl/cendoc/apariencia%20cendoc/site/images/descargas/carreradecima.pdf"
+   ]
+  ],
+  "estado": "Por construir"
+ },
+ {
+  "id": "noventa-y-cuatro",
+  "nombre": "Deprimido de la 94",
+  "tipo": "Pasos hundidos",
+  "puntajes": [
+   5,
+   3,
+   5,
+   5,
+   4
+  ],
+  "esencia": "Una glorieta bajo tierra de la que nadie sale a la primera",
+  "donde": "nqs × novena",
+  "como": "Anillo subterráneo con varias salidas y agua cuando llueve",
+  "dato": "Tomó cerca de ocho años y se abrió en 2017 con 18 salidas.",
+  "fuente": [
+   [
+    "El Tiempo",
+    "https://www.eltiempo.com/bogota/deprimido-de-la-94-ya-esta-en-funcionamiento-70484"
+   ],
+   [
+    "La FM",
+    "https://www.lafm.com.co/bogota/despues-ocho-anos-distrito-entrega-hoy-deprimido-la-94"
+   ]
+  ],
+  "estado": "Por construir"
+ },
+ {
+  "id": "cien-quince",
+  "nombre": "La 100 con 15",
+  "tipo": "Pasos hundidos",
+  "puntajes": [
+   4,
+   3,
+   4,
+   4,
+   3
+  ],
+  "esencia": "Un clavado corto entre edificios de vidrio antes de llegar al cerro",
+  "donde": "cien × quince",
+  "como": "La 100 baja y la 15 pasa por encima",
+  "dato": "Por confirmar cuál de las dos va arriba.",
+  "estado": "Por construir"
+ },
+ {
+  "id": "cien-septima",
+  "nombre": "La 100 con Séptima",
+  "tipo": "Pasos hundidos",
+  "puntajes": [
+   5,
+   3,
+   4,
+   4,
+   4
+  ],
+  "esencia": "La ciudad se acaba de golpe contra el cerro",
+  "donde": "cien × septima",
+  "como": "La Séptima pasa hundida y la 100 llega a la montaña",
+  "dato": "Por confirmar.",
+  "estado": "Por construir"
+ },
+ {
+  "id": "caracas-veintiseis",
+  "nombre": "El puente del metro sobre la 26",
+  "tipo": "Puentes",
+  "puntajes": [
+   4,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "El viaducto más ancho de la línea salta la avenida",
+  "donde": "caracas × el-dorado",
+  "como": "El metro cruza en un solo tramo largo sobre la 26 hundida",
+  "dato": "Mide 215 metros en tres tramos de 57,5, 100 y 57,5.",
+  "fuente": [
+   [
+    "Bogotá",
+    "https://bogota.gov.co/mi-ciudad/movilidad/fotos-puente-ferroviario-del-metro-bogota-avenida-caracas-calle-26"
+   ]
+  ],
+  "estado": "Por construir"
+ },
+ {
+  "id": "curvo-sesenta-y-ocho",
+  "nombre": "Puente curvo de la 68 con 26",
+  "tipo": "Puentes",
+  "puntajes": [
+   4,
+   5,
+   4,
+   5,
+   4
+  ],
+  "esencia": "Media vuelta en el aire con jardín en las columnas",
+  "donde": "sesenta-y-ocho × el-dorado",
+  "como": "Rampa curva de TransMilenio",
+  "dato": "570 metros contando los aproches; se abrió en octubre de 2025.",
+  "fuente": [
+   [
+    "Bogotá",
+    "https://bogota.gov.co/node/276765"
+   ]
+  ],
+  "estado": "Por construir"
+ },
+ {
+  "id": "ochenta-nqs",
+  "nombre": "La 80 con NQS",
+  "tipo": "Puentes",
+  "puntajes": [
+   4,
+   4,
+   4,
+   4,
+   3
+  ],
+  "esencia": "Niveles que se cruzan y la estatua de Los Héroes que ya no está",
+  "donde": "ochenta × nqs",
+  "como": "Paso elevado de la 80",
+  "dato": "Por confirmar.",
+  "estado": "Por construir"
+ },
+ {
+  "id": "boyaca-veintiseis",
+  "nombre": "La Boyacá sobre la 26",
+  "tipo": "Puentes",
+  "puntajes": [
+   4,
+   3,
+   3,
+   3,
+   3
+  ],
+  "esencia": "El puente desde el que se ven los aviones",
+  "donde": "boyaca × el-dorado",
+  "como": "Paso elevado con vista al aeropuerto",
+  "estado": "Por construir"
+ },
+ {
+  "id": "peatonal-veintiseis",
+  "nombre": "Puente peatonal sobre la troncal",
+  "tipo": "Puentes",
+  "puntajes": [
+   4,
+   4,
+   5,
+   4,
+   3
+  ],
+  "esencia": "Rampa interminable y techo de lata para llegar al bus",
+  "donde": "autonorte, el-dorado",
+  "como": "Pieza repetible en las estaciones",
+  "estado": "Por construir"
+ },
+ {
+  "id": "banderas",
+  "nombre": "Las Banderas",
+  "tipo": "Glorietas y cruces",
+  "puntajes": [
+   4,
+   5,
+   4,
+   3,
+   5
+  ],
+  "esencia": "Columnas blancas en la mitad de la glorieta",
+  "donde": "americas",
+  "como": "Ya es lugar del mundo",
+  "estado": "Construida"
+ },
+ {
+  "id": "sesenta-y-tres-sesenta-y-ocho",
+  "nombre": "Glorieta de la 63 con 68",
+  "tipo": "Glorietas y cruces",
+  "puntajes": [
+   4,
+   3,
+   4,
+   4,
+   3
+  ],
+  "esencia": "Se entra rezando y se sale por donde toque",
+  "donde": "sesenta-y-tres × sesenta-y-ocho",
+  "como": "Glorieta a nivel con pasto en el centro",
+  "estado": "Por construir"
+ },
+ {
+  "id": "calle-13-decima",
+  "nombre": "San Victorino",
+  "tipo": "Glorietas y cruces",
+  "puntajes": [
+   5,
+   4,
+   5,
+   3,
+   4
+  ],
+  "esencia": "Troncal, vendedores y maletas",
+  "donde": "calle-13 × decima",
+  "como": "Cruce a nivel lleno de gente",
+  "estado": "Construida"
+ }
+]

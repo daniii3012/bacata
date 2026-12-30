@@ -85,6 +85,14 @@ blender -b -P piezas/gente/personas.py
 
 Una pieza modelada a mano sirve igual, siempre que cumpla el contrato.
 
+## Cómo se hacen los vehículos
+
+```bash
+node herramientas/vehiculos/autos.ts compacto
+```
+
+Con `BORRADOR=1` sale en segundos y con menos detalle, para probar formas. El archivo queda en `public/arte/vehiculos/`. Cada carro es un texto con medidas en `herramientas/vehiculos/modelos/`.
+
 ## Contrato de una imagen
 
 | Punto | Regla |
@@ -139,6 +147,14 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 ## Segundo encargo, terminado
 
 **Los barrios de teja.** La Candelaria, Egipto, Usaquén, Usme y La Calera se arman solos con las piezas del Chorro. El Museo Botero ya es casona de patio, y la Luis Ángel Arango y el centro García Márquez tienen su forma propia.
+
+## Tercer encargo, terminado
+
+**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
+
+## Lo que sigue en las vías
+
+**La Circunvalar, la 26 hundida y los deprimidos.** Están en el [catálogo de vías](vias.md). Necesitan que el piso tenga dos niveles: hoy cada punto del mapa tiene una sola altura.
 
 ## Siguiente encargo
 

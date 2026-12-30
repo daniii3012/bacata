@@ -8,17 +8,24 @@ Moverse por la ciudad es el único requisito del mundo. Todo lo demás es una ex
 |---|---|---|---|
 | A pie | 19 km/h corriendo | Libre, entra a todas partes | Plazas, callejones, senderos |
 | Bicicleta | 34 km/h | Vuela en bajada, sufre en subida | Parques, ciclovía, bajar de La Calera |
+| Amigo fiel | 68 km/h | Liviano, suena y no se vara | Lomas y paseos |
 | Moto | 90 km/h | Ágil, se cuela | Trancón, loma, curvas |
 | Carro | 97 km/h | Cómodo | Autopistas y Sabana |
 | Taxi | 94 km/h | Corto y terco | Centro y barrios |
 | Buseta | 65 km/h | Pesada, frena tarde | Avenidas |
 | TransMilenio | 67 km/h | Dieciocho metros que se doblan en las curvas | Troncales |
 | TransMiCable | 25 km/h | Quieto y alto | Ciudad Bolívar |
-| Metro | 79 km/h | La ciudad a la altura del tercer piso | Caracas y suroccidente |
+| Metro | 79 km/h | Seis vagones a la altura del tercer piso | Caracas y suroccidente |
 | Funicular | 25 km/h | Lento y empinado | Monserrate |
 | Tren de la Sabana | 50 km/h | Humo y pito | NQS hacia el norte |
 
 Todas las vías de carros se probaron de punta a punta, ida y vuelta, con un conductor automático.
+
+## Subirse y bajarse
+
+Todo lo que está parqueado se puede manejar. Al acercarse aparece el aviso; con F uno se sube y con F se baja, y el vehículo se queda donde lo dejó. Las teclas 1 a 0 siguen sirviendo para pedir un medio de una vez.
+
+El [catálogo de vehículos](vehiculos.md) dice cuáles hay. Uno solo no se repite en toda la ciudad.
 
 ## Qué se puede hacer en cada zona
 

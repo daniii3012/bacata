@@ -129,6 +129,29 @@ De lejos, cada manzana es un volumen sencillo. A 105 m se levanta casa por casa,
 | Tirón más largo al levantar | De 8 a 14 ms, una vez de cada muchas |
 | Tiempo por cuadro | De 19 a 27 ms a 1944 × 1215, con otro programa pesado abierto |
 
+## La calle se mueve
+
+Una avenida vacía no parece Bogotá. El [catálogo de vehículos](vehiculos.md) escogió 26 y ya hay 17 modelos andando.
+
+![La Séptima en Chapinero](capturas/septima-dia.jpg)
+
+| Medida | Resultado |
+|---|---|
+| Vehículos en las avenidas | Unos 10.000 en toda la ciudad, uno cada 23 a 36 m de carril |
+| Dibujados | Los que están a menos de 520 m |
+| Parqueados visibles | Cerca de 460 en un barrio |
+| Peso de los 17 modelos | 31 MB, se bajan mientras ya se puede caminar |
+| Triángulos de toda la flota en la Caracas | Unos 700.000 |
+| Lo que cuesta mover el tránsito | Unos 4 ms por cuadro. Hay que bajarlo |
+
+Reglas que le dan verdad:
+
+- **La mezcla dice dónde se está.** Articulados solo en las troncales, busetas y zonales en las avenidas, carros viejos en los barrios.
+- **Nadie anda solo.** Se guarda distancia, se frena, el bus para y pone la direccional, la moto se cuela.
+- **De noche la calle se pinta.** Haces tibios adelante, rojo atrás al frenar y el salón prendido en los buses.
+
+![La Calle 80 de noche](capturas/ochenta-noche.jpg)
+
 ## Orden de construcción
 
 | Etapa | Qué se construye | Qué queda resuelto |

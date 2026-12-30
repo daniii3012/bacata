@@ -1,0 +1,385 @@
+[
+ {
+  "id": "articulado",
+  "nombre": "Articulado de TransMilenio",
+  "familia": "Transporte público",
+  "puntajes": [
+   5,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "Rojo, larguísimo y con carril propio",
+  "estado": "En la calle",
+  "modelo": "articulado"
+ },
+ {
+  "id": "biarticulado",
+  "nombre": "Biarticulado",
+  "familia": "Transporte público",
+  "puntajes": [
+   4,
+   5,
+   5,
+   4,
+   4
+  ],
+  "esencia": "Dos fuelles que se doblan en cada curva",
+  "estado": "En la calle",
+  "modelo": "biarticulado"
+ },
+ {
+  "id": "electrico",
+  "nombre": "Articulado eléctrico",
+  "familia": "Transporte público",
+  "puntajes": [
+   3,
+   4,
+   4,
+   4,
+   3
+  ],
+  "esencia": "El mismo largo, sin el ruido",
+  "estado": "En la calle",
+  "modelo": "electrico"
+ },
+ {
+  "id": "dual",
+  "nombre": "Dual de la Séptima",
+  "familia": "Transporte público",
+  "puntajes": [
+   4,
+   4,
+   5,
+   4,
+   3
+  ],
+  "esencia": "Sale de la troncal y sigue por la calle",
+  "estado": "En la calle",
+  "modelo": "dual"
+ },
+ {
+  "id": "zonal",
+  "nombre": "Zonal azul del SITP",
+  "familia": "Transporte público",
+  "puntajes": [
+   5,
+   4,
+   5,
+   3,
+   3
+  ],
+  "esencia": "El azul que une cada barrio con lo demás",
+  "estado": "En la calle",
+  "modelo": "zonal"
+ },
+ {
+  "id": "buseta",
+  "nombre": "Buseta",
+  "familia": "Transporte público",
+  "puntajes": [
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "esencia": "Tabla en el parabrisas, franjas de colores y «siga que atrás hay puesto»",
+  "dato": "Los buses tradicionales salieron de servicio el 31 de diciembre de 2021. Aquí siguen vivos.",
+  "estado": "En la calle",
+  "modelo": "buseta"
+ },
+ {
+  "id": "zapatico",
+  "nombre": "Taxi zapatico",
+  "familia": "Transporte público",
+  "puntajes": [
+   5,
+   5,
+   5,
+   5,
+   4
+  ],
+  "esencia": "Amarillo, bajito y se mete por donde no cabe",
+  "estado": "En la calle",
+  "modelo": "zapatico"
+ },
+ {
+  "id": "metro",
+  "nombre": "Metro de la Línea 1",
+  "familia": "Transporte público",
+  "puntajes": [
+   4,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "Seis vagones en pruebas sobre el viaducto",
+  "estado": "En la calle",
+  "modelo": "metro"
+ },
+ {
+  "id": "transmicable",
+  "nombre": "TransMiCable",
+  "familia": "Transporte público",
+  "puntajes": [
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "esencia": "Cabinas rojas sobre los tejados",
+  "estado": "En la calle"
+ },
+ {
+  "id": "compacto",
+  "nombre": "Compacto de cinco puertas",
+  "familia": "Carros",
+  "puntajes": [
+   5,
+   3,
+   3,
+   4,
+   2
+  ],
+  "esencia": "El primer carro de media ciudad",
+  "estado": "En la calle",
+  "modelo": "compacto"
+ },
+ {
+  "id": "sedan",
+  "nombre": "Sedán",
+  "familia": "Carros",
+  "puntajes": [
+   5,
+   3,
+   3,
+   3,
+   2
+  ],
+  "esencia": "Baúl grande, siempre lleno de mercado",
+  "estado": "En la calle",
+  "modelo": "sedan"
+ },
+ {
+  "id": "campero",
+  "nombre": "Campero",
+  "familia": "Carros",
+  "puntajes": [
+   5,
+   4,
+   4,
+   4,
+   3
+  ],
+  "esencia": "Alto para el hueco y para el puente festivo",
+  "estado": "En la calle",
+  "modelo": "campero"
+ },
+ {
+  "id": "amigo",
+  "nombre": "Amigo fiel",
+  "familia": "Carros",
+  "puntajes": [
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "esencia": "Palanca en el tablero y cuarenta años de paseos",
+  "estado": "En la calle",
+  "modelo": "amigo"
+ },
+ {
+  "id": "ye",
+  "nombre": "Camioneta eléctrica",
+  "familia": "Carros",
+  "puntajes": [
+   3,
+   4,
+   2,
+   5,
+   4
+  ],
+  "esencia": "Hace poco no había ninguna",
+  "estado": "En la calle",
+  "modelo": "ye"
+ },
+ {
+  "id": "familiar",
+  "nombre": "Camioneta familiar gris",
+  "familia": "Carros",
+  "puntajes": [
+   2,
+   3,
+   3,
+   4,
+   3
+  ],
+  "esencia": "Hay una sola en toda la ciudad. Hay que encontrarla",
+  "estado": "Escondida",
+  "modelo": "familiar"
+ },
+ {
+  "id": "moto",
+  "nombre": "Moto de trabajo",
+  "familia": "Motos y bicis",
+  "puntajes": [
+   5,
+   4,
+   4,
+   5,
+   4
+  ],
+  "esencia": "La que más se ve y la que siempre llega primero",
+  "dato": "En el país, seis de cada diez vehículos son motos (RUNT, 2025).",
+  "estado": "En la calle",
+  "modelo": "moto"
+ },
+ {
+  "id": "domicilio",
+  "nombre": "Domiciliario",
+  "familia": "Motos y bicis",
+  "puntajes": [
+   5,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "Maleta naranja y afán",
+  "estado": "En la calle",
+  "modelo": "domicilio"
+ },
+ {
+  "id": "bici",
+  "nombre": "Bicicleta de ciclovía",
+  "familia": "Motos y bicis",
+  "puntajes": [
+   5,
+   3,
+   5,
+   5,
+   3
+  ],
+  "esencia": "Los domingos la ciudad es suya",
+  "estado": "Con el modelo viejo"
+ },
+ {
+  "id": "bicitaxi",
+  "nombre": "Bicitaxi",
+  "familia": "Motos y bicis",
+  "puntajes": [
+   4,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "Techo de lona y parlante, a la salida del portal",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "reciclador",
+  "nombre": "Carreta de reciclaje",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   4,
+   4,
+   5,
+   2,
+   5
+  ],
+  "esencia": "Cartón más alto que quien la empuja",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "tintos",
+  "nombre": "Carrito de tintos",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   4,
+   4,
+   5,
+   2,
+   5
+  ],
+  "esencia": "Termos, cigarrillos y minutos",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "basura",
+  "nombre": "Camión de la basura",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   4,
+   4,
+   3,
+   3,
+   4
+  ],
+  "esencia": "Dos corriendo atrás a las once de la noche",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "zorra",
+  "nombre": "Zorra",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   3,
+   5,
+   5,
+   4,
+   5
+  ],
+  "esencia": "El caballo que ya no se ve, y que todos recuerdan",
+  "dato": "Se sustituyeron por carros desde 2013 (Decreto 040).",
+  "estado": "Por decidir"
+ },
+ {
+  "id": "chiva",
+  "nombre": "Chiva rumbera",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   3,
+   5,
+   4,
+   4,
+   5
+  ],
+  "esencia": "Luces, vallenato y una curva muy cerrada",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "willys",
+  "nombre": "Willys",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   3,
+   5,
+   3,
+   5,
+   4
+  ],
+  "esencia": "Baja de La Calera cargado de papa",
+  "estado": "Por modelar"
+ },
+ {
+  "id": "trasteo",
+  "nombre": "Camioncito de trasteos",
+  "familia": "Oficios y memoria",
+  "puntajes": [
+   4,
+   4,
+   4,
+   4,
+   3
+  ],
+  "esencia": "El colchón amarrado y el perro adelante",
+  "estado": "Por modelar"
+ }
+]
