@@ -9,5 +9,7 @@
   {"id":"kennedy","nombre":"Kennedy","color":"#d1495b","promesa":"Supermanzanas, rumba y despensa","contraste":"Orden moderno contra autoconstrucción"},
   {"id":"sur","nombre":"El Sur","color":"#b5651d","promesa":"Oficios, fe y barrio de verdad","contraste":"Vitrinas de zapatos y procesiones"},
   {"id":"loma","nombre":"La Loma","color":"#e4572e","promesa":"Color, escaleras y la mejor vista","contraste":"Cabinas rojas sobre techos de zinc"},
-  {"id":"paramo","nombre":"El Páramo","color":"#8a9a5b","promesa":"Niebla, frailejones y silencio","contraste":"El campo empieza donde acaba la calle"}
+  {"id":"paramo","nombre":"El Páramo","color":"#8a9a5b","promesa":"Niebla, frailejones y silencio","contraste":"El campo empieza donde acaba la calle"},
+  {"id":"cerros","nombre":"Los Cerros","color":"#4f772d","promesa":"Detrás de la montaña hay otro valle","contraste":"Santuarios y senderos frente a un embalse escondido"},
+  {"id":"sabana","nombre":"La Sabana","color":"#9aa63f","promesa":"Potreros, invernaderos y el cielo más grande","contraste":"La ciudad entera de perfil contra los cerros"}
 ]

@@ -20,6 +20,7 @@ export async function buildCity() {
     load<Record<string, Point>>('nodos'), load<Avenue[]>('avenidas'), load<District[]>('barrios'), load<Typology[]>('tipologias'),
     load<Place[]>('lugares'), load<Green[]>('verdes'), load<Water[]>('aguas'), load<Relief>('relieve'),
   ]);
+  const [west, south, east0, north0] = relief.limites;
   const kind = new Map(typologies.map((t) => [t.id, t]));
 
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
@@ -29,11 +30,13 @@ export async function buildCity() {
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
   const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));
   const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
-  const parks = greens.filter((g) => g.tipo !== 'lago').map((g) => g.poligono);
+  const parks = greens.filter((g) => !['lago', 'asfalto', 'cultivo'].includes(g.tipo)).map((g) => g.poligono);
   const parcels = places.filter((p) => p.planta).map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
 
+  const urban = [relief.perimetro, ...(relief.pueblos ?? []).map((p) => p.contorno)];
+
   // 1. Las avenidas y el agua parten el perímetro en sectores.
-  const faces = shapes(difference([relief.perimetro], [...asphalt, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
+  const faces = shapes(difference(urban, [...asphalt, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
 
   // 2. Cada sector se reparte entre los barrios que tienen semilla dentro.
   const blocks: { shape: Shape; district: number }[] = [];
@@ -49,7 +52,7 @@ export async function buildCity() {
     for (const index of new Set(mine.map((s) => s.index))) {
       const cells: Ring[] = [];
       for (const seed of mine.filter((s) => s.index === index)) {
-        let cell: Ring = [[-1500, -1200], [1000, -1200], [1000, 1900], [-1500, 1900]];
+        let cell: Ring = [[west, south], [east0, south], [east0, north0], [west, north0]];
         for (const other of mine) {
           if (other.index === index) continue;
           const n: Point = [other.point[0] - seed.point[0], other.point[1] - seed.point[1]];
@@ -114,7 +117,8 @@ export async function buildCity() {
   const buildings: Building[] = [];
   const pockets: Ring[] = [];
   const keepOut = [...parcels, ...parks];
-  const nearAvenue = (p: Point) => roads.some((r) => r.tipo !== 'peatonal' && distanceToLine(p, r.line) < r.ancho / 2 + 26);
+  const curbs = roads.filter((r) => r.tipo !== 'peatonal').flatMap((r) => r.line.slice(1).map((b, i) => ({ a: r.line[i], b, reach: r.ancho / 2 + 26 })));
+  const nearAvenue = (p: Point) => curbs.some(({ a, b, reach }) => Math.abs(p[0] - (a[0] + b[0]) / 2) < reach + 14 && Math.abs(p[1] - (a[1] + b[1]) / 2) < reach + 14 && distanceToLine(p, [a, b]) < reach);
 
   blocks.forEach(({ shape, district }, number) => {
     const d = districts[district];
@@ -216,6 +220,7 @@ async function write(city: City) {
   const plan = {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
+    pueblos: (city.relief.pueblos ?? []).map((p) => dm(p.contorno)),
     avenidas: city.avenues.map(({ id, nombre, tipo, ancho, line }) => ({ id, nombre, tipo, ancho, eje: dm(line) })),
     barrios: city.districts,
     manzanas: city.blocks.map(({ shape, district }) => ({ b: district, p: dm(shape.outer), h: shape.holes.map(dm) })),
@@ -239,6 +244,6 @@ if (process.argv[1] && import.meta.url === new URL(`file://${encodeURI(process.a
   const start = performance.now();
   const city = await buildCity();
   await write(city);
-  const urban = Math.abs(area(city.relief.perimetro)) / 1e6;
+  const urban = [city.relief.perimetro, ...(city.relief.pueblos ?? []).map((p) => p.contorno)].reduce((sum, ring) => sum + Math.abs(area(ring)), 0) / 1e6;
   console.log(`Plano: ${city.blocks.length} manzanas, ${city.buildings.length} edificios, ${urban.toFixed(2)} km² urbanos, ${((performance.now() - start) / 1000).toFixed(1)} s`);
 }

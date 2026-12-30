@@ -63,6 +63,19 @@ export function ribbon(line: Ring, width: number, round = false): Ring[] {
   return solution.map(down);
 }
 
+/** Franjas de vía cerca de un punto: evita operar con el asfalto de toda la ciudad. */
+export function ribbonsNear(lines: { line: Ring; width: number }[], [x, y]: Point, radius: number): Ring[] {
+  const pieces = lines.flatMap(({ line, width }) => {
+    const reach = radius + width;
+    const near = line.slice(1).flatMap((b, i) => {
+      const a = line[i];
+      return Math.min(a[0], b[0]) < x + reach && Math.max(a[0], b[0]) > x - reach && Math.min(a[1], b[1]) < y + reach && Math.max(a[1], b[1]) > y - reach ? [[a, b] as Ring] : [];
+    });
+    return near.flatMap((segment) => ribbon(segment, width, true));
+  });
+  return pieces.length ? union(pieces) : [];
+}
+
 export function rectangle([cx, cy]: Point, [w, d]: Point, degrees: number): Ring {
   const a = (degrees * Math.PI) / 180;
   const c = Math.cos(a);

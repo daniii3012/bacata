@@ -123,3 +123,44 @@ peaje-andes | Peaje de los Andes | Peaje Andes, Autopista Norte
 cantarrana | Parque Cantarrana | Parque Cantarrana, Bogotá
 gabriel-garcia | Centro Cultural Gabriel García Márquez | Centro Cultural Gabriel García Márquez, Bogotá
 casa-poesia | Casa de Poesía Silva | Casa de Poesía Silva, Bogotá
+# Segunda ronda: lugares sumados al agrandar la ciudad
+pasaje-rivas | Pasaje Rivas | Pasaje Rivas, Bogotá
+mambo | Museo de Arte Moderno de Bogotá | Museo de Arte Moderno de Bogotá
+callejon-embudo | Callejón del Embudo | Calle del Embudo, La Candelaria, Bogotá
+iglesia-egipto | Iglesia de Egipto | Iglesia de Nuestra Señora de Egipto, Bogotá
+plaza-concordia | Plaza de La Concordia | Plaza de Mercado La Concordia, Bogotá
+plaza-espana | Plaza España | Plaza España, Los Mártires, Bogotá
+cinemateca | Cinemateca de Bogotá | Cinemateca de Bogotá
+calle-mariachis | Calle de los Mariachis | Avenida Caracas con Calle 55, Bogotá
+casa-gaitan | Casa Museo Gaitán | Casa Museo Jorge Eliécer Gaitán, Bogotá
+santa-teresita | Iglesia de Santa Teresita | Parroquia Santa Teresita, Teusaquillo, Bogotá
+estacion-usaquen | Estación de Usaquén | Estación Usaquén, Bogotá
+mirador-nevados | Mirador de los Nevados | Parque Mirador de los Nevados, Bogotá
+puente-guadua | Puente de Guadua | Puente de Guadua, Calle 80, Bogotá
+mirador-aviones | Mirador de aviones | Mirador de Aviones, Bogotá
+estacion-fontibon | Estación de Fontibón | Estación del Ferrocarril Fontibón, Bogotá
+cuan | Centro Urbano Antonio Nariño | Centro Urbano Antonio Nariño, Bogotá
+estadio-techo | Estadio de Techo | Estadio Metropolitano de Techo, Bogotá
+primera-mayo | La Primero de Mayo | Avenida Primero de Mayo, Kennedy, Bogotá
+policarpa | Telas del Policarpa | Policarpa Salavarrieta, Antonio Nariño, Bogotá
+palo-ahorcado | Palo del Ahorcado | Palo del Ahorcado, Bogotá
+autoconstruida | Museo de la Ciudad Autoconstruida | Museo de la Ciudad Autoconstruida, Bogotá
+juan-rey | Mirador de Juan Rey | Juan Rey, San Cristóbal, Bogotá
+quebrada-vieja | Quebrada La Vieja | Quebrada La Vieja, Bogotá
+# Tercera ronda: ciudad a unas tres veces el área inicial, con cerros y bordes propios
+templete-periodistas | Templete del Libertador | Parque de los Periodistas, Bogotá
+iglesia-nieves | Iglesia de Las Nieves | Iglesia de Nuestra Señora de Las Nieves, Bogotá
+bronx-creativo | Bronx Distrito Creativo | Bronx Distrito Creativo, Bogotá
+samper-mendoza | Plaza Samper Mendoza | Plaza de Mercado Samper Mendoza, Bogotá
+san-andresito | San Andresito de la 38 | San Andresito de la 38, Bogotá
+aduanilla-paiba | Aduanilla de Paiba | Aduanilla de Paiba, Bogotá
+doce-octubre | Plaza Doce de Octubre | Plaza de Mercado Doce de Octubre, Bogotá
+museo-ninos | Museo de los Niños | Museo de los Niños, Bogotá
+velodromo-salitre | Velódromo del Salitre | Velódromo Luis Carlos Galán, Bogotá
+porciuncula | La Porciúncula | Iglesia La Porciúncula, Bogotá
+plaza-ferias | Plaza de Las Ferias | Plaza de Mercado Las Ferias, Bogotá
+plaza-quirigua | Plaza de Quirigua | Plaza de Mercado Quirigua, Bogotá
+centro-mayor | Centro Mayor | Centro Mayor, Bogotá
+illimani | Parque Illimaní | Parque Illimaní, Bogotá
+embalse-san-rafael | Embalse de San Rafael | Embalse San Rafael, La Calera
+la-calera | Plaza de La Calera | Parque principal, La Calera

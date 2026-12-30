@@ -2,7 +2,7 @@
 // Uso: node herramientas/plano/revisar.ts
 import { readFile } from 'node:fs/promises';
 import { buildCity, type City } from './generar.ts';
-import { area, inside, intersection, rectangle, type Point, type Ring } from './geometria.ts';
+import { area, inside, intersection, rectangle, ribbonsNear, type Point, type Ring } from './geometria.ts';
 import { sample } from './terreno.ts';
 
 const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`../../datos/${name}.json`, import.meta.url), 'utf8'));
@@ -15,13 +15,15 @@ const parcel = (p: City['places'][number]) => rectangle(p.pos, p.planta!, p.giro
 export function overlaps(city: City) {
   const found: string[] = [];
   const built = city.places.filter((p) => p.planta);
+  const lanes = city.avenues.map((a) => ({ line: a.line, width: a.ancho }));
   built.forEach((p, i) => {
     if (!p.sobreVia) {
       // El asfalto trae contornos y huecos con signo contrario: la suma con signo da el área real.
-      const total = Math.abs(intersection([parcel(p)], city.asphalt).reduce((sum, ring) => sum + area(ring), 0));
+      const total = Math.abs(intersection([parcel(p)], ribbonsNear(lanes, p.pos, 160)).reduce((sum, ring) => sum + area(ring), 0));
       if (total > 40) found.push(`${p.id} pisa una avenida (${Math.round(total)} m²)`);
     }
     for (const q of built.slice(i + 1)) {
+      if (Math.hypot(p.pos[0] - q.pos[0], p.pos[1] - q.pos[1]) > 330) continue;
       const shared = intersection([parcel(p)], [parcel(q)]).reduce((sum, ring) => sum + Math.abs(area(ring)), 0);
       if (shared > 10) found.push(`${p.id} se cruza con ${q.id} (${Math.round(shared)} m²)`);
     }
@@ -45,6 +47,7 @@ export function reach(city: City, step = 4) {
     }
   };
   paint(city.relief.perimetro, 1);
+  for (const town of city.relief.pueblos ?? []) paint(town.contorno, 1);
   for (const b of city.buildings) paint(b.ring, 0);
   const start = Math.floor((0 - y0) / step) * columns + Math.floor((0 - x0) / step);
   const queue = [start];
@@ -96,7 +99,10 @@ export function visible(city: City, { desde, hacia, sobre, altura }: Vista) {
     for (let at = 6; at < stop; at += 6) block(at, sample(city.terrain, [desde[0] + nx * at, desde[1] + ny * at]), 'terreno');
     const strip: Ring = [[desde[0] - ny * 0.4, desde[1] + nx * 0.4], [desde[0] + ny * 0.4, desde[1] - nx * 0.4], [desde[0] + dx + ny * 0.4, desde[1] + dy - nx * 0.4], [desde[0] + dx - ny * 0.4, desde[1] + dy + nx * 0.4]];
     for (const solid of solids) {
-      if (Math.abs((solid.ring[0][0] - desde[0]) * ny - (solid.ring[0][1] - desde[1]) * nx) > 140) continue;
+      // Descarta lo que no toca el rayo antes de recortar.
+      let left = false, right = false;
+      for (const p of solid.ring) { const side = (p[0] - desde[0]) * ny - (p[1] - desde[1]) * nx; if (side < 0.5) left = true; if (side > -0.5) right = true; }
+      if (!left || !right) continue;
       for (const ring of intersection([solid.ring], [strip])) for (const p of ring) block((p[0] - desde[0]) * nx + (p[1] - desde[1]) * ny, solid.top, solid.id || 'edificio');
     }
     return { share: Math.max(0, Math.min(1, (top - (limit * distance + eye - ground)) / top)), blocker };

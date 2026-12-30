@@ -742,5 +742,149 @@
   "lon": -74.034,
   "osm": null,
   "tipo": "aproximado"
+ },
+ "pasaje-rivas": {
+  "lat": 4.59896,
+  "lon": -74.07796,
+  "osm": "way/404727965",
+  "tipo": "pedestrian"
+ },
+ "mambo": {
+  "lat": 4.61002,
+  "lon": -74.0693,
+  "osm": "way/24428804",
+  "tipo": "museum"
+ },
+ "plaza-concordia": {
+  "lat": 4.59826,
+  "lon": -74.0686,
+  "osm": "way/625451563",
+  "tipo": "marketplace"
+ },
+ "plaza-espana": {
+  "lat": 4.60469,
+  "lon": -74.08557,
+  "osm": "way/24535992",
+  "tipo": "square"
+ },
+ "cinemateca": {
+  "lat": 4.60325,
+  "lon": -74.06758,
+  "osm": "way/640058487",
+  "tipo": "cinema"
+ },
+ "casa-gaitan": {
+  "lat": 4.6308,
+  "lon": -74.06954,
+  "osm": "way/481690976",
+  "tipo": "museum"
+ },
+ "estacion-usaquen": {
+  "lat": 4.69076,
+  "lon": -74.0378,
+  "osm": "way/39764633",
+  "tipo": "train_station"
+ },
+ "puente-guadua": {
+  "lat": 4.72633,
+  "lon": -74.12521,
+  "osm": "node/11263909758",
+  "tipo": "bus_stop"
+ },
+ "cuan": {
+  "lat": 4.62776,
+  "lon": -74.08851,
+  "osm": "way/24798402",
+  "tipo": "residential"
+ },
+ "estadio-techo": {
+  "lat": 4.62343,
+  "lon": -74.13542,
+  "osm": "node/14296184544",
+  "tipo": "sports_centre"
+ },
+ "primera-mayo": {
+  "lat": 4.61916,
+  "lon": -74.14362,
+  "osm": "way/648652271",
+  "tipo": "primary"
+ },
+ "palo-ahorcado": {
+  "lat": 4.56741,
+  "lon": -74.17443,
+  "osm": "node/5837266109",
+  "tipo": "peak"
+ },
+ "autoconstruida": {
+  "lat": 4.55032,
+  "lon": -74.15903,
+  "osm": "node/14130143973",
+  "tipo": "museum"
+ },
+ "juan-rey": {
+  "lat": 4.52472,
+  "lon": -74.09061,
+  "osm": "node/8094676357",
+  "tipo": "neighbourhood"
+ },
+ "quebrada-vieja": {
+  "lat": 4.64905,
+  "lon": -74.04651,
+  "osm": "way/762291998",
+  "tipo": "stream"
+ },
+ "templete-periodistas": {
+  "lat": 4.60127,
+  "lon": -74.06956,
+  "osm": "way/553780324",
+  "tipo": "park"
+ },
+ "samper-mendoza": {
+  "lat": 4.61874,
+  "lon": -74.08272,
+  "osm": "way/588449417",
+  "tipo": "marketplace"
+ },
+ "san-andresito": {
+  "lat": 4.61336,
+  "lon": -74.1041,
+  "osm": "node/14458087720",
+  "tipo": "bus_stop"
+ },
+ "doce-octubre": {
+  "lat": 4.66912,
+  "lon": -74.07442,
+  "osm": "way/402047794",
+  "tipo": "barn"
+ },
+ "plaza-ferias": {
+  "lat": 4.68626,
+  "lon": -74.0895,
+  "osm": "way/583317195",
+  "tipo": "marketplace"
+ },
+ "plaza-quirigua": {
+  "lat": 4.71397,
+  "lon": -74.09809,
+  "osm": "way/185139032",
+  "tipo": "retail"
+ },
+ "centro-mayor": {
+  "lat": 4.59174,
+  "lon": -74.12428,
+  "osm": "way/54168221",
+  "tipo": "mall"
+ },
+ "illimani": {
+  "lat": 4.54681,
+  "lon": -74.16226,
+  "osm": "way/760065575",
+  "tipo": "park"
+ },
+ "embalse-san-rafael": {
+  "lat": 4.70212,
+  "lon": -73.99255,
+  "osm": "relation/4000410",
+  "tipo": "reservoir"
  }
 }

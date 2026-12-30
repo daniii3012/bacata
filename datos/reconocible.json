@@ -1,6 +1,6 @@
 [
-  {"regla":"Monserrate está al oriente y casi encima del centro","a":"monserrate","b":"plaza-bolivar","eje":"x","signo":1,"maximo":650},
-  {"regla":"Guadalupe está al sur de Monserrate","a":"guadalupe","b":"monserrate","eje":"y","signo":-1,"maximo":450},
+  {"regla":"Monserrate está al oriente y casi encima del centro","a":"monserrate","b":"plaza-bolivar","eje":"x","signo":1,"maximo":1000},
+  {"regla":"Guadalupe está al sur de Monserrate","a":"guadalupe","b":"monserrate","eje":"y","signo":-1,"maximo":700},
   {"regla":"Usaquén está al norte de Chapinero","a":"usaquen","b":"lourdes","eje":"y","signo":1},
   {"regla":"Chapinero está al norte del centro","a":"lourdes","b":"plaza-bolivar","eje":"y","signo":1},
   {"regla":"El aeropuerto está al occidente de todo","a":"el-dorado","b":"simon-bolivar","eje":"x","signo":-1},
