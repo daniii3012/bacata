@@ -20,9 +20,20 @@ if tag=='a':
     lados=[['verduras','quesos','artesanias'],['flores','granos','pescado']]
     t.ojo=(1.352,1.13,4.73,-38,2.311,1.66)
     t.gente=[(-.681,0,-.774,115),(.765,0,-2.512,243)]
+if tag=='b':
+    lados=[['cocina','granos','quesos'],['jugos','frutas','hierbas']]
+    t.ojo=(0,.83,2.684,-12,2.433,2.576)
+    t.vista=(-.164,1.437,7.133,-6,4,1.612)
+    t.gente=[(-.763,0,-2.73,93),(.737,0,-3.115,251)]
+    t.poner('mesa_larga')
+    for j,n in enumerate(('ajiaco','bandeja','caldo','lechona')):
+        x=(-.903,-.366,.366,.903)[j]
+        t.poner('plato_'+n,x,.801,.077)
+        t.poner('butaca',x,0,-.648,0,('#aa3a2b','#4d867a')[j%2])
+    t.luces.append((0,2.87,0))
 anchos={'hierbas':1.5,'granos':1.5,'quesos':1.5}
 for s,lado in zip((-1,1),lados):
-    inicio=1.5
+    inicio=-1.017 if tag=='b' else 1.5
     for j,n in enumerate(lado):
         ancho=anchos.get(n,3)
         f=inicio-ancho/2

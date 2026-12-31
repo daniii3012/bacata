@@ -117,7 +117,7 @@ def dibujar(t, etapa):
         rows = ceil(len(names)/cols)
         w = 2 if view == 'frente' else 1.29
         for i, name in enumerate(names):
-            rot = Matrix.Rotation(radians(angle), 3, 'Z') @ Matrix.Rotation(radians(12 if angle else 5), 3, 'X')
+            rot = Matrix.Rotation(radians(angle), 3, 'Z') @ Matrix.Rotation(radians(49 if name.startswith('mer_plato') else 12 if angle else 5), 3, 'X')
             pts = [rot @ v.co for v in meshes[name+'_a'].vertices]
             lo, hi = [Vector([fn(a[j] for a in pts) for j in range(3)]) for fn in (min, max)]
             scale = .875/max((hi.x-lo.x)/(1 if not angle else w), hi.z-lo.z)

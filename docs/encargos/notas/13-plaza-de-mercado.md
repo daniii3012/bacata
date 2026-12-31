@@ -1,8 +1,35 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Los nueve puestos. Siguen la cocina y la planta del edificio.
+**Última entrega:** B · Cocina, jugos y mesa compartida. Sigue el edificio y sus dos replanteos.
 
 **Dudas:** ninguna pendiente.
+
+## B · Cocina, jugos y mesa compartida
+
+Las ollas van sobre tres fogones encendidos. Detrás queda el tablero de menú liso. Enfrente hay cuatro licuadoras con su repisa de fruta. La mesa mide 2,40 por 0,80 m y recibe los platos a 80,1 cm del piso, a ambos lados del ají y del servilletero. Cada butaca acepta tinte A. La lámina inclina los platos para poder leer el grano de la mazorca, el cilantro del caldo, los fríjoles y la piel tostada.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](13-plaza-de-mercado/b-conjunto.jpg) | ![Detalle](13-plaza-de-mercado/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](13-plaza-de-mercado/b-dia.jpg) | ![Montaje provisional de noche](13-plaza-de-mercado/b-noche.jpg) |
+
+[Frente y versión sencilla](13-plaza-de-mercado/b-frente.jpg) · [Giro de 45°](13-plaza-de-mercado/b-giro.jpg) · [Contraluz](13-plaza-de-mercado/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `mer_cocina` | — | 3.852 | 954 |
+| `mer_jugos` | — | 3.572 | 742 |
+| `mer_mesa_larga` | — | 660 | 212 |
+| `mer_butaca` | — | 480 | 132 |
+| `mer_plato_ajiaco` | — | 2.020 | 452 |
+| `mer_plato_bandeja` | — | 1.516 | 400 |
+| `mer_plato_caldo` | — | 1.168 | 414 |
+| `mer_plato_lechona` | — | 1.540 | 238 |
+
+[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 3.681.904 bytes.
 
 ## A · Los nueve puestos
 

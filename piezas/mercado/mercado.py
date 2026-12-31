@@ -6,7 +6,8 @@ from plaza import PUESTOS,EDIFICIO,piece,bake
 
 
 from cosecha import MAS
-PUESTOS.update(MAS)
+from comedor import COMEDOR
+PUESTOS.update(MAS|COMEDOR)
 
 if __name__=='__main__':
     modelos=[piece('mer_'+n,fn,pared=False,piso=True) for n,fn in (PUESTOS|EDIFICIO).items()]
