@@ -1,8 +1,18 @@
-**Estado:** para revisar
+**Estado:** en curso
 
-**Última entrega:** C, diez piezas de remate. La familia republicana queda en 27 piezas con sus dos niveles. Sigue D en el archivo del Centro.
+**Última entrega:** C, remates del Centro. En D empiezo por la galería del Palacio Liévano.
 
 **Dudas:** ninguna pendiente.
+
+## Ritmos previstos antes de modelar D
+
+Tomo las plantas y alturas de `datos/lugares.json` en metros del mundo, ya con la escala aplicada. El origen de cada tramo va al centro de su borde bajo. La salida positiva mira a la plaza o la calle. Las cantidades y cotas son decisiones para el montaje del juego.
+
+### Palacio Liévano
+
+Frente oriental de 134 m, fondo de 32 m y altura máxima de 23 m. Voy a usar 25 arcos de medio punto a 5,36 m entre ejes. Los pabellones de tres ejes cierran los extremos y marcan el centro. Entre ellos quedan dos alas de ocho ejes. Desde la mitad de la fachada, los centros de los pabellones quedan en −58,96, 0 y 58,96 m.
+
+El arco tendrá 4,16 m libres con arranque a 3,58 m y clave a 5,66 m. Dejo la carpintería del fondo a 3,75 m del frente para poder mirar a lo largo de la galería. El entresuelo queda a 6,48 m, el piso alto a 11,36 m, la cornisa a 16,50 m, el lomo de la mansarda a 20 m y los remates de los pabellones a 23 m.
 
 ## Entrega C · Pilastras, azotea y cubiertas
 
