@@ -1,8 +1,38 @@
 **Estado:** para revisar
 
-**Última entrega:** C3 · BD Bacatá. Siguen Atrio y Avenida Chile.
+**Última entrega:** C4 · Atrio. Sigue Avenida Chile.
 
 **Dudas:** ninguna pendiente.
+
+## C4 · Atrio
+
+Cada rombo tiene cuatro barras exteriores, orejas de amarre por piso y pernos en los nudos. Para el montaje hay que abrir el suelo en el ancho de 15 m de la escalera y el descanso, desde el frente hasta la puerta a 16 m. La cota de acceso queda a −2,40 m. Las jardineras conservan la rasante a los lados. El detalle se mira desde arriba para mostrar las huellas de 36 cm.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/atrio-conjunto.jpg) | ![Detalle](11-perfil/atrio-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/atrio-dia.jpg) | ![Montaje provisional de noche](11-perfil/atrio-noche.jpg) |
+
+[Replanteo](../../../piezas/perfil/montaje.py) en 1.008 apoyos. La torre completa suma 472.180 triángulos de cerca y **21.918 de lejos**.
+
+[Versión sencilla a 300 m](11-perfil/atrio-distancia.jpg) · [Frente y versión sencilla](11-perfil/atrio-frente.jpg) · [Giro de 45°](11-perfil/atrio-giro.jpg) · [Contraluz](11-perfil/atrio-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `atr_entrada` | — | 4.634 | 584 |
+| `atr_pasaje` | — | 758 | 38 |
+| `atr_atrio` | — | 132 | 36 |
+| `atr_grada` | — | 176 | 12 |
+| `atr_jardin` | — | 2.302 | 36 |
+| `atr_piel` | — | 428 | 20 |
+| `atr_cruz` | — | 1.748 | 60 |
+| `atr_nudo` | — | 44 | 12 |
+| `atr_remate` | — | 1.144 | 24 |
+
+[Archivo del juego](../../../public/arte/piezas/atrio.glb) · [Fuente](../../../piezas/perfil/atrio.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 676.464 bytes.
 
 ## C3 · BD Bacatá
 
@@ -179,3 +209,7 @@ Planta de 38 × 38 m a 20°. Un núcleo de 18 m recibe la puerta, remetida 10 m.
 ## Ritmo · BD Bacatá
 
 51 × 46 m, giro de 20°. El basamento de tres pisos remata a 10,40 m. Hacia la calle, volumen de 24 × 24 m con 42 niveles y un remate de siete niveles retranqueado una crujía. Al fondo, volumen de 18 × 24 m con 34 niveles. El módulo de 6 m permite quitar y devolver balcones sin cortar un paño de vidrio. Las dos alturas quedan en 177 y 126 m.
+
+## Ritmo · Atrio
+
+Planta a 20° de 46 × 46 m. Dejo 16 m a la entrada para una plaza que baja 2,40 m en dieciséis peldaños. Al fondo se levanta el cuadrado de 30 m. Cinco tramos de 6 m por cara. Seis paños de estructura de 27,20 m suben sobre la rasante hasta los 163,20 m y la tapa calada completa los 166 m.

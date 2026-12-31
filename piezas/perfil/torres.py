@@ -170,3 +170,57 @@ def gallery(p):
 PARTES['bacata']=dict(entrada=lobby,local=shop,nucleo=stair,galeria=gallery,placa=slab(51,46,.416),
                       vidrio=blue,balcon=balcony(False),habitado=balcony(True),
                       techo_alto=slab(24,24,.215),techo_bajo=slab(18,24,.215))
+
+def landing(p):
+    box(p,K,0,-8,.117,46,16,.234,'#cbbaa5')
+    for s in S:
+        box(p,C,s*19,-31,1.308,8,30,2.618,GRAY)
+
+
+def step(p):
+    box(p,K,0,-.18,.075,15,.36,.15,'#cbbaa5',.01)
+    if not p.sencilla:
+        box(p,I,0,-.337,.147,14.99,.037,.01,ALU)
+        for s in S:
+            box(p,G,6.644*s,-.364,.074,.977,.015,.057,'#ffefc9')
+
+
+def garden(p):
+    box(p,C,0,-7.967,1.194,16,15.934,2.388,GRAY)
+    box(p,K,0,-7.926,2.377,16,15.852,.121,LIME)
+    box(p,'tierra',0,-11,2.442,14.117,6.937,.088,'#554638')
+    if not p.sencilla:
+        for j in range(5):
+            p.mover(2.722*(j-2),-8.44,1.953,giro=j*62)
+            plant(p,0,0)
+        p.mover()
+
+
+def braces(p):
+    for s in S:
+        strip(p,K,0,0,s*14.69,13.6,.483,.766,.811,'#fff9ee',.024)
+        strip(p,K,s*14.69,13.6,0,27.2,.483,.766,.811,'#fff9ee',.024)
+    box(p,I,0,.177,13.601,30,.244,.313,LIME)
+    if not p.sencilla:
+        for j in range(1,8):
+            for s in S:
+                box(p,I,s*14.69*min(j,8-j)/4,.121,j*3.4,.535,1.189,.356,ALU)
+        for x,z in ((-14.667,13.6),(14.667,13.6),(0,.535),(0,26.665)):
+            box(p,I,x,.461,z,.754,.943,1.04,LIME,.018)
+            for v in S:
+                disc(p,I,x+.196*v,.943,z,.075,.049,GRAY)
+
+
+def atr_top(p):
+    box(p,I,0,-15,1.123,29.411,29.411,2.246,'#62808a')
+    box(p,K,0,-15,2.511,30,30,.578,'#f5f5ea')
+    if not p.sencilla:
+        for j in range(4):
+            p.mover(0,-15,0,giro=90*j)
+            for i in range(22):
+                box(p,I,1.35*(i-10.5),14.783,1.11,.157,.316,2.22,LIME,0,giro=-15)
+        p.mover()
+
+
+PARTES['atrio']=dict(entrada=lobby,pasaje=arcade,atrio=landing,grada=step,jardin=garden,piel=blue,
+                     cruz=braces,nudo=slab(.56,.56,165.6,K,LIME),remate=atr_top)

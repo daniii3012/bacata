@@ -84,6 +84,30 @@ def bacata():
 PLANES['bacata']=bacata
 
 
+DATOS['atrio']=('atr_',46,46,166,20)
+
+
+def atrio():
+    yield 'atrio',0,0,-2.634,0
+    for j in range(16):
+        yield 'grada',0,-j*.36,-.15*(j+1),0
+    for x in (-15.5,15.5):
+        yield 'jardin',x,0,-2.4,0
+    yield from vuelta('pasaje',5,5,30,30,-2.4,f=-16,entrada=True)
+    for i in range(4):
+        x,f=linea(i,14.72,30,30)
+        yield 'nudo',x,f-16,-2.4,90*i
+        for j in range(6):
+            x,f=linea(i,0,30,30)
+            yield 'cruz',x,f-16,27.2*j,90*i
+    for k in range(47):
+        yield from vuelta('piel',5,5,30,30,4.4+3.4*k,f=-16)
+    yield 'remate',0,-16,163.2,0
+
+
+PLANES['atrio']=atrio
+
+
 def replanteo(torre):
     for k,x,f,z,a in PLANES[torre]():
         yield DATOS[torre][0]+k,round(x,6),round(f,6),round(z,6),a
