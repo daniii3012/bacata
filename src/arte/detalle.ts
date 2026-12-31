@@ -9,6 +9,7 @@ import { traits } from '../mundo/rasgos.ts';
 import { ambulantes } from '../mundo/ambulantes.ts';
 import { vecindario } from '../mundo/barrio.ts';
 import { placeWalls } from '../mundo/lugares.ts';
+import { esDeTorres } from '../mundo/torres.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
 import { esRepublicano } from '../mundo/republicano.ts';
@@ -142,7 +143,7 @@ export class Detail {
     { const g = lamina(), crop = new THREE.InstancedBufferAttribute(new Float32Array(520 * 4), 4); g.setAttribute('crop', crop); this.crops.set('letrero', crop); this.mesh('letrero', new THREE.InstancedMesh(g, printed(this.placas.textura, 0.16), 520)); }
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
-    const { casas: deBarrio } = vecindario(plan); for (const [i, b] of plan.buildings.entries()) if (!b.autor && !deBarrio.has(i) && !esDeTeja(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
+    const { casas: deBarrio } = vecindario(plan); for (const [i, b] of plan.buildings.entries()) if (!b.autor && !deBarrio.has(i) && !esDeTeja(plan.districts[b.district].tipologia) && !esDeTorres(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
     // Cada manzana aparece en todas las celdas que toca su borde.
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     const casas = plan.blocks.flatMap((b, i) => (!b.autor && plan.districts[b.district].tipologia === 'casa' ? [i] : [])), desde = Math.floor(casas.length * 0.618); this.gris = casas.find((n, i) => i >= desde && this.aparcar(n).length > 2) ?? -1;
@@ -269,7 +270,7 @@ export class Detail {
   private lamps: [number, number, number][] = [];
   /** Escoge las lámparas que más se notan. Bajo techo solo cuentan las del cuarto. */
   alumbrar(x: number, y: number) {
-    const dentro = this.world.raso(x, y) !== undefined, peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...[...this.faroles, ...this.vivos].filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
+    const dentro = this.world.encerrado(x, y), peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...[...this.faroles, ...this.vivos].filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
     air.uLamps.value.forEach((v, n) => { const f = todas[n]; if (f) v.set(f[0], f[1], f[2], f[3]); else v.set(0, -9e3, 0, 0); });
   }
 

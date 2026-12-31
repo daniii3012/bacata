@@ -20,7 +20,7 @@ export class SolidWorld {
   /** Lo mismo en las manzanas de teja que están levantadas en este momento. */
   vivos: [number, number, number][] = [];
   /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
-  techos: { ring: Ring; z: number }[] = [];
+  techos: { ring: Ring; z: number; abierto?: boolean }[] = [];
   private cells = new Map<number, number[]>();
   private surface: Uint8Array; private hundidas: Desnivel[]; private loma: Laderas;
   private columns: number; private rows: number;
@@ -118,6 +118,8 @@ export class SolidWorld {
   }
   /** Cielo raso sobre un punto, si está bajo techo. */
   raso(x: number, y: number) { return this.techos.find((t) => inside([x, y], t.ring))?.z; }
+  /** Bajo un techo sin paredes, como el de una estación o una plaza de mercado, sigue llegando la luz de la calle. */
+  encerrado(x: number, y: number) { return this.techos.some((t) => !t.abierto && inside([x, y], t.ring)); }
   /** Altura del techo sobre un punto, o −∞ si está despejado. Con `z`, no cuenta lo que quede por encima de un paso. */
   roof(x: number, y: number, z = Infinity) {
     let top = -Infinity;

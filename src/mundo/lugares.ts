@@ -7,6 +7,8 @@ import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { transmicable, type Aereo } from './cable.ts';
 import { GAJOS, ID as TOROS, pisoEn, plaza, topes } from './santamaria.ts';
+import { esPlaza } from './mercado.ts';
+import { esConjunto, esTorre, volumenes } from './torres.ts';
 import { inside, Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
 
 const C = { stone: '#dccfae', white: '#f3efe4', brick: '#b5573a', dark: '#5f5a55', teja: '#a9553a', concrete: '#b5b0a6', glass: '#6f8796', steel: '#8f979c', red: '#c5362c', yellow: '#e7b73a', green: '#5d8a55', copper: '#6f9c8c', wood: '#8a6241', bamboo: '#c79a55', paper: '#efeadb', asphalt: '#6a6b70' };
@@ -154,15 +156,10 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
     for (let i = 0; i < 22; i++) { const a = 0.85 + (i / 21) * 4.5; k.box(Math.cos(a) * w * 0.29, Math.sin(a) * w * 0.29, 0.55, 0.55, h * 0.46, C.paper); }
   },
   'museo-oro': (k, w, d, h) => { k.box(0, 0, w * 0.8, d * 0.8, h * 0.4, C.dark, 0, 5).box(0, 0, w, d, h * 0.56, C.white, h * 0.4, 0).box(0, -d / 2 - 0.1, w * 0.5, 0.4, h * 0.2, C.yellow, h * 0.58); },
-  avianca: (k, w, d, h) => { k.box(0, 0, w, d, 9, C.concrete, 0, 5).box(0, 0, w * 0.74, d * 0.74, h - 9, '#3f4b55', 9, 3); for (const x of [-1, 1]) for (const y of [-1, 1]) k.box(x * w * 0.36, y * d * 0.36, 2.6, 2.6, h - 3, C.concrete); k.box(0, 0, w * 0.6, d * 0.6, 5, C.concrete, h - 4); },
-  bacata: (k, w, d, h) => { k.box(0, 0, w, d, 12, C.concrete, 0, 5).box(-w * 0.2, -d * 0.12, w * 0.42, d * 0.6, h - 12, '#88a0ab', 12, 3).box(w * 0.24, d * 0.14, w * 0.4, d * 0.56, h * 0.76 - 12, '#c4bfb2', 12, 2).box(-w * 0.2, -d * 0.12, w * 0.3, d * 0.42, 6, C.dark, h); },
-  colpatria: (k, w, d, h) => { k.box(0, 0, w, d, 9, C.concrete, 0, 5); const t = w * 0.74; k.box(0, 0, t, t, h - 26, '#c9c4b8', 9, 2); for (let i = -2; i <= 2; i++) for (const s of [-1, 1]) k.box(i * t * 0.23, (s * t) / 2, 1.4, 1.2, h - 20, C.paper, 6).box((s * t) / 2, i * t * 0.23, 1.2, 1.4, h - 20, C.paper, 6); k.box(0, 0, t * 0.96, t * 0.96, 5, C.red, h - 17).box(0, 0, t * 0.8, t * 0.8, 9, '#c9c4b8', h - 12).beam([0, 0, h - 3], [0, 0, h + 16], 0.4, C.red); },
   'eje-ambiental': () => {},
   'torres-parque': (k, w, d, h) => { for (const [x, y, turn, top] of [[-w * 0.27, d * 0.2, 0.2, h * 0.72], [w * 0.05, -d * 0.04, 0.9, h], [w * 0.3, -d * 0.3, 1.7, h * 0.55]] as const) for (let i = 0; i < 7; i++) { const a = turn + i * 0.34; k.prism(wedge(x - Math.cos(turn + 1) * 12, y - Math.sin(turn + 1) * 12, 12, 23, a, a + 0.35, 2), 0, top * (0.38 + 0.62 * Math.sin(((i + 1) / 8) * Math.PI * 0.72)), '#b0532f', 2, '#8d4128'); } },
   planetario: (k, w, d, h) => { k.box(0, 0, w, d, h * 0.45, C.concrete, 0, 5).dome(0, 0, w * 0.38, h * 0.45, C.white, 0.72, 18); },
   'museo-nacional': (k, w, d, h) => { const s = '#b9a98a'; k.box(0, 0, w, d * 0.26, h * 0.7, s, 0, 1).gable(0, 0, w + 1, d * 0.27, h * 0.7, 0.6, C.teja).box(0, 0, w * 0.26, d, h * 0.7, s, 0, 1).gable(0, 0, w * 0.27, d + 1, h * 0.7, 0.6, C.teja).cylinder(0, 0, w * 0.17, h * 0.88, s, 0, 0, 8).dome(0, 0, w * 0.17, h * 0.88, C.teja, 0.7, 8); for (const x of [-1, 1]) for (const y of [-1, 1]) k.box(x * w * 0.42, y * d * 0.42, w * 0.13, d * 0.13, 5, s); },
-  'centro-internacional': (k, w, d, h) => { k.box(0, 0, w, d, 7, C.concrete, 0, 5).box(-w * 0.27, d * 0.1, w * 0.26, d * 0.42, h - 7, '#5f6d77', 7, 3).box(w * 0.14, -d * 0.2, w * 0.24, d * 0.34, h * 0.74, '#b5a88d', 7, 2).box(w * 0.34, d * 0.24, w * 0.2, d * 0.32, h * 0.56, C.brick, 7, 2); },
-  atrio: (k, w, d, h) => { for (const x of [-1, 1]) for (const y of [-1, 1]) k.beam([x * w * 0.42, y * d * 0.42, 0], [x * w * 0.3, y * d * 0.3, 22], 1.1, C.paper); k.box(0, 0, w * 0.5, d * 0.5, 22, C.glass, 0, 3).box(0, 0, w * 0.78, d * 0.78, h - 26, '#7f97a4', 22, 3); for (let z = 22; z < h - 12; z += 26) for (const s of [-1, 1]) k.beam([-w * 0.39, s * d * 0.395, z], [w * 0.39, s * d * 0.395, z + 26], 0.55, C.paper).beam([w * 0.39, s * d * 0.395, z], [-w * 0.39, s * d * 0.395, z + 26], 0.55, C.paper); },
   monserrate: (k, w, d, h) => { church(k, w * 0.62, d + 6, h, C.white, '#7a4a3a', 1, 1); k.box(-w * 0.42, 3, 8, 14, 5, C.white, 0, 1).gable(-w * 0.42, 3, 9, 15, 5, 0.6, C.teja).box(0, 0, w + 7, d + 13, 0.5, C.stone); for (const s of [-1, 1]) for (const o of [-1, 1]) k.box(o * (w + 14) / 4, s * (d + 12.4) / 2, w / 2, 0.6, 0.9, C.white, 0.5).box(s * (w + 6.4) / 2, s * 5, 0.6, d + 2, 0.9, C.white, 0.5); },
   guadalupe: (k, _w, _d, h) => { k.box(0, 0, 9, 9, 4, C.concrete).taper(circle(0, 0, 2.6, 8), 4, [[0.8, 5], [0.55, 9.5], [0.62, 11], [0.3, 12.4], [0.35, 13.6], [0.01, h - 3.4]], C.white).beam([-3.6, 0, 13.6], [3.6, 0, 13.6], 0.55, C.white).box(12, 4, 9, 14, 6, C.white).gable(12, 4, 10, 15, 6, 0.8, C.teja); },
   funicular: (k, w, d, h) => { k.box(0, 0, w, d, h * 0.62, C.stone, 0, 1).gable(0, 0, w + 2, d + 2, h * 0.62, 0.5, C.teja, 0.2).box(w * 0.3, d * 0.2, 7, 7, h * 1.2, C.stone).cone(w * 0.3, d * 0.2, 5.4, 4, h * 1.2, C.teja, 4); },
@@ -295,10 +292,10 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>(), carta = new Solid();
   for (const place of plan.places) {
-    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS) continue;
+    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || esTorre(place) || esConjunto(place)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
-    // Portales y terminal del cable se arman por piezas: su volumen solo hace falta en la carta.
-    const porPiezas = esTerminal(place); let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
+    // Portales, terminal del cable y plazas de mercado se arman por piezas: su volumen solo hace falta en la carta.
+    const porPiezas = esTerminal(place) || esPlaza(place), muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
     const e = place.escala ?? 1, [w, d] = (place.planta ?? [8 * e, 8 * e]).map((v) => v / e);
     const probe = new Kit(solid, place, 0, []);
@@ -307,7 +304,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     // La Catedral se apoya en su frente, a la altura de la Plaza, y la loma sube por los costados.
     const frente = place.id === 'catedral-primada' ? Math.max(...[-0.5, -0.25, 0, 0.25, 0.5].map((v) => t.crudo(...probe.at([-w / 2 - ATRIO.vuelo / e, v * d])))) + 1.35 : undefined; if (frente !== undefined) t.parches.push(pisoDelAtrio(place, frente, t));
     const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (frente ?? z), porPiezas ? [] : colliders, Math.max(3, z - orden[0] + 1));
-    (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6);
+    (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6); if (porPiezas) placeWalls.length = muros;
   }
   const extra = new Solid();
   // El Liévano, el Capitolio y el Colón se levantan con piezas: aquí van lo que se pisa, lo que estorba y los volúmenes de atrás.
@@ -315,7 +312,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;

@@ -18,7 +18,7 @@ const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(ne
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; /** Franja verde con ciclorruta a cada lado de la calzada. */ jardin?: number; nodos: (string | Point)[]; papel: string; laderas?: Ladera[] };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
 export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; anden?: number; patio?: boolean; avenida?: number };
-export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
+export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; /** Hacia dónde da la entrada, en grados desde el giro. */ frente?: number; esencia: string };
 export type Green = { id: string; nombre: string; tipo: string; poligono: Ring; cerrado?: boolean };
 export type Water = { id: string; nombre: string; ancho: number; ronda?: number; eje: Ring };
 export type Building = { ring: Ring; height: number; roof: string; district: number; tint: number; base: number; autor?: [number, number] };
@@ -39,11 +39,6 @@ export async function buildCity() {
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
   // Las estaciones intermedias del cable no son lugares del álbum, pero también necesitan su terraza en la loma.
   const deCable = lines.filter((l) => l.modo === 'cable').flatMap((l) => predios(l.trazado!)).filter((o) => !places.some((p) => p.planta && Math.hypot(p.pos[0] - o.pos[0], p.pos[1] - o.pos[1]) < 5)).map((o) => rectangle(o.pos, [HUELLA[0] + 4, HUELLA[1] + 4], o.giro));
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)).concat(deCable), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza').map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)).concat(deCable));
-
-  // La sede de la Macarena no se apoya en una terraza: se talla la ladera para que el edificio baje con ella.
-  { const antes = { ...terrain, heights: terrain.heights.slice() }, natural = (p: Point) => sample(antes, p); terrain.heights.forEach((_, i) => { terrain.heights[i] = tallar([terrain.x0 + (i % terrain.columns) * terrain.step, terrain.y0 + Math.floor(i / terrain.columns) * terrain.step], natural); }); }
-
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
   // Lo que la vía le quita a las manzanas: calzada más franja verde.
   const reserva = union(roads.flatMap((r) => ribbon(r.line, r.ancho + 2 * (r.jardin ?? 0), true)));
@@ -144,6 +139,22 @@ export async function buildCity() {
     }
   }
 
+  // Con las calles puestas, la portada de cada plaza de mercado da a la más cercana y el paso hasta ella queda abierto como plazoleta.
+  const atrios: Ring[] = [];
+  for (const p of places) if (p.categoria === 'mercado' && p.planta) {
+    const cerca = blocks.filter((b) => b.shape.outer.some((q) => Math.hypot(q[0] - p.pos[0], q[1] - p.pos[1]) < 260)), salida = (f: number) => { const g = ((p.giro + f) * Math.PI) / 180, borde = p.planta![(f / 90) % 2 ? 0 : 1] / 2; for (let d = 3.5; d < 60; d += 0.5) { const q: Point = [p.pos[0] + Math.sin(g) * (borde + d), p.pos[1] + Math.cos(g) * (borde + d)]; if (!cerca.some((b) => inside(q, b.shape.outer))) return d; } return 60; };
+    p.frente ??= [0, 180, 90, 270].map((f) => ({ f, d: salida(f) + (f % 180 ? 4 : 0) })).sort((a, b) => a.d - b.d)[0].f;
+    const lado = (p.frente / 90) % 2, borde = p.planta[lado ? 0 : 1] / 2, largo = Math.max(9, salida(p.frente)), g = ((p.giro + p.frente) * Math.PI) / 180, r = borde + largo / 2; atrios.push(rectangle([p.pos[0] + Math.sin(g) * r, p.pos[1] + Math.cos(g) * r], [p.planta[lado] * 0.94, largo], p.giro + p.frente));
+  }
+  /** Punto del andén frente a la entrada. */
+  const entra = (p: Place): Point => { const f = p.frente ?? 0, g = ((p.giro + f) * Math.PI) / 180, fondo = p.planta![Math.round(f / 90) % 2 ? 0 : 1] / 2 + 4; return [p.pos[0] + Math.sin(g) * fondo, p.pos[1] + Math.cos(g) * fondo]; };
+  // Las plazas de mercado y las torres se recorren por dentro o por debajo: todo su piso va a nivel.
+  const parejo = (p: Place) => !!p.planta && (p.categoria === 'mercado' || p.categoria === 'torre') && p.id !== 'corabastos';
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia && !parejo(p)).map((p) => rectangle(p.pos, p.planta!, p.giro)).concat(deCable), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza' && !parejo(p)).map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)).concat(deCable), places.filter(parejo).map((p) => ({ predio: rectangle(p.pos, p.planta!, p.giro), entra: entra(p) })));
+
+  // La sede de la Macarena no se apoya en una terraza: se talla la ladera para que el edificio baje con ella.
+  { const antes = { ...terrain, heights: terrain.heights.slice() }, natural = (p: Point) => sample(antes, p); terrain.heights.forEach((_, i) => { terrain.heights[i] = tallar([terrain.x0 + (i % terrain.columns) * terrain.step, terrain.y0 + Math.floor(i / terrain.columns) * terrain.step], natural); }); }
+
   // 4. Lotes y volúmenes.
   const buildings: Building[] = [];
   const pockets: Ring[] = [];
@@ -163,7 +174,7 @@ export async function buildCity() {
     if (size < 260 || (size < 1500 && next() < 0.06)) { pockets.push(shape.outer); return; }
     const add = (ring: Ring, bonus = 0) => {
       const outline = clean(ring);
-      if (outline.length < 3 || Math.abs(area(outline)) < 24 || open.some((ring) => inside(centroid(outline), ring)) || annexes.some((ring) => Math.hypot(ring[0][0] - outline[0][0], ring[0][1] - outline[0][1]) < 120 && intersection([ring], [outline]).length)) return;
+      if (outline.length < 3 || Math.abs(area(outline)) < 24 || open.some((ring) => inside(centroid(outline), ring)) || atrios.some((ring) => Math.hypot(ring[0][0] - outline[0][0], ring[0][1] - outline[0][1]) < 220 && intersection([ring], [outline]).length) || annexes.some((ring) => Math.hypot(ring[0][0] - outline[0][0], ring[0][1] - outline[0][1]) < 120 && intersection([ring], [outline]).length)) return;
       const c = centroid(outline), under = passes.has(`${Math.floor(c[0] / 60)},${Math.floor(c[1] / 60)}`) ? ribbonsNear(corridor, c, 45) : [];
       if (under.length && intersection(under, [outline]).length) return;
       const spread = Math.pow(next(), 1.5);

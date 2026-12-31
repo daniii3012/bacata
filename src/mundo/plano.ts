@@ -4,7 +4,7 @@ import { dentro, local, mundo, type Cuadra } from './lote.ts';
 export type Point = [number, number];
 export type Ring = Point[];
 export type Level = 'A' | 'B' | 'C';
-export type Place = { id: string; nombre: string; nivel: Level; categoria: string; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; /** Cuánto se agranda su modelo propio; `planta` y `alto` ya son las medidas finales. */ escala?: number; puntaje: number; interior: boolean; esencia: string };
+export type Place = { id: string; nombre: string; nivel: Level; categoria: string; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; /** Cuánto se agranda su modelo propio; `planta` y `alto` ya son las medidas finales. */ escala?: number; puntaje: number; interior: boolean; /** Hacia dónde da la entrada, en grados desde el giro. */ frente?: number; esencia: string };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; giro: number; /** Ancho de sus calles y cuánto se tuercen. */ calle?: number; curva?: number; fusiona: string[]; lema: string };
 /** Pedazo de un barrio con su propia cuadrícula: dónde cae cada calle, en metros sobre el este y el norte del barrio. */
 export type Trama = { b: number; u: number[]; v: number[]; contornos: Ring[] };
