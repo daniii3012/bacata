@@ -17,7 +17,7 @@ export type Estilo = 'clasico' | 'banco' | 'moderno';
 export type Muro = 'panete' | 'ladrillo' | 'piedra';
 export type Edificio = { id: string; anillo: Ring; piso: number; pisos: number; alto: number; estilo: Estilo; muro: Muro; color: string; madera: string; zocalo: string; alta: string; remate: 'cornisa' | 'moldura'; corona?: 'balaustrada' | 'atico'; copas: boolean; lados: Lado[]; principal: number; semilla: number };
 
-const PANETES = ['#e2d2ac', '#d9b98a', '#e8dcc0', '#cfa27e', '#c9c3b0', '#dcc7a6', '#b9b7a6', '#d6a98f', '#a9b39f', '#e4c98d'], LADRILLOS = ['#f0d2bd', '#e2bfa6', '#ffe2cc', '#d8b09a'], PIEDRAS = ['#efe2c8', '#e2dac8', '#f3dfb8', '#d5d0c4'], MADERAS = ['#5b3a26', '#2f4a40', '#6a2f24', '#2d3f56', '#ded3b8', '#3a3531', '#75603f'], TOLDOS = ['#9c3427', '#2b5f4c', '#c08a30', '#294f78', '#6d3a4c'];
+const PANETES = ['#e2d2ac', '#d9b98a', '#e8dcc0', '#cfa27e', '#c9c3b0', '#dcc7a6', '#b9b7a6', '#d6a98f', '#a9b39f', '#e4c98d'], LADRILLOS = ['#f4eadd', '#e6d9ca', '#fff3e2', '#dccdbb'], PIEDRAS = ['#efe2c8', '#e2dac8', '#f3dfb8', '#d5d0c4'], MADERAS = ['#5b3a26', '#2f4a40', '#6a2f24', '#2d3f56', '#ded3b8', '#3a3531', '#75603f'], TOLDOS = ['#9c3427', '#2b5f4c', '#c08a30', '#294f78', '#6d3a4c'];
 const NEGOCIOS = 30;
 
 /** Decide la fachada de los edificios de una manzana. `suelo` es el andén en coordenadas del mundo. */

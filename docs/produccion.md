@@ -49,7 +49,7 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 | Presupuesto de `_a` | Pequeña hasta 1.000, ventana o puerta 1.500 a 7.500, persona 13.000, árbol 18.000 |
 | Primer color, `COLOR_0` | Rojo: sombra propia. Verde: canto gastado. Azul: azar. Alfa: número del material dividido entre 255 |
 | Segundo color, `COLOR_1` | Color propio que multiplica al del barrio. Alfa: 1 menos la luz de lámpara |
-| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua e impreso, numerados de 0 a 17 |
+| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape y lámina, numerados de 0 a 22 |
 | Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial.glb` |
 | Prueba | Captura de frente, a 45° y a contraluz |
 

@@ -187,7 +187,52 @@ def tierra():
     guardar('tierra', pincel(c, 3), bulto * .02 + grano * .006 + pasto * .006 + hoja * .004, 1, 2)
 
 
-TODOS = {'panete': panete, 'pintada': lambda: madera('pintada', '#f6f1e6', '#c4bba8', .8, 1.6, 11, True), 'madera': lambda: madera('madera', '#8a6440', '#3f2a1b', 1.5, 1.6, 21, False), 'teja': teja, 'piedra': piedra, 'empedrado': empedrado, 'laja': laja, 'tablon': tablon, 'adobe': adobe, 'hierro': hierro, 'tela': tela, 'tierra': tierra}
+def hiladas(n, m, semilla, junta_x, junta_y, tuerce=.05):
+    """Aparejo a soga: borde en metros relativos, quién es cada pieza y su posición dentro de ella."""
+    dx = (ruido(semilla, 3, 40, 1) - .5) * tuerce; dy = (ruido(semilla + 1, 3, 40, 1) - .5) * tuerce; v = yy * m + dy; fila = np.floor(v); u = xx * n + .5 * (fila % 2) + dx; col = np.floor(u); fx = u - col; fy = v - fila
+    r = np.random.default_rng(semilla + 2); f, c = fila.astype(int) % m, col.astype(int) % n; quien = r.random((m, n)).astype(np.float32)[f, c]; otro = r.random((m, n)).astype(np.float32)[f, c]
+    b = np.minimum(np.minimum(fx, 1 - fx) / junta_x, np.minimum(fy, 1 - fy) / junta_y) + (ruido(semilla + 3, 14, 220, .8) - .5) * .9; return b, quien, otro, fx, fy
+
+
+def ladrillo():
+    """Tolete a la vista, a soga, con junta rehundida: el muro de Bogotá. Ocho por treinta en 2,04 m."""
+    b, quien, otro, fx, fy = hiladas(8, 30, 201, .024, .085); junta = 1 - suave(.75, 1.25, b); canto = suave(.9, 2.6, b); bulto = ruido(206, 4, 60, 1.1); grano = ruido(207, 90, 460, .35); poro = suave(.76, .85, ruido(208, 50, 260, .5)); veta = ruido(209, 6, 160, .9, (.4, 2.2))
+    paleta = np.stack([rgb(c) for c in ['#b2664a', '#c07a57', '#a2563f', '#b87050', '#c99069', '#8f4a37', '#ab6047', '#744035']]); c = paleta[(quien * 7.99).astype(int)].copy(); c *= (.74 + .34 * bulto + .2 * veta)[..., None]; c = mezcla(c, c * .66, (1 - canto) * .5); c = mezcla(c, plano('#5a3027'), suave(.62, .85, otro * .6 + fx * .3 + bulto * .2) * .4); c *= (1 - poro * .35)[..., None]
+    sal = suave(.6, .74, ruido(210, 2, 26, 1.2)); c = mezcla(c, plano('#d9c4ab'), sal * .22); c = mezcla(c, plano('#a99b87') * (.72 + .5 * grano[..., None]), junta)
+    guardar('ladrillo', pincel(c, 3), canto * .0062 + quien * .0022 + bulto * .0014 + grano * .0005 - poro * .0012 - junta * .002, 1, 2.04)
+
+
+def bloque():
+    """Bloque hueco estriado, sin pañetar, con la mezcla rebosada: la culata y la casa que sigue creciendo. Seis por ocho en 2,04 m."""
+    b, quien, otro, fx, fy = hiladas(6, 8, 221, .03, .05, .035); rebose = ruido(226, 5, 70, .9); junta = 1 - suave(.55, 1.2, b - (rebose - .5) * 2.6); canto = suave(.9, 2, b); bulto = ruido(227, 3, 50, 1.1); grano = ruido(228, 80, 420, .4); estria = .5 + .5 * np.cos(fy * 2 * np.pi * 9); estria = suave(.2, .55, estria)
+    paleta = np.stack([rgb(c) for c in ['#cc7a4c', '#c26c42', '#d68b5c', '#b9613c', '#cf8050', '#a95638']]); c = paleta[(quien * 5.99).astype(int)].copy(); c *= (.76 + .4 * bulto)[..., None]; c = mezcla(c * .7, c, estria); roto = suave(.9, .92, otro) * (1 - suave(.1, .2, np.minimum(np.abs(fx - .5) * 1.1, 1) + (ruido(229, 4, 40) - .5) * .5)) * suave(.12, .2, np.minimum(fy, 1 - fy)); c = mezcla(c, plano('#5b2d20'), roto * .75)
+    mezcla_gris = mezcla(plano('#8c867a'), plano('#b8b1a2'), grano * .5 + rebose * .5); c = mezcla(c, mezcla_gris, junta); c = mezcla(c, plano('#6b6459'), suave(.58, .8, ruido(230, 1, 10)) * .3)
+    guardar('bloque', pincel(c, 3), estria * canto * (1 - junta) * .0038 + quien * .003 * (1 - junta) + junta * rebose * .009 + bulto * .002 + grano * .0008 - roto * .012, 1, 2.04)
+
+
+def concreto():
+    """Concreto a la vista: huella de las tablas, poros de aire, remiendos y agua que baja."""
+    t = 12; v = yy * t; fila = np.floor(v).astype(int) % t; fy = v - np.floor(v); r = np.random.default_rng(241); tono = r.random(t).astype(np.float32)[fila]; alza = r.random(t).astype(np.float32)[fila]; veta = ruido(242, 3, 300, .8, (.12, 2)); bulto = ruido(243, 2, 30, 1.2); grano = ruido(244, 90, 440, .35); poro = suave(.79, .86, ruido(245, 26, 120, .5)); llaga = 1 - suave(.012, .04, np.minimum(fy, 1 - fy)); agua = ruido(246, 1, 40, 1.1, (2.6, .14))
+    c = mezcla(plano('#918b81'), plano('#c2bbad'), suave(.2, .8, bulto * .5 + veta * .3 + tono * .2)); c = mezcla(c, plano('#5e5a55'), suave(.56, .8, agua) * .5); c = mezcla(c, plano('#d8d0c0'), suave(.66, .72, ruido(247, 3, 24, 1.2)) * .3); c *= (1 - poro * .42 - llaga * .16)[..., None]
+    guardar('concreto', pincel(c, 5), alza * .0028 + veta * .0012 + bulto * .004 + grano * .0006 - poro * .006 - llaga * .0024, 1, 3)
+
+
+def enchape():
+    """Tableta cerámica esmaltada de veinte centímetros. Neutra: el color lo pone la casa."""
+    n = 8; u, v = xx * n, yy * n; f, k = np.floor(v).astype(int) % n, np.floor(u).astype(int) % n; fx, fy = u - np.floor(u), v - np.floor(v); r = np.random.default_rng(261); quien = r.random((n, n)).astype(np.float32)[f, k]; ix = (r.random((n, n)).astype(np.float32)[f, k] - .5) * (fx - .5); iy = (r.random((n, n)).astype(np.float32)[f, k] - .5) * (fy - .5)
+    b = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)); junta = 1 - suave(.012, .024, b); canto = suave(.014, .07, b); nube = ruido(262, 6, 70, 1.1); grano = ruido(263, 60, 400, .4); raja = suave(.86, .9, quien) * (1 - suave(.0, .03, np.abs(ruido(264, 2, 26, 1.3) - .5)))
+    c = mezcla(plano('#d9d4c9'), plano('#ffffff'), suave(.1, .9, nube * .22 + quien * .78)); c = mezcla(c, c * .8, 1 - canto); c = mezcla(c, plano('#6f665a'), raja * .7); c = mezcla(c, plano('#8d8376') * (.7 + .5 * grano[..., None]), junta); c = mezcla(c, plano('#a08d70'), suave(.6, .8, ruido(265, 2, 18)) * .16)
+    guardar('enchape', pincel(c, 3), canto * .0026 + ix * .004 + iy * .004 + quien * .0008 + nube * .0003 - junta * .001, 1, 1.6)
+
+
+def lamina():
+    """Lámina ondulada de zinc, traslapada, con óxido que baja de los amarres."""
+    n = 20; onda = .5 + .5 * np.cos(xx * n * 2 * np.pi); v = yy * 2; fila = np.floor(v).astype(int); fy = v - np.floor(v); traslapo = 1 - suave(0, .02, fy); oxido = suave(.62, .78, ruido(281, 2, 60, 1.1)); chorro = suave(.6, .8, ruido(282, 2, 60, .9, (2.6, .2))); abolla = ruido(283, 1, 9, 1.2); grano = ruido(284, 60, 420, .5)
+    c = mezcla(plano('#8f959a'), plano('#c4cacc'), suave(.2, .8, grano * .5 + abolla * .5)); c = mezcla(c * .72, c, onda); c = mezcla(c, mezcla(plano('#6a3a22'), plano('#a9643a'), grano), np.clip(oxido * .6 + chorro * .35, 0, .7)); c = mezcla(c, plano('#45403c'), traslapo * .6)
+    guardar('lamina', pincel(c, 3), onda * .018 + abolla * .02 + oxido * .0006 - traslapo * .004, 1, 1.52)
+
+
+TODOS = {'panete': panete, 'pintada': lambda: madera('pintada', '#f6f1e6', '#c4bba8', .8, 1.6, 11, True), 'madera': lambda: madera('madera', '#8a6440', '#3f2a1b', 1.5, 1.6, 21, False), 'teja': teja, 'piedra': piedra, 'empedrado': empedrado, 'laja': laja, 'tablon': tablon, 'adobe': adobe, 'hierro': hierro, 'tela': tela, 'tierra': tierra, 'ladrillo': ladrillo, 'bloque': bloque, 'concreto': concreto, 'enchape': enchape, 'lamina': lamina}
 if __name__ == '__main__':
     os.makedirs(SALIDA, exist_ok=True); pedidos = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else list(TODOS)
     for n in pedidos or TODOS:

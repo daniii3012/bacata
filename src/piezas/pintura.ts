@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { air, dress, skyDome } from '../arte/aire.ts';
 import { HEAD } from '../arte/materia.ts';
 
-export const CAPAS = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra'] as const;
-export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17 } as const;
+export const CAPAS = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina'] as const;
+export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17, ladrillo: 18, bloque: 19, concreto: 20, enchape: 21, lamina: 22 } as const;
 export type Material = keyof typeof MATERIAL;
 /** Lado de la baldosa en metros, brillo base y cuánto se marca el relieve. */
-const LADO = [3, 1.6, 1.6, 1.2, 2, 2.2, 2.9, 2, 2.4, 0.8, 1, 2], ASPERO = [0.93, 0.5, 0.68, 0.8, 0.84, 0.74, 0.7, 0.5, 0.96, 0.44, 0.96, 1], HONDO = [0.7, 0.9, 1, 0.9, 1.15, 1.35, 1.1, 0.9, 1, 0.5, 0.8, 1.1];
+const LADO = [3, 1.6, 1.6, 1.2, 2, 2.2, 2.9, 2, 2.4, 0.8, 1, 2, 2.04, 2.04, 3, 1.6, 1.52], ASPERO = [0.93, 0.5, 0.68, 0.8, 0.84, 0.74, 0.7, 0.5, 0.96, 0.44, 0.96, 1, 0.9, 0.94, 0.88, 0.24, 0.46], HONDO = [0.7, 0.9, 1, 0.9, 1.15, 1.35, 1.1, 0.9, 1, 0.5, 0.8, 1.1, 1, 1, 0.9, 0.8, 1];
 
 async function arreglo(clase: 'color' | 'relieve', lado: number) {
   const datos = new Uint8Array(lado * lado * 4 * CAPAS.length), lienzo = new OffscreenCanvas(lado, lado), g = lienzo.getContext('2d', { willReadFrequently: true })!;
@@ -17,20 +17,22 @@ async function arreglo(clase: 'color' | 'relieve', lado: number) {
   const t = new THREE.DataArrayTexture(datos, lado, lado, CAPAS.length); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (clase === 'color') t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
 }
 
-const lista = (v: number[]) => `float[12](${v.map((x) => x.toFixed(3)).join(',')})`;
+const lista = (v: number[]) => `float[${CAPAS.length}](${v.map((x) => x.toFixed(3)).join(',')})`;
 const CABEZA = `
   precision highp sampler2DArray;
   uniform sampler2DArray tColor, tRelieve; uniform sampler2D tImpreso; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara;
-  const float LADO[12] = ${lista(LADO)}; const float ASPERO[12] = ${lista(ASPERO)}; const float HONDO[12] = ${lista(HONDO)};
-  vec3 pRelieve = vec3(0., 0., 1.), pLuz = vec3(0.); float pAspero = .9, pMetal = 0., pHoja = 0., pPlano = 0.; int pM = 0;
+  const float LADO[${CAPAS.length}] = ${lista(LADO)}; const float ASPERO[${CAPAS.length}] = ${lista(ASPERO)}; const float HONDO[${CAPAS.length}] = ${lista(HONDO)};
+  vec3 pRelieve = vec3(0., 0., 1.), pLuz = vec3(0.); float pAspero = .9, pMetal = 0., pHoja = 0., pPlano = 0.; int pM = 0, pT = 0;
   vec3 encima(vec3 a, vec3 b, float k){ return mix(a, b, clamp(k, 0., 1.)); }`;
 const CUERPO = `
   { pM = int(vDato.a * 255. + .5); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N; vec4 D = clamp(vDato, 0., 1.); float canto = D.g, suerte = fract(D.b * 3.7 + vB.a); vec3 c = max(vPropio.rgb, 0.);
     vec3 T = normalize(cross(vec3(0., 1., 0.), N) + vec3(1e-4, 0., 0.)); vec2 pared = vMt; vec4 G = grano(pared * .037 + suerte * .3), F = grano(pared * .31); float brocha = grano(vec2(pared.x * .9 + pared.y * .25, pared.y * .16 - pared.x * .05)).g;
-    if (pM < 12) {
-      vec2 q = vMt / LADO[pM]; vec3 r = texture(tRelieve, vec3(q, float(pM))).xyz; vec3 t = texture(tColor, vec3(q, float(pM))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
+    // Los materiales con textura son los doce primeros y los que siguen al impreso.
+    pT = pM < 12 ? pM : pM >= 18 ? pM - 6 : -1;
+    if (pT >= 0) {
+      vec2 q = vMt / LADO[pT]; vec3 r = texture(tRelieve, vec3(q, float(pT))).xyz; vec3 t = texture(tColor, vec3(q, float(pT))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
       if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); } else c *= t;
-      c *= .82 + .36 * G.r; pAspero = clamp(ASPERO[pM] + (.5 - alto) * .3 + (F.g - .5) * .2, .06, 1.);
+      c *= .82 + .36 * G.r; pAspero = clamp(ASPERO[pT] + (.5 - alto) * .3 + (F.g - .5) * .2, .06, 1.);
       if (pM == 0) {
         // Pañete viejo: manchas de humedad, chorreones, y donde se cayó se ve el adobe.
         float chorro = grano(vec2(pared.x * .23 + suerte, pared.y * .017)).g; c = mix(c, c * vec3(.62, .6, .66), smoothstep(.54, .82, chorro) * .5); c = mix(c, c * vec3(1.1, 1.04, .9), smoothstep(.45, .75, G.g) * .5);
@@ -40,10 +42,16 @@ const CUERPO = `
       else if (pM == 3) { c *= .66 + .62 * D.b; c *= vB.a > 0. ? .72 + .56 * vB.a : 1.; float musgo = smoothstep(.55, .75, grano(vWorld.xz * .06).r); c = mix(c, vec3(.11, .115, .05), musgo * .55 * (.4 + F.g)); }
       else if (pM == 2) c *= vec3(1.2, 1., .82) * (.84 + .3 * D.b);
       else if (pM == 9) { pMetal = .55; c = mix(c, vec3(.19, .075, .03), smoothstep(.58, .72, F.g) * .5); }
+      else if (pM == 18 || pM == 19) {
+        // Ladrillo y bloque: hollín que baja, humedad al pie de los chorreones y parches lavados.
+        c *= .9 + .2 * D.b; float baja = grano(vec2(pared.x * .19 + suerte, pared.y * .021)).g; c = mix(c, c * vec3(.6, .56, .6), smoothstep(.55, .84, baja) * .5); c = mix(c, c * vec3(1.16, 1.06, .94), smoothstep(.5, .78, G.g) * .4);
+      }
+      else if (pM == 20) { c *= .88 + .24 * D.b; float baja = grano(vec2(pared.x * .27 + suerte, pared.y * .019)).g; c = mix(c, c * vec3(.55, .54, .56), smoothstep(.52, .8, baja) * .6); }
+      else if (pM == 22) { pMetal = .5; c *= .86 + .28 * D.b; }
       else c *= .84 + .3 * D.b;
       // Mojado: el agua se queda en lo hondo y en los charcos.
       if (N.y > .8 && pM > 3 && pM < 8) { float moja = uWet * smoothstep(.35, .7, grano(vWorld.xz * .037).r + (.5 - alto) * .5), charco = smoothstep(.6, .68, grano(vWorld.xz * .013 + .4).r + (.5 - alto) * .12 - (1. - uWet) * .16); c *= 1. - .42 * moja - .3 * charco; pAspero = mix(pAspero, .3, moja * .8); pAspero = mix(pAspero, .045, charco); nm *= 1. - charco * .96; pPlano = charco; }
-      pRelieve = normalize(vec3(nm * HONDO[pM] * vec2(1., -1.), 1.));
+      pRelieve = normalize(vec3(nm * HONDO[pT] * vec2(1., -1.), 1.));
       // Pincelada: trazos anchos de valor y canto encendido, como repasado a mano.
       c *= .92 + .17 * smoothstep(.3, .7, brocha); c = mix(c, c * 1.5 + .035, canto * (pM == 0 ? 0. : .85) * smoothstep(.25, .6, F.r)); c = mix(c * vec3(.78, .74, .86), c, smoothstep(.1, .55, alto + .25));
     } else if (pM == 13) { c *= .72 + .5 * suerte; c = mix(c, c * vec3(1.25, 1.12, .6), F.g * .4); pAspero = .62; pHoja = 1.; }
@@ -60,7 +68,7 @@ const CUERPO = `
     diffuseColor.rgb = c; }`;
 /** Base tangente sacada de la pantalla: sirve para piezas giradas sin guardar tangentes. */
 const RELIEVE = `#include <normal_fragment_maps>
-  if (pM < 12 || pM == 16) { vec3 e = -vViewPosition, q0 = dFdx(e), q1 = dFdy(e); vec2 s0 = dFdx(vMt), s1 = dFdy(vMt); vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), t = p1 * s0.x + p0 * s1.x, b = p1 * s0.y + p0 * s1.y; float d = max(dot(t, t), dot(b, b)), k = d > 1e-24 && d < 1e24 ? inversesqrt(d) : 0.; normal = normalize(t * k * pRelieve.x + b * k * pRelieve.y + normal * pRelieve.z); }`;
+  if (pT >= 0 || pM == 16) { vec3 e = -vViewPosition, q0 = dFdx(e), q1 = dFdy(e); vec2 s0 = dFdx(vMt), s1 = dFdy(vMt); vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), t = p1 * s0.x + p0 * s1.x, b = p1 * s0.y + p0 * s1.y; float d = max(dot(t, t), dot(b, b)), k = d > 1e-24 && d < 1e24 ? inversesqrt(d) : 0.; normal = normalize(t * k * pRelieve.x + b * k * pRelieve.y + normal * pRelieve.z); }`;
 /** Luz pintada: pide `vDato.r` (sombra del rincón), `vA.a`, `vPropio.a` y `pHoja`. La comparten los vehículos. */
 export const LUZ = `
   { float ao = clamp(vDato.r, 0., 1.), sol = dot(normal, normalize((viewMatrix * vec4(uSun, 0.)).xyz)); vec3 base = diffuseColor.rgb; float claro = dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(base, vec3(.333)), .01);
