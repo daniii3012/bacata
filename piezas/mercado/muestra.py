@@ -16,6 +16,10 @@ t.noche=(0,1.76,7.631,6,5.1,1.68)
 t.suelo=(-.092,0)
 t.luces=[]
 lados=[['frutas','hierbas','frutas'],['hierbas','frutas','hierbas']]
+if tag=='a':
+    lados=[['verduras','quesos','artesanias'],['flores','granos','pescado']]
+    t.ojo=(1.352,1.13,4.73,-38,2.311,1.66)
+    t.gente=[(-.681,0,-.774,115),(.765,0,-2.512,243)]
 anchos={'hierbas':1.5,'granos':1.5,'quesos':1.5}
 for s,lado in zip((-1,1),lados):
     inicio=1.5

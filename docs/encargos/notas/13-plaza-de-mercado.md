@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** Primera subida · Frutas, hierbas y techo. Sigue el resto de puestos.
+**Última entrega:** A · Los nueve puestos. Siguen la cocina y la planta del edificio.
 
 **Dudas:** ninguna pendiente.
+
+## A · Los nueve puestos
+
+Las verduras llevan mazorca, papa criolla, cubios, cilantro y una ahuyama con las semillas a la vista. Cada rosa nace de un tallo dentro del balde. En las vitrinas separé el bocachico y la mojarra sobre hielo de la tabla y los ganchos de la carnicería. Usé balanza de mostrador y costales abiertos con cuchara para distinguirlos de la pesa colgante y las cargas cerradas de oficios. El tablero incluye quesos, cubeta de huevos, canastos, barro y sombreros. El puesto de mayor coste a distancia es el de flores con 942 triángulos.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](13-plaza-de-mercado/a-conjunto.jpg) | ![Detalle](13-plaza-de-mercado/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](13-plaza-de-mercado/a-dia.jpg) | ![Montaje provisional de noche](13-plaza-de-mercado/a-noche.jpg) |
+
+[Frente y versión sencilla](13-plaza-de-mercado/a-frente.jpg) · [Giro de 45°](13-plaza-de-mercado/a-giro.jpg) · [Contraluz](13-plaza-de-mercado/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `mer_verduras` | — | 6.544 | 876 |
+| `mer_flores` | — | 9.860 | 942 |
+| `mer_carnes` | — | 2.484 | 426 |
+| `mer_pescado` | — | 3.532 | 394 |
+| `mer_quesos` | — | 3.328 | 926 |
+| `mer_granos` | — | 4.192 | 810 |
+| `mer_artesanias` | — | 7.538 | 642 |
+
+[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.964.356 bytes.
 
 ## Primera subida · Frutas, hierbas y techo
 
