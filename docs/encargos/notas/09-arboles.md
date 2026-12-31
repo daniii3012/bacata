@@ -1,0 +1,29 @@
+**Estado:** para revisar
+
+**Última entrega:** Muestra · Tres árboles de calle y cerro. Falta completar A, B y C.
+
+**Dudas:** ninguna pendiente.
+
+## Muestra · Tres árboles de calle y cerro
+
+Sobre 20 m de andén, con una persona de 1,72 m, el urapán llega a 12 m, el sietecueros a 5 y el eucalipto a 20. El origen va a ras de la calle y se entierran otros 40 cm. Las ramitas propias llevan cinco hojas con normal radial y racimos en las puntas. Los troncos tienen catorce lados en la completa, con surcos en el urapán y tiras de corteza en los otros dos. La sencilla reutiliza los mismos ejes y reúne las hojas por ramita. La última lámina elimina el color para comparar perfiles.
+
+Miré los tres puntos de la ficha. El segundo abre a pie en una calle con el rótulo de Las Ferias. Para medir cada copa usé un montaje provisional despejado con la luz del juego.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](09-arboles/muestra-conjunto.jpg) | ![Detalle](09-arboles/muestra-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](09-arboles/muestra-dia.jpg) | ![Montaje provisional de noche](09-arboles/muestra-noche.jpg) |
+
+[Frente y versión sencilla](09-arboles/muestra-frente.jpg) · [Giro de 45°](09-arboles/muestra-giro.jpg) · [Contraluz](09-arboles/muestra-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `flo_urapan_1` | — | 3.859 | 596 |
+| `flo_sietecueros` | — | 5.648 | 596 |
+| `flo_eucalipto_1` | — | 3.222 | 596 |
+
+[Archivo del juego](../../../public/arte/piezas/flora.glb) · [Fuente](../../../piezas/flora/flora.blend) · [Muestra](../../../piezas/flora/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 923.304 bytes.
