@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Portería, garaje y rejas del conjunto. Falta la cubierta y su torre de escaleras.
+**Última entrega:** C · Terrazas, chimenea, máquinas, claraboya, ductos y torre. Quedan las 23 piezas para revisar. La muestra completa se genera con el programa de esta rama.
 
 **Dudas:** ninguna pendiente.
+
+## C · Terrazas, chimenea, máquinas, claraboya, ductos y torre
+
+El quinto piso retrocede 2,10 m en los seis metros de la izquierda. La albardilla del lado derecho lleva 44 piezas inclinadas por tramo. El cuarto mide 4 × 4 × 3 m hasta la losa, por encima sobresalen los tanques. Los dos faldones de la claraboya se encuentran bajo una sola cumbrera.
+
+Al lado del edificio se prueban los cinco tramos de escalera del conjunto. Van cada 2,80 m, con dos vuelos de ocho peldaños, descanso y un calado que continúa al piso siguiente. En la muestra el módulo de vivienda mide 3 m y el frente completo mide 12 m. La implantación en la plaza es temporal para comprobar materiales y distancia.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](04-ladrillo/c-conjunto.jpg) | ![Detalle](04-ladrillo/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](04-ladrillo/c-dia.jpg) | ![Montaje provisional de noche](04-ladrillo/c-noche.jpg) |
+
+[Frente y versión sencilla](04-ladrillo/c-frente.jpg) · [Giro de 45°](04-ladrillo/c-giro.jpg) · [Contraluz](04-ladrillo/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `lad_remate` | — | 2.024 | 36 |
+| `lad_escalonado` | — | 3.650 | 244 |
+| `lad_chimenea` | — | 640 | 256 |
+| `lad_cuarto` | — | 3.244 | 408 |
+| `lad_claraboya` | — | 596 | 164 |
+| `lad_ductos` | — | 1.796 | 564 |
+| `lad_torre_escalera` | — | 3.560 | 564 |
+
+[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.354.464 bytes.
 
 ## B · Portería, garaje y rejas del conjunto
 
