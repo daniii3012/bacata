@@ -77,6 +77,9 @@
    "radio": 110
   }
  ],
+ "filos": [
+  { "nombre": "Mirador de Monserrate", "borde": [[1147, 494], [1160, 458.3]], "hacia": [-0.94, -0.342], "altura": 468.6, "pendiente": 0.85 }
+ ],
  "explanadas": [
     {"nombre": "Plaza de La Santamaría", "pos": [538, 924], "radio": 56, "altura": 27.3}
   ],

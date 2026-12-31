@@ -62,9 +62,11 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Piezas suplentes:** las que faltan por modelar las hace `src/piezas/suplentes.ts` con el mismo nombre. Apenas `republicana.glb` trae la modelada, la suplente se retira sola.
 - **Atrios:** un lugar puede apoyarse en su frente y dejar que la loma suba por detrás. La Catedral lo hace: `src/mundo/lugares.ts` dibuja las gradas y le presta al terreno un piso caminable.
 - **Luz rebotada:** `src/arte/lente.ts` toma el color de lo que hay alrededor de cada punto y se lo suma, así un muro naranja calienta el andén. En el mismo paso sale la sombra de los rincones.
-- **Lugares con trazado propio:** el campus, la Plaza de Bolívar, la sede La Macarena y La Santamaría tienen un archivo solo de medidas en `src/mundo/` (`campus.ts`, `emblemas.ts`, `macarena.ts`, `santamaria.ts`) y otro que los modela en `src/piezas/`. El generador, los árboles, las colisiones y los mapas leen el mismo trazado.
+- **Lugares con trazado propio:** el campus, la Plaza de Bolívar, la sede La Macarena, La Santamaría y la cima de Monserrate tienen un archivo solo de medidas en `src/mundo/` (`campus.ts`, `emblemas.ts`, `macarena.ts`, `santamaria.ts`, `monserrate.ts`) y otro que los modela en `src/piezas/`. El generador, los árboles, las colisiones y los mapas leen el mismo trazado.
 - **Peldaños:** a pie se sube un escalón de hasta 26 cm si lo que sigue no es una pared. Lo decide `src/calle/recorrido.ts`.
 - **Rayos de sol:** la neblina se ilumina donde le llega el sol y queda oscura donde lo tapa un edificio. De noche hacen lo mismo los faroles. La fuerza de cada hora está en `src/mundo/tema.ts`.
+- **Luces de lejos:** de noche, `src/arte/luces.ts` pone un punto por cada poste, por muchas ventanas y por los carros de las avenidas. Solo aparecen a más de 240 m, donde ya no se dibujan las lámparas de verdad. La bruma se aclara con la altura para que la ciudad se lea desde la cima.
+- **Filos:** en `datos/relieve.json` se marcan los bordes donde el terreno da al vacío, como el mirador de Monserrate.
 - **Imagen final:** la sombra de contacto, el rebote, los rayos, el resplandor, el tono y la viñeta se aplican al cuadro completo.
 
 ## Rendimiento

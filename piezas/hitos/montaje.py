@@ -64,22 +64,12 @@ def carmen():
 
 @lugar('monserrate')
 def monserrate():
-    yield 'mon_gradas',0,0,0,0
-    yield 'mon_iglesia',0,-9,3.06,0
-    yield 'mon_portada',0,-9,3.06,0
-    yield 'mon_torre',0,-10.641,18.06,0
-    for s in (-1,1):
-        yield 'mon_mirador',s*14,0,0,0
-        for j in range(4):
-            yield 'mon_costado',s*9.5,-11.5-5*j,3.06,90*s
-        for j in range(4):
-            yield 'mon_baranda',s*(7.25+4.5*j),-.102,3.06,0
-            if j:
-                yield 'mon_jardin',s*(7.25+4.5*j),-4.412,3.06,0
-        for j in range(6):
-            yield 'mon_baranda',22.81*s,-2.25-4.5*j,3.06,s*90
-    for x in (-7.5,-2.5,2.5,7.5):
-        yield 'mon_costado',x,-29,3.06,180
+    # La plaza, la escalinata, la subida y las vías se levantan en src/piezas/monserrate.ts.
+    for pieza in ('mon_templo','mon_torre','mon_nave'):
+        yield pieza,0,0,3.06,0
+    yield 'mon_casa',15.6,-3,0,0
+    for x in (-9,9.6):
+        yield 'mon_farola',x,8.6,0,0
 
 
 @lugar('plaza-toros')

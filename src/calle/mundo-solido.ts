@@ -5,6 +5,7 @@ import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, OJOS, PASEOS, PLAZA
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
 import { AUDITORIO, esquinas, HONDO, pisos, VANOS } from '../mundo/macarena.ts';
 import { laderas, type Laderas } from '../mundo/laderas.ts';
+import { ALTA, cima, EXPLANADA, GRADAS, NAVE, PASOS, PATIO, TELE, TERRAZA } from '../mundo/monserrate.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 const CELL = 24, FINE = 2.5;
@@ -52,6 +53,7 @@ export class SolidWorld {
       this.stroke(eje, CALZADA, STREET); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho, STREET);
     }
     for (const v of this.loma.vias) for (const m of v.miradores) this.paint(m.anillo, PLAZA);
+    { const q = cima(plan), caja = (o: { x: number; f: number; largo: number; ancho: number }): Ring => [[o.x - o.largo, o.f], [o.x, o.f], [o.x, o.f + o.ancho], [o.x - o.largo, o.f + o.ancho]]; if (q) for (const r of [TERRAZA, EXPLANADA, PATIO, [[-14.5, NAVE.fin - 11], [11.7, NAVE.fin - 11], [11.7, 1], [-14.5, 1]] as Ring, ...GRADAS.map((g) => g.ring), ...PASOS.map((p) => p.ring), caja(ALTA), caja(TELE)]) this.paint(r.map((p) => q.punto(...p)), PLAZA); }
     // La sede de la Macarena: nada de pasto bajo sus pisos.
     for (const p of pisos()) this.paint(esquinas(p.t), PLAZA); for (const v of VANOS) this.paint(esquinas([v.x0, v.x1, v.frente - 4, v.frente + HONDO]), PLAZA); this.paint(esquinas(AUDITORIO.t), PLAZA);
   }

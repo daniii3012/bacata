@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
+import { cima, funicular, ID as SANTUARIO, pisoEn as pisoEnCima, teleferico, topes as topesDeLaCima } from './monserrate.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { transmicable, type Aereo } from './cable.ts';
 import { GAJOS, ID as TOROS, pisoEn, plaza, topes } from './santamaria.ts';
@@ -295,7 +296,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || esTorre(place) || esConjunto(place)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     // Portales, terminal del cable y plazas de mercado se arman por piezas: su volumen solo hace falta en la carta.
-    const porPiezas = esTerminal(place) || esPlaza(place), muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
+    const porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
     const e = place.escala ?? 1, [w, d] = (place.planta ?? [8 * e, 8 * e]).map((v) => v / e);
     const probe = new Kit(solid, place, 0, []);
@@ -312,7 +313,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); santuario(plan, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;
@@ -323,6 +324,12 @@ function toros(plan: Plan, solid: Solid, colliders: Collider[]) {
   const q = plaza(plan); if (!q) return; const t = plan.terrain; t.parches.push({ alza: 0, en(x, y) { if (Math.abs(x - q.centro[0]) > 50 || Math.abs(y - q.centro[1]) > 50) return undefined; const h = pisoEn(...q.local([x, y])); return h === undefined ? undefined : q.z + h; } }); colliders.push(...topes(q));
   const P = (r: number, j: number, h: number): [number, number, number] => { const a = ((j - 0.5) * Math.PI) / 18, p = q.punto(r * Math.sin(a), r * Math.cos(a)); return [p[0], p[1], q.z + h]; };
   for (let j = 1; j < GAJOS; j++) { solid.quad([P(43.3, j + 1, 0), P(43.3, j, 0), P(43.3, j, 12.1), P(43.3, j + 1, 12.1)], tone(C.brick)); solid.quad([P(43.3, j + 1, 12.1), P(43.3, j, 12.1), P(42.3, j, 12.1), P(42.3, j + 1, 12.1)], tone(C.brick, 0.9)); solid.quad([P(42.3, j + 1, 11.9), P(42.3, j, 11.9), P(24.3, j, 1.7), P(24.3, j + 1, 1.7)], tone('#caa98a')); }
+}
+
+/** Monserrate: pisos de la plaza, la iglesia y la subida, con sus muros. */
+function santuario(plan: Plan, colliders: Collider[]) {
+  const q = cima(plan); if (!q) return; const centro = q.punto(-10, -3); colliders.push(...topesDeLaCima(q));
+  plan.terrain.parches.push({ alza: 0, en(x, y) { if (Math.abs(x - centro[0]) > 82 || Math.abs(y - centro[1]) > 82) return undefined; const h = pisoEnCima(...q.local([x, y])); return h === undefined ? undefined : q.z + h; } });
 }
 
 function greenhouses(plan: Plan, solid: Solid) {
@@ -345,20 +352,12 @@ function cables(plan: Plan, solid: Solid) {
     const L = r.path.length, n = Math.ceil(L / 9), en = (d: number, s: number) => { const p = r.path.sample(d); return [p.x + p.dy * s, p.y - p.dx * s, r.altura(d)]; };
     for (let i = 0; i < n; i++) for (const s of [-r.vano, r.vano]) beam(solid, en((L * i) / n, s), en((L * (i + 1)) / n, s), 0.05, '#3a3d42');
   }
-  const track = funicularTrack(plan), path = new Path(track);
-  for (let d = 0; d < path.length; d += 3) { const a = path.sample(d), b = path.sample(d + 3); for (const s of [-0.8, 0.8]) beam(solid, [a.x + a.dy * s, a.y - a.dx * s, t.height(a.x, a.y) + 0.5], [b.x + b.dy * s, b.y - b.dx * s, t.height(b.x, b.y) + 0.5], 0.13, '#6b5b4c'); }
 }
 const spot = (plan: Plan, id: string) => plan.places.find((p) => p.id === id)!.pos;
-export const funicularTrack = (plan: Plan): Ring => { const a = spot(plan, 'funicular'), b = spot(plan, 'monserrate'); return Array.from({ length: 21 }, (_, i): Point => [a[0] + 14 + (b[0] - 26 - a[0] - 14) * (i / 20), a[1] + 8 + (b[1] - 18 - a[1] - 8) * (i / 20)]); };
+export const funicularTrack = (plan: Plan): Ring => funicular(plan).path.line;
 /** TransMiCable y teleférico, con su rasante y sus apoyos. Las pilonas del primero son piezas y no se dibujan aquí. */
-export const lineasAereas = (plan: Plan): (Pick<Aereo, 'path' | 'altura' | 'pilonas' | 'vano' | 'estaciones'> & { palo?: string })[] => {
-  const { line, pylon, color } = cableRoutes(plan)[1], path = new Path(line), n = Math.max(1, Math.round(path.length / 130)), paso = path.length / n, topes = Array.from({ length: n + 1 }, (_, i) => { const p = path.sample(i * paso); return plan.terrain.height(p.x, p.y) + pylon; });
-  return [transmicable(plan), { path, vano: 2.2, estaciones: [], palo: color, pilonas: topes.map((_, i) => i * paso), altura: (d) => { const k = Math.max(0, Math.min(n - 1, Math.floor(d / paso))), u = d / paso - k; return topes[k] * (1 - u) + topes[k + 1] * u; } }];
-};
-export const cableRoutes = (plan: Plan): { line: Ring; pylon: number; color: string }[] => {
-  const a = spot(plan, 'funicular'), b = spot(plan, 'monserrate');
-  return [{ line: plan.lines.find((l) => l.modo === 'cable')!.trazado!, pylon: 22, color: '#e8e4da' }, { line: [[a[0] + 6, a[1] + 26], [b[0] - 30, b[1] + 8]], pylon: 16, color: '#9a4b3c' }];
-};
+export const lineasAereas = (plan: Plan): (Pick<Aereo, 'path' | 'altura' | 'pilonas' | 'vano' | 'estaciones'> & { palo?: string })[] => { const { path, altura, torres } = teleferico(plan); return [transmicable(plan), { path, vano: 2.2, estaciones: [{ d: 0 }, { d: path.length }] as Aereo['estaciones'], pilonas: torres.map((p) => p.d), altura }]; };
+export const cableRoutes = (plan: Plan): { line: Ring }[] => [{ line: plan.lines.find((l) => l.modo === 'cable')!.trazado! }, { line: teleferico(plan).path.line }];
 
 function waterfall(plan: Plan, group: THREE.Group) {
   const river = plan.rivers.find((r) => r.id === 'rio-bogota')!, t = plan.terrain;

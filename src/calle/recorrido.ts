@@ -1,7 +1,7 @@
 // Recorrer la ciudad: a pie, en cualquier vehículo o sobre un riel. Física sencilla y siempre recuperable.
 import * as THREE from 'three';
 import { transmicable } from '../mundo/cable.ts';
-import { funicularTrack } from '../mundo/lugares.ts';
+import { funicular } from '../mundo/monserrate.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
@@ -56,11 +56,11 @@ export class Drive {
   /** Se sube a la línea; si está lejos, la lleva a la estación. */
   private board(id: string) {
     const over = id === 'metro' ? viaduct(this.plan) : undefined;
-    const line = id === 'cable' ? transmicable(this.plan).path.line : id === 'funicular' ? funicularTrack(this.plan) : this.plan.lines.find((l) => l.modo === 'tren')!.trazado!;
-    const path = over?.path ?? new Path(line), near = path.nearest(this.x, this.y), tail = this.largo(), end = (over?.built ?? path.length) - (over ? 34 : 2);
-    this.rail = { path, end, height: over?.height ?? (id === 'cable' ? transmicable(this.plan).altura : undefined), at: THREE.MathUtils.clamp(near.distance < 80 ? near.where : 0, tail + 2, end), lift: id === 'cable' ? 0 : id === 'funicular' ? 0.5 : over ? 0.24 : 0.44 };
+    const line = id === 'cable' ? transmicable(this.plan).path.line : id === 'funicular' ? funicular(this.plan).path.line : this.plan.lines.find((l) => l.modo === 'tren')!.trazado!;
+    const path = over?.path ?? new Path(line), near = path.nearest(this.x, this.y), tail = this.largo(), end = (over?.built ?? path.length) - (over ? 34 : id === 'funicular' ? 4.7 : 2);
+    this.rail = { path, end, height: over?.height ?? (id === 'cable' ? transmicable(this.plan).altura : id === 'funicular' ? funicular(this.plan).altura : undefined), at: THREE.MathUtils.clamp(near.distance < 80 ? near.where : 0, tail + 2, end), lift: id === 'cable' ? 0 : id === 'funicular' ? 0 : over ? 0.24 : 0.44 };
     // Arranca fuera de la estación, con la cámara corrida para que la pilona no tape la cabina.
-    this.orbit = id === 'cable' ? 0.4 : id === 'metro' ? -0.3 : 0; this.rail.at = Math.max(this.rail.at, id === 'cable' ? 50 : id === 'funicular' ? 36 : 0);
+    this.orbit = id === 'cable' ? 0.4 : id === 'metro' ? -0.3 : 0; this.rail.at = Math.max(this.rail.at, id === 'cable' ? 50 : id === 'funicular' ? 50 : 0);
     this.halls = over ? this.plan.stations.filter((o) => o.tipo === 'metro').map((o) => path.nearest(...o.pos).where) : [];
     const s = path.sample(this.rail.at); this.x = s.x; this.y = s.y; this.heading = Math.atan2(s.dx, s.dy);
   }
@@ -169,7 +169,7 @@ export class Drive {
     const k = Math.min(1, dt * 12); this.pitch += (Math.atan2(front - back, half * 2) - this.pitch) * k; this.roll += (Math.atan2(left - right, v.radius * 2) - this.roll) * k;
     this.step += (this.world.lift(this.x, this.y, this.z) - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
     if (this.rail && this.vehicle.id === 'cable') { this.z = this.rail.height!(this.rail.at); this.pitch = this.roll = 0; }
-    else if (this.rail?.height) { const h = this.rail.height, d = this.rail.at; this.z = h(d) + lift; this.pitch = Math.atan2(h(d + 8) - h(d - 8), 16); this.roll = 0; }
+    else if (this.rail?.height) { const h = this.rail.height, d = this.rail.at; this.z = h(d) + lift; const e = this.vehicle.id === 'funicular' ? 3.1 : 8; this.pitch = Math.atan2(h(d + e) - h(d - e), 2 * e); this.roll = 0; }
     else this.z = Math.max((front + back) / 2, this.suelo(this.x, this.y)) + lift;
     for (const w of this.wagons) { const r = this.rail!, h = (d: number) => { const p = r.path.sample(Math.max(0, d)); return (r.height ? r.height(d) : t.height(p.x, p.y)) + r.lift; }, d = r.at - w.back, a = r.path.sample(Math.max(0, d + 5)), b = r.path.sample(Math.max(0, d - 5)); w.node.position.set((a.x + b.x) / 2, h(d), -(a.y + b.y) / 2); w.node.rotation.set(Math.atan2(h(d + 5) - h(d - 5), 10), -Math.atan2(a.x - b.x, a.y - b.y), 0, 'YXZ'); }
     this.group.position.set(this.x, this.z, -this.y);

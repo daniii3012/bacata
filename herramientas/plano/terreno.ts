@@ -15,6 +15,8 @@ export type Relief = {
   /** Lugares trazados sobre su propia ladera: ahí no se acuesta el cerro. */
   intactos?: { nombre: string; pos: Point; radio: number }[];
   /** Redondeles nivelados del todo, con su talud alrededor. */
+  /** Bordes donde el terreno da al vacío: desde ahí la ladera cae por lo menos con esa pendiente. */
+  filos?: { nombre: string; borde: [Point, Point]; hacia: Point; altura: number; pendiente: number }[];
   explanadas?: { nombre: string; pos: Point; radio: number; altura: number }[];
 };
 export type Grid = { x0: number; y0: number; step: number; columns: number; rows: number; heights: Float32Array };
@@ -213,6 +215,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
   }
   repartir(grid, tope, weight);
   for (const { pos, radio, altura } of relief.explanadas ?? []) for (let i = 0; i < heights.length; i++) { const d = Math.hypot(x0 + (i % columns) * step - pos[0], y0 + Math.floor(i / columns) * step - pos[1]) - radio; if (d < 26) heights[i] += (altura - heights[i]) * (1 - soft(d / 26)); }
+  for (const { borde: [a, b], hacia, altura, pendiente } of relief.filos ?? []) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < heights.length; i++) { const x = x0 + (i % columns) * step - a[0], y = y0 + Math.floor(i / columns) * step - a[1], d = x * hacia[0] + y * hacia[1], s = (x * (b[0] - a[0]) + y * (b[1] - a[1])) / l; if (d <= 0 || d > 38 || s < -40 || s > l + 40) continue; heights[i] = Math.min(heights[i], altura - pendiente * d + Math.max(0, -s, s - l) * 1.2); } }
   // Los ríos excavan su cauce.
   for (const { eje, ancho } of water) {
     if (ancho < 12) continue;

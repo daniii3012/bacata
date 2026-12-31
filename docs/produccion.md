@@ -207,7 +207,13 @@ Doce plazas se caminan por dentro: Paloquemao, La Perseverancia, Restrepo, La Co
 
 ## La Santamaría, terminada
 
-Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la puerta grande, el túnel lleva hasta la arena y por las escaleras se sube a las gradas. De noche hay copla en el ruedo, con sillas y bombillos. El trazado vive en `src/mundo/santamaria.ts` y el montaje en `src/piezas/santamaria.ts`. El generador le hace una explanada en la ladera. Los otros seis hitos los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
+Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la puerta grande, el túnel lleva hasta la arena y por las escaleras se sube a las gradas. De noche hay copla en el ruedo, con sillas y bombillos. El trazado vive en `src/mundo/santamaria.ts` y el montaje en `src/piezas/santamaria.ts`. El generador le hace una explanada en la ladera.
+
+## Monserrate, terminado
+
+La cima se camina completa: el sendero llega a la escalera de piedra con el viacrucis, de ahí a la plaza, por la escalinata al pórtico y por la nave hasta el altar. Hay corredor de puestos, mirador con catalejos y dos estaciones. El funicular sube por su propia vía, con viaducto donde la montaña se abre, y el teleférico cuelga de tres torres. Las medidas viven en `src/mundo/monserrate.ts`, el montaje en `src/piezas/monserrate.ts` y las piezas en `piezas/hitos/monserrate.py`. Falta la estación de abajo, que sigue siendo un volumen sencillo.
+
+Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso
 

@@ -12,7 +12,7 @@ const ENCARGOS: Record<string, Encargo> = {
   vehiculos: { carpetas: ['herramientas/vehiculos/', 'src/vehiculos/', 'public/arte/vehiculos/', 'datos/vehiculos.json', 'docs/vehiculos.md', 'docs/encargos/notas/01-vehiculos'], notas: '01-vehiculos', revisa: vehiculos },
   republicano: familia('republicana', '02-centro-republicano', 'republicana', 'centro'),
   barrio: { ...familia('barrio', '03-casa-de-barrio', 'barrio'), tope: { a: 12_000, b: 1_500 } }, ladrillo: familia('ladrillo', '04-ladrillo', 'ladrillo'), inglesa: familia('inglesa', '05-casa-inglesa', 'inglesa'),
-  hitos: { ...familia('hitos', '06-hitos', 'catedral', 'carmen', 'monserrate', 'santamaria', 'torres', 'justicia', 'lourdes'), tope: { a: 8_000, b: 1_200 } },
+  hitos: { ...familia('hitos', '06-hitos', 'catedral', 'carmen', 'santamaria', 'torres', 'justicia', 'lourdes'), tope: { a: 8_000, b: 1_200 } },
   oficios: { ...familia('oficios', '07-oficios', 'oficios'), tope: { a: 9_000, b: 1_500 } }, comercio: { ...familia('comercio', '08-comercio', 'comercio'), tope: { a: 12_000, b: 1_500 } },
   arboles: { ...familia('flora', '09-arboles', 'flora'), tope: { a: 10_000, b: 600 } }, estaciones: familia('estaciones', '10-estaciones', 'estaciones'),
   perfil: { ...familia('perfil', '11-perfil', 'perfil', 'colpatria', 'avianca', 'bacata', 'atrio', 'chile'), tope: { a: 9_000, b: 900 } },

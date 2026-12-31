@@ -21,6 +21,7 @@ import { traits } from './rasgos.ts';
 import { contornoPatio, vecindario } from './barrio.ts';
 import { laderas } from './laderas.ts';
 import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
+import { jardinDeLaCima, libreEnCima, vistaALaCima } from './monserrate.ts';
 import { rellenos, zanjas } from './zanjas.ts';
 import type { Farol } from '../arte/detalle.ts';
 
@@ -367,6 +368,10 @@ function plant(plan: Plan, share: number, matas: Spot[], huesos: Esqueletos) {
       if (plan.perimeters.some((r) => inside([x, y], r)) || !clear(x, y) || plan.avenues.some((v) => pisaVia(v, x, y)) || plan.greens.some((g) => ['pista', 'cultivo', 'asfalto', 'plaza'].includes(g.tipo) && inside([x, y], g.ring)) || plan.orla.caminos.some((c) => Math.abs(c.line[0][0] - x) < 260 && Math.abs(c.line[0][1] - y) < 260 && near(c.line, x, y, c.ancho / 2 + 1.5)) || plan.orla.lotes.some((l) => Math.abs(l.ring[0][0] - x) < 70 && Math.abs(l.ring[0][1] - y) < 70 && inside([x, y], l.ring)) || enCasa(x, y)) continue;
       if (hondo < 14 && talla < 0.4) matas.push({ x, y, size: 0.7 + talla * 1.4, kind: 'mata' }); else (talla < 0.72 ? tall : round).push([x, y, 0.75 + falda() * 0.95]);
     } }); }
+  // La cara de Monserrate que mira a la ciudad: monte tupido en los claros, con mata baja donde la ladera se para.
+  { const m = seeded(3152), k = 9, celdas = new Set([...round, ...tall].map(([x, y]) => `${Math.floor(x / k)},${Math.floor(y / k)}`)); for (let x = 690; x < 1240; x += 8.6) for (let y = 215; y < 660; y += 8.6) { const a = x + (m() - 0.5) * 7, b = y + (m() - 0.5) * 7, dado = m(), talla = m(), s = t.slope(a, b); if (dado > 0.82 * Math.min(1, share * 1.2) || s < 0.3 || celdas.has(`${Math.floor(a / k)},${Math.floor(b / k)}`) || plan.perimeters.some((r) => inside([a, b], r) || near(r, a, b, 5)) || !clear(a, b) || plan.avenues.some((v) => pisaVia(v, a, b)) || enCasa(a, b)) continue; if (s > 1.7) matas.push({ x: a, y: b, size: 0.9 + talla, kind: 'mata' }); else (dado < 0.34 ? tall : round).push([a, b, (s > 1.15 ? 0.5 : 0.7) + talla * 0.55]); }
+    // Cerca de la cima, matorral de páramo bajo: tupido, con manchas de flor.
+    for (let x = 1020; x < 1290; x += 3.7) for (let y = 335; y < 610; y += 3.7) { const a = x + (m() - 0.5) * 3.4, b = y + (m() - 0.5) * 3.4, dado = m(), talla = m(), mancha = Math.sin(a * 0.071) + Math.sin(b * 0.083 + a * 0.021); if (dado > (0.36 + mancha * 0.2) * Math.min(1, share * 1.2) || t.slope(a, b) > 1.9 || !clear(a, b) || plan.avenues.some((v) => pisaVia(v, a, b))) continue; matas.push({ x: a, y: b, size: 0.85 + talla * talla * 1.5, kind: talla > 0.93 && dado < 0.2 ? 'chicala' : talla > 0.87 && dado < 0.2 ? 'sietecueros' : dado < 0.05 ? 'flores' : 'mata' }); } }
   corte('monte');
   // La Sabana: hileras de eucalipto y cercas vivas en los linderos, y sauces a la orilla de los ríos.
   const campo = seeded(6113), pistas = plan.greens.filter((g) => ['pista', 'cultivo', 'asfalto'].includes(g.tipo)).map((g) => g.ring), orla = plan.orla.lotes.map((l) => ({ r: l.ring, c: centroid(l.ring) }));
@@ -390,5 +395,5 @@ function plant(plan: Plan, share: number, matas: Spot[], huesos: Esqueletos) {
   const fijo = (list: number[][], kind: Species): Spot[] => list.map(([x, y, size]) => ({ x, y, size, kind }));
   // Una mata de cada siete florece, menos en el monte alto.
   for (const m of matas) if (m.kind === 'mata' && azar(m.y, m.x) < 0.14 && (m.z ?? t.height(m.x, m.y)) < 70) m.kind = 'flores';
-  const loma = laderas(plan); return new Trees(t, [...sembrar(round, 0), ...sembrar(tall, 1), ...fijo(frail, 'frailejon'), ...fijo(palmas, 'palma'), ...matas].filter((s) => libreEnSede(s.x, s.y, ['mata', 'flores'].includes(s.kind) ? 0.7 : 2.6)).flatMap((s) => loma.siembra(s) ?? []), huesos);
+  const loma = laderas(plan), enCima = libreEnCima(plan), vista = vistaALaCima(plan); return new Trees(t, [...[...sembrar(round, 0), ...sembrar(tall, 1), ...fijo(frail, 'frailejon'), ...fijo(palmas, 'palma'), ...matas].map((s): Spot => (['mata', 'flores'].includes(s.kind) || vista(s.x, s.y, s.size) ? s : { ...s, kind: 'mata', size: Math.min(2, 0.9 + s.size * 0.6) })).filter((s) => libreEnSede(s.x, s.y, ['mata', 'flores'].includes(s.kind) ? 0.7 : 2.6) && (['mata', 'flores'].includes(s.kind) ? enCima(s.x, s.y, 0.7) : enCima(s.x, s.y, 2.8))).flatMap((s) => loma.siembra(s) ?? []), ...jardinDeLaCima(plan)], huesos);
 }

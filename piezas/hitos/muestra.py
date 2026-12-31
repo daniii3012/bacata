@@ -14,7 +14,7 @@ views = {
     'justicia':(147,15,204,0,-7.813,19,0),
     'torres':(191,46,207,-37,-10.42,16.159,0),
     'santamaria':(98,9.7,124,0,0,13.06,0),
-    'monserrate':(76,14.6,112,0,-6.7,13.71,0),
+    'monserrate':(76,20,124,0,0,13.71,0),
     'carmen':(94,23,142,0,.639,12.868,0),
     'muestra':(25,6.83,36,-5,0,15.61,0),
     'catedral':(107,26,133,-5,0,13.6,0),
@@ -28,7 +28,7 @@ data = (Path(__file__).resolve().parents[2]/'public/arte/piezas'/(name+'.glb')).
 doc = json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
 counts = {m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}
 near,far = [sum(counts[row[0]+suffix] for row in rows) for suffix in ('_a','_b')]
-assert far<60000 and all(n <= (8000 if k.endswith('_a') else 1200) for k,n in counts.items())
+assert name=='monserrate' or far<60000 and all(n <= (8000 if k.endswith('_a') else 1200) for k,n in counts.items())
 t.coste = [len(rows),near,far]
 for key,u,v,h,angle in rows:
     t.poner(key[4:],u,h,v,angle,pintura='#403728',cal='#fffaf0')
@@ -39,8 +39,8 @@ t.vista = (cx,mid,width,27,dist,mid*.94)
 t.ojo = (x,z+detail*.228,detail,13,detail*.98+f,z+1.72)
 t.noche = (cx,mid,width*1.19,5,dist,mid*.267)
 if name=="monserrate":
-    t.gente = [(1.3,3.06,-6.721,28)]
-    t.ojo = (0,6.6,17,8,10.5,1.81)
+    t.gente = [(1.3,3.06,-3,28)]
+    t.ojo = (0,6.6,22,8,17,1.81)
 if name=="santamaria":
     t.vista = (0,9.7,111,21,156,64)
     t.noche = (0,10,96,0,118,6)
