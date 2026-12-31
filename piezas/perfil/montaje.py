@@ -36,6 +36,27 @@ def colpatria():
 PLANES={'colpatria':colpatria}
 
 
+DATOS['avianca']=('avi_',38,38,134,20)
+
+
+def avianca():
+    yield from vuelta('fondo',3,3,18,18,0,f=-10,entrada=True)
+    yield 'transferencia',0,0,6.163,0
+    for i in range(4):
+        x,f=linea(i,17,38,38)
+        yield 'pie',x,f,0,90*i
+        yield 'columna',x,f,6.8,90*i
+    for k in range(37):
+        for i in range(4):
+            for u in range(-12,13,6):
+                x,f=linea(i,u,38,38)
+                yield 'pantalla',x,f,6.8+k*3.4,90*i
+    yield 'corona',0,0,132.6,0
+
+
+PLANES['avianca']=avianca
+
+
 def replanteo(torre):
     for k,x,f,z,a in PLANES[torre]():
         yield DATOS[torre][0]+k,round(x,6),round(f,6),round(z,6),a

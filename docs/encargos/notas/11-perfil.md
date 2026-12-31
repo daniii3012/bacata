@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** C1 · Colpatria. Siguen Avianca, BD Bacatá, Atrio y Avenida Chile.
+**Última entrega:** C2 · Avianca. Siguen BD Bacatá, Atrio y Avenida Chile.
 
 **Dudas:** ninguna pendiente.
+
+## C2 · Avianca
+
+La ranura sube por las dos caras exteriores de cada apoyo. Al pie, el fuste se estrecha entre el zócalo y el ensanche que recibe el plano de transferencia. Entre las esquinas se leen las bandas horizontales del antepecho de metal oscuro y el vidrio retirado 26 cm. La planta libre permite ver de lado a lado bajo la torre.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/avianca-conjunto.jpg) | ![Detalle](11-perfil/avianca-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/avianca-dia.jpg) | ![Montaje provisional de noche](11-perfil/avianca-noche.jpg) |
+
+[Replanteo](../../../piezas/perfil/montaje.py) en 762 apoyos. La torre completa suma 303.408 triángulos de cerca y **31.022 de lejos**.
+
+[Versión sencilla a 300 m](11-perfil/avianca-distancia.jpg) · [Frente y versión sencilla](11-perfil/avianca-frente.jpg) · [Giro de 45°](11-perfil/avianca-giro.jpg) · [Contraluz](11-perfil/avianca-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `avi_entrada` | — | 4.634 | 584 |
+| `avi_fondo` | — | 758 | 38 |
+| `avi_pie` | — | 996 | 60 |
+| `avi_columna` | — | 276 | 36 |
+| `avi_pantalla` | — | 384 | 40 |
+| `avi_transferencia` | — | 44 | 12 |
+| `avi_corona` | — | 1.144 | 24 |
+
+[Archivo del juego](../../../public/arte/piezas/avianca.glb) · [Fuente](../../../piezas/perfil/avianca.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 493.848 bytes.
 
 ## C1 · Colpatria
 
@@ -112,3 +140,7 @@ Miré la calle de la Colpatria y el frente de la Avenida Chile. Tomé las medida
 ## Ritmo · Colpatria
 
 En planta de 43 × 43 m, giro exterior de 20°. El basamento de dos pisos sube a 6,80 m, con acceso de doble altura sobre el eje de la cara a la calle. En el fuste quedan 36 m por cara distribuidos en doce crujías de 3 m y cuatro retornos de esquina. Cuarenta y cinco pisos de 3,40 m desde el tercero hasta el 47 llevan la línea del mirador a 159,80 m. El mirador del piso 48 tiene 3,20 m hasta el remate a 163 m. Nervios claros continuos, la luz de fachada en las costillas y la de cada oficina en el vidrio. Reservo el retranqueo entre los 43 y los 36 m para la terraza del basamento.
+
+## Ritmo · Avianca
+
+Planta de 38 × 38 m a 20°. Un núcleo de 18 m recibe la puerta, remetida 10 m. Cuatro apoyos de 4 m en las esquinas dejan 30 m libres entre ejes interiores, cinco paños de 6 m. Desde el dintel de 6,80 m cuento 37 pisos de 3,40 m hasta 132,60 y una corona oscura de 1,40 m. El basamento de vidrio queda en sombra bajo los diez metros de vuelo.
