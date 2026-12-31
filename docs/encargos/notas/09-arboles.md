@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra · Tres árboles de calle y cerro. Falta completar A, B y C.
+**Última entrega:** A · Árboles de calle. Faltan el cerro, la sabana y las matas.
 
 **Dudas:** ninguna pendiente.
+
+## A · Árboles de calle
+
+El segundo urapán carga hacia un costado. El caucho abre cinco raíces más allá del pie y da sombra ancha. El nogal conserva el eje vertical. Bajo el chicalá hay pétalos sobre el piso. El falso pimiento remata en cortinas con frutos rojos y el cerezo tiene la copa más clara. En la muestra van el caucho, el chicalá y el falso pimiento. Para las siluetas se arranca arriba a la izquierda y se sigue por filas en el orden de la tabla.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](09-arboles/a-conjunto.jpg) | ![Detalle](09-arboles/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](09-arboles/a-dia.jpg) | ![Montaje provisional de noche](09-arboles/a-noche.jpg) |
+
+[Frente y versión sencilla](09-arboles/a-frente.jpg) · [Giro de 45°](09-arboles/a-giro.jpg) · [Contraluz](09-arboles/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `flo_urapan_2` | — | 2.570 | 484 |
+| `flo_caucho` | — | 3.219 | 584 |
+| `flo_nogal` | — | 2.582 | 484 |
+| `flo_chicala` | — | 3.491 | 484 |
+| `flo_falso_pimiento` | — | 3.151 | 532 |
+| `flo_cerezo` | — | 2.567 | 484 |
+
+[Archivo del juego](../../../public/arte/piezas/flora.glb) · [Fuente](../../../piezas/flora/flora.blend) · [Muestra](../../../piezas/flora/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 2.210.868 bytes.
 
 ## Muestra · Tres árboles de calle y cerro
 

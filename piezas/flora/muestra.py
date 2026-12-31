@@ -13,6 +13,11 @@ t.vista=(0,9.56,35.6,-11,41,3.37)
 t.noche=(0,8.52,35.7,5,37,2.24)
 t.ojo=(0,3.04,9.47,9,9.32,1.762)
 names=['urapan_1','sietecueros','eucalipto_1']
+if tag=='a':
+    names=['caucho','chicala','falso_pimiento']
+    t.vista=(0,4.383,22.5,12,23.16,2.82)
+    t.noche=(0,4.355,22,7,22,1.72)
+    t.ojo=(.364,2.671,10.28,-21,8.45,1.628)
 for i,name in enumerate(names):
     t.poner(name,(i-1)*6.47,0,.036,12*i)
 t.ver(tag)

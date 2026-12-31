@@ -14,6 +14,13 @@ TREES={
     'sietecueros':(5,2.17,('#293d37','#47794b','#93a450'),('#a76a46','#75482e','#dfab78'),
                    'purple',('#a842b0','#e159a4','#842f99')),
     'eucalipto_1':(20,4.013,GUM,PALE,'gum'),
+    'urapan_2':(12,4.87,ASH,GREY,'lean'),
+    'caucho':(9,5.016,('#193a35','#31614c','#8b994e'),('#77604d','#534633','#a58362'),'rubber'),
+    'nogal':(13,4.17,('#253c32','#507353','#afbd6f'),('#62493c','#41382f','#987357'),'fan'),
+    'chicala':(5,2.32,('#475e3c','#618a53','#bcc566'),('#776044','#473f30','#9d7d61'),
+               'yellow',('#fff098','#ffc32a','#f5ad17')),
+    'falso_pimiento':(6,3.24,('#354936','#657745','#a3ae5a'),GREY,'pepper'),
+    'cerezo':(5,1.76,('#45643f','#779754','#bec66a'),('#724937','#513324','#997d64'),'cherry'),
 }
 
 parts=[piece('flo_'+key,lambda p,a=a:tree(p,*a),pared=False,piso=False,alcance=.83)

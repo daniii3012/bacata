@@ -122,15 +122,47 @@ def tree(p,h,w,pal,wood,form='round',bloom=None):
     tall=form.startswith('gum')
     origin=Vector()
     lean=vec(r.random()*6,.056*h if tall else .037*h)
-    trunk=bark(p,origin,h*(.863 if tall else .782),.022*h if tall else .024*h,
+    if form=='fan':
+        lean*=.15
+    if form=='lean':
+        lean=vec(.095,1.938)
+    trunk=bark(p,origin,h*(.863 if tall else .782),.044*h if form=='rubber' else .022*h if tall else .024*h,
                wood,lean,tall or form=='purple')
-    for j in range(10):
+    normal=form in ('round','purple','gum')
+    count=10 if normal else 8
+    if form=='rubber':
+        for i in range(5):
+            a=i*2.399
+            p.tubo(M,[trunk(.114),vec(a,.49,.268),vec(a+.24,.911,.142),vec(a+.11,1.673,-.058)],
+                   [.193,.178,.101,.039],7 if not b.far else 5,color=wood[0])
+    if form=='yellow' and not b.far:
+        for i in range(73):
+            start=vec(2.399*i,r.uniform(.332,2.131),r.uniform(.009,.018))
+            b.blade(start,start+vec(i,.058),.025,UP,r.choice(bloom))
+    for j in range(count):
         a=2.399*j+.295
-        t=j/9
+        t=j/(count-1)
         spread=(1-t**3)**.5
         width=w*r.uniform(.275,.397)
         height=h*(.576+.379*t if tall else .408+.514*t**.61)
         center=vec(a,w*.699*spread,height)+lean*.731
+        if form=='lean':
+            center.x+=w*(.193+t*.285)
+            center.z-=abs(center.y)*.396
+        if form=='rubber':
+            center.z=h*(.423+.343*t)
+            width*=1.35
+        if form=='fan':
+            center.z=h*(.469+.453*t)
+            center.x*=.82
+        if form=='cherry':
+            center.z=h*(.442+.417*t)
+            width*=1.17
+        if form=='pepper':
+            center.z=h*(.593+.304*t)
+        if form=='yellow':
+            center.x*=1.14
+            center.z=h*(.529+.357*t)
         if form=='gum2':
             center.x+=w*(.54*t-.159)
         q=trunk((.468 if tall else .31)+t*.486)
@@ -139,10 +171,31 @@ def tree(p,h,w,pal,wood,form='round',bloom=None):
         if not b.far:
             p.tubo(M,[knee,knee.lerp(center,.683)+vec(a+1.5,.169*w),
                      center+vec(a+1.489,.29*w,.023*h)],[.005*h,.003*h,.001*h],5,color=wood[2])
+        amount = (18 if tall else 23) if normal else {'pepper':10,'yellow':15,'rubber':21}.get(form,17)
+        narrow = {'pepper':.17,'fan':.222,'rubber':.398}.get(form,.169 if tall else .274)
         b.mass(center,(width,width*.899,h*(.068 if tall else .116)),pal,
-               18 if tall else 23,.169 if tall else .274,.373 if tall else .044,bloom,.664)
+               amount,narrow,.373 if tall else .044,bloom,.664)
+        if form=='pepper':
+            curtain(b,center,width,pal,1.36,True)
     b.finish()
     fit(p,h)
+
+
+def curtain(b,center,width,pal,fall,berries=False):
+    for k in range(3 if b.far else 7):
+        a=2.399*k+center.x
+        delta=vec(a,.81*width,-fall*b.r.uniform(.65,1.26))
+        top=center+vec(a,width*.63)
+        end=center+delta
+        n=(vec(a)+UP*.245).normalized()
+        if b.far:
+            b.add([center,top+vec(a+1.57,width*.23),end,top-vec(a+1.57,width*.19)],n,pal[1])
+        else:
+            b.twig(top,end,center,pal,.08,.146,count=7)
+            if berries and k%2:
+                for i in range(6):
+                    start=top.lerp(end,.64+.028*i)
+                    b.blade(start,start+vec(i,.056,-.046),.023,n,'#bf4229')
 
 
 def fit(p,h,buried=.4):
