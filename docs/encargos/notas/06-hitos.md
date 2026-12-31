@@ -1,8 +1,43 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra · Ritmo de la Catedral y portada central. Faltan el resto de la Catedral y seis hitos.
+**Última entrega:** 1 · Catedral Primada y Capilla del Sagrario. Quedan seis hitos, sigue el Carmen.
 
 **Dudas:** ninguna pendiente.
+
+## 1 · Catedral Primada y Capilla del Sagrario
+
+La primera fila del replanteo conserva la portada de la muestra. La torre mira a la plaza y los cuatro tramos calados de campana cierran un cuadrado. Los santos quedan sin rasgos, con las manos sobre los pliegues del manto. La cúpula del crucero asoma detrás del frontón. La planta de `catedral-primada` se lee desde occidente, con 54 m a lo largo del atrio y 62 m hacia el fondo.
+
+De noche propongo luz miel rasante desde los plintos a 0,20 m hacia las columnas, ocre suave a 30,5 m hacia las campanas y blanco cálido desde las cornisas a 48 m hacia los casquetes. Evitar luz directa sobre las hojas de madera. Las fotos nocturnas enseñan la luz ambiente del juego.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/catedral-conjunto.jpg) | ![Detalle](06-hitos/catedral-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/catedral-dia.jpg) | ![Montaje provisional de noche](06-hitos/catedral-noche.jpg) |
+
+[Frente](06-hitos/catedral-frente.jpg) · [Tres cuartos](06-hitos/catedral-giro.jpg) · [Costado y espalda](06-hitos/catedral-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/catedral-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 55 apoyos. El montaje suma 98.527 triángulos de cerca y 18.057 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `cat_portada` | — | 7.448 | 688 |
+| `cat_lateral` | — | 5.464 | 788 |
+| `cat_alto` | — | 1.781 | 293 |
+| `cat_fronton` | — | 2.532 | 472 |
+| `cat_santo` | — | 1.736 | 312 |
+| `cat_torre` | — | 3.134 | 594 |
+| `cat_campana` | — | 1.756 | 416 |
+| `cat_reloj` | — | 976 | 496 |
+| `cat_cupula` | — | 1.692 | 332 |
+| `cat_sagrario` | — | 4.271 | 683 |
+| `cat_costado` | — | 1.015 | 165 |
+| `cat_testero` | — | 1.370 | 258 |
+| `cat_nave` | — | 836 | 228 |
+| `cat_crucero` | — | 1.388 | 382 |
+
+[Archivo del juego](../../../public/arte/piezas/catedral.glb) · [Fuente](../../../piezas/hitos/catedral.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.870.796 bytes.
 
 ## Muestra · Ritmo de la Catedral y portada central
 

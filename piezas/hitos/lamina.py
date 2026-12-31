@@ -38,7 +38,7 @@ def material(kind, tint='#ffffff', vertex=False):
 
 def dibujar(t, etapa):
     scene = setup()
-    scene.cycles.samples = 3
+    scene.cycles.samples = 2
     m.NOTES = m.ART.parents[2]/'docs/encargos/notas'/t.notas
     m.NOTES.mkdir(parents=True, exist_ok=True)
     m.surface = material
@@ -89,7 +89,7 @@ def dibujar(t, etapa):
     x, z, span, az, dist, altura = t.vista
     def ver(nombre, cam, fondo=0):
         u,h,w,ang,d,z0 = cam
-        m.camera(1320,826,w,(u,fondo,h),ang,z0-h,d)
+        m.camera(1120,700,w,(u,fondo,h),ang,z0-h,d)
         foto(nombre)
     ver('conjunto', t.vista)
     ver('detalle', t.ojo)
