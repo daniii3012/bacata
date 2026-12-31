@@ -49,7 +49,7 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 | Presupuesto de `_a` | Pequeña hasta 1.000, ventana o puerta 1.500 a 7.500, persona 13.000, árbol 18.000 |
 | Primer color, `COLOR_0` | Rojo: sombra propia. Verde: canto gastado. Azul: azar. Alfa: número del material dividido entre 255 |
 | Segundo color, `COLOR_1` | Color propio que multiplica al del barrio. Alfa: 1 menos la luz de lámpara |
-| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape, lámina, esmalte, cantería, estuco, cocido, lona y arena, numerados de 0 a 28 |
+| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape, lámina, esmalte, cantería, estuco, cocido, lona, arena, ventanal, metal y aluminio, numerados de 0 a 31 |
 | Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial.glb` |
 | Prueba | Captura de frente, a 45° y a contraluz |
 
@@ -127,7 +127,7 @@ A esa guía se le suma el encargo:
 
 ## Cómo se entrega y se revisa
 
-Los encargos abiertos, con sus reglas y la forma de comunicarse, están en [encargos](encargos/LEEME.md).
+Los encargos, con sus reglas y cómo quedó cada uno, están en [encargos](encargos/LEEME.md). Hoy no hay ninguno abierto.
 
 1. Dirección abre un encargo con el lugar, las referencias, el contrato y la prueba que debe pasar.
 2. Quien lo toma trabaja en una rama propia y solo toca sus carpetas.
@@ -189,9 +189,25 @@ Los vendedores se reparten según el barrio: verduras y reciclaje en la calzada,
 
 **Sin usar todavía:** `bar_losa`, `bar_antepecho`, `bar_caracol`, `bar_muro_tabla`, `bar_muro_zinc`, `bar_llantas`, `bar_peldanos`, `bar_pasamanos`, `ing_alero`, `lad_losa`, `ofi_carpa`, `ofi_sombrilla_cerrada` y `com_pasacalle`.
 
+## Estaciones, portales, metro y cable, terminados
+
+Las estaciones de TransMilenio tienen las medidas de las reales: vagones angostos entre los dos carriles, puertas de vidrio a la altura del bus, rampa, torniquetes, plano de la red y el nombre en la culata. Se entra caminando. En los portales esperan buses junto a los andenes, el metro tiene su estación elevada y el cable sus terminales en la loma. El tren de la Sabana corre por la franja verde y no por la calzada.
+
+## Árboles, gente y animales, terminados
+
+Los árboles llevan hojas pintadas en ramitas, con luz que las atraviesa. Los cerros tienen monte, el pasto se mece y el agua refleja. En la calle hay quince vecinos más según el barrio y la hora, perros con correa y bandadas de palomas que alzan vuelo.
+
+## Las torres y las oficinas, terminadas
+
+Colpatria, Avianca, Bacatá, Atrio y Avenida Chile se levantan con sus piezas, y cerca de 180 edificios de oficinas se arman por módulos. Los datos viven en `src/mundo/torres.ts` y el montaje en `src/piezas/torres.ts`. El generador empareja cada lote a la altura de su entrada.
+
+## Las plazas de mercado, terminadas
+
+Doce plazas se caminan por dentro: Paloquemao, La Perseverancia, Restrepo, La Concordia, Samper Mendoza, Siete de Agosto, Doce de Octubre, Las Ferias, Quirigua, Las Cruces, Fontibón y La Victoria. El tamaño del lote decide cuántas naves, arcos y puestos lleva cada una (`src/mundo/mercado.ts`), y el generador abre una plazoleta entre la portada y la calle más cercana. Falta Corabastos, que es de bodegas y no de plaza.
+
 ## La Santamaría, terminada
 
-Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la puerta grande, el túnel lleva hasta la arena y por las escaleras se sube a las gradas. De noche hay copla en el ruedo, con sillas y bombillos. El trazado vive en `src/mundo/santamaria.ts` y el montaje en `src/piezas/santamaria.ts`. El generador le hace una explanada en la ladera. Los otros seis hitos esperan las correcciones anotadas en su [respuesta](encargos/respuestas/06-hitos.md).
+Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la puerta grande, el túnel lleva hasta la arena y por las escaleras se sube a las gradas. De noche hay copla en el ruedo, con sillas y bombillos. El trazado vive en `src/mundo/santamaria.ts` y el montaje en `src/piezas/santamaria.ts`. El generador le hace una explanada en la ladera. Los otros seis hitos los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso
 

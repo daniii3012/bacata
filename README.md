@@ -30,11 +30,16 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![Una casa inglesa en Teusaquillo](docs/capturas/teusaquillo.jpg) | ![Edificios de ladrillo en el Chicó](docs/capturas/chico-ladrillo.jpg) |
 | ![San Victorino](docs/capturas/san-victorino.jpg) | ![La Calle 18 de noche](docs/capturas/comercio-noche.jpg) |
 | ![Una buseta de las de antes](docs/capturas/buseta.jpg) | ![La misma buseta con la puerta abierta, de noche](docs/capturas/buseta-noche.jpg) |
+| ![Una plaza de mercado de noche, por dentro](docs/capturas/mercado-noche.jpg) | ![La Plaza de La Perseverancia](docs/capturas/plaza-perseverancia.jpg) |
+| ![La Plaza de Las Cruces con la luz prendida](docs/capturas/plaza-las-cruces.jpg) | ![El cable y la loma de noche](docs/capturas/cable-noche.jpg) |
+| ![La torre Avianca y su planta libre](docs/capturas/avianca.jpg) | ![El centro de noche contra los cerros](docs/capturas/centro-noche.jpg) |
+| ![Una estación de TransMilenio de noche](docs/capturas/estacion-tm-noche.jpg) | ![El Portal Norte](docs/capturas/portal-norte-aire.jpg) |
+| ![Árboles del Parque Nacional](docs/capturas/arboles-parque-nacional.jpg) | ![El Parkway al atardecer](docs/capturas/parkway-atardecer.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
 
-La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. El **Centro** y las fachadas viejas de Chapinero tienen ya sus edificios republicanos: vitrinas, balcones de hierro, portadas y cornisas en otros mil edificios. Por las avenidas ya rueda el **tránsito bogotano**: busetas, zonales azules, articulados con fuelle, taxis zapatico, amigos fieles, motos y domiciliarios. Uno se sube a cualquiera que esté parqueado. Los barrios de todos los días también se arman por piezas: 27.000 casas de barrio con sus rejas, contadores y terrazas a medio construir; las casas inglesas de Teusaquillo; los edificios de ladrillo del norte, y el comercio popular, con sus locales abiertos y sus vendedores en el andén. A la plaza de **La Santamaría** se entra por la puerta grande, se cruza el túnel y se suben las gradas. Lo que sigue sencillo son varios lugares grandes, como Monserrate, y las torres de oficinas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
+La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. El **Centro** y las fachadas viejas de Chapinero tienen ya sus edificios republicanos: vitrinas, balcones de hierro, portadas y cornisas en otros mil edificios. Por las avenidas ya rueda el **tránsito bogotano**: busetas, zonales azules, articulados con fuelle, taxis zapatico, amigos fieles, motos y domiciliarios. Uno se sube a cualquiera que esté parqueado. Los barrios de todos los días también se arman por piezas: 27.000 casas de barrio con sus rejas, contadores y terrazas a medio construir; las casas inglesas de Teusaquillo; los edificios de ladrillo del norte, y el comercio popular, con sus locales abiertos y sus vendedores en el andén. A la plaza de **La Santamaría** se entra por la puerta grande, se cruza el túnel y se suben las gradas. Doce **plazas de mercado**, de Paloquemao a La Perseverancia, se recorren por dentro entre puestos llenos y gente mercando. Las **estaciones** de TransMilenio, los portales, el metro y el cable se caminan, y el perfil del centro tiene ya sus torres: Colpatria, Avianca, Bacatá y Atrio. Lo que sigue sencillo son varios lugares grandes, como Monserrate. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
 
 Está pensada para computador. En celular hoy abre, pero no se prueba ni se promete.
 
@@ -86,7 +91,7 @@ El minimapa pone los nombres de lo que tienes cerca. A pie es plano; en un vehí
 | [Dirección de arte](docs/direccion-de-arte.md) | Cómo se tiene que ver |
 | [Construcción del mundo](docs/construccion-del-mundo.md) | Lo que sigue y en qué orden |
 | [Producción](docs/produccion.md) | Frentes, hitos y contratos |
-| [Encargos](docs/encargos/LEEME.md) | Trabajo abierto para avanzar en paralelo |
+| [Encargos](docs/encargos/LEEME.md) | Lo que se trabajó en paralelo y cómo quedó |
 | [Arquitectura](docs/arquitectura.md) | Cómo está hecho |
 
 ## Comandos

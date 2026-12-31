@@ -1,30 +1,24 @@
 # Encargos en paralelo
 
-Estos frentes avanzan a la vez que el resto del mundo, porque no tocan las mismas carpetas. Van en orden de efecto: el primero de la lista es el que más cambia la ciudad.
+**En pausa desde el 31 de diciembre de 2026.** No hay encargos abiertos. Dirección sigue con todo, incluidas las correcciones que quedaban. Las reglas de abajo sirven para cuando se vuelva a trabajar en paralelo.
 
-| Encargo | Estado | Rama y nombre para el revisor | Carpetas propias |
-|---|---|---|---|
-| [6. Los hitos](06-hitos.md) | **Va primero:** [correcciones](respuestas/06-hitos.md) | `encargo/hitos` | `piezas/hitos/` y un `glb` por lugar |
-| [9. Los árboles](09-arboles.md) | Abierto | `encargo/arboles` | `piezas/flora/`, `public/arte/piezas/flora.glb` |
-| [10. Las estaciones](10-estaciones.md) | Abierto | `encargo/estaciones` | `piezas/estaciones/`, `public/arte/piezas/estaciones.glb` |
-| [11. El perfil de la ciudad](11-perfil.md) | Abierto | `encargo/perfil` | `piezas/perfil/`, `perfil.glb` y un `glb` por torre |
-| [12. Los vecinos](12-vecinos.md) | Abierto | `encargo/vecinos` | `piezas/vecinos/`, `public/arte/piezas/vecinos.glb` |
-| [13. La plaza de mercado](13-plaza-de-mercado.md) | Abierto | `encargo/mercado` | `piezas/mercado/`, `public/arte/piezas/mercado.glb` |
+## Lo que se entregó
 
-### Retoques de lo aprobado
-
-Son cortos. Se hacen de una sentada, después de los hitos y antes de abrir el 9.
-
-| Encargo | Estado | Rama |
-|---|---|---|
-| [3. La casa de barrio](03-casa-de-barrio.md) | [Aprobado, un retoque](respuestas/03-casa-de-barrio.md) | `encargo/barrio` |
-| [5. Las casas inglesas](05-casa-inglesa.md) | [Aprobado, un retoque](respuestas/05-casa-inglesa.md) | `encargo/inglesa` |
-| [7. Los oficios de la calle](07-oficios.md) | [Aprobado, dos retoques](respuestas/07-oficios.md) | `encargo/oficios` |
-| [8. El comercio popular](08-comercio.md) | [Aprobado, un retoque](respuestas/08-comercio.md) | `encargo/comercio` |
-
-### Cerrados
-
-[1. Vehículos](01-vehiculos.md) (los hace Dirección), [2. Centro republicano](respuestas/02-centro-republicano.md) y [4. Ladrillo y conjunto](respuestas/04-ladrillo.md).
+| Encargo | Cómo quedó |
+|---|---|
+| [1. Vehículos](01-vehiculos.md) | Los hace Dirección |
+| [2. Centro republicano](respuestas/02-centro-republicano.md) | En la ciudad |
+| [3. La casa de barrio](respuestas/03-casa-de-barrio.md) | En la ciudad, con un retoque pendiente |
+| [4. Ladrillo y conjunto](respuestas/04-ladrillo.md) | En la ciudad |
+| [5. Las casas inglesas](respuestas/05-casa-inglesa.md) | En la ciudad, con un retoque pendiente |
+| [6. Los hitos](respuestas/06-hitos.md) | La Santamaría está en la ciudad. Los otros seis esperan correcciones |
+| [7. Los oficios de la calle](respuestas/07-oficios.md) | En la ciudad, con dos retoques pendientes |
+| [8. El comercio popular](respuestas/08-comercio.md) | En la ciudad, con un retoque pendiente |
+| [9. Los árboles](respuestas/09-arboles.md) | En la ciudad, con hojas nuevas |
+| [10. Las estaciones](respuestas/10-estaciones.md) | Portales, metro y cable en la ciudad. La de bus se rehízo |
+| [11. El perfil de la ciudad](respuestas/11-perfil.md) | En la ciudad |
+| [12. Los vecinos](respuestas/12-vecinos.md) | En la ciudad, con retoques pendientes |
+| [13. La plaza de mercado](respuestas/13-plaza-de-mercado.md) | En la ciudad, con un retoque pendiente |
 
 Dirección lleva todo lo demás: calles, terreno, luz, mapa, vehículos y el montaje de cada pieza en la ciudad.
 

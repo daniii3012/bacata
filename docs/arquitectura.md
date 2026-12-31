@@ -26,6 +26,8 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/mundo/colonial.ts` | Convierte los edificios del plano en casas con ficha. No dibuja, así que se puede probar sin navegador |
 | `src/mundo/republicano.ts` | Lo mismo para el Centro: decide pisos, vanos, portada, balcones y remate de cada edificio |
 | `src/mundo/barrio.ts` | Lo mismo para los barrios de todos los días. Se apoya en `inglesa.ts`, `ladrillo.ts` y `comercio.ts`; `ambulantes.ts` reparte los vendedores |
+| `src/mundo/torres.ts`, `src/mundo/mercado.ts` | Lote, pisos y replanteo de torres, oficinas y plazas de mercado. Tampoco dibujan |
+| `src/mundo/transmi.ts`, `src/piezas/terminales.ts` | Estaciones de bus, portales, metro y cable: por dónde se camina, dónde frena y qué se arma |
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
