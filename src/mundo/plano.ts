@@ -5,7 +5,9 @@ export type Point = [number, number];
 export type Ring = Point[];
 export type Level = 'A' | 'B' | 'C';
 export type Place = { id: string; nombre: string; nivel: Level; categoria: string; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; /** Cuánto se agranda su modelo propio; `planta` y `alto` ya son las medidas finales. */ escala?: number; puntaje: number; interior: boolean; esencia: string };
-export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; giro: number; fusiona: string[]; lema: string };
+export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; giro: number; /** Ancho de sus calles y cuánto se tuercen. */ calle?: number; curva?: number; fusiona: string[]; lema: string };
+/** Pedazo de un barrio con su propia cuadrícula: dónde cae cada calle, en metros sobre el este y el norte del barrio. */
+export type Trama = { b: number; u: number[]; v: number[]; contornos: Ring[] };
 export type Zone = { id: string; nombre: string; color: string; promesa: string; contraste: string };
 /** Tramo de vía que bordea el cerro: monte a la derecha y ciudad a la izquierda, con el ancho que se despeja a cada lado. */
 export type Ladera = { de: number; a: number; cerro: number; ciudad: number };
@@ -21,6 +23,7 @@ export type Plan = {
   perimeters: Ring[];
   avenues: Avenue[];
   districts: District[];
+  tramas: Trama[];
   zones: Zone[];
   /** `orilla`: andén suelto de una vía de ladera, sin casas. */
   blocks: { district: number; rings: Ring[]; autor?: boolean; orilla?: boolean }[];
@@ -107,6 +110,7 @@ export async function loadPlan(base = import.meta.env.BASE_URL): Promise<Plan> {
     perimeters: [raw.perimetro, ...raw.pueblos].map((p: number[]) => pairs(p)),
     avenues: raw.avenidas.map((a: any) => ({ ...a, line: pairs(a.eje) })),
     districts: raw.barrios,
+    tramas: raw.tramas.map((t: any) => ({ b: t.b, u: t.u, v: t.v, contornos: t.p.map((p: number[]) => pairs(p)) })),
     zones: raw.distritos,
     orla: { caminos: raw.orla.caminos.map((c: any) => ({ ancho: c.w, line: pairs(c.p) })), lotes: raw.orla.lotes.map((l: any) => ({ tipo: l.t, ring: pairs(l.p) })) },
     blocks: raw.manzanas.map((m: any, i: number) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)), autor: i >= primeraManzana || undefined, orilla: !!m.o || undefined })),

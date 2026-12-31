@@ -192,7 +192,7 @@ async function start() {
 
   let lastDistrict = -2, tick = 0;
   const report = () => {
-    const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = s.avenue;
+    const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = detail.calles.donde(s.district, drive.x, drive.y) ?? s.avenue;
     if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 804 ? 'Los Cerros' : drive.y < -2010 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
     for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); notice(p.nombre, p.esencia); break; }
     minimap.draw(drive.x, drive.y, drive.heading, drive.speed, album);

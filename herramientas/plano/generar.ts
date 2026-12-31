@@ -60,6 +60,8 @@ export async function buildCity() {
   // 2. Cada sector se reparte entre los barrios que tienen semilla dentro.
   const blocks: { shape: Shape; district: number; autor?: number }[] = [];
   const streets: { line: Ring; width: number; district: number }[] = [];
+  /** Un barrio partido por avenidas se traza por pedazos: dónde cae cada calle, en metros sobre su este y su norte. */
+  const tramas: { b: number; u: number[]; v: number[]; contornos: Ring[] }[] = [];
   const voids = [...parks, ...parcels];
   for (const face of faces) {
     const seeds = districts.flatMap((d, index) => d.semillas.map((point) => ({ point, index })));
@@ -106,11 +108,13 @@ export async function buildCity() {
     const next = random(`calles ${d.id}`);
     const lines: Ring[] = [];
     const sweep = (from: number, to: number, gap: number, make: (at: number) => Ring) => {
+      const puestas: number[] = [];
       const start = -Math.round(-from / gap) * gap + gap / 2;
       for (let at = start - gap; at < to; at += gap) {
         const jitter = (next() - 0.5) * gap * 0.14;
-        if (at > from) lines.push(make(at + jitter));
+        if (at > from) { lines.push(make(at + jitter)); puestas.push(+(at + jitter).toFixed(1)); }
       }
+      return puestas;
     };
     const run = (from: number, to: number, point: (at: number) => Point) => {
       const line: Ring = [];
@@ -118,8 +122,8 @@ export async function buildCity() {
       for (let i = 0; i <= steps; i++) line.push(world(point(from + ((to - from) * i) / steps)));
       return line;
     };
-    sweep(u0, u1, d.manzana[0] + d.calle, (u) => run(v0, v1, (v) => [u, v]));
-    sweep(v0, v1, d.manzana[1] + d.calle, (v) => run(u0, u1, (u) => [u, v]));
+    const u = sweep(u0, u1, d.manzana[0] + d.calle, (at) => run(v0, v1, (v) => [at, v])), v = sweep(v0, v1, d.manzana[1] + d.calle, (at) => run(u0, u1, (w) => [w, at]));
+    tramas.push({ b: index, u, v, contornos: cell.filter((r) => area(r) > 0) });
 
     const near = voids.filter((ring) => intersection([ring], cell).length);
     const free = difference(cell, near.length ? offset(union(near), 0.02) : []);
@@ -303,7 +307,7 @@ export async function buildCity() {
     return shapes(difference(zone, [...blocks.map((b) => b.shape.outer), ...asphalt, ...banks, ...parks, ...plazas, ...hoods])).filter((s) => Math.abs(area(s.outer)) > 40).map((shape) => ({ district: index, shape }));
   });
 
-  return { pisos, cuadras, nodes, avenues: roads, districts, typologies, places, orillas, orla: borde, greens: [...greens, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
+  return { pisos, cuadras, nodes, avenues: roads, districts, tramas, typologies, places, orillas, orla: borde, greens: [...greens, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -321,6 +325,7 @@ async function write(city: City) {
     pueblos: (city.relief.pueblos ?? []).map((p) => dm(p.contorno)),
     avenidas: city.avenues.map(({ id, nombre, tipo, ancho, jardin, line, laderas }) => ({ id, nombre, tipo, ancho, jardin, laderas, eje: dm(line) })),
     barrios: city.districts,
+    tramas: city.tramas.map((t) => ({ b: t.b, u: t.u, v: t.v, p: t.contornos.map(dm) })),
     manzanas: city.blocks.map((b) => ({ b: b.district, p: dm(b.shape.outer), h: b.shape.holes.map(dm), ...(city.orillas.has(b) ? { o: 1 } : {}) })),
     // Las manzanas y casas de autor van al final de cada lista, en orden.
     cuadras: city.cuadras.map(({ parche: { alturas: _, ...rejilla }, ...q }) => ({ ...q, rejilla })),

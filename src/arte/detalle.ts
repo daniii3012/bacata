@@ -10,6 +10,7 @@ import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
 import { esRepublicano } from '../mundo/republicano.ts';
+import { Nomenclatura } from '../mundo/nomenclatura.ts';
 import { area, centroid, Path, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Traje } from '../vehiculos/flota.ts';
@@ -53,6 +54,33 @@ export function murals() {
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+/** Avisos de esquina: se pintan a medida que aparecen por la calle y se reciclan los que quedaron atrás. */
+class Placas {
+  private static readonly COLUMNAS = 4; private static readonly FILAS = 12;
+  readonly textura: THREE.CanvasTexture; private g: CanvasRenderingContext2D; private textos: string[] = []; private numeros = new Map<string, number>(); private casillas = new Map<number, number>(); private turno: number[] = []; private vuelta = 0;
+  constructor() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1536; this.g = c.getContext('2d')!; this.textura = new THREE.CanvasTexture(c); this.textura.colorSpace = THREE.SRGBColorSpace; this.textura.anisotropy = 8; }
+  numero(nombre: string, barrio: string) { const k = `${nombre}|${barrio}`; let n = this.numeros.get(k); if (n === undefined) { n = this.textos.push(k) - 1; this.numeros.set(k, n); } return n; }
+  empezar() { this.vuelta++; }
+  /** Casilla donde está pintado un aviso; si no hay libre, toma la que lleva más tiempo sin usarse. */
+  casilla(n: number) {
+    let s = this.casillas.get(n); if (s === undefined) {
+      const total = Placas.COLUMNAS * Placas.FILAS; s = 0; for (let i = 0; i < total; i++) { if (this.turno[i] === undefined) { s = i; break; } if (this.turno[i] < this.turno[s]) s = i; }
+      for (const [k, v] of this.casillas) if (v === s) this.casillas.delete(k); this.casillas.set(n, s); this.pintar(this.textos[n], s);
+    }
+    this.turno[s] = this.vuelta; return s;
+  }
+  private pintar(texto: string, s: number) {
+    const { g } = this, [nombre, barrio] = texto.split('|'), x = (s % Placas.COLUMNAS) * 512, y = Math.floor(s / Placas.COLUMNAS) * 128, corto = nombre.length > 21 ? nombre.replace('Avenida', 'Av.') : nombre, next = seeded(texto.length * 97 + texto.charCodeAt(texto.length >> 1));
+    g.save(); g.beginPath(); g.rect(x, y, 512, 128); g.clip(); g.fillStyle = '#17573c'; g.fillRect(x, y, 512, 128); g.strokeStyle = '#e9ece2'; g.lineWidth = 3.5; g.beginPath(); g.roundRect(x + 9, y + 9, 494, 110, 9); g.stroke();
+    g.fillStyle = '#f4f5ec'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 60px "Archivo Variable", "Archivo", sans-serif'; g.fillText(corto, x + 256, y + 52, 462); g.font = '520 24px "Archivo Variable", "Archivo", sans-serif'; g.globalAlpha = 0.85; g.fillText(barrio, x + 256, y + 98, 440); g.globalAlpha = 1;
+    // Sol, llovizna y los años a la intemperie.
+    for (let k = 0; k < 46; k++) { g.fillStyle = `rgba(${next() < 0.5 ? '18,30,22' : '214,220,200'},${next() * 0.1})`; g.fillRect(x + next() * 512, y + next() * 70, 1 + next() * 4, 20 + next() * 60); }
+    g.restore(); this.textura.needsUpdate = true;
+  }
+  recorte(s: number): [number, number, number, number] { return [(s % Placas.COLUMNAS) / Placas.COLUMNAS, 1 - (Math.floor(s / Placas.COLUMNAS) + 1) / Placas.FILAS, 1 / Placas.COLUMNAS, 1 / Placas.FILAS]; }
+}
+/** Lámina del aviso: se lee por los dos lados y el canto sale del verde del borde. */
+function lamina() { const g = new THREE.BoxGeometry(1, 1, 1), uv = g.getAttribute('uv') as THREE.BufferAttribute; for (let i = 0; i < 16; i++) uv.setXY(i, 0.01, 0.03); return g; }
 /** Plano con un recorte del atlas por copia. */
 function printed(map: THREE.Texture, glow: number) {
   const m = new THREE.MeshLambertMaterial({ map });
@@ -88,7 +116,7 @@ const PIECES: Record<string, () => THREE.Group> = {
   banca: () => one((s) => { for (let i = 0; i < 4; i++) s.box(1.7, 0.04, 0.09, ['#7a5232', PAINT], [0, 0.45, -0.17 + i * 0.115]); for (let i = 0; i < 3; i++) s.box(1.7, 0.09, 0.035, ['#7a5232', PAINT], [0, 0.6 + i * 0.125, -0.25]); for (const x of [-0.68, 0.68]) s.box(0.06, 0.88, 0.06, ['#2f3335', PAINT], [x, 0.44, -0.24]).box(0.06, 0.44, 0.06, ['#2f3335', PAINT], [x, 0.22, 0.16]); }),
   semaforo: () => one((s) => { s.tube([[0, 0, 0], [0, 5.3, 0], [0, 5.6, 0.7], [0, 5.65, 3.6]], 0.075, ['#d8a520', PAINT], 8); for (const z of [2, 3.5]) { s.box(0.3, 0.95, 0.24, ['#d8a520', PAINT], [-0.05, 5.15, z]); (['#4a1512', '#4d3a12', '#143a22'] as const).forEach((c, i) => s.add(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12).rotateZ(Math.PI / 2), [c, MATTE], [0.12, 5.43 - i * 0.28, z]).add(new THREE.CylinderGeometry(0.125, 0.125, 0.16, 12, 1, true, Math.PI * 0.5, Math.PI).rotateZ(-Math.PI / 2), ['#1d1f20', MATTE], [0.19, 5.43 - i * 0.28, z])); } s.box(0.26, 0.8, 0.26, ['#d8a520', PAINT], [0, 2.7, 0]); }),
   paradero: () => one((s) => { s.box(0.08, 2.9, 0.08, ['#2d6aa3', PAINT], [0, 1.45, 0]).box(0.62, 0.86, 0.05, ['#2566a0', PAINT], [0, 2.6, 0]).box(0.5, 0.2, 0.06, ['#f0efe8', PAINT], [0, 2.84, 0]).box(0.5, 0.42, 0.06, ['#e8b52d', PAINT], [0, 2.44, 0]); for (const x of [-1.3, 1.3]) s.box(0.07, 2.4, 0.07, ['#565c60', METAL], [x + 2.4, 1.2, -0.5]); s.box(3.1, 0.07, 1.3, ['#5a6165', PAINT], [2.4, 2.42, -0.15]).box(2.5, 1.5, 0.03, ['#8fa6ad', GLASS], [2.4, 1.35, -0.52]).box(2, 0.06, 0.34, ['#8c9194', METAL], [2.4, 0.48, -0.3]); }),
-  placa: () => one((s) => s.box(0.06, 2.9, 0.06, ['#6d7376', METAL], [0, 1.45, 0]).box(0.78, 0.22, 0.03, ['#1d6b47', PAINT], [0, 2.78, 0.02]).box(0.7, 0.05, 0.035, ['#f2f0e6', PAINT], [0, 2.78, 0.022])),
+  placa: () => one((s) => { s.add(new THREE.CylinderGeometry(0.029, 0.029, 3.06, 12), ['#7d8385', METAL], [0, 1.53, 0]).add(new THREE.SphereGeometry(0.036, 12, 8), ['#7d8385', METAL], [0, 3.07, 0]).add(new THREE.CylinderGeometry(0.085, 0.1, 0.05, 14), ['#8d8a82', MATTE], [0, 0.025, 0]); for (const y of [2.62, 2.78, 2.86, 3.02]) s.add(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 12), ['#5c6163', METAL], [0, y, 0]); }),
   carrito: () => one((s) => { s.box(1.25, 0.62, 0.68, ['#b8bdbe', METAL], [0, 0.72, 0]).box(1.35, 0.05, 0.78, ['#d9dcda', METAL], [0, 1.05, 0]).box(1.2, 0.3, 0.02, [white, PAINT], [0, 0.74, 0.35]); for (const x of [-0.45, 0.45]) s.add(new THREE.TorusGeometry(0.2, 0.035, 6, 14).rotateY(Math.PI / 2), ['#1f2123', MATTE], [x, 0.23, 0.3]); const n = 10; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 2.55, 0, Math.cos(a) * 1.15, 2.16, Math.sin(a) * 1.15, Math.cos(b) * 1.15, 2.16, Math.sin(b) * 1.15], 3)); g.computeVertexNormals(); const N = g.attributes.normal; if (N.getY(0) < 0) for (let k = 0; k < 9; k++) (N.array as Float32Array)[k] *= -1; s.add(g, [i % 2 ? '#f0e6cf' : white, MATTE]); } s.box(0.035, 1.5, 0.035, ['#cfd2d1', METAL], [0, 1.8, 0]); for (let i = 0; i < 9; i++) s.ball(0.085, 0.085, 0.085, [['#d9812b', '#c33f2d', '#e6bd3a', '#7f9c3a'][i % 4], PAINT], [-0.48 + (i % 5) * 0.23, 1.14, i < 5 ? 0.2 : -0.05]); for (const x of [0.3, 0.46]) s.add(new THREE.CylinderGeometry(0.06, 0.07, 0.34, 9), [x > 0.4 ? '#2f5f86' : '#a23a2c', PAINT], [x, 1.24, -0.2]); }),
   matera: () => one((s) => { s.box(1.5, 0.5, 0.6, ['#b7afa0', MATTE], [0, 0.25, 0]); for (let i = 0; i < 12; i++) s.ball(0.19, 0.16, 0.17, [['#4f7a3a', '#6a9244', '#3e6431'][i % 3], MATTE], [-0.6 + (i % 6) * 0.24, 0.6 + (i % 3) * 0.05, i < 6 ? 0.12 : -0.12]); for (let i = 0; i < 9; i++) s.ball(0.045, 0.045, 0.045, [i % 2 ? '#d8452f' : '#e9bd3c', PAINT], [-0.6 + i * 0.15, 0.78, (i % 3) * 0.1 - 0.1]); }),
 };
@@ -105,9 +133,12 @@ export class Detail {
   readonly standing: Stand[] = [];
   /** Lámparas de las manzanas de teja levantadas. */ vivos: Farol[] = [];
   private meshes = new Map<string, THREE.InstancedMesh>(); private crops = new Map<string, THREE.InstancedBufferAttribute>();
+  private placas = new Placas(); readonly calles: Nomenclatura;
   private houses = new Map<string, Building[]>(); private kerbs = new Map<string, number[]>(); private cache = new Map<string, Chunk>(); private last = new THREE.Vector2(9e9, 9e9);
   constructor(private plan: Plan, private world: SolidWorld, private faroles: Farol[] = [], private postes: Frame[] = []) {
     for (const [name, make] of Object.entries(PIECES)) this.mesh(name, new THREE.InstancedMesh(merge(make()), bodywork, ROOM[name] ?? 160));
+    this.calles = new Nomenclatura(plan.avenues, plan.districts, plan.perimeters.slice(1), plan.tramas);
+    { const g = lamina(), crop = new THREE.InstancedBufferAttribute(new Float32Array(520 * 4), 4); g.setAttribute('crop', crop); this.crops.set('letrero', crop); this.mesh('letrero', new THREE.InstancedMesh(g, printed(this.placas.textura, 0.16), 520)); }
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
     for (const b of plan.buildings) if (!b.autor && !esDeTeja(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
@@ -115,7 +146,7 @@ export class Detail {
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     const casas = plan.blocks.flatMap((b, i) => (!b.autor && plan.districts[b.district].tipologia === 'casa' ? [i] : [])), desde = Math.floor(casas.length * 0.618); this.gris = casas.find((n, i) => i >= desde && this.aparcar(n).length > 2) ?? -1;
   }
-  private mesh(name: string, mesh: THREE.InstancedMesh) { mesh.frustumCulled = false; mesh.count = 0; mesh.castShadow = !['cables', 'sardinel', 'aviso', 'mural', 'reja'].includes(name); mesh.receiveShadow = true; mesh.setColorAt(0, C.set(white)); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.meshes.set(name, mesh); this.group.add(mesh); }
+  private mesh(name: string, mesh: THREE.InstancedMesh) { mesh.frustumCulled = false; mesh.count = 0; mesh.castShadow = !['cables', 'sardinel', 'aviso', 'mural', 'reja', 'letrero'].includes(name); mesh.receiveShadow = true; mesh.setColorAt(0, C.set(white)); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.meshes.set(name, mesh); this.group.add(mesh); }
   private put(scene: Scene, name: string, f: Frame, [x, y, z]: [number, number, number], [sx, sy, sz]: [number, number, number] = [1, 1, 1], color = white, crop?: number[], turn = 0) {
     const b = scene.get(name) ?? scene.set(name, { m: [], c: [], u: crop ? [] : undefined }).get(name)!; const { dx, dy } = f, X = f.x + dx * x + dy * z, Y = f.y + dy * x - dx * z, c = Math.cos(turn), s = Math.sin(turn);
     // Ejes: x a lo largo de la pared, y arriba, z hacia la calle.
@@ -187,7 +218,7 @@ export class Detail {
         const count = Math.max(1, Math.round(size / 27)), gap = size / count, name = wired && !wide ? 'poste' : 'farol';
         for (let k = 0; k < count; k++) { const d = (k + 0.5) * gap; if (!post(name, d, 0.2)) continue; if (name !== 'poste') continue; if (next() < 0.18) post('transformador', d, 0); if (k + 1 < count) { const f = at(d, -0.45), g = at(d + gap, -0.45), b = scene.get('cables') ?? scene.set('cables', { m: [], c: [] }).get('cables')!; b.m.push(-dy, 0, -dx, 0, 0, 1, 0, 0, dx * gap, g.z - f.z, -dy * gap, 0, f.x, f.z, -f.y, 1); b.c.push(1, 1, 1); } }
         if (busy) for (let d = 3; d < size - 3; d += 1.9) if ((d < 9 || d > size - 9) && next() < 0.94) post('bolardo', d, 0.13);
-        if (next() < 0.55) post('caneca', 7 + next() * (size - 14), 0.25); if (next() < 0.3) post('banca', 6 + next() * (size - 12), 0.5); post('placa', 1.2, 0.08);
+        if (next() < 0.55) post('caneca', 7 + next() * (size - 14), 0.25); if (next() < 0.3) post('banca', 6 + next() * (size - 12), 0.5); if (post('placa', 1.2, 0.08)) this.rotular(scene, block.district, ring, i, at(1.2, -0.45));
         if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx) }); }
         if (busy && next() < 0.5) { const d = 9 + next() * (size - 18), f = at(d, -0.95); this.put(scene, 'carrito', f, [0, 0, 0], [1, 1, 1], TOLDOS[Math.floor(next() * TOLDOS.length)], undefined, Math.PI); solid.push([f.x, f.y, 0.7]); const v = at(d + 0.2, -0.15); people.push({ x: v.x, y: v.y, turn: Math.atan2(-dy, dx) }); }
       }
@@ -217,6 +248,17 @@ export class Detail {
   dejar(p: Parqueado) { this.dejados.push(p); if (this.dejados.length > 14) this.dejados.shift(); this.last.set(9e9, 9e9); }
   dibujar(flota: Flota) { for (const p of this.visibles) p.tramos.forEach((m, n) => { flota.tramo(p.modelo, n, m, p.traje); if (n) flota.fuelle(p.modelo, m, p.dobla ?? 0, 0, p.traje.suerte); }); }
   private roads?: Map<string, { a: Point; b: Point; reach: number }[]>;
+  /** Los dos letreros de una esquina, en bandera: cada uno sale del poste a lo largo de la calle que nombra. */
+  private rotular(scene: Scene, barrio: number, ring: Ring, i: number, f: Frame) {
+    const n = ring.length, lado = (k: number) => { const a = ring[(k + n) % n], b = ring[(k + 1 + n) % n], size = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { a, b, size, dx: (b[0] - a[0]) / size, dy: (b[1] - a[1]) / size }; };
+    const este = lado(i), poner = (l: ReturnType<typeof lado>, d: number, alto: number, hacia: 1 | -1) => {
+      const x = l.a[0] + l.dx * d + l.dy * 4, y = l.a[1] + l.dy * d - l.dx * 4, nombre = this.calles.de(barrio, x, y, [l.dx, l.dy]); if (!nombre) return;
+      this.put(scene, 'letrero', { ...f, dx: l.dx, dy: l.dy }, [0.5 * hacia, alto, 0], [0.92, 0.23, 0.014], white, [this.placas.numero(nombre, this.plan.districts[barrio].nombre), 0, 0, 0]);
+    };
+    poner(este, Math.min(14, este.size / 2), 2.7, 1);
+    // Las esquinas ochavadas traen un lado corto entre las dos calles: se salta.
+    for (let k = 1, camino = 0; k < n && camino < 14; k++) { const l = lado(i - k); if (l.size > 12 && Math.abs(l.dx * este.dx + l.dy * este.dy) < 0.8) { poner(l, l.size - Math.min(14, l.size / 2), 2.94, -1); break; } camino += l.size; }
+  }
   private nearAvenue(x: number, y: number) {
     if (!this.roads) { this.roads = new Map(); for (const v of this.plan.avenues) for (let i = 1; i < v.line.length; i++) { const a = v.line[i - 1], b = v.line[i], r = v.ancho / 2 + (v.jardin ?? 0) + 5, s = { a, b, reach: v.ancho / 2 + (v.jardin ?? 0) + 3 }; for (let cx = Math.floor((Math.min(a[0], b[0]) - r) / 60); cx <= Math.floor((Math.max(a[0], b[0]) + r) / 60); cx++) for (let cy = Math.floor((Math.min(a[1], b[1]) - r) / 60); cy <= Math.floor((Math.max(a[1], b[1]) + r) / 60); cy++) { const k = `${cx},${cy}`; (this.roads.get(k) ?? this.roads.set(k, []).get(k)!).push(s); } } }
     return (this.roads.get(`${Math.floor(x / 60)},${Math.floor(y / 60)}`) ?? []).some(({ a, b, reach }) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < reach; });
@@ -245,6 +287,7 @@ export class Detail {
     const lejos = new Set<number>(); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) for (const n of this.kerbs.get(`${i + a},${j + b}`) ?? []) lejos.add(n);
     this.visibles = [...this.dejados]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!)); for (const p of this.visibles) if (Math.hypot(p.x - x, p.y - y) < 60) solids.push(...p.solid);
     this.world.obstacles = solids; if (this.cache.size > 2600) this.cache.clear();
+    { const crop = this.crops.get('letrero')!.array as Float32Array, n = used.get('letrero') ?? 0; this.placas.empezar(); for (let k = 0; k < n; k++) crop.set(this.placas.recorte(this.placas.casilla(crop[k * 4])), k * 4); }
     for (const [name, mesh] of this.meshes) { mesh.count = used.get(name) ?? 0; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true; const crop = this.crops.get(name); if (crop) crop.needsUpdate = true; }
   }
 }
