@@ -18,7 +18,7 @@ export const ALCANCES: Record<string, { cerca: number; lejos: number; sombra?: b
 };
 
 
-const COMPRAN: Quien[] = ['senora', 'abuelo', 'estudiante', 'universitaria'];
+const COMPRAN: Quien[] = ['senora', 'abuelo', 'abuela', 'madre', 'estudiante', 'universitaria', 'colegial', 'colegiala', 'obrero', 'hincha'];
 export function* levantarBarrio(o: Taller, c: Casa): Generator<void> {
   const { masa: m } = o, azar = dado(`vecindad ${c.id}`), pintura = color(c.pintura), tono = { a: pintura }, marco = (l: Lado) => new Marco(l.a, l.b, c.piso), arriba = c.plantas[c.plantas.length - 1], n = arriba.anillo.length, terraza = c.remate !== 'teja' && c.remate !== 'lamina';
   for (const p of c.plantas) {

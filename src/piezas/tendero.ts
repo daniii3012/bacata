@@ -10,7 +10,9 @@ import { plantar } from './lugar.ts';
 import { cara, pared, tinteDe } from './muros.ts';
 import { BANDERAS, DEL_COMERCIO } from './pintadas.ts';
 
-const AZOTEA = color('#bfb5a5'), CLARO = color('#f1e9da'), VECINOS: Quien[] = ['senora', 'oficinista', 'abuelo', 'universitaria', 'estudiante', 'artista'];
+const AZOTEA = color('#bfb5a5'), CLARO = color('#f1e9da'), VECINOS: Quien[] = ['senora', 'oficinista', 'ejecutiva', 'abuelo', 'abuela', 'universitaria', 'estudiante', 'madre', 'artista', 'rapera', 'colegial', 'domiciliario', 'roquero', 'hincha'];
+/** Quién atiende cada puesto. */
+const ATIENDE: Record<string, Quien[]> = { ofi_reciclaje: ['reciclador'], ofi_verdulero: ['campesino', 'vendedora'], ofi_frutas: ['vendedora', 'campesino', 'vendedora'], ofi_lustrabotas: ['abuelo'], ofi_libros: ['artista', 'abuelo'], ofi_plastico: ['estudiante', 'rapera', 'vendedora'], ofi_periodicos: ['abuelo', 'vendedora'] };
 const alcance = (nombres: string[], cerca: number, lejos: number, sombra = true) => Object.fromEntries(nombres.map((n) => [n, { cerca, lejos, sombra }]));
 export const ALCANCES_COMERCIO = {
   ...alcance(['com_local_ropa', 'com_panaderia', 'com_local_zapatos', 'com_local_telas', 'com_cafeteria', 'com_ferreteria', 'com_pasaje'], 16, 100, false), ...alcance(['com_persiana', 'com_persiana_media'], 17, 130, false), ...alcance(['com_ventana_bodega', 'com_ventana_oficina'], 13, 112, false), ...alcance(['com_vidrio_espejo'], 14, 150, false), ...alcance(['com_aviso_caja', 'com_aviso_bandera', 'com_toldo'], 18, 150), ...alcance(['com_losa'], 12, 95, false), ...alcance(['com_aire', 'com_aviso_neon'], 15, 90), ...alcance(['com_pasacalle'], 18, 160), ...alcance(['com_maniqui', 'com_maniqui_media', 'com_perchero'], 14, 70),
@@ -59,6 +61,6 @@ export function montarPuestos(o: Taller, puestos: Puesto[]) {
   for (const s of puestos) {
     const azar = dado(`puesto ${Math.round(s.p[0] * 10)} ${Math.round(s.p[1] * 10)}`), quien = () => VECINOS[Math.floor(azar() * VECINOS.length)]; plantar(o, s.pieza, s.p, s.mira, { a: s.tinte ? color(s.tinte) : undefined, z: s.z, suerte: azar(), luz: s.vende ? 0.12 : 0 }); for (const f of s.frena) o.fijos.push(f);
     if (s.sombrilla) plantar(o, 'ofi_sombrilla', s.sombrilla, azar() * 6, { z: s.z, suerte: azar() }); if (!s.vende) continue; o.faroles.push([s.p[0], o.suelo(...s.p) + 1.7, s.p[1], 0.32, false]);
-    o.gente.push({ p: s.vende, mira: s.compra ?? s.mira, quien: quien(), pose: s.compra ? CONVERSA : DE_PIE }); if (s.compra) o.gente.push({ p: s.compra, mira: s.p, quien: quien(), pose: DE_PIE });
+    { const l = ATIENDE[s.pieza] ?? ['vendedora', 'vendedora', 'senora', 'vendedora']; o.gente.push({ p: s.vende, mira: s.compra ?? s.mira, quien: l[Math.floor(azar() * l.length)], pose: s.compra ? CONVERSA : DE_PIE }); } if (s.compra) o.gente.push({ p: s.compra, mira: s.p, quien: quien(), pose: DE_PIE });
   }
 }

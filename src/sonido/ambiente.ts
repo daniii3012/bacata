@@ -1,6 +1,6 @@
 // Ambiente: todo lo que se oye se sintetiza aquí mismo, sin grabaciones. Agua, campanas, voces, tiple, copetones, grillos, pasos y motores.
 export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple'; x: number; y: number; z: number; alcance: number; fuerza?: number };
-export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean };
+export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean; /** Una bandada acaba de alzar vuelo. */ aletea?: number };
 type Puesto = { foco: Foco; nivel: GainNode; lado: StereoPannerNode; filtro: BiquadFilterNode; cerca: number };
 
 const MOTOR: Record<string, { base: number; sube: number; tono: number; nivel: number }> = { moto: { base: 62, sube: 7, tono: 900, nivel: 0.075 }, carro: { base: 38, sube: 3.4, tono: 420, nivel: 0.06 }, taxi: { base: 41, sube: 3.6, tono: 460, nivel: 0.06 }, buseta: { base: 27, sube: 3.1, tono: 340, nivel: 0.1 }, zonal: { base: 26, sube: 2.9, tono: 320, nivel: 0.1 }, transmilenio: { base: 24, sube: 2.6, tono: 300, nivel: 0.1 }, metro: { base: 46, sube: 5, tono: 520, nivel: 0.05 }, tren: { base: 20, sube: 2, tono: 260, nivel: 0.1 }, funicular: { base: 33, sube: 4, tono: 300, nivel: 0.05 }, cable: { base: 52, sube: 2, tono: 260, nivel: 0.025 } };
@@ -44,6 +44,7 @@ export class Ambiente {
     let b = this.cuerdas.get(semitono); if (b) return b; const c = this.c!, f = 146.83 * 2 ** (semitono / 12), n = Math.round(c.sampleRate / f), largo = Math.round(c.sampleRate * 1.5); b = c.createBuffer(1, largo, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; for (let i = n; i < largo; i++) d[i] = (d[i - n] + (d[i - n + 1] ?? 0)) * 0.4975; for (let i = 0; i < largo; i++) d[i] *= Math.min(1, (largo - i) / (c.sampleRate * 0.1)); this.cuerdas.set(semitono, b); return b;
   }
 
+  private alas = 0;
   update(dt: number, o: Oyente) {
     const c = this.c; if (!c || c.state !== 'running' || !this.encendido) return; const t = c.currentTime, suave = (p: AudioParam, v: number, k = 0.15) => p.setTargetAtTime(v, t, k), vivo = o.activo ? 1 : 0;
     for (const p of this.puestos) { const dx = p.foco.x - o.x, dy = p.foco.y - o.y, d = Math.hypot(dx, dy, (p.foco.z - o.z) * 0.6), k = Math.max(0, 1 - d / p.foco.alcance), lado = Math.sin(Math.atan2(dx, dy) - o.rumbo); p.cerca = k; suave(p.nivel.gain, vivo * (p.foco.fuerza ?? 1) * k * k * (3 / (3 + d * 0.35))); suave(p.lado.pan, lado * Math.min(0.85, d / 9)); suave(p.filtro.frequency, 900 + 8500 * k); }
@@ -59,6 +60,8 @@ export class Ambiente {
     } else b.sigue = t + Math.random();
     // El copetón canta todo el día: dos o tres silbos y un trino.
     this.pajaro -= dt; if (this.pajaro < 0 && o.noche < 0.5 && !o.bajoTecho) { this.pajaro = 3.5 + Math.random() * 9; const g = c.createGain(), l = c.createStereoPanner(), n = 0.93 + Math.random() * 0.14; g.gain.value = 0.006 + Math.random() * 0.016; l.pan.value = Math.random() * 1.8 - 0.9; g.connect(l); l.connect(this.fin); l.connect(this.eco); const canto: [number, number, number, number][] = [[0, 4100 * n, 4350 * n, 0.2], [0.27, 5200 * n, 3900 * n, 0.34], [0.68, 3700 * n, 4600 * n, 0.22]]; for (let i = 0; i < 7; i++) canto.push([0.96 + i * 0.052, 5400 * n, 4200 * n, 0.04]); this.silbo(g, t, canto); }
+    // Bandada que se asusta: un tableteo de alas que se aleja.
+    if (o.aletea && t > this.alas) { this.alas = t + 1.5; for (let i = 0; i < 26; i++) { const k = i / 26, s = t + i * 0.036 + Math.random() * 0.012; this.golpe(this.fin, s, 620 + 500 * k + Math.random() * 260, 0.8, 0.075 * (1 - k) ** 1.4 * Math.min(1, 0.4 + i / 5), 0.045); } }
     // Campanas de la ermita: parciales de bronce, cada tanto y en grupos de tres.
     this.campana -= dt; const torre = this.puestos.find((p) => p.foco.tipo === 'campana'); if (this.campana < 0) { this.campana = 55 + Math.random() * 60; if (torre && torre.cerca > 0) for (let k = 0; k < 3; k++) for (const [r, a, d] of [[0.5, 0.5, 5], [1, 0.8, 3.6], [1.19, 0.5, 2.8], [1.5, 0.3, 2.1], [2, 0.45, 1.8], [2.74, 0.25, 1.1], [4.07, 0.14, 0.6]]) { const s = t + 0.05 + k * 1.75, q = c.createOscillator(), g = c.createGain(); q.frequency.value = 523 * r * (k % 2 ? 1.122 : 1); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(a * 0.12, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + d); q.connect(g).connect(torre.filtro); q.start(s); q.stop(s + d + 0.1); } }
     // Tiple de la chichería.

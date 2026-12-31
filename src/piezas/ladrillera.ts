@@ -32,6 +32,6 @@ export function* levantarLadrillo(o: Taller, q: Edificio): Generator<void> {
   const torre = q.cosas.filter((c) => c.pieza === 'lad_torre_escalera').pop(); if (torre) { const k = marco(torre.l), z = torre.z + 2.8 * (torre.escala?.[1] ?? 1); m.caja(k, [torre.x, z + 0.1, RETIRO / 2 + 0.02], [3.26, 0.16, RETIRO + 0.2], 'concreto', PLACA, { canto: 0.3 }); for (const d of [-0.9, 0, 0.9]) o.fijos.push([...k.planta(torre.x + d, 1.15), 1]); }
 
   cerrarJardin(o, q, q.hondo);
-  if (q.porteria) { const { l, x, z } = q.porteria, k = marco(l), p = k.planta(x, 0.55), r = k.planta(x - 0.8, -0.75); o.faroles.push([p[0], q.piso + z + 2.35, p[1], 0.5, false], [r[0], q.piso + z + 2.2, r[1], 0.4, false]); if (azar() < 0.22) o.gente.push({ p: k.planta(x + 1.1, 0.85), mira: k.planta(x + 1.1, 6), quien: azar() < 0.6 ? 'oficinista' : 'senora', pose: DE_PIE }); }
+  if (q.porteria) { const { l, x, z } = q.porteria, k = marco(l), p = k.planta(x, 0.55), r = k.planta(x - 0.8, -0.75); o.faroles.push([p[0], q.piso + z + 2.35, p[1], 0.5, false], [r[0], q.piso + z + 2.2, r[1], 0.4, false]); if (azar() < 0.42) o.gente.push({ p: k.planta(x + 1.1, 0.85), mira: k.planta(x + 1.1, 6), quien: azar() < 0.8 ? 'celador' : 'senora', pose: DE_PIE }); }
   yield;
 }

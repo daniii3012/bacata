@@ -34,7 +34,7 @@ const TRAZA: Record<string, { calle: string; andenes: [Material, string][]; cuer
   usaquen: { calle: '#dcd2c2', andenes: [['tablon', '#d3a284'], ['laja', '#e4dccd']], cuerdas: 0.12 },
   'usme-pueblo': { calle: '#cdbfa8', andenes: [['tablon', '#c99474']], cuerdas: 0.1 }, 'la-calera': { calle: '#d8ccb9', andenes: [['laja', '#d9cfbe'], ['tablon', '#cf9f80']], cuerdas: 0.1 },
 };
-const VECINOS: Quien[] = ['senora', 'abuelo', 'estudiante', 'universitaria', 'artista', 'oficinista'];
+const VECINOS: Quien[] = ['senora', 'abuelo', 'abuela', 'estudiante', 'universitaria', 'madre', 'artista', 'rapera', 'oficinista', 'hincha', 'ejecutiva', 'roquero'];
 type Viva = { m: Manzana; /** Piso de un lugar suelto: sin solares ni tierra. */ atrio?: boolean; casas: Casa[]; /** Fachadas del Centro: su andén y su calle los pone la ciudad. */ edificios?: Edificio[]; /** Casas de barrio: se deciden al llegar y de lejos las dibuja la ciudad. */ barrio?: boolean; lejos?: THREE.Mesh; cerca?: THREE.Group; /** Tandas de piezas entregadas al reparto. */ partes?: string[]; taller?: Taller; obra?: Generator<void>; gente: Quieto[] };
 
 export class Manzanas {
