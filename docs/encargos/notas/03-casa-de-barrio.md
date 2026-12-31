@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra de la casa de barrio. Quedan los otros seis vanos, la tienda y sus vecinos, las terrazas y la ladera.
+**Última entrega:** A · Corrediza, ventana de sala, rejas y garaje. Siguen la tienda, la terraza y la ladera.
 
 **Dudas:** ninguna pendiente.
+
+## A · Corrediza, ventana de sala, rejas y garaje
+
+La corrediza deja una hoja 12,6 cm corrida sobre su riel. La reja volada ofrece 43 cm de fondo para tres tarros reutilizados. La ventana de sala se divide en tres cuerpos. Los apoyos de las rejas coinciden con los de sus ventanas. La puerta enrejada incorpora la hoja de lámina. No se superpone otra puerta debajo. El paso peatonal del garaje queda en la hoja de la derecha.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/a-conjunto.jpg) | ![Detalle](03-casa-de-barrio/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/a-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/a-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/a-frente.jpg) · [Giro de 45°](03-casa-de-barrio/a-giro.jpg) · [Contraluz](03-casa-de-barrio/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_ventana_corrediza` | 1,5 × 1,2 | 1.346 | 170 |
+| `bar_ventana_larga` | 2,4 × 1,2 | 1.874 | 230 |
+| `bar_reja_volada` | 1,5 × 1,2 | 2.940 | 280 |
+| `bar_reja_larga` | 2,4 × 1,2 | 3.204 | 252 |
+| `bar_puerta_reja` | 0,95 × 2,35 | 3.570 | 206 |
+| `bar_garaje` | 2,7 × 2,35 | 3.874 | 302 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 11 piezas y pesa 1.758.416 bytes.
 
 ## Muestra de la casa de barrio
 

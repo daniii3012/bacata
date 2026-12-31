@@ -125,7 +125,7 @@ def sun(p):
             box(p, P, x, .084, .091, .024, .021, .127)
 
 
-def door(p, grille=False):
+def door(p):
     p.lamina(V, (0, -.131, 2.184), .884, .258)
     frame(p, P, 0, -.076, 0, .95, 2.35, .052, .158)
     box(p, P, 0, -.077, 2.045, .856, .123, .06)
@@ -164,3 +164,122 @@ def door(p, grille=False):
 VANOS = [piece('bar_'+name, fn, SHORT) for name, fn in
          [('ventana', window), ('reja_rombos', diamonds), ('reja_volutas', curls), ('reja_sol', sun)]]
 VANOS.append(piece('bar_puerta', door, DOOR))
+
+
+def sliding(p, count=2):
+    w = 1.5 if count == 2 else 2.4
+    c = '#d8dfdf'
+    frame(p, L, 0, -.064, 0, w, 1.2, .049, .123, c)
+    p.lamina(V, (0, -.146, .604), w-.064, 1.14)
+    span = (w-.104)/count
+    for i in range(count):
+        x = (i-(count-1)/2)*span
+        offset = .126 if count == 2 and i == 0 else 0
+        f = -.103 if i%2 else -.047
+        frame(p, L, x+offset, f, .045, span+.022, 1.112, .038, .038, c)
+        box(p, L, x+offset, f, .926, span, .036, .033, c)
+        if p.sencilla:
+            continue
+        frame(p, L, x+offset, f-.013, .079, span-.047, 1.036, .012, .03, DARK, .002)
+        for u in (-1, 1):
+            box(p, I, x+offset+u*.273, f+.021, .068, .081, .005, .013, DARK, .002)
+    if not p.sencilla:
+        for i in range(3):
+            box(p, L, 0, -.104+i*.046, .063, w-.1, .009, .043, '#88847c')
+        for i in range(1, count):
+            box(p, L, -span*count/2+i*span, -.042, .46, .023, .05, .156, DARK)
+        p.moldura('concreto', (0, 0, .003), [(-.18, 0), (.062, -.012), (.069, -.018),
+                  (.065, -.046), (.047, -.046), (.043, -.037), (-.18, -.04)], w+.065)
+
+
+def long_grille(p):
+    edge(p, 2.4)
+    for i in range(-7, 8):
+        x = .15*i
+        strip(p, P, x, .03, x, 1.171, .087, .021, .026)
+        if not p.sencilla:
+            for s in S:
+                strip(p, P, x, .6+s*.165, x+s*.15, .6, .102, .022, .018)
+            weld(p, x, .6)
+    for z in (.186, 1.014):
+        box(p, P, 0, .073, z, 2.34, .02, .03)
+
+
+def basket(p):
+    edge(p)
+    curve = [(.082, .019), (.27, .022), (.36, .055), (.412, .13), (.416, .234),
+             (.392, .322), (.302, .405), (.165, .457), (.119, .54), (.092, .692), (.091, 1.179)]
+    for i in range(-5, 6):
+        if p.sencilla and i%2:
+            continue
+        p.tubo(P, [(i*.142, f, z) for f, z in curve], .013, 6)
+    for f, z in ((.403, .26), (.089, 1.036)):
+        box(p, P, 0, f, z, 1.46, .029, .039)
+    box(p, P, 0, .23, .045, 1.45, .289, .027)
+    for j, c in enumerate(('#b15337', '#467e95', '#b78846')):
+        x = (j-1)*.41
+        h = (.224, .18, .261)[j]
+        if p.sencilla:
+            box(p, L, x, .233, .157, .207, .18, .195, c)
+            continue
+        p.torno(L, (x, .233, .058), [(.092, 0), (.101, .017), (.097, h-.026),
+                (.109, h-.021), (.109, h), (.092, h+.003)], 12, color=c)
+        p.torno(I, (x, .233, h+.047), [(.108, 0), (.108, .016)], 12, color=INOX)
+        p.mata((x, .223, h+.09), (.104, .081, .081), 16, .198,
+               ['#678742', '#315e35', '#839247'], '#fc6741', 3, semilla=j)
+
+
+def grille_door(p):
+    if not p.sencilla:
+        door(p)
+    else:
+        p.lamina(V, (0, -.131, 2.184), .884, .258)
+        box(p, P, 0, -.139, 1.01, .88, .061, 2.02, '#bed4d6')
+        frame(p, P, 0, -.076, 0, .95, 2.35, .052, .158)
+    frame(p, P, 0, .085, .043, .943, 2.031, .039, .033)
+    for i in range(-2, 3):
+        box(p, P, i*.148, .084, 1.049, .018, .022, 1.963, b=0)
+    for z in (.188, 1.902):
+        box(p, P, 0, .088, z, .867, .026, .022, b=0)
+    box(p, I, -.353, .091, 1.09, .12, .044, .19, INOX)
+    if not p.sencilla:
+        disc(p, L, -.354, .112, 1.111, .025, .018, DARK, 10)
+        for z in (.27, 1.796):
+            rail(p, I, (.433, -.014, z), (.433, .093, z), .032, OX)
+            weld(p, .431, z)
+
+
+def garage(p):
+    frame(p, P, 0, -.108, 0, 2.7, 2.35, .047, .224)
+    p.lamina(V, (0, -.17, 2.165), 2.64, .279)
+    for i in range(4):
+        x = (i-1.5)*.649
+        box(p, P, x, -.094, 1.031, .639, .073, 1.976, '#d2d7db')
+        if p.sencilla:
+            for side in S:
+                box(p, P, x+.303*side, -.047, 1.171, .037, .069, 2.266)
+        else:
+            frame(p, P, x, -.047, .041, .642, 2.266, .037, .069)
+        box(p, P, x, -.047, 2, .589, .066, .05)
+        if p.sencilla:
+            continue
+        for s in S:
+            strip(p, P, x, 2.039, x+s*.271, 2.278, -.073, .028, .032)
+            strip(p, P, x+s*.256, 1.833, x, 1.044, -.044, .036, .045)
+            strip(p, P, x+s*.256, .229, x, 1.044, -.044, .036, .045)
+            box(p, P, x+s*.259, -.041, 1.014, .023, .047, 1.769)
+        for z in (.171, .989, 1.879):
+            p.torno(I, (x-.32, -.005, z), [(.019, -.073), (.023, -.066), (.023, .045),
+                    (.026, .056)], 8, color=INOX)
+        box(p, I, x, -.012, .11, .59, .018, .049, '#b08260', .003)
+    frame(p, P, .973, -.013, .036, .627, 1.98, .03, .042)
+    box(p, I, .729, .012, 1.051, .064, .042, .173, '#ddbc8b')
+    if not p.sencilla:
+        rail(p, L, (.731, .051, 1.099), (.87, .055, 1.099), .028, INOX)
+        disc(p, L, .731, .032, 1.012, .022, .017, DARK)
+
+
+VANOS += [piece('bar_'+name, fn, size) for name, fn, size in [
+    ('ventana_corrediza', sliding, SHORT), ('ventana_larga', lambda p: sliding(p, 3), LONG),
+    ('reja_volada', basket, SHORT), ('reja_larga', long_grille, LONG),
+    ('puerta_reja', grille_door, DOOR), ('garaje', garage, (2.7, 2.35))]]

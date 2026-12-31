@@ -8,7 +8,7 @@ from montar import Prueba
 t = Prueba('barrio', '03-casa-de-barrio', 'bar_')
 c, pon = t.caja, t.poner
 t.vista = (0, 3.83, 22.9, 14, 28, 1.76)
-t.ojo = (-4.67, 1.34, 5.35, 25, 4.05, 1.62)
+t.ojo = (.508, 1.88, 7.32, -22, 5.81, 1.64)
 t.noche = (0, 3.49, 17.34, 12, 10.8, 1.69)
 t.gente = [(-4.3, 0, 1.48, 113)]
 t.anden(21.6)
@@ -37,6 +37,10 @@ def casa(x, index, pintura, pisos):
                 c('tablon', x+1.607, .48, -.082, 2.43, .96, .46)
                 c('madera', x+1.607, .98, .024, 2.465, .062, .468)
                 c('panete', x+1.607, 1.28, -1.55, 2.76, 2.6, .18, '#6e5947')
+            elif index == 0 and t.hay('garaje'):
+                vano('puerta_reja', .766, .025, .95, 2.35)
+                vano('garaje', -1.372, .025, 2.7, 2.35)
+                ventana(2.051, 'rombos')
             elif index == 0:
                 vano('puerta', -.334, .025, .95, 2.35)
                 ventana(-1.934, 'rombos')
@@ -44,7 +48,11 @@ def casa(x, index, pintura, pisos):
             else:
                 vano('puerta', 2.229, .025, .95, 2.35)
                 ventana(-1.895, 'volutas')
-                ventana(.406, 'volutas')
+                ventana(.406, 'volada', 'ventana_corrediza')
+        elif index == 0:
+            for u in (-1.37, 1.37):
+                vano('ventana_larga', u, .908, 2.4, 1.2)
+                pon('reja_larga', x+u, z+.908, f)
         else:
             for u in ((-1.22, 1.22) if index != 2 else (-1.934, 0, 1.934)):
                 ventana(u, 'sol' if index == 1 and i == 1 else None)
