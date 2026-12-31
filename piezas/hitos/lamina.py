@@ -96,7 +96,7 @@ def dibujar(t, etapa):
     ver('detalle', t.ojo)
     ver('frente', (x,z,span,0,dist*1.8,z*.85))
     ver('giro', (x,z,span*1.12,45,dist*1.25,z*1.16),centro or min(23,dist*.084))
-    ver('espalda', (x,z,span*1.22,148,dist*1.54,z*1.36),centro or min(30,dist*.136))
+    ver("espalda", (x,z,span*1.22,(168 if t.archivo=="torres" else 148),dist*1.54,z*1.36),centro or min(30,dist*.136))
     for ob in list(scene.objects):
         if ob.type=='LIGHT':
             bpy.data.objects.remove(ob,do_unlink=True)

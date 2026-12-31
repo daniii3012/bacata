@@ -96,5 +96,23 @@ def santamaria():
     yield 'san_ruedo',0,-46,0,0
 
 
+@lugar('torres-parque')
+def torres():
+    for x,f,floors,az in [(-37,-34,25,0),(0,-79,33,25),(37,-35,21,-24)]:
+        for j in range(floors):
+            yield 'tor_nucleo',x,f,j*3,0
+            a = radians(az+180)
+            yield 'tor_escalera',x+10*sin(a),f+10*cos(a),j*3,az+180
+        for i in range(-5,6):
+            top = max(4,floors-4*abs(i)-int(i>0)*2)
+            angle = az+20*i
+            u,v = x+21*sin(radians(angle)),f+21*cos(radians(angle))
+            for j in range(top):
+                yield 'tor_gajo',u,v,j*3,angle
+            yield 'tor_terraza',u,v,top*3,angle
+        yield 'tor_cubierta',x,f,floors*3,0
+        yield 'tor_acceso',x+23.58*sin(radians(az)),f+23.58*cos(radians(az)),0,az
+
+
 if __name__ == '__main__':
     print(json.dumps({k:list(fn()) for k,fn in SITES.items()}))

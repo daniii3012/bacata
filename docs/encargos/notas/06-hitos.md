@@ -1,8 +1,35 @@
 **Estado:** para revisar
 
-**Última entrega:** 4 · Plaza de La Santamaría. Quedan las Torres del Parque, el Palacio de Justicia y Lourdes.
+**Última entrega:** 5 · Torres del Parque. Quedan el Palacio de Justicia y Lourdes.
 
 **Dudas:** ninguna pendiente.
+
+## 5 · Torres del Parque
+
+Retiré cuatro pisos por gajo desde el eje de cada abanico y otros dos en el ala derecha. La cubierta liberada se vuelve terraza con materas y muro bajo. La escalera calada da a la espalda del núcleo. Los vanos quedan hundidos 1,64 m sobre el balcón. El gajo sencillo conserva el vuelo completo por 50 triángulos. Se aconseja reservar la versión completa para los pisos próximos, pues se repite 489 veces.
+
+Propongo luz cálida a 3,35 m bajo las marquesinas, algunos descansos iluminados a 1,85 m sobre su piso y luz baja a 0,40 m hacia las jardineras. Mantendría el resto con la variación de los cuartos del juego.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/torres-conjunto.jpg) | ![Detalle](06-hitos/torres-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/torres-dia.jpg) | ![Montaje provisional de noche](06-hitos/torres-noche.jpg) |
+
+[Frente](06-hitos/torres-frente.jpg) · [Tres cuartos](06-hitos/torres-giro.jpg) · [Costado y espalda](06-hitos/torres-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/torres-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 686 apoyos. El montaje suma 844.912 triángulos de cerca y 33.772 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `tor_gajo` | — | 974 | 50 |
+| `tor_nucleo` | — | 1.652 | 28 |
+| `tor_terraza` | — | 1.296 | 48 |
+| `tor_escalera` | — | 2.396 | 48 |
+| `tor_cubierta` | — | 368 | 144 |
+| `tor_acceso` | — | 1.654 | 434 |
+
+[Archivo del juego](../../../public/arte/piezas/torres.glb) · [Fuente](../../../piezas/hitos/torres.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 6 piezas y pesa 515.852 bytes.
 
 ## 4 · Plaza de La Santamaría
 
@@ -162,3 +189,7 @@ Dentro de 46 × 29 m centro una iglesia de 19 m de ancho con dos alas abiertas d
 ## Ritmo · Plaza de La Santamaría
 
 Círculo de 92 m de diámetro. Centro 46 m detrás del eje de la puerta. Los 36 gajos de 10° se apoyan en la apotema, a 45,825 m del centro. Primer orden hasta 7,2 m, alto hasta 13,8 m, almenas a 15 m, portada a 18,8 m y torreones a 21 m. Ruedo hasta radio 24 m y gradas hasta radio 42 m. Cinco tramos distintos entre fachada, tendido, portada, torreón y ruedo.
+
+## Ritmo · Torres del Parque
+
+Tres abanicos con centros en (−37, −34), (0, −79) y (37, −35), dentro del rectángulo de 125 × 105 m. Cada gajo cubre 20° desde el radio 8 hasta el 21. Se retiran las alas a distintas alturas para que aparezcan las terrazas. Módulos de 3 m, con 25, 33 y 21 pisos. Las cajas altas de escalera coronan a 78, 102 y 66 m. Seis tramos distintos entre gajo, núcleo, terraza, escalera calada, cubierta y acceso.
