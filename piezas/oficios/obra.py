@@ -41,6 +41,9 @@ def weather(build):
     def finish(p):
         build(p)
         for me, mat, _, _, marks, _ in p.partes:
+            if p.nombre == "ofi_silla":
+                marks[:] = 0
+                continue
             if mat != P:
                 continue
             # El óxido de los cantos se concentra abajo y en las uniones.

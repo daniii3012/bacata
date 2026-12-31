@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Siete puestos de andén y mercado. Quedan la carreta y los objetos sueltos.
+**Última entrega:** C · Reciclaje, cargas y muebles de calle. Las 22 piezas de oficios quedan para revisar.
 
 **Dudas:** ninguna pendiente.
+
+## C · Reciclaje, cargas y muebles de calle
+
+La carreta tiene eje, ruedas de radios y dos mangos. Las amarras sujetan cartón doblado, envases, bultos y chatarra. La pila de retornables empieza con el guacal de madera de `menudo`. Los bultos de mercado muestran papa y cebolla en la boca y las bolsas se cierran con dos orejas.
+
+Para la silla plástica usé el tinte A del esmalte sin desgaste. Permite colocar dos colores con la misma pieza, sin mostrar óxido. La sombrilla se entrega abierta y atada. Todos los objetos sueltos quedan entre 68 y 192 triángulos en sencilla y por debajo de 2.000 en completa. La esquina reúne cinco ventas, tres personas y el mobiliario. La iluminación de los puestos usa la emisión del juego.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](07-oficios/c-conjunto.jpg) | ![Detalle](07-oficios/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](07-oficios/c-dia.jpg) | ![Montaje provisional de noche](07-oficios/c-noche.jpg) |
+
+[Frente y versión sencilla](07-oficios/c-frente.jpg) · [Giro de 45°](07-oficios/c-giro.jpg) · [Contraluz](07-oficios/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ofi_reciclaje` | — | 4.796 | 660 |
+| `ofi_bultos` | — | 1.368 | 168 |
+| `ofi_basura` | — | 960 | 168 |
+| `ofi_guacales` | — | 1.728 | 192 |
+| `ofi_silla` | — | 1.056 | 180 |
+| `ofi_mesa` | — | 1.580 | 148 |
+| `ofi_sombrilla` | — | 524 | 68 |
+| `ofi_sombrilla_cerrada` | — | 816 | 168 |
+
+[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 4.466.436 bytes.
 
 ## B · Siete puestos de andén y mercado
 

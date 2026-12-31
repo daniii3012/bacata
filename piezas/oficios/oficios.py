@@ -6,7 +6,8 @@ from puesto import piece, bake
 from carros import CARROS
 
 from puestos import PUESTOS
-TODO = CARROS | PUESTOS
+from cargas import CARGAS
+TODO = CARROS | PUESTOS | CARGAS
 SUELTOS = {'silla','mesa','sombrilla','sombrilla_cerrada','guacales','basura','bultos'}
 
 if __name__=='__main__':
