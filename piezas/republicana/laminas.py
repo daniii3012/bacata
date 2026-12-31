@@ -28,6 +28,13 @@ DETAILS = {
         'marquesina': (1.13, 1.008, .612, 1.17), 'farol': (0, .569, .515, .63),
         'reloj': (0, .677, .52, 1.053),
     },
+    'C': {
+        'pilastra_base': (.141, .167, .267, .73), 'pilastra_fuste': (.116, .153, .506, .538),
+        'pilastra_capitel': (.057, .224, .284, .637), 'balaustrada': (0, -.118, .539, .81),
+        'atico': (.053, .145, .572, .94), 'fronton': (0, .115, .459, 1.071),
+        'copa': (.037, .167, .528, .788), 'mansarda': (.727, -.806, 2.346, 1.226),
+        'buhardilla': (.031, .117, 1.944, 1.176), 'cupulin': (.013, .208, 1.914, 1.116),
+    },
 }
 
 
@@ -176,13 +183,42 @@ def facade(scene, meshes, stage, bays):
     put('cornisa_esquina', 1.5*bays, top+.05)
     put('cornisa', 1.5*bays, top+.05, -1.5).rotation_euler.z = radians(90)
     m.block(1.5*bays-.16, (top+.82)/2, .32, top+.82, m.surface('panete', m.PLASTER), -.302, 2.698)
+    if stage == 'C':
+        for j in range(1, bays):
+            x = 3*j-1.5*bays
+            put('pilastra_base', x, 4.2)
+            n = 3 if bays == 2 else 6
+            pitch = (top - 5.2) / n
+            for k in range(n):
+                put('pilastra_fuste', x, 4.66+k*pitch).scale.z = pitch
+            put('pilastra_capitel', x, top-.54)
+        roof = top+.85
+        if bays == 2:
+            put('buhardilla', -1.5, roof)
+            put('mansarda', 1.5, roof)
+        else:
+            put('cupulin', -6, roof, -1.45)
+            for x in (-3.75, -2.25):
+                put('balaustrada', x, roof)
+            for x in (-4.26, -1.74):
+                put('copa', x, roof+.90, -.14)
+            put('atico', 0, roof)
+            put('fronton', 0, roof+1.299)
+            put('mansarda', 3, roof)
+            put('buhardilla', 6, roof)
+        m.block(0, roof-.031, 3*bays, .062, m.surface('piedra'), -.005, 3.2)
     m.block(0, -.08, 100, .16, m.surface('laja', '#c5c4c9'), 50, 100)
     person = m.put(meshes['universitaria_a'], 1.5*bays-1.23, f=1.28)
     low, high = min(v.co.z for v in person.data.vertices), max(v.co.z for v in person.data.vertices)
     person.scale = (1.72 / (high-low),)*3
     person.location.z = -low * person.scale.z
     person.rotation_euler.z = radians(118)
-    if bays == 2:
+    if stage == 'C':
+        if bays == 2:
+            m.camera(1040, 1310, 11.95, (0, 0, 5.37), 20, -1.72, 17)
+        else:
+            m.camera(1580, 1260, 22.9, (0, 0, 7.18), -13, -1.27, 31)
+    elif bays == 2:
         m.camera(1030, 1190, 10.6, (0, 0, 3.93), 17, -2.16, 13)
     else:
         m.camera(1640, 1230, 21, (0, -.12, 5.87), 14, -2.5, 27)

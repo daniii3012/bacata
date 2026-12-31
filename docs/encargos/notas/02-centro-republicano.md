@@ -1,8 +1,48 @@
 **Estado:** para revisar
 
-**Última entrega:** B, siete piezas de primer piso. Quedan los remates de C y los tres lugares de D.
+**Última entrega:** C, diez piezas de remate. La familia republicana queda en 27 piezas con sus dos niveles. Sigue D en el archivo del Centro.
 
 **Dudas:** ninguna pendiente.
+
+## Entrega C · Pilastras, azotea y cubiertas
+
+La base y el capitel ocupan juntos un metro. Para dos pisos altos de 3,50 m van seis fustes enteros. Para uno solo probé tres fustes de 83,33 cm. Las estrías de los seis canales siguen de una junta a otra. En el capitel los nervios se curvan hacia fuera entre las volutas.
+
+Las copas arrancan sobre la balaustrada a 90 cm, como en el montaje actual. Para el resto de piezas, usar la cara alta de la cornisa como cota de azotea. El paño con buhardilla sustituye al de cubierta lisa y tiene el hueco recortado. Ambos comparten el paso de 50 cm entre pliegues. El cupulín se apoya por el centro de su base.
+
+| Cubierta metálica en el Chorro | La buhardilla por la noche |
+| --- | --- |
+| ![Mansarda con cupulín a la izquierda](02-centro-republicano/c-techo-dia.jpg) | ![Ventana encendida sobre la cornisa](02-centro-republicano/c-techo-noche.jpg) |
+
+
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 4.117.260 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+
+| En la calle, de día | De noche |
+| --- | --- |
+| ![Prueba C en el Chorro](02-centro-republicano/c-dia.jpg) | ![Luces y reflejos en el mismo montaje](02-centro-republicano/c-noche.jpg) |
+
+| Dos módulos y una persona de 1,72 m | Cinco módulos y tres pisos |
+| --- | --- |
+| ![Muro de seis metros](02-centro-republicano/c-muro2.jpg) | ![Fachada a escala con sol lateral](02-centro-republicano/c-muro5.jpg) |
+
+### Láminas y medidas de montaje
+
+Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a la misma escala y la vista a 45°. Abajo están el contraluz y el detalle a 79 cm. La completa va a la izquierda o arriba en los tramos apaisados.
+
+| Pieza y lámina | Medida o punto de apoyo | Triángulos en `_a` | En `_b` |
+| --- | --- | ---: | ---: |
+| [`rep_pilastra_base`](02-centro-republicano/c-pilastra-base.jpg) | Ancho de 0,60 m. Alto de 0,46 m desde la imposta | 96 | 64 |
+| [`rep_pilastra_fuste`](02-centro-republicano/c-pilastra-fuste.jpg) | Tramo vertical de 1 × 0,60 m con estrías | 172 | 52 |
+| [`rep_pilastra_capitel`](02-centro-republicano/c-pilastra-capitel.jpg) | Ancho de 0,60 m. Alto de 0,54 m | 1.678 | 316 |
+| [`rep_balaustrada`](02-centro-republicano/c-balaustrada.jpg) | Tramo de 1,50 × 0,90 m. Cinco balaustres a 30 cm entre ejes | 1.856 | 406 |
+| [`rep_atico`](02-centro-republicano/c-atico.jpg) | Ancho de 3 m. Cima de la cornisa a 1,18 m y del dado a 1,313 m | 836 | 486 |
+| [`rep_fronton`](02-centro-republicano/c-fronton.jpg) | Tramo de 3 m y 1,12 m de alto. En la prueba arranca a 1,299 m sobre el ático | 1.018 | 410 |
+| [`rep_copa`](02-centro-republicano/c-copa.jpg) | Altura de 0,90 m desde el apoyo plano | 1.784 | 218 |
+| [`rep_mansarda`](02-centro-republicano/c-mansarda.jpg) | Ancho de 3 m. Quiebre a 2,385 m y faldón hasta 2,72 m | 400 | 184 |
+| [`rep_buhardilla`](02-centro-republicano/c-buhardilla.jpg) | Mismo ancho y quiebre. Hueco centrado en el tramo | 1.088 | 544 |
+| [`rep_cupulin`](02-centro-republicano/c-cupulin.jpg) | Diámetro de 3 m. Aguja a 2,68 m de altura | 3.616 | 502 |
+
+Las láminas se regeneran con `blender -b -P piezas/republicana/laminas.py -- C`. Las vistas de calle usan el motor de la ciudad en una prueba temporal. El montaje definitivo queda a cargo de Dirección.
 
 ## Entrega B · El primer piso
 
