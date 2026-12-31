@@ -10,10 +10,12 @@ from costura import g,GENTE,perfil
 from reparto import PALETA
 
 
-def cocer(p,lod):
+def cocer(p,lod,animal=False):
     # Los botones, cejas y adornos muy pequeños no llegan a la vista de calle lejana.
     todo=p.partes
     umbral,objetivo={'a':(0,8380),'b':(109,1530),'c':(200,477)}[lod]
+    if animal:
+        umbral,objetivo={'a':(0,2870),'b':(200,462),'c':(1000,144)}[lod]
     p.partes=[f for f in todo if f[4]>=umbral]
     k=objetivo/sum(f[4] for f in p.partes)
     if lod=='c' and p.nombre in ('ejecutiva','roquero'):
@@ -22,7 +24,14 @@ def cocer(p,lod):
                   for ob,pr,h,c,n,m,fn in p.partes]
     xyz,norm,uv,c0,c1,bones,ind=p.cocer(min(k,1))
     p.partes=todo
-    xyz=perfil(p,xyz)
+    if animal:
+        # La malla de un animal no usa el paso ni los tintes de una persona.
+        xyz[:,(0,2)]*=-1
+        xyz[:,1]-=xyz[:,1].min()
+        xyz*=p.alto/xyz[:,1].max() if hasattr(p,'alto') else p.largo/np.ptp(xyz[:,2])
+        c1[:,3]=255
+    else:
+        xyz=perfil(p,xyz)
     # Mantener la silueta de peinados y sombreros dentro del gálibo sin escalar las piernas.
     z=xyz[:,1]
     if z.max()>1.749:
@@ -53,7 +62,7 @@ def cocer(p,lod):
         f=faces[malas]
         norm[-len(otros):,:3]=(f/np.linalg.norm(f,axis=1)[:,None]*127).round().repeat(3,axis=0)
     keep,index=np.unique(tri.ravel(),return_inverse=True)
-    return xyz[keep],norm[keep],uv[keep],c0[keep],c1[keep],bones[keep],index.ravel()
+    return xyz[keep],norm[keep],uv[keep],c0[keep],c1[keep],None if animal else bones[keep],index.ravel()
 
 
 def reparto():
@@ -74,6 +83,14 @@ def reparto():
 
 if __name__=='__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    piezas=reparto()
+    from companeros import sueltos
+    piezas={}
+    for nombre,datos in sueltos(cocer):
+        tri=len(datos[-1])//3
+        limites=(3000,500,150) if nombre.startswith(('vec_perro','vec_copeton','vec_mirla')) else (13500,2300,750)
+        print(nombre,tri,flush=True)
+        assert tri<=limites['abc'.index(nombre[-1])]
+        piezas[nombre]=datos
+    piezas={**reparto(),**piezas}
     guardar(piezas)
     fuente(piezas,PALETA)

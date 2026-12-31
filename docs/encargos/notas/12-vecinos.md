@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Ocho vecinos más. Faltan los animales y los objetos sueltos.
+**Última entrega:** C · Animales y objetos del andén. Quedaron las quince personas, los cinco animales y los cinco objetos.
 
 **Dudas:** ninguna pendiente.
+
+## C · Animales y objetos del andén
+
+Los perros miden 53,3, 69 y 32 cm de alto. El chico lleva un saco a rayas. Las medidas de las aves son de pico a cola, 14 y 28 cm. Reservé el detalle para el collar rojizo del copetón y el pico y las patas de la mirla. Los diez sueltos usan el contrato de pieza mirando a −Y en Blender, sin huesos, con tres niveles. Las quince personas miran a +Y, llevan `_HUESO` y se tiñen por prenda. El conjunto se vuelve a hornear con `blender -b --factory-startup -P piezas/vecinos/vecinos.py`. Para las filas, pasar `-- muestra`, `-- a`, `-- b` o `-- c` a `muestra.py`.
+
+| Conjunto | Detalle |
+| --- | --- |
+| ![Conjunto](12-vecinos/c-conjunto.jpg) | ![Detalle](12-vecinos/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](12-vecinos/c-dia.jpg) | ![Montaje provisional de noche](12-vecinos/c-noche.jpg) |
+
+[Tres niveles de arriba abajo](12-vecinos/c-frente.jpg) · [Giro de 45°](12-vecinos/c-giro.jpg) · [Contraluz](12-vecinos/c-silueta.jpg).
+
+Cada objeto se muestra en los tres niveles del juego.
+
+| Pieza | Alto en m | Cerca | Media | Lejos |
+| --- | ---: | ---: | ---: | ---: |
+| `vec_perro_criollo` | 0,533 | 2.526 | 462 | 144 |
+| `vec_perro_grande` | 0,69 | 2.526 | 462 | 144 |
+| `vec_perro_chiquito` | 0,32 | 2.866 | 460 | 144 |
+| `vec_copeton` | 0,104 | 1.978 | 462 | 144 |
+| `vec_mirla` | 0,15 | 1.978 | 462 | 144 |
+| `vec_paraguas` | 0,926 | 762 | 96 | 48 |
+| `vec_paraguas_cerrado` | 0,926 | 354 | 136 | 56 |
+| `vec_bolsa` | 0,534 | 400 | 172 | 84 |
+| `vec_maletin` | 0,374 | 244 | 76 | 40 |
+| `vec_coche` | 1,041 | 1.332 | 234 | 150 |
+
+[Archivo del juego](../../../public/arte/piezas/vecinos.glb) · [Fuente](../../../piezas/vecinos/vecinos.blend) · [Muestra](../../../piezas/vecinos/muestra.py). En esta subida el archivo del juego reúne 25 piezas y pesa 4.503.324 bytes.
 
 ## B · Ocho vecinos más
 

@@ -18,6 +18,19 @@ t=dict(archivo='vecinos',suelo=[0,0],piezas=[],cajas=[],ojo=[0,.937,w,0,5.21,1.1
        noche=[0,.948,w*1.055,-8,5.8,1.246],vecinos=[[k,x,PALETA[k]] for k,x in zip(fila,xs)])
 
 
+if tag=='c':
+    fila='perro_criollo perro_grande perro_chiquito copeton mirla paraguas paraguas_cerrado bolsa maletin coche'.split()
+    t['vecinos']=[]
+    t['cajas']=[['laja',0,.208,-.425,5,.416,.717,'#9f9582']]
+    t['ojo']=[0,.582,5.615,8,5.6,1.238]
+    t['noche']=[0,.637,5.91,-15,5.71,1.112]
+    for nombre,x,z,f,ang in zip(fila,[-.99,-.243,.476,.652,1.014,-1.74,-1.17,-.412,-.831,1.658],
+            [0,0,0,.416,.416,.416,.416,.416,.416,0],
+            [.38,.14,.414,-.51,-.542,-.882,-.67,-.721,-.655,.167],
+            [52,-32,67,63,-67,17,0,12,14,-23]):
+        t['piezas'].append(('vec_'+nombre,x,z,f,ang,'#ffffff','#ffffff',(1,1,1)))
+
+
 def fotos():
     import bpy
     sys.path.insert(0,str(here.parent/'republicana'))
@@ -33,8 +46,9 @@ def fotos():
             name=o.name[4:-2]
             if name in fila:
                 meshes[o.name[4:]]=o.data
-                m.CLOTHES=PALETA[name]+['#ffffff']
-                m.paint(o.data,True)
+                if tag!='c':
+                    m.CLOTHES=PALETA[name]+['#ffffff']
+                m.paint(o.data,tag!='c')
     clear()
 
     def pon(n,x=0,z=0,ang=0,lod='a'):
@@ -47,6 +61,32 @@ def fotos():
         publish(scene,bpy.data.images['Render Result'],tag+'-'+label)
         clear()
 
+    if tag=='c':
+        for label,camera in [('conjunto',(.053,.663,5.863,8,5.6,1.48)),('detalle',(.856,.529,.831,11,4.4,1.166))]:
+            m.light(False)
+            m.block(0,-.065,80,.13,m.surface('laja','#afa39a'),31,66)
+            m.block(0,.208,5,.416,m.surface('laja','#a2937d'),-.425,.717)
+            for n,x,z,f,a,*_ in t['piezas']:
+                ob=m.put(meshes[n[4:]+'_a'],x,z,f)
+                ob.rotation_euler.z=radians(a)
+            x,z,ancho,ang,d,h=camera
+            m.camera(1250,756,ancho,(x,.51 if label=='detalle' else 0,z),ang,h-z,d)
+            tira(label)
+        for label,ang in [('frente',0),('giro',45),('silueta',76)]:
+            m.light(label=='silueta')
+            for j,n in enumerate(fila):
+                for k,lod in enumerate('abc' if label=='frente' else 'a'):
+                    ob=m.put(meshes[n+'_'+lod],0,0)
+                    pts=[v.co for v in ob.data.vertices]
+                    scale=.779/max(max(v[l] for v in pts)-min(v[l] for v in pts) for l in range(3))
+                    ob.scale=(scale,)*3
+                    ob.location.x=(j%5-2)*1.075
+                    ob.location.z=(1-j//5)*(3 if label=='frente' else 1)-k
+                    ob.rotation_euler.z=radians(ang)
+            m.camera(1240,1345 if label=='frente' else 536,5.68,(0,0,.834),rise=1.88)
+            scene.camera.data.sensor_fit='HORIZONTAL'
+            tira(label)
+        return
     for k,ang in [('conjunto',0),('detalle',180),('giro',45),('silueta',-25)]:
         m.light(k=='silueta')
         m.block(0,-.081,80,.16,m.surface('laja','#afa39a'),31,66)
