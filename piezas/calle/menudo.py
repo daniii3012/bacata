@@ -215,11 +215,6 @@ def perro(p):
     p.tubo(L, [(-.38, 0, .1), (-.5, .06, .04), (-.55, .18, .03)], [.03, .022, .012], 6, color=c)
 
 
-def paloma(p):
-    c = '#8b909b'; p.tubo(L, [(0, -.14, .1), (0, -.07, .115), (0, .02, .13), (0, .075, .155), (0, .085, .19)], [.018, .042, .052, .038, .024], 8, color=c).torno(L, (0, .095, .185), [(.001, 0), (.022, .008), (.026, .024), (.001, .046)], 8, color='#5e6f7a').malla(L, [(-.006, .118, .208), (.006, .118, .208), (0, .148, .2), (0, .12, .2)], [(0, 1, 2), (1, 3, 2), (3, 0, 2)], color='#3b3430').tubo(L, [(0, .06, .15), (0, .078, .172)], [.036, .03], 8, color='#4d7a6c', fino=True)
-    for s in (-1, 1): p.malla(L, [(s * .03, .05, .15), (s * .054, 0, .12), (s * .02, -.17, .1), (s * .035, -.04, .16)], [(0, 1, 2, 3)], color='#6d727d').tubo(L, [(s * .018, .01, .09), (s * .02, .015, 0)], .004, 4, color='#b5553c')
-
-
 def malabarista(p):
     """Figura verde que camina por los tejados del barrio."""
     c = '#5f8f74'; t = lambda q, r, n=8: p.tubo(L, q, r, n, color=c)
@@ -275,7 +270,7 @@ def banca_iglesia(p):
     for x in (-.98, .98): p.placa(M, (x - .025, .3, 0), [(0, 0), (.05, 0), (.05, .6), (0, .6)], .03).caja(M, (x, .08, .3), (.05, .44, .6)).caja(M, (x, -.1, .5), (.05, .08, 1.0), cabeceo=-7)
 
 
-MENUDO = [(f.__name__, f, op) for f, op in ((farol_pared, {}), (farol_piso, {'pared': False, 'piso': True}), (macetas, {'piso': True}), (maceta_balcon, {'pared': False}), (buganvilla, {'piso': True, 'alcance': .8}), (hiedra, {'piso': True}), (arbol, {'pared': False, 'piso': True, 'alcance': 1.6}), (barril, {'pared': False, 'piso': True}), (banca, {'pared': False, 'piso': True}), (mesa, {'pared': False, 'piso': True}), (butaco, {'pared': False, 'piso': True}), (silla, {'pared': False, 'piso': True}), (guacales, {'piso': True}), (canasto, {'pared': False, 'piso': True}), (moya, {'pared': False, 'piso': True}), (mucura, {'pared': False, 'piso': True}), (bicicleta, {'piso': True}), (contador, {}), (bajante, {}), (tapa, {'pared': False}), (bolardo, {'pared': False, 'piso': True}), (caneca, {'pared': False, 'piso': True}), (carrito_obleas, {'pared': False, 'piso': True}), (pizarra, {'pared': False, 'piso': True}), (guirnalda, {'pared': False}), (ruana, {'pared': False}), (gato, {'pared': False, 'piso': True}), (perro, {'pared': False, 'piso': True}), (paloma, {'pared': False, 'piso': True}), (malabarista, {'pared': False}), (mostrador, {'pared': False, 'piso': True}), (estante, {}), (estante_libros, {}), (lampara, {'pared': False}), (altar, {'piso': True}), (banca_iglesia, {'pared': False, 'piso': True}))]
+MENUDO = [(f.__name__, f, op) for f, op in ((farol_pared, {}), (farol_piso, {'pared': False, 'piso': True}), (macetas, {'piso': True}), (maceta_balcon, {'pared': False}), (buganvilla, {'piso': True, 'alcance': .8}), (hiedra, {'piso': True}), (arbol, {'pared': False, 'piso': True, 'alcance': 1.6}), (barril, {'pared': False, 'piso': True}), (banca, {'pared': False, 'piso': True}), (mesa, {'pared': False, 'piso': True}), (butaco, {'pared': False, 'piso': True}), (silla, {'pared': False, 'piso': True}), (guacales, {'piso': True}), (canasto, {'pared': False, 'piso': True}), (moya, {'pared': False, 'piso': True}), (mucura, {'pared': False, 'piso': True}), (bicicleta, {'piso': True}), (contador, {}), (bajante, {}), (tapa, {'pared': False}), (bolardo, {'pared': False, 'piso': True}), (caneca, {'pared': False, 'piso': True}), (carrito_obleas, {'pared': False, 'piso': True}), (pizarra, {'pared': False, 'piso': True}), (guirnalda, {'pared': False}), (ruana, {'pared': False}), (gato, {'pared': False, 'piso': True}), (perro, {'pared': False, 'piso': True}), (malabarista, {'pared': False}), (mostrador, {'pared': False, 'piso': True}), (estante, {}), (estante_libros, {}), (lampara, {'pared': False}), (altar, {'piso': True}), (banca_iglesia, {'pared': False, 'piso': True}))]
 if __name__ == '__main__':
     t = time.time(); ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'arte', 'piezas', 'menudo.glb')
     for n, (a, b) in escribir(ruta, MENUDO).items(): print(f'{n:18s} {a:6d} {b:5d}')

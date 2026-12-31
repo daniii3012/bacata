@@ -197,7 +197,7 @@ Las estaciones de TransMilenio tienen las medidas de las reales: vagones angosto
 
 ## Árboles, gente y animales, terminados
 
-Los árboles llevan hojas pintadas en ramitas, con luz que las atraviesa. Los cerros tienen monte, el pasto se mece y el agua refleja. En la calle hay quince vecinos más según el barrio y la hora, perros con correa y bandadas de palomas que alzan vuelo.
+Los árboles llevan hojas pintadas en ramitas, con luz que las atraviesa. Los cerros tienen monte, el pasto se mece y el agua refleja. En la calle hay quince vecinos más según el barrio y la hora, perros con correa y bandadas de palomas que alzan vuelo. Las palomas están modeladas pluma por pluma, paradas y con las alas abiertas: caminan a golpes de cabeza, picotean, miran a los lados y las hay grises, oscuras, cafés, pintadas y blancas. El copetón y la mirla comparten el mismo vuelo (`piezas/aves/aves.py` y `src/arte/fauna.ts`).
 
 ## Las torres y las oficinas, terminadas
 

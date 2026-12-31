@@ -91,6 +91,10 @@ def filas(f):
             fila.append((xs * comba, mezcla(ys, yr, max(0.0, u - 0.5) * 1.2), mezcla(z_base[q], f['z_tope'][q], t)))
         for x, dz in cola:
             fila.append((x * xs / xs0, yr, zr - dz * mezcla(1.0, f.get('recta_cola', 1.35), t)))
+        # La lata nunca se devuelve sobre sí misma: ningún punto queda por delante del anterior.
+        for j in range(1, len(fila)):
+            if fila[j][2] < fila[j - 1][2] + 0.003:
+                fila[j] = (fila[j][0], fila[j][1], fila[j - 1][2] + 0.003)
         salida.append(fila)
     riel = salida[-1]
     if 'vuela' in f:  # el techo arranca después del parabrisas y termina antes del portón, sin escalón
