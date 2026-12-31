@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Portal de buses. Faltan el metro y el cable.
+**Última entrega:** C · Estación elevada de metro. Falta el cable.
 
 **Dudas:** ninguna pendiente.
+
+## C · Estación elevada de metro
+
+En el [replanteo](../../../piezas/estaciones/montaje.py) cada andén tiene ocho tramos de 12 m y ocupa desde 4,70 hasta 8,50 m del eje. La superficie terminada queda a 1,12 m sobre la losa. Puertas y quiebrasoles comparten origen en el eje del andén. La escalera arranca en su extremo bajo, avanza 8,40 m y gana 4,20 m en 28 pasos de 15 cm. Repetir con esa traslación para apilarla. El tinte A va azul grisáceo. La losa, los pilares y los carriles son apoyos de prueba.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](10-estaciones/c-conjunto.jpg) | ![Detalle](10-estaciones/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](10-estaciones/c-dia.jpg) | ![Montaje provisional de noche](10-estaciones/c-noche.jpg) |
+
+[Frente y versión sencilla](10-estaciones/c-frente.jpg) · [Giro de 45°](10-estaciones/c-giro.jpg) · [Contraluz](10-estaciones/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `est_metro_anden` | — | 2.380 | 108 |
+| `est_metro_puertas` | — | 2.448 | 592 |
+| `est_metro_fachada` | — | 2.060 | 372 |
+| `est_metro_cubierta` | — | 880 | 216 |
+| `est_metro_escalera` | — | 4.136 | 288 |
+| `est_metro_cabo` | — | 1.056 | 288 |
+
+[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 2.334.580 bytes.
 
 ## B · Portal de buses
 

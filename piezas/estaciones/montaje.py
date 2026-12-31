@@ -33,3 +33,16 @@ def portal():
     yield 'est_nave_cabo',24,0,0,90
     for s in (-1,1):
         yield 'est_reloj',3,7.28*s,5.718,-90
+
+
+def metro():
+    for j in range(8):
+        x=(j-3.5)*12
+        yield 'est_metro_cubierta',x,0,0,0
+        for s in (-1,1):
+            for key in ('anden','puertas','fachada'):
+                yield 'est_metro_'+key,x,s*6.6,0,0 if s>0 else 180
+    for s in (-1,1):
+        yield 'est_metro_cabo',48*s,0,0,90*s
+        for k in (-1,1):
+            yield 'est_metro_escalera',56.4*s,6.6*k,-3.08,0 if s<0 else 180

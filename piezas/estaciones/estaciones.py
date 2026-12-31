@@ -7,7 +7,9 @@ from bus import BUS
 
 from portal import PORTAL
 
-PARTS=BUS | PORTAL
+from metro import METRO
+
+PARTS=BUS | PORTAL | METRO
 
 if __name__=='__main__':
     bake('estaciones',[piece('est_'+key,fn,pared=False,piso=False) for key,fn in PARTS.items()],
