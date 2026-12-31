@@ -1,7 +1,7 @@
 // Armado de un hito: lo que todos repiten al montar sus piezas, su piso, sus luces y su gente.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import type { Quien, Quieto } from '../arte/gente.ts';
+import type { Quien, Quieto, Hacer } from '../arte/gente.ts';
 import { pisoDe, situar, type Hito, type Sitio } from '../mundo/hito.ts';
 import { dado } from '../mundo/lote.ts';
 import type { Plan, Ring } from '../mundo/plano.ts';
@@ -30,7 +30,7 @@ export class Armado implements Montado {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = (v: number) => x0 + ((x1 - x0) * v) / n, b = (v: number) => f0 + ((f1 - f0) * v) / m, t = 0.94 + ((i * 11 + j * 7) % 13) * 0.01, c = tonos[(i + j) % tonos.length]; losa(this.pisos, this.k, a(i), a(i + 1), b(j), b(j + 1), z, mat, [c[0] * t, c[1] * t, c[2] * t], { ao, canto: 0.05, suerte: ((i * 5 + j * 3) % 17) / 17 }); }
   }
   /** Alguien quieto en (x, f) que mira hacia (X, F). */
-  quieto(x: number, f: number, X: number, F: number, quien: Quien, pose: number, z = pisoDe(this.h, x, f) ?? 0, dentro = false) { const p = this.s.punto(x, f), h = this.s.punto(X, F); this.gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien, pose, z: this.s.z + z, ...(dentro ? { adentro: true } : {}) }); }
+  quieto(x: number, f: number, X: number, F: number, quien: Quien, pose: number, z = pisoDe(this.h, x, f) ?? 0, dentro = false, hace?: Hacer) { const p = this.s.punto(x, f), h = this.s.punto(X, F); this.gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien, pose, z: this.s.z + z, ...(dentro ? { adentro: true } : {}), ...(hace ? { hace } : {}) }); }
   techo(x0: number, x1: number, f0: number, f1: number, z: number, abierto = false) { const s = this.s; this.techos.push({ ring: [s.punto(x0, f0), s.punto(x1, f0), s.punto(x1, f1), s.punto(x0, f1)], z: s.z + z, ...(abierto ? { abierto } : {}) }); }
   cerrar(pinta: Pintura, reparto: Reparto): Montado {
     reparto.sumar(this.h.id, this.tanda);

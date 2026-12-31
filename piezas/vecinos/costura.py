@@ -139,6 +139,7 @@ def celador(p):
     g.manos(p,.82)
     piernas(p,1.04,True)
     chaqueta(p,1.12,mangas=1.17,arruga=.64)
+    g.cuello(p,'camisa',meta=150)
     for s in S:
         caja_redonda(p,(s*.088,.128,1.287),(.052,.016,.056),'#c7c6c2',ARRIBA)
         caja_redonda(p,(s*.088,.143,1.325),(.055,.01,.014),'#a1a6b2',ARRIBA)
@@ -157,6 +158,7 @@ def vendedora(p):
     g.manos(p,.84)
     piernas(p,1.07)
     chaqueta(p,1.256,True,1.15,1.076,1.26)
+    g.cuello(p,'redondo',meta=190)
     for s in S:
         cordon(p,[(s*.258,.024,.896),(s*.252,.012,1.096)],.034,W,PIEL,brazo,225)
         ovalo(p,(s*.251,.011,1.111),(.065,.066,.046),'#d2beb1',ARRIBA,brazo)
@@ -246,6 +248,7 @@ def obrero(p):
     casco(p)
     g.manos(p,1)
     chaqueta(p,1.1,mangas=1.17)
+    g.cuello(p,'camisa',meta=150)
     piernas(p,1.124,True)
     chaleco(p)
     for s in S:
@@ -366,7 +369,6 @@ def roquero(p):
         for j in (0,1,2):
             ovalo(p,(s*.133,.071+j*.004,1.361-.019*j),(.007,.008,.007),'#ababa9',n=63,v=.003)
         caja_redonda(p,(s*.107,.028,.154),(.05,.043,.02),INK,h=pierna)
-    cordon(p,[(-.08,.119,.925),(-.062,.124,1.057),(.012,.148,1.251)],.006,'#b3a59b')
 
 
 def manga_corta(p,ancho,puño):
@@ -382,6 +384,7 @@ def hincha(p):
     retrato(p,False,'corto',.349,.98,(1.077,.071,.004,.0036,.045,-.003,.853,-.009),.455)
     piernas(p,1.077,False,True)
     manga_corta(p,1.228,1.19)
+    g.cuello(p,'redondo',FIJO,CREAM,meta=190)
     for s in S:
         cordon(p,[(s*.065,.004,1.465),(s*.054,.097,1.412),(0,.133,1.357)],.009,CREAM)
         cordon(p,[(s*.19,-.028,1.434),(s*.228,-.024,1.363),(s*.258,-.014,1.285)],.011,CREAM,FIJO,brazo)
@@ -393,6 +396,7 @@ def deportista(p):
     piernas(p,.799,False,True)
     g.manos(p,.782)
     chaqueta(p,.946,True,.917,arruga=.513,k=EXTRA)
+    g.cuello(p,'parado',ARRIBA,meta=190)
     for s in S:
         cordon(p,[(s*.084,-.042,1.433),(s*.09,.084,1.385),(s*.075,.135,1.269),
                   (s*.103,.093,1.057)],.014,W,ARRIBA)
@@ -407,6 +411,7 @@ def madre(p):
     g.manos(p,.833)
     piernas(p)
     chaqueta(p,1.065,True,1.06)
+    g.cuello(p,'redondo',meta=190)
     ovalo(p,(0,.202,1.129),(.145,.094,.198),W,EXTRA,tronco,454)
     for s in S:
         cordon(p,[(s*.098,-.118,1.273),(s*.131,.006,1.435),(s*.124,.152,1.276),

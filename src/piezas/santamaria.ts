@@ -1,7 +1,7 @@
 // Plaza de La Santamaría de cerca: 36 gajos de ladrillo, la puerta grande abierta, el túnel, las gradas y una noche de copla en el ruedo.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import { CUENTA, DE_PIE, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
+import { CUENTA, DE_PIE, SENTADO, type Quien, type Quieto, type Hacer } from '../arte/gente.ts';
 import { dado } from '../mundo/lote.ts';
 import type { Plan, Point, Ring } from '../mundo/plano.ts';
 import { ABIERTO, ANDEN, APOTEMA, CIELO, ESCALERA, GAJOS, GRADA, huella, MEDIA_PUERTA, NICHO, PASO, peldano, pisoEn, plaza, RUEDO } from '../mundo/santamaria.ts';
@@ -69,10 +69,10 @@ export function santamaria(plan: Plan, kit: Kit, pinta: Pintura, reparto: Repart
   techos.push({ ring: [q.punto(-W, ABIERTO), q.punto(W, ABIERTO), q.punto(W, 45.2), q.punto(-W, 45.2)], z: z + CIELO });
 
   // Copla en la arena: alguien cuenta, los demás hacen rueda y otros miran desde la grada.
-  const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista'], pone = (x: number, f: number, haciaX: number, haciaF: number, que: Quien, pose: number) => { const p = q.punto(x, f), h = q.punto(haciaX, haciaF); gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien: que, pose, z: z + (pisoEn(x, f) ?? 0) + (pose !== SENTADO ? 0 : Math.hypot(x, f) < RUEDO ? -0.49 : -0.9) });
+  const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista'], pone = (x: number, f: number, haciaX: number, haciaF: number, que: Quien, pose: number, hace?: Hacer) => { const p = q.punto(x, f), h = q.punto(haciaX, haciaF); gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien: que, pose, hace, z: z + (pisoEn(x, f) ?? 0) + (pose !== SENTADO ? 0 : Math.hypot(x, f) < RUEDO ? -0.49 : -0.9) });
     if (pose === SENTADO && Math.hypot(x, f) < RUEDO) { const l = Math.hypot(h[0] - p[0], h[1] - p[1]), d: Point = [(h[0] - p[0]) / l, (h[1] - p[1]) / l]; t.poner('ofi_silla', new Marco(p, [p[0] - d[1], p[1] + d[0]], z).m(0, 0.05, 0.02), { a: color(['#c23a2b', '#e8e4da', '#1f6f8c', '#d99a26'][Math.floor(azar() * 4)]), suerte: azar() }); } };
-  pone(0, -3, 0, 6, 'cuentero', CUENTA); for (let i = 0; i < 11; i++) { const a = (-75 + i * 15 + azar() * 6) * RAD, r = 5.4 + (i % 2) * 1.5; pone(r * Math.sin(a), -3 + r * Math.cos(a), 0, -3, quien[i % 6], i % 4 === 3 ? DE_PIE : SENTADO); }
-  for (let i = 0; i < 34; i++) { const a = (18 + azar() * 324) * RAD, r = GRADA.desde + GRADA.fondo * (1 + Math.floor(azar() * 13)) + 0.2; pone(r * Math.sin(a), r * Math.cos(a), 0, 0, quien[Math.floor(azar() * 6)], SENTADO); if (azar() < 0.5) { const b = a + 0.95 / r; pone(r * Math.sin(b), r * Math.cos(b), 0, 0, quien[Math.floor(azar() * 6)], SENTADO); } }
+  pone(0, -3, 0, 6, 'cuentero', CUENTA); for (let i = 0; i < 11; i++) { const a = (-75 + i * 15 + azar() * 6) * RAD, r = 5.4 + (i % 2) * 1.5; pone(r * Math.sin(a), -3 + r * Math.cos(a), 0, -3, quien[i % 6], i % 4 === 3 ? DE_PIE : SENTADO, 'publico'); }
+  for (let i = 0; i < 34; i++) { const a = (18 + azar() * 324) * RAD, r = GRADA.desde + GRADA.fondo * (1 + Math.floor(azar() * 13)) + 0.2; pone(r * Math.sin(a), r * Math.cos(a), 0, 0, quien[Math.floor(azar() * 6)], SENTADO, 'publico'); if (azar() < 0.5) { const b = a + 0.95 / r; pone(r * Math.sin(b), r * Math.cos(b), 0, 0, quien[Math.floor(azar() * 6)], SENTADO, 'publico'); } }
 
   reparto.sumar('santamaria', t);
   const una = (g: THREE.BufferGeometry, material: THREE.Material, nombre: string, matriz: THREE.Matrix4, luz: number, sombra = true) => { const malla = new THREE.InstancedMesh(g, material, 1); malla.setMatrixAt(0, matriz); malla.name = nombre; malla.castShadow = sombra; malla.receiveShadow = true; malla.frustumCulled = false; for (const [k, w] of [['tinteA', luz], ['tinteB', 0.4]] as const) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, w]), 4)); grupo.add(malla); }, YA = new THREE.Matrix4();

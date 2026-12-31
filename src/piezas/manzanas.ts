@@ -109,7 +109,7 @@ export class Manzanas {
     cierra(); yield; if (!piso.vacia) { const bajo = piso.malla(this.pinta.suelo); bajo.castShadow = false; cerca.add(bajo); } tandas.push(o.reparto); o.reparto = new Tanda(this.kit); yield;
     const lotes: [string, Lista][] = []; for (const [i, q] of tandas.entries()) { lotes.push([`m${m.id}-${i}`, this.piezas.preparar(q)]); yield; }
     v.partes = lotes.map(([id, l]) => (this.piezas.poner(id, l), id)); v.taller = o; v.cerca = cerca; this.lejana(v, false); this.grupo.add(cerca);
-    v.gente = o.gente.map((g): Quieto => ({ x: g.p[0], y: g.p[1], turn: -Math.atan2(g.mira[0] - g.p[0], g.mira[1] - g.p[1]), quien: g.quien, pose: g.pose, z: g.z }));
+    v.gente = o.gente.map((g): Quieto => ({ x: g.p[0], y: g.p[1], turn: -Math.atan2(g.mira[0] - g.p[0], g.mira[1] - g.p[1]), quien: g.quien, pose: g.pose, z: g.z, hace: g.hace }));
   }
 
   /** Andén de losa o de gres contra las casas, sardinel de piedra y cuneta. */

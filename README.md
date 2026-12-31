@@ -10,6 +10,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 |---|---|
 | ![El cuentero y su corrillo](docs/capturas/chorro-cuentero.jpg) | ![La chichería por dentro](docs/capturas/chorro-chicheria.jpg) |
 | ![Una calle de La Candelaria](docs/capturas/candelaria-calle.jpg) | ![Tejados y patios del centro](docs/capturas/candelaria-tejados.jpg) |
+| ![Un corrillo para el tiple en la Plaza de Bolívar](docs/capturas/gente-tiple.jpg) | ![Maíz para las palomas](docs/capturas/gente-palomas.jpg) |
+| ![Los que escuchan al cuentero en las gradas](docs/capturas/gente-chorro.jpg) | ![Un tinto en la chichería](docs/capturas/gente-cafe.jpg) |
 | ![La subida de Egipto de noche](docs/capturas/egipto-noche.jpg) | ![Una calle de Usaquén](docs/capturas/usaquen-calle.jpg) |
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
 | ![El mapa: a color lo recorrido y en boceto lo visto desde un mirador](docs/capturas/mapa.jpg) | ![Se abre la vista desde un mirador de la Circunvalar](docs/capturas/mirador-niebla.jpg) |

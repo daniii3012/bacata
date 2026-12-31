@@ -6,7 +6,7 @@ import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
 import { lejania, separar, type Bulto } from './bultos.ts';
-import { FIELD, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
+import { FIELD, losa, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
 import { air } from '../arte/aire.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
@@ -79,7 +79,7 @@ export class Drive {
   private align() {
     let best = Infinity; for (const { path, reach, tipo } of this.paths) { if (tipo === 'sendero') continue; const n = path.nearest(this.x, this.y); if (n.distance < Math.min(best, reach + 2)) { best = n.distance; const s = path.sample(n.where); this.heading = Math.atan2(s.dx, s.dy); } }
     if (best < Infinity) return;
-    let far = 0; for (let a = 0; a < 72; a++) { const angle = this.heading + (a * Math.PI) / 36, s = Math.sin(angle), c = Math.cos(angle); let d = 3; for (; d < 120; d += 2) { const at = this.world.at(this.x + s * d, this.y + c * d); if ((at !== STREET && at !== PLAZA) || this.world.roof(this.x + s * d, this.y + c * d) > this.z) break; } if (d > far + 4) { far = d; this.heading = angle; } }
+    let far = 0; for (let a = 0; a < 72; a++) { const angle = this.heading + (a * Math.PI) / 36, s = Math.sin(angle), c = Math.cos(angle); let d = 3; for (; d < 120; d += 2) { const at = this.world.at(this.x + s * d, this.y + c * d); if ((at !== STREET && !losa(at)) || this.world.roof(this.x + s * d, this.y + c * d) > this.z) break; } if (d > far + 4) { far = d; this.heading = angle; } }
   }
 
   update(dt: number, input: Input) {
@@ -113,7 +113,7 @@ export class Drive {
     const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4));
   }
   /** Pendiente que aguanta el vehículo. Sobre un sendero o una plaza hay escalones y a pie se sube el doble. */
-  private climb(x = this.x, y = this.y) { const s = this.world.at(x, y); return this.vehicle.climb * (this.vehicle.manejo === 'pie' && (s === STREET || s === PLAZA) ? 2.2 : 1); }
+  private climb(x = this.x, y = this.y) { const s = this.world.at(x, y); return this.vehicle.climb * (this.vehicle.manejo === 'pie' && (s === STREET || losa(s)) ? 2.2 : 1); }
   /** A pie se sube un peldaño si lo que sigue no es una pared ni una falda más parada que una escalera. */
   private peldano(alza: number, aqui: number) {
     if (this.vehicle.manejo !== 'pie' || alza > 0.26) return false;

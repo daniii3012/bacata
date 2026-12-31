@@ -2,7 +2,7 @@
 import earcut from 'earcut';
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import type { Quien, Quieto } from '../arte/gente.ts';
+import type { Quien, Quieto, Hacer } from '../arte/gente.ts';
 import type { Bulto } from '../calle/bultos.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import type { Foco } from '../sonido/ambiente.ts';
@@ -21,7 +21,7 @@ import type { Material, Pintura } from './pintura.ts';
 export type Taller = { casas: Casa[]; masa: Masa; reparto: Tanda; suelo: (u: number, v: number) => number; fijos: [number, number, number][]; /** Lo que frena con su forma: verjas, setos y portones. */ cajas?: Bulto[]; faroles: Farol[]; laminas: Map<string, Lamina>; gente: Vecino[] };
 export type Obra = Taller & { q: CuadraViva; choques: Collider[]; kit: Kit; techos: { anillo: Ring; z: number }[]; techos0: Map<string, (p: Point) => number>; sonidos: { tipo: Foco['tipo']; p: Point; z: number; alcance: number; fuerza?: number }[] };
 /** Alguien en su sitio: planta, hacia dónde mira, qué hace y a qué altura si no pisa el suelo. */
-export type Vecino = { p: Point; mira: Point; quien: Quien; pose: number; z?: number };
+export type Vecino = { p: Point; mira: Point; quien: Quien; pose: number; z?: number; hace?: Hacer; /** Asiento bajo: cuánto sube el piso bajo los pies. */ pies?: number };
 const PIEDRA = color('#e8dfcf'), CANTO = color('#cfc4b2');
 
 /** Quita de un polígono la parte que cae dentro de otro convexo. */
@@ -102,7 +102,7 @@ export class Barrio {
   /** Lo que estorba el paso, ya en coordenadas del mundo. */
   choques() { return this.obra.choques.map((c) => ({ ring: c.ring.map((p) => mundo(this.q, p)), top: c.top })); }
   fijos() { return this.obra.fijos.map(([u, v, r]): [number, number, number] => [...mundo(this.q, [u, v]), r]); }
-  gente() { return this.obra.gente.map((g): Quieto => { const [x, y] = mundo(this.q, g.p), [a, b] = mundo(this.q, g.mira); return { x, y, turn: -Math.atan2(a - x, b - y), quien: g.quien, pose: g.pose, z: g.z, adentro: this.obra.techos.some((t) => dentro(g.p, t.anillo)) }; }); }
+  gente() { return this.obra.gente.map((g): Quieto => { const [x, y] = mundo(this.q, g.p), [a, b] = mundo(this.q, g.mira); return { x, y, turn: -Math.atan2(a - x, b - y), quien: g.quien, pose: g.pose, z: g.z, hace: g.hace, pies: g.pies, adentro: this.obra.techos.some((t) => dentro(g.p, t.anillo)) }; }); }
   focos() { return this.obra.sonidos.map((s): Foco => { const [x, y] = mundo(this.q, s.p); return { ...s, x, y }; }); }
   /** Vueltas por la cuadra que no atraviesan muros, muebles ni la gradería. */
   rutas(world: SolidWorld, cuantas = 24): Ring[] {

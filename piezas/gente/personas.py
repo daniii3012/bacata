@@ -95,6 +95,8 @@ class Persona:
             h = np.stack([np.broadcast_to(x, (len(co),)) for x in hueso(co)], 1).astype(np.float32); az = np.full(len(co), .5)
             # Textura de tela alrededor del cuerpo: ángulo y altura.
             uv = np.stack([np.arctan2(co[:, 0], co[:, 1]) * .16, co[:, 2]], 1)
+            # Ningún triángulo cose la manga con el borde de la chaqueta: al alzar el brazo se estiraría.
+            if len(tri) and round(float(h[0, 0]) * 3) == 2: w = h[:, 2][tri]; tri = tri[~((w.max(1) - w.min(1) > .5) & (co[:, 2][tri].max(1) < 1.22))]
             filas.append((co, no, uv, np.stack([luz * 255, np.zeros(len(co)), az * 255, np.full(len(co), material)], 1).round().astype(np.uint8), np.concatenate([c * 255, np.full((len(co), 1), prenda)], 1).round().astype(np.uint8), h, tri))
         co, no, uv, c0, c1, h = (np.concatenate([f[i] for f in filas]) for i in range(6)); ind, n = [], 0
         for f in filas: ind.append(f[6].ravel() + n); n += len(f[0])
@@ -114,7 +116,7 @@ def saco(niveles, ancho, hombro, hasta):
     """Tronco y mangas en una sola tela: cada punto sigue a lo que tiene más cerca, con hombro blando y sisa firme."""
     N = [(z, a * ancho, b * ancho, c) for z, a, b, c in niveles]
     def f(P):
-        m = np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], -1); w = .005 + .032 * paso(1.12, 1.32, P[:, 2]); suyo = paso(w, -w, manga(m, 1, hombro, hasta) - torre(P, N)); return clase(2), np.sign(P[:, 0]), suyo, paso(CODO + .05, CODO - .05, P[:, 2]) * suyo
+        m = np.stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]], -1); w = .005 + .032 * paso(1.12, 1.32, P[:, 2]); b = manga(m, 1, hombro, hasta); suyo = paso(w, -w, b - np.where(P[:, 2] < 1.24, np.maximum(torre(P, N), .024 - b), torre(P, N))); return clase(2), np.sign(P[:, 0]), suyo, paso(CODO + .05, CODO - .05, P[:, 2]) * suyo
     return f
 
 
@@ -135,9 +137,9 @@ def rostro(p, mujer=False, edad=0, barba=0, nariz=1.0, meta=2600):
     O = A([0, 0, 1.615], np.float32); ancho = .93 if mujer else 1.0
     def campo(P):
         q = (P - O) / A([ancho, 1, 1], np.float32); m = np.stack([np.abs(q[..., 0]), q[..., 1], q[..., 2]], -1)
-        d = junta(elipse(q, (0, -.014, .045), (.073, .094, .08)), elipse(q, (0, .02, -.022), (.057 if mujer else .061, .066, .082)), .03); d = junta(d, elipse(m, (.034, .012, -.055), (.028 if mujer else .034, .046, .03)), .03); d = junta(d, elipse(q, (0, .06, -.088), (.02 if mujer else .027, .022, .02)), .024)
+        d = junta(elipse(q, (0, -.014, .045), (.073, .094, .08)), elipse(q, (0, .02, -.022), (.057 if mujer else .061, .066, .082)), .03); d = junta(d, elipse(m, (.031 if mujer else .034, .012, -.055), (.026 if mujer else .034, .044, .028 if mujer else .03)), .03); d = junta(d, elipse(q, (0, .06, -.088), (.02 if mujer else .027, .022, .02)), .024)
         d = junta(d, elipse(m, (.041, .052, -.008), (.022, .022, .017)), .022); d = junta(d, cono(m, (.012, .08, .034), (.045, .066, .036), .0115 if mujer else .014, .009), .016)
-        d = quita(d, elipse(m, (.0315, .098, .013), (.021, .021, .0125)), .012); d = quita(d, elipse(m, (.05, .07, -.043), (.016, .026, .028)), .024)
+        d = quita(d, elipse(m, (.0315, .098, .013), (.021, .021, .0125)), .012); d = quita(d, elipse(m, (.053, .073, -.045), (.012, .021, .024)) if mujer else elipse(m, (.05, .07, -.043), (.016, .026, .028)), .026 if mujer else .024)
         # Párpados alrededor del ojo.
         ojo = np.linalg.norm(m - A((.031, .0655, .0125), np.float32), axis=-1); parpado = np.maximum(ojo - .0172, -(np.abs(m[..., 2] - .0118 + (m[..., 0] - .031) * .12) - .0050)); d = junta(d, parpado, .004)
         n = junta(cono(q, (0, .084, .026), (0, .104 + .004 * nariz, -.014), .0075, .0115 * nariz), elipse(m, (.0115 * nariz, .0885, -.0195), (.0095, .012, .0085)), .008); d = junta(d, n, .009); d = quita(d, elipse(m, (.0062, .1, -.0285), (.0036, .005, .004)), .003)
@@ -148,7 +150,7 @@ def rostro(p, mujer=False, edad=0, barba=0, nariz=1.0, meta=2600):
         return d
     def pinta(P, c):
         q = (P - O) / A([ancho, 1, 1]); m = np.abs(q[:, 0]); pon = lambda k, t: np.where(k[:, None] > 0, c * (1 - k[:, None]) + c * A(t) * k[:, None], c)
-        g = lambda cx, cy, cz, r: np.exp(-(((m - cx) ** 2 + (q[:, 1] - cy) ** 2 + (q[:, 2] - cz) ** 2) / r ** 2)); c = pon(.3 * g(.042, .062, -.012, .026) + .5 * g(0, .11, -.014, .016) + .5 * g(.08, 0, 0, .02), (1.12, .72, .66)); c = pon(.45 * g(.032, .075, .013, .015), (.72, .58, .6)); c = pon(np.clip(1.1 * g(.006, .088, -.0512, .0088) + .9 * g(.0165, .084, -.0508, .0078), 0, 1), (1.0, .5, .47) if mujer else (.92, .62, .58)); c = pon(.5 * paso(-.06, -.12, q[:, 2]), (.86, .74, .74))
+        g = lambda cx, cy, cz, r: np.exp(-(((m - cx) ** 2 + (q[:, 1] - cy) ** 2 + (q[:, 2] - cz) ** 2) / r ** 2)); c = pon(.3 * g(.042, .062, -.012, .026) + .5 * g(0, .11, -.014, .016) + .5 * g(.08, 0, 0, .02), (1.12, .72, .66)); c = pon(.45 * g(.032, .075, .013, .015), (.72, .58, .6)); c = pon(np.clip(1.1 * g(.006, .088, -.0512, .0088) + .9 * g(.0165, .084, -.0508, .0078), 0, 1), (.98, .56, .54) if mujer else (.93, .68, .65)); c = pon(.5 * paso(-.06, -.12, q[:, 2]), (.86, .74, .74))
         if barba: k = barba * paso(-.012, -.05, q[:, 2] + .25 * (q[:, 1] - .05)) * paso(-.145, -.1, q[:, 2]) * (1 - np.clip(1.6 * g(.008, .093, -.051, .014), 0, 1)); c = pon(k, (.5, .46, .5))
         return c
     p.malla(campo, (-.1, -.12, 1.42), (.1, .135, 1.755), .0046, PIEL, cabeza, meta=meta, pinta=pinta, suave=1)
@@ -211,12 +213,24 @@ DAMA = [(.86, .186, .134, 0), (.96, .165, .12, .002), (1.06, .138, .104, .004), 
 def torso(p, niveles=TORSO, ancho=1.0, prenda=ARRIBA, bajo=.86, arruga=1.0, meta=2500, extra=None, color='#ffffff', pinta=None, hueso=None, cuello=1.47, hombro=1.08, hasta=.9):
     N = [(z, a * ancho, b * ancho, c) for z, a, b, c in niveles if z >= bajo - .001]
     def campo(P):
-        d = torre(P, N)
+        d = torre(P, N); d = d + tela(P, .0062 * arruga, .7, 26) * (paso(1.2, 1.02, P[..., 2]) + .45); d = extra(P, d) if extra else d  # la botonadura y la pretina son del tronco: nunca de la manga
         if hombro:
             m = np.stack([np.abs(P[..., 0]), P[..., 1], P[..., 2]], -1); b = manga(m, 1, hombro, hasta); z = P[..., 2]; b = b + tela(P, .005 * arruga, 2.1, 46) * (paso(1.3, 1.16, z) * paso(1.0, 1.14, z) + .8 * paso(1.02, .92, z)); b = corte(junta(b, cono(m, (.259, .021, hasta + .012), (.257, .019, hasta + .035), .042 * hombro, .042 * hombro), .006), hasta - z, .004)
-            d = np.where(z < 1.24, np.maximum(d, .0165 - b), d); k = .004 + .042 * paso(1.18, 1.32, z); d = junta(d, b, k)
-        d = d + tela(P, .0062 * arruga, .7, 26) * (paso(1.2, 1.02, P[..., 2]) + .45); d = quita(d, cono(P, (0, -.01, 1.43), (0, .02, 1.56), .05, .07), .008); return extra(P, d) if extra else d
+            d = np.where(z < 1.24, np.maximum(d, .024 - b), d); k = .004 + .042 * paso(1.18, 1.32, z); d = junta(d, b, k)
+        return quita(d, cono(P, (0, -.01, 1.43), (0, .02, 1.56), .05, .07), .008)
     return p.malla(campo, (-.34, -.25, min(bajo, hasta) - .04), (.34, .28, cuello + .06), .0092, prenda, hueso or (saco(niveles, ancho, hombro, hasta) if hombro else tronco), color, meta=meta, material=TELA, pinta=pinta)
+
+
+def cuello(p, tipo='redondo', prenda=ARRIBA, color='#ffffff', meta=200):
+    """Lo que remata la ropa contra el cuello: resorte, cuello parado o de camisa."""
+    if tipo == 'camisa':
+        for s in (-1, 1): p.malla(lambda P, s=s: hilo(P * A([1, 1, 1], np.float32), [(s * .02, -.092, 1.492), (s * .066, -.052, 1.486), (s * .075, .008, 1.468), (s * .05, .068, 1.436), (s * .044, .104, 1.392)], [.0095, .0105, .0115, .014, .006]), (min(s * .004, s * .095), -.11, 1.375), (max(s * .004, s * .095), .125, 1.51), .0048, prenda, tronco, color, meta=meta, material=TELA, suave=1)
+        return p
+    r, z0, aplasta, inclina, grueso = (.0715, 1.462, .62, .36, .0105) if tipo == 'redondo' else (.071, 1.478, .34, .24, .0105)
+    def campo(P):
+        d = np.sqrt((np.sqrt((P[..., 0] / 1.04) ** 2 + (P[..., 1] + .01) ** 2) - r) ** 2 + ((P[..., 2] - z0 + (P[..., 1] + .01) * inclina) * aplasta) ** 2) - grueso
+        return quita(d, caja(P, (0, .12, 1.45), (.012 + .0, .09, .08), .004), .006) if tipo == 'parado' else d + .0012 * np.sin(np.arctan2(P[..., 0], P[..., 1]) * 46)
+    return p.malla(campo, (-.1, -.11, 1.39), (.1, .09, 1.54), .005, prenda, tronco, color, meta=meta, material=TELA, suave=1)
 
 
 def capota(p, prenda=ARRIBA): return p.malla(lambda P: quita(junta(elipse(P, (0, -.085, 1.42), (.125, .075, .09), 20), hilo(np.stack([np.abs(P[..., 0]), P[..., 1], P[..., 2]], -1), [(.09, -.06, 1.47), (.082, .02, 1.455), (.03, .072, 1.41)], [.032, .028, .02]), .04), elipse(P, (0, -.045, 1.5), (.072, .072, .085), 14), .02) + tela(P, .004, 3, 40), (-.16, -.19, 1.3), (.16, .12, 1.55), .0085, prenda, tronco, meta=620, material=TELA)
@@ -263,9 +277,10 @@ def oficinista(p):
     def cola(P): t = np.arctan2(P[..., 0], P[..., 1]); d = torre(P, [(.52, .232, .165, 0), (.75, .205, .146, 0), (.93, .185, .132, 0), (1.05, .17, .122, .002)]) + paso(1, .55, P[..., 2]) * .009 * np.sin(t * 9 + 1); d = np.maximum(d, -(d + .02) * (P[..., 2] < .9) - 9 * (P[..., 2] >= .9)); return quita(d, caja(P, (0, .17, .75), (.006, .1, .3), .003), .01)
     rostro(p, barba=.35); pelo(p, 'corto'); manos(p); pantalon(p, .95); zapatos(p, prenda=PELO); torso(p, ancho=1.08, bajo=.96, arruga=.6, extra=solapa, hombro=1.1); p.malla(cola, (-.26, -.19, .53), (.26, .19, 1.06), .01, ARRIBA, falda, meta=1100, material=TELA); p.malla(lambda P: torre(P, [(1.06, .182, .134, .003), (1.095, .183, .135, .004)]) - .004, (-.2, -.15, 1.04), (.2, .16, 1.12), .0092, EXTRA, tronco, meta=220, material=TELA); bufanda(p)
 def artista(p):
-    abierta = lambda P, d: junta(quita(d, caja(P, (0, .15, 1.1), (.03, .06, .4), .01), .01), np.maximum(np.abs(P[..., 2] - .905) - .022, d - .006), .006); rostro(p, barba=.8, nariz=1.08); barbado(p); pelo(p, 'calvo', 420); sombrero(p, 'gorro'); manos(p); pantalon(p, .88); zapatos(p, bota=True); torso(p, ancho=1.0, prenda=EXTRA, meta=500, hombro=0); torso(p, ancho=1.1, bajo=.86, extra=abierta, arruga=1.3, hombro=1.08)
+    abierta = lambda P, d: junta(quita(d, caja(P, (0, .15, 1.1), (.03, .06, .4), .01), .01), np.maximum(np.abs(P[..., 2] - .905) - .022, d - .006), .006); rostro(p, barba=.8, nariz=1.08); barbado(p); pelo(p, 'calvo', 420); sombrero(p, 'gorro'); manos(p); pantalon(p, .88); zapatos(p, bota=True); torso(p, ancho=1.0, prenda=EXTRA, meta=500, hombro=0, extra=lambda P, d: np.maximum(d, np.abs(P[..., 0]) - .092)); torso(p, ancho=1.1, bajo=.86, extra=abierta, arruga=1.3, hombro=1.08); cuello(p, 'redondo', EXTRA); cuello(p, 'parado', ARRIBA, meta=260)
 def cuentero(p):
     chaleco = lambda P, d: corte(quita(d, caja(P, (0, .15, 1.36), (.05, .07, .12), .01), .02), np.abs(P[..., 0]) - .148, .01); rostro(p, barba=.6, nariz=1.12); barbado(p); pelo(p, 'corto', 900); sombrero(p, 'boina'); manos(p); pantalon(p, 1.0); zapatos(p, bota=True); torso(p, ancho=1.02, prenda=EXTRA, meta=2000, hombro=1.14, hasta=.99, arruga=1.3); torso(p, ancho=1.09, bajo=.9, extra=chaleco, arruga=.5, cuello=1.44, hombro=0, meta=700)
+    cuello(p, 'camisa', EXTRA, meta=220)
     for s in (-1, 1): p.malla(lambda P, s=s: hilo(P, [(s * .243, .008, 1.05), (s * .254, .022, .92)], [.034, .025]), (min(s * .2, s * .3), -.03, .9), (max(s * .2, s * .3), .065, 1.06), .006, PIEL, brazo, meta=120)
 def viajera(p):
     """Quien juega: chaqueta de lluvia y morral amarillo."""

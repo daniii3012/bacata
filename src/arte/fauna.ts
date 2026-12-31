@@ -74,15 +74,17 @@ function sombra(clase: Clase) {
   m.customProgramCacheKey = () => `sombra ${clase}`; return m;
 }
 
-/** Sombra tendida en el piso: las de la ciudad son para cosas grandes y se comen las de un ave. */
-class Sombritas {
+/** Sombra tendida en el piso: las de la ciudad son para cosas grandes y se comen las de un ave o las de un zapato. `noche` dice cuánta queda sin sol. */
+export class Sombritas {
   readonly mesh: THREE.InstancedMesh; private n = 0; private m = new THREE.Matrix4(); private x = new THREE.Vector3(); private y = new THREE.Vector3(0, 1, 0); private z = new THREE.Vector3();
-  constructor(private cabe: number) {
+  constructor(private cabe: number, noche = 0) {
     const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { uNight: air.uNight, uClouds: air.uClouds },
       vertexShader: 'varying vec2 q; void main(){ q = position.xz * 2.; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 q; uniform float uNight, uClouds; void main(){ float r = length(q); gl_FragColor = vec4(vec3(.05, .04, .08), smoothstep(1., .35, r) * .5 * (1. - uNight) * (1. - uClouds * .45)); }' });
+      fragmentShader: `varying vec2 q; uniform float uNight, uClouds; void main(){ float r = length(q); gl_FragColor = vec4(vec3(.05, .04, .08), smoothstep(1., .35, r) * .5 * mix(1., ${noche.toFixed(2)}, uNight) * (1. - uClouds * .45)); }` });
     this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material, cabe); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1;
   }
+  /** La mancha donde pisa alguien: es la que lo pega al piso. */
+  pisar(x: number, z: number, y: number, ancho: number) { if (this.n >= this.cabe) return; this.m.makeScale(ancho, 1, ancho).setPosition(x, y + 0.012, z); this.mesh.setMatrixAt(this.n++, this.m); }
   /** `giro` del ave y su alto; la sombra se estira al lado contrario del sol. */
   poner(x: number, z: number, y: number, giro: number, alto: number) {
     if (this.n >= this.cabe) return; const sol = air.uSun.value, l = Math.hypot(sol.x, sol.z) || 1, [dx, dy] = [-sol.x / l, -sol.z / l], tan = Math.min(2.6, l / Math.max(0.05, sol.y)), c = dx * Math.sin(giro) + dy * Math.cos(giro), s2 = 1 - c * c, [a, b] = [alto * 0.66, alto * 0.23], largo = Math.hypot(a * c, b * Math.sqrt(s2)) + alto * 0.26 * tan, ancho = Math.hypot(a * Math.sqrt(s2), b * c);
@@ -102,12 +104,13 @@ class Manada {
   cerrar() { this.mesh.count = this.n; this.mesh.visible = this.n > 0; this.mesh.instanceMatrix.needsUpdate = this.gesto.needsUpdate = true; this.n = 0; }
 }
 
-type Pajaro = { ave: Ave; x: number; y: number; giro: number; suerte: number; salto: number; hacia: Point; vuela: number; dura: number; de: Point; a?: Point; alto: number; z0: number; z1: number };
+type Pajaro = { ave: Ave; x: number; y: number; giro: number; suerte: number; salto: number; hacia: Point; vuela: number; dura: number; de: Point; a?: Point; alto: number; z0: number; z1: number; manso?: boolean };
 const PICO: Record<Ave, { talla: number; alto: number; susto: number }> = { copeton: { talla: 1.15, alto: 0.104, susto: 3.4 }, mirla: { talla: 1.05, alto: 0.15, susto: 5 }, paloma: { talla: 1.05, alto: 0.226, susto: 2.7 } };
 const dado = (n: number) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 
 export class Fauna {
   readonly grupo = new THREE.Group(); private perros = new Map<Raza, [Manada, Manada]>(); private aves = new Map<Ave, [Manada, Manada]>(); private vuelos = new Map<Ave, [Manada, Manada]>(); private correas: THREE.InstancedMesh; private sombritas = new Sombritas(160); private nc = 0;
+  /** Donde alguien riega maíz: palomas mansas, bien juntas. */ comederos: Point[] = [];
   private vivos: Pajaro[] = []; private celda = ''; private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(0, 0, 0, 'YXZ'); private p = new THREE.Vector3(); private s = new THREE.Vector3(); private alza = new THREE.Vector3(0, 1, 0);
   /** Lo oye la ciudad: alguien asustó una bandada. */ aletea = 0;
   /** `posa` dice qué pájaro cabe en un punto, o nada si es calle o agua. */
@@ -133,6 +136,10 @@ export class Fauna {
       for (let g = 0; g < cuantos; g++) { const suerte = dado(n * 3.1 + g * 7.7); if (ya.has(Math.floor(suerte * 1e6))) continue; const r = (ave === 'paloma' ? 1.6 + cuantos * 0.15 : 2.6) * Math.sqrt(dado(n + g * 5.3)), h = dado(n + g * 9.1) * 6.28, bx = cx + Math.cos(h) * r, by = cy + Math.sin(h) * r; if (!this.posa(bx, by) || (antes && Math.hypot(bx - x, by - y) < 12)) continue;
         this.vivos.push({ ave, x: bx, y: by, giro: dado(n + g * 2.3) * 6.28, suerte, salto: suerte * 2, hacia: [bx, by], vuela: 0, dura: 0, de: [bx, by], alto: 0, z0: 0, z1: 0 }); }
     }
+    this.maiz(x, y, ya);
+  }
+  private maiz(x: number, y: number, ya: Set<number>) {
+    this.comederos.forEach(([cx, cy], k) => { if (Math.hypot(cx - x, cy - y) > 60) return; for (let g = 0; g < 17; g++) { const suerte = dado(k * 41.7 + g * 6.31 + 0.5); if (ya.has(Math.floor(suerte * 1e6))) continue; const r = 0.25 + 1.35 * Math.sqrt(dado(suerte * 71)), h = dado(suerte * 37) * 6.28, bx = cx + Math.cos(h) * r, by = cy + Math.sin(h) * r; this.vivos.push({ ave: 'paloma', x: bx, y: by, giro: Math.atan2(-Math.cos(h), Math.sin(h)), suerte, salto: suerte * 2, hacia: [bx, by], vuela: 0, dura: 0, de: [bx, by], alto: 0, z0: 0, z1: 0, manso: true }); } });
   }
   update(dt: number, t: number, x: number, y: number, rapido: number, noche: number) {
     this.grupo.visible = true; this.aletea = Math.max(0, this.aletea - dt); if (noche < 0.6) this.poblar(x, y); else { this.vivos = []; this.celda = ''; }
@@ -142,7 +149,7 @@ export class Fauna {
         b.vuela += dt / b.dura; const k = Math.min(1, b.vuela), e = k * k * (3 - 2 * k), h = Math.sin(Math.PI * Math.min(1, k * 1.02)); b.x = b.de[0] + (b.hacia[0] - b.de[0]) * e; b.y = b.de[1] + (b.hacia[1] - b.de[1]) * e; z = b.z0 + (b.z1 - b.z0) * e + h * b.alto; fuerza = Math.min(1, k * 14, (1 - k) * 9); fase = -0.62 * Math.abs(Math.cos(Math.PI * k)) ** 1.6; fuerza = k > 0.2 && k < 0.8 ? 1 : 0; giro = b.giro + Math.sin(k * 6 + b.suerte * 6) * 0.25; ladea = Math.cos(k * 6 + b.suerte * 6) * -0.4 * Math.sin(Math.PI * k); if (b.vuela >= 1) { b.vuela = 0; b.salto = t + 1 + b.suerte; b.hacia = [b.x, b.y]; }
       } else {
         const d = Math.hypot(b.x - x, b.y - y); z = this.piso(b.x, b.y) + 0.012;
-        if (d < susto + rapido * 0.9 + b.suerte * 1.2) {
+        if (d < (b.manso ? susto * 0.3 : susto) + rapido * 0.9 + b.suerte * (b.manso ? 0.4 : 1.2)) {
           const huye = Math.atan2(b.y - y, b.x - x); for (let i = 0; i < 9; i++) { const h = huye + (dado(b.suerte * 91 + i * 3.7 + Math.floor(t)) - 0.5) * (1.4 + i * 0.4), r = 11 + dado(b.suerte * 13 + i + Math.floor(t)) * 15, q: Point = [b.x + Math.cos(h) * r, b.y + Math.sin(h) * r]; if (!this.posa(...q) && i < 8) continue; b.hacia = q; b.de = [b.x, b.y]; b.dura = r / (b.ave === 'paloma' ? 6.4 : 7.6); b.alto = 1.8 + r * 0.17 + b.suerte * 1.6; b.z0 = z; b.z1 = this.piso(...q) + 0.012; b.giro = Math.atan2(Math.cos(h), -Math.sin(h)); b.vuela = 1e-3; this.aletea = 0.7; break; }
         } else if (t > b.salto) { const h = b.giro + (dado(b.suerte * 31 + Math.floor(t * 3)) - 0.5) * 2.4, r = b.ave === 'paloma' ? 0.22 : 0.3, q: Point = [b.x + Math.sin(h) * r, b.y - Math.cos(h) * r * -1]; b.giro = Math.atan2(q[0] - b.x, -(q[1] - b.y)); if (this.posa(...q)) b.hacia = q; b.salto = t + 0.5 + dado(b.suerte * 17 + Math.floor(t * 2)) * 2.6; }
         const dx = b.hacia[0] - b.x, dy = b.hacia[1] - b.y, falta = Math.hypot(dx, dy); if (!b.vuela && falta > 0.01) { const k = Math.min(1, (dt * (b.ave === 'paloma' ? 0.5 : 1.5)) / falta); b.x += dx * k; b.y += dy * k; if (b.ave !== 'paloma') z += 0.05 * Math.sin(Math.PI * Math.min(1, falta / 0.3)); else fuerza = 1; }

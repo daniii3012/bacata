@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { air, dress } from './aire.ts';
 import { bodywork, GLASS, LAMP, MATTE, METAL, PAINT, Shell } from './carroceria.ts';
 import { OPENINGS } from './materia.ts';
-import type { SolidWorld } from '../calle/mundo-solido.ts';
+import { losa, type SolidWorld } from '../calle/mundo-solido.ts';
 import { merge } from '../calle/transito.ts';
 import { traits } from '../mundo/rasgos.ts';
 import { ambulantes } from '../mundo/ambulantes.ts';
@@ -22,7 +22,7 @@ import { postura } from '../vehiculos/pose.ts';
 type Batch = { m: number[]; c: number[]; u?: number[] };
 type Scene = Map<string, Batch>;
 type Frame = { x: number; y: number; z: number; dx: number; dy: number };
-type Stand = { x: number; y: number; turn: number };
+type Stand = { x: number; y: number; turn: number; hace?: 'bus' };
 /** x, altura, z en three; fuerza de 0 a 1; si está bajo techo. */
 export type Farol = [number, number, number, number, boolean];
 type Chunk = { scene: Scene; solid: [number, number, number][]; people: Stand[]; lamps: [number, number, number][] };
@@ -214,14 +214,14 @@ export class Detail {
       else if ([0.3, 0.5, 0.7].every((k) => { const f = at(size * k, 1.4); return this.world.at(f.x, f.y) === 3 || this.world.at(f.x, f.y) === 0; }) && this.nearAvenue(at(size / 2).x, at(size / 2).y)) return;
       const n = Math.ceil(size / 3), step = size / n, stones = scene.get('sardinel') ?? scene.set('sardinel', { m: [], c: [] }).get('sardinel')!;
       // En los barrios de teja el andén, los faroles y los cables vienen con la manzana.
-      if (!teja) for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step); /* Bajo la losa de una plaza no hay sardinel que mostrar. */ if ([0.7, -0.7].every((o) => { const c = at((k + 0.5) * step, o); return this.world.at(c.x, c.y) === 4 || t.parches.some((r) => r.en(c.x, c.y) !== undefined); })) continue; const rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
+      if (!teja) for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step); /* Bajo la losa de una plaza no hay sardinel que mostrar. */ if ([0.7, -0.7].every((o) => { const c = at((k + 0.5) * step, o); return losa(this.world.at(c.x, c.y)) || t.parches.some((r) => r.en(c.x, c.y) !== undefined); })) continue; const rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
       const middle = at(size / 2, 6), wide = this.plan.avenues.length && this.nearAvenue(middle.x, middle.y), post = (name: string, d: number, r: number) => { if (teja) return false; const f = at(d, -0.45); if (this.world.at(f.x, f.y) !== 3 && this.world.at(f.x, f.y) !== 1) return false; this.put(scene, name, f, [0, 0, 0]); if (r) solid.push([f.x, f.y, r]); if (name === 'poste' || name === 'farol') lamps.push([f.x + dy * 1.8, f.z + 6.8, -(f.y - dx * 1.8)]); return true; };
       if (size > 14) {
         const count = Math.max(1, Math.round(size / 27)), gap = size / count, name = wired && !wide ? 'poste' : 'farol';
         for (let k = 0; k < count; k++) { const d = (k + 0.5) * gap; if (!post(name, d, 0.2)) continue; if (name !== 'poste') continue; if (next() < 0.18) post('transformador', d, 0); if (k + 1 < count) { const f = at(d, -0.45), g = at(d + gap, -0.45), b = scene.get('cables') ?? scene.set('cables', { m: [], c: [] }).get('cables')!; b.m.push(-dy, 0, -dx, 0, 0, 1, 0, 0, dx * gap, g.z - f.z, -dy * gap, 0, f.x, f.z, -f.y, 1); b.c.push(1, 1, 1); } }
         if (busy) for (let d = 3; d < size - 3; d += 1.9) if ((d < 9 || d > size - 9) && next() < 0.94) post('bolardo', d, 0.13);
         const libre = (d: number, w: number) => !puestos.some((s) => s.lado === i && !s.calzada && Math.abs(s.d - d) < s.ancho + w); { const d = 7 + next() * (size - 14); if (next() < 0.55 && libre(d, 0.5)) post('caneca', d, 0.25); } { const d = 6 + next() * (size - 12); if (next() < 0.3 && libre(d, 1.1)) post('banca', d, 0.5); } if (post('placa', 1.2, 0.08)) this.rotular(scene, block.district, ring, i, at(1.2, -0.45));
-        if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx) }); }
+        if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx), hace: 'bus' }); }
       }
     });
     return { scene, solid, people, lamps };

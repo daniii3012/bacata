@@ -199,6 +199,25 @@ Las estaciones de TransMilenio tienen las medidas de las reales: vagones angosto
 
 Los árboles llevan hojas pintadas en ramitas, con luz que las atraviesa. Los cerros tienen monte, el pasto se mece y el agua refleja. En la calle hay quince vecinos más según el barrio y la hora, perros con correa y bandadas de palomas que alzan vuelo. Las palomas están modeladas pluma por pluma, paradas y con las alas abiertas: caminan a golpes de cabeza, picotean, miran a los lados y las hay grises, oscuras, cafés, pintadas y blancas. El copetón y la mirla comparten el mismo vuelo (`piezas/aves/aves.py` y `src/arte/fauna.ts`).
 
+## Qué hace la gente, terminado
+
+La regla es que la silueta cuente qué hace cada quien y se lea a treinta metros. Importa más el gesto que el detalle del modelo.
+
+- **Gestos.** `src/arte/gestos.ts` guarda más de sesenta: esperar de brazos cruzados, frotarse las manos por el frío, tomar tinto, mirar el celular, asomarse a ver si viene el bus, señalar, rezar, barrer, dar maíz. Cada uno dice dónde queda la mano y hacia dónde mira la palma, y un solucionador encuentra el hombro, el codo y la muñeca. Se resuelven todos mientras carga la ciudad.
+- **Oficios.** `src/arte/oficios-gente.ts` decide cuáles le tocan a cada quien según quién es, dónde está y qué lleva. Un lugar lo pide con `hace`: `'bus'`, `'reza'`, `'mesa'`, `'contempla'`, `'atiende'`, `'vende'`, `'publico'`… Si no lo dice y hay alguien al lado, conversan.
+- **Cosas de mano.** Tinto, celular, periódico, libro, bastón, bolsa, tiple, escoba y empanada. Se modelan derechas en el sitio de la mano y siguen un solo hueso:
+
+```bash
+blender -b --factory-startup -P piezas/gente/enseres.py
+```
+
+- **Escenas.** `src/piezas/escenas.ts` arma grupos en la Plaza de Bolívar: el maíz y las palomas, la foto, el tiple y su corrillo, el recorrido guiado.
+- **Asientos.** `EN_BANCA` es la altura corriente; en una grada baja, `pies` dice cuánto más arriba queda el piso.
+- **Ropa.** Las costuras, los dobladillos y los dobleces los pinta el sombreado sobre la figura en reposo, así que no cuestan triángulos.
+- **Piso.** Cada quien pisa la altura que se dibuja: `LIFT`, en `src/calle/mundo-solido.ts`, tiene una por clase de piso, y quien rodea una manzana avisa que va por el andén. Una mancha suave bajo los zapatos lo pega al suelo.
+
+La prueba `pruebas/gestos.test.ts` revisa que cada mano llegue a su sitio, que los codos no entren al pecho y que los pies queden en el piso.
+
 ## Las torres y las oficinas, terminadas
 
 Colpatria, Avianca, Bacatá, Atrio y Avenida Chile se levantan con sus piezas, y cerca de 180 edificios de oficinas se arman por módulos. Los datos viven en `src/mundo/torres.ts` y el montaje en `src/piezas/torres.ts`. El generador empareja cada lote a la altura de su entrada.

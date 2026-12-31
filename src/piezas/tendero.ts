@@ -61,6 +61,6 @@ export function montarPuestos(o: Taller, puestos: Puesto[]) {
   for (const s of puestos) {
     const azar = dado(`puesto ${Math.round(s.p[0] * 10)} ${Math.round(s.p[1] * 10)}`), quien = () => VECINOS[Math.floor(azar() * VECINOS.length)]; plantar(o, s.pieza, s.p, s.mira, { a: s.tinte ? color(s.tinte) : undefined, z: s.z, suerte: azar(), luz: s.vende ? 0.12 : 0 }); for (const f of s.frena) o.fijos.push(f);
     if (s.sombrilla) plantar(o, 'ofi_sombrilla', s.sombrilla, azar() * 6, { z: s.z, suerte: azar() }); if (!s.vende) continue; o.faroles.push([s.p[0], o.suelo(...s.p) + 1.7, s.p[1], 0.32, false]);
-    { const l = ATIENDE[s.pieza] ?? ['vendedora', 'vendedora', 'senora', 'vendedora']; o.gente.push({ p: s.vende, mira: s.compra ?? s.mira, quien: l[Math.floor(azar() * l.length)], pose: s.compra ? CONVERSA : DE_PIE }); } if (s.compra) o.gente.push({ p: s.compra, mira: s.p, quien: quien(), pose: DE_PIE });
+    { const l = ATIENDE[s.pieza] ?? ['vendedora', 'vendedora', 'senora', 'vendedora']; o.gente.push({ p: s.vende, mira: s.compra ?? s.mira, quien: l[Math.floor(azar() * l.length)], pose: s.compra ? CONVERSA : DE_PIE, hace: s.compra ? 'atiende' : 'vende' }); } if (s.compra) o.gente.push({ p: s.compra, mira: s.p, quien: quien(), pose: DE_PIE });
   }
 }

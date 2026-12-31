@@ -15,7 +15,7 @@ export type Vehicle = {
   oculto?: boolean;
 };
 
-type Seat = { hip: number; lean: number; reach: number; pedal: number };
+type Seat = { hip: number; lean: number; manos: [number, number]; pedal: number };
 /** Quien juega: chaqueta de lluvia y morral amarillo, a pie o sobre ruedas. */
 const walker = () => { const g = new THREE.Group(), p = new People('viajera'); g.add(p.mesh); g.userData.walk = p; return g; };
 const riding = (machine: THREE.Group, seat: Seat, pinta: Pinta = {}) => { const p = new People('viajera', 1, { asiento: seat, pinta }); machine.add(p.mesh); return machine; };
@@ -23,7 +23,7 @@ const train = () => { const g = locomotive(); for (let i = 1; i <= 3; i++) { con
 
 export const VEHICLES: Vehicle[] = [
   { id: 'pie', nombre: 'A pie', frase: 'Entra a todas partes', manejo: 'pie', top: 5.2, power: 18, brake: 24, wheelbase: 1, steer: 3, radius: 0.45, climb: 0.95, offroad: 1, camera: [5.2, 2.5], build: walker },
-  { id: 'bici', nombre: 'Bicicleta', frase: 'Vuela en bajada y se cuela por los parques', manejo: 'libre', top: 9.5, power: 3.6, brake: 9, wheelbase: 1.1, steer: 0.62, radius: 0.6, climb: 0.5, offroad: 0.72, camera: [6, 2.7], build: () => riding(bicycle(), { hip: 0.98, lean: 0.62, reach: 0.44, pedal: 0.3 }) },
+  { id: 'bici', nombre: 'Bicicleta', frase: 'Vuela en bajada y se cuela por los parques', manejo: 'libre', top: 9.5, power: 3.6, brake: 9, wheelbase: 1.1, steer: 0.62, radius: 0.6, climb: 0.5, offroad: 0.72, camera: [6, 2.7], build: () => riding(bicycle(), { hip: 0.98, lean: 0.62, manos: [0.95, 0.42], pedal: 0.3 }) },
   { id: 'moto', nombre: 'Moto', frase: 'La más ágil entre el trancón', manejo: 'libre', top: 25, power: 7.5, brake: 14, wheelbase: 1.3, steer: 0.5, radius: 0.7, climb: 0.55, offroad: 0.5, camera: [6.2, 2.6], modelo: 'motociclista', color: '#a11f22' },
   { id: 'carro', nombre: 'Carro', frase: 'Cómodo para cruzar la ciudad', manejo: 'libre', top: 27, power: 6, brake: 13, wheelbase: 2.4, steer: 0.58, radius: 1.1, climb: 0.42, offroad: 0.42, camera: [8, 3.1], modelo: 'compacto', color: '#2c5d92' },
   { id: 'amigo', nombre: 'Amigo fiel', frase: 'Palanca en el tablero y suspensión de sofá', manejo: 'libre', top: 19, power: 3.8, brake: 9, wheelbase: 2.43, steer: 0.6, radius: 1.05, climb: 0.46, offroad: 0.6, camera: [8, 3.1], modelo: 'amigo', color: '#9db9c6', oculto: true },

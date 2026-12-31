@@ -15,9 +15,11 @@ import { empuje, type Bulto } from './bultos.ts';
 const CELL = 24, FINE = 2.5;
 /** Lo que se sube sin saltar: un escalón alto. De ahí para arriba, frena. */
 const SALTO = 0.45;
-export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4;
+export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4, ADOQUIN = 5;
+/** Piso duro de a pie: la losa de una plaza o el adoquín de una calle peatonal, que va casi a ras. */
+export const losa = (piso: number) => piso === PLAZA || piso === ADOQUIN;
 /** Cuánto sube cada piso sobre el terreno, para que nadie camine hundido. */
-export const LIFT = [0.2, 0.05, 0, 0.17, 0.24];
+export const LIFT = [0.2, 0.05, 0, 0.17, 0.2, 0.04];
 
 export class SolidWorld {
   /** Cosas del andén que hay cerca: círculos x, y, radio. */
@@ -57,7 +59,8 @@ export class SolidWorld {
     for (const q of plan.cuadras) this.paint(q.contorno, STREET);
     for (const l of plan.orla.lotes) if (l.tipo !== 'pasto') this.paint(l.ring, STREET);
     for (const c of plan.orla.caminos) this.stroke(c.line, c.ancho + 1, STREET);
-    for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
+    // Donde una calle peatonal cruza una plaza se ve la losa, que va más alta.
+    for (const a of plan.avenues) if (a.tipo === 'peatonal') this.stroke(a.line, a.ancho + 1.5, ADOQUIN, PLAZA); else this.stroke(a.line, a.ancho + 1.5, STREET);
     if (recintoDe(plan.greens)) {
       const eje = [...ANILLO, ANILLO[0]].map(alMundo); this.stroke(eje, CALZADA + 4.4, BLOCK); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho + 3.2, BLOCK);
       for (const p of PASEOS) this.stroke(p.linea.map(alMundo), p.ancho, PLAZA); for (const r of [...PLAZAS, ...OJOS.map((o) => o.pista)]) this.paint(r.map(alMundo), PLAZA);
@@ -81,17 +84,17 @@ export class SolidWorld {
       for (let i = 0; i + 1 < cuts.length; i += 2) for (let c = Math.max(0, Math.ceil((cuts[i] - x0) / FINE - 0.5)); c <= Math.min(this.columns - 1, Math.floor((cuts[i + 1] - x0) / FINE - 0.5)); c++) if (this.surface[row * this.columns + c] !== keep) this.surface[row * this.columns + c] = value;
     }
   }
-  private stroke(line: Ring, width: number, value: number) {
+  private stroke(line: Ring, width: number, value: number, keep = -1) {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]], size = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / size, (b[1] - a[1]) / size], h = width / 2, e = Math.min(2, h);
-      this.paint([[a[0] - u[0] * e - u[1] * h, a[1] - u[1] * e + u[0] * h], [b[0] + u[0] * e - u[1] * h, b[1] + u[1] * e + u[0] * h], [b[0] + u[0] * e + u[1] * h, b[1] + u[1] * e - u[0] * h], [a[0] - u[0] * e + u[1] * h, a[1] - u[1] * e - u[0] * h]], value);
+      this.paint([[a[0] - u[0] * e - u[1] * h, a[1] - u[1] * e + u[0] * h], [b[0] + u[0] * e - u[1] * h, b[1] + u[1] * e + u[0] * h], [b[0] + u[0] * e + u[1] * h, b[1] + u[1] * e - u[0] * h], [a[0] - u[0] * e + u[1] * h, a[1] - u[1] * e - u[0] * h]], value, keep);
     }
   }
-  /** Cuánto sube el piso sobre el terreno; el suelo fino de las cuadras ya viene exacto. */
-  lift(x: number, y: number, z = Infinity) {
+  /** Cuánto sube el piso sobre el terreno; el suelo fino de las cuadras ya viene exacto. Quien va por el andén lo dice: el borde de la calle solo se conoce en cuadros de dos metros y medio. */
+  lift(x: number, y: number, z = Infinity, anden = false) {
     if (this.loma.suelo(x, y) !== undefined) return this.loma.mirador(x, y) ? 0.01 : 0.14;
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.3) continue; const p = h.tablero(x, y); return p && z > this.plan.terrain.height(x, y) - 2.6 ? (p.t.pie ? (p.t.propio ? 0.17 : 0.05) : Math.abs(p.lado) > p.t.calzada ? 0.18 : 0.05) : 0.05; }
-    return this.suave(x, y);
+    return this.suave(x, y, anden);
   }
   /** Altura del piso para quien está a `z`: en un puente hay dos, el tablero y la calzada de abajo. */
   piso(x: number, y: number, z = Infinity) {
@@ -104,7 +107,7 @@ export class SolidWorld {
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 3 || !h.tablero(x, y, 0.3)) continue; const g = this.plan.terrain.height(x, y); if (z < g - 2.6) return g - h.grueso(u); }
     return Infinity;
   }
-  private suave(x: number, y: number) { const p = this.plan.terrain.parches.find((q) => q.en(x, y) !== undefined); return p ? (p.alza ?? 0) : LIFT[this.at(x, y)]; }
+  private suave(x: number, y: number, anden = false) { const p = this.plan.terrain.parches.find((q) => q.en(x, y) !== undefined); return p ? (p.alza ?? 0) : anden ? Math.max(LIFT[BLOCK], LIFT[this.at(x, y)]) : LIFT[this.at(x, y)]; }
   at(x: number, y: number) {
     const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
     return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];
@@ -153,7 +156,7 @@ export class SolidWorld {
   free(x: number, y: number, radius = 2): Point {
     for (const wanted of [STREET, -1]) for (let r = 0; r < 160; r += 3) for (let a = 0; a < 360; a += Math.max(12, 220 / (r + 1))) {
       const px = x + r * Math.cos((a * Math.PI) / 180), py = y + r * Math.sin((a * Math.PI) / 180), s = this.at(px, py);
-      if (s === WATER || (wanted >= 0 && s !== wanted && s !== PLAZA)) continue;
+      if (s === WATER || (wanted >= 0 && s !== wanted && !losa(s))) continue;
       const q = this.resolve(px, py, radius, this.piso(px, py)); if (!q.hit) return [px, py];
     }
     return [x, y];
