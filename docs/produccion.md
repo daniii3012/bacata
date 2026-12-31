@@ -156,7 +156,7 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 ## Tercer encargo, terminado
 
-**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. La buseta se rehízo a partir de las reales de los noventa; siguen el zonal azul, la camioneta familiar, la eléctrica y las motos. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
+**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. La buseta, el zonal azul, la camioneta familiar y las motos ya se rehicieron a partir de los reales; sigue el eléctrico. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
 
 ## Vías, en curso
 

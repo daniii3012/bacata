@@ -4,14 +4,12 @@ import type { Ficha, Rueda } from '../../src/vehiculos/formato.ts';
 import { rueda, ruedas, type Obra, type Rin } from './auto.ts';
 import { cuenta, hornear, Paquete, vacia, type Malla, type Meta } from './malla.ts';
 import carros from './modelos/carros.ts';
-import colectivos from './modelos/colectivos.ts';
-import familiar from './modelos/familiar.ts';
 import motos from './modelos/motos.ts';
 import ye from './modelos/ye.ts';
 import zapatico from './modelos/zapatico.ts';
 
 type Pedido = { id: string; nombre: string; hacer: () => Obra & { salon?: Malla; rueda?: Malla; sobre?: Malla }; rin?: Rin; meta?: Meta; metaRueda?: Meta; llanta?: () => Malla; ruedas?: Rueda[] };
-const TALLER: Pedido[] = [familiar, zapatico, ...carros, ye, ...motos, ...colectivos];
+const TALLER: Pedido[] = [zapatico, ...carros, ye, ...motos];
 const ids = process.argv.slice(2);
 for (const { id, nombre, hacer, rin, llanta, ruedas: donde, meta = { a: 34000, b: 3000, c: 340 }, metaRueda = { a: 5200, b: 480, c: 60 } } of TALLER.filter((t) => !ids.length || ids.includes(t.id))) {
   const t0 = performance.now(), o = hacer(), p = new Paquete(), m = o.m, t1 = performance.now();

@@ -17,10 +17,10 @@ export const CATALOGO: Entrada[] = [
   { id: 'motociclista', modelo: 'motociclista', nombre: 'Motociclista', frase: 'Chaqueta impermeable por si acaso. Siempre es por si acaso.', colores: ['#1f4f94', '#a11f22', '#1c1d20'], mugre: 0.35 },
   { id: 'domicilio', modelo: 'domicilio', nombre: 'Domiciliario', frase: 'Trae el almuerzo de alguien y va tarde.', colores: ['#1c1d20', '#a11f22', '#c9cbcd'], mugre: 0.4 },
   { id: 'buseta', modelo: 'buseta', nombre: 'Buseta', frase: 'Tabla en el parabrisas y "siga que atrás hay puesto".', colores: ['#ece6d6', '#e2ae2c', '#9fbfa8'], mugre: 0.45 },
-  { id: 'zonal', modelo: 'zonal', nombre: 'Zonal azul', frase: 'Une el barrio con todo lo demás.', colores: ['#2f6cab', '#2a65a5'], mugre: 0.3 },
+  { id: 'zonal', modelo: 'zonal', nombre: 'Zonal azul', frase: 'Une el barrio con todo lo demás.', colores: ['#2a67b2', '#2561a8', '#336fb0'], mugre: 0.3 },
   { id: 'amigo', modelo: 'amigo', nombre: 'Amigo fiel', frase: 'Palanca en el tablero y cuarenta años de paseos.', colores: ['#e9e2cf', '#9db9c6', '#b8402c', '#d9a52b', '#5e7350'], mugre: 0.4 },
   { id: 'ye', modelo: 'ye', nombre: 'Camioneta eléctrica', frase: 'Hace poco no había ninguna; ahora hay una en cada semáforo.', colores: ['#e6e7e8', '#1a1b1e', '#83888e', '#27426b', '#8c1c22'], mugre: 0.08 },
-  { id: 'familiar', modelo: 'familiar', nombre: 'Camioneta familiar', frase: 'Siete puestos, gris oscuro, siempre bien parqueada.', colores: ['#3a3d41'], mugre: 0.12 },
+  { id: 'familiar', modelo: 'familiar', nombre: 'Camioneta familiar', frase: 'Siete puestos, gris oscuro, siempre bien parqueada.', colores: ['#41454a'], mugre: 0.08 },
 ];
 /** Destinos propios de esta ciudad para los tableros; nunca más de dieciséis. */
 export const RUTAS = ['B11 Portal Norte', 'H15 Portal Tunal', 'F19 Portal Américas', 'K16 Portal El Dorado', 'D22 Portal 80', 'C25 Portal Suba', 'G43 Portal Sur', 'L10 Portal 20 de Julio', 'J23 Las Aguas', '1 Universidades', '8 Banderas', 'M83 Museo del Oro', 'M51 Usaquén', 'H72 Usme', 'B74 Héroes', 'EN TRÁNSITO'];

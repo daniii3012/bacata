@@ -324,7 +324,7 @@ class Guia:
         return self.cerca((signo * 0.72, y, z))
 
     def arriba(self, x, z):
-        r = self.rayo((x, 3.0, z), (0.0, -1.0, 0.0), 4.0)
+        r = self.rayo((x, 4.0, z), (0.0, -1.0, 0.0), 5.0)
         if r is not None:
             return r
         return self.cerca((x, 1.2, z))

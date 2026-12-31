@@ -18,9 +18,9 @@ function blenderBin(): string {
 /** `sobre`: juntas, empaques y boceles. Van encima de la lata, no le hacen sombra ni se simplifican. */
 export type ObraBlender = Obra & { salon: Malla; rueda: Malla; sobre: Malla };
 
-export function correrBlender(guion: string, m: Medidas): ObraBlender {
+export function correrBlender(guion: string, m: Medidas, extra: string[] = []): ObraBlender {
   const salida = join(tmpdir(), `bogota-vehiculo-${process.pid}-${Date.now()}.bmv`);
-  const args = ['-b', '--factory-startup', '-P', resolve(guion), '--', salida];
+  const args = ['-b', '--factory-startup', '-P', resolve(guion), '--', salida, ...extra];
   if (process.env.BORRADOR) args.push('--borrador');
   try {
     execFileSync(blenderBin(), args, { stdio: ['ignore', 'inherit', 'inherit'] });
