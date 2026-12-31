@@ -13,6 +13,8 @@ const CORTE: [number, number, Color][] = [[0, 0, MIEL], [0.064, 0, MIEL], [0.088
 /** Lo que queda detrás de la cornisa modelada y se ve cuando ella se apaga de lejos. */
 export const FONDO: Perfil = [[0, 0.02], [0.05, 0.03], [0.1, 0.13], [0.1, 0.488], [0.53, 0.495], [0.54, 0.6], [0.66, 0.7], [0.66, 0.765], [0, 0.775]];
 export const IMPOSTA: Perfil = [[0, 0], [0.05, 0.02], [0.05, 0.08], [0.09, 0.11], [0.09, 0.2], [0.15, 0.25], [0.15, 0.3], [0, 0.32]], FILETE: Perfil = [[0, 0], [0.05, 0.02], [0.05, 0.1], [0.08, 0.13], [0.08, 0.17], [0, 0.18]];
+/** Perfil exacto de `rep_imposta`, para sus esquinas, y lo que queda detrás de ella. */
+export const CORTE_IMPOSTA: Perfil = [[0, 0], [0.052, 0], [0.076, 0.017], [0.076, 0.043], [0.115, 0.063], [0.115, 0.089], [0.087, 0.099], [0.087, 0.175], [0.143, 0.175], [0.173, 0.201], [0.181, 0.224], [0.214, 0.23], [0.23, 0.245], [0.23, 0.293], [0.219, 0.305], [0, 0.32]], FONDO_IMPOSTA: Perfil = [[0, 0.01], [0.04, 0.02], [0.07, 0.11], [0.07, 0.19], [0.18, 0.24], [0.18, 0.29], [0, 0.305]];
 export const REMATE: Perfil = [[0, 0], [0.07, 0.03], [0.07, 0.3], [0.16, 0.36], [0.16, 0.5], [0.3, 0.56], [0.3, 0.72], [0, 0.76]];
 
 /** Moldura corrida: extruye un perfil a lo largo del muro. Los extremos pueden ir a inglete. */
@@ -74,6 +76,8 @@ const HACER: Record<string, (m: Masa, fina: boolean) => void> = {
     corrida(m, PARED, [[0, 0], [0.16, 0.01], [0.16, 0.16], [0.24, 0.2], [0.24, 0.26], [0.36, 0.33], [0.4, 0.34], [0.4, 0.42], [0, 0.47]], 3.22, -1.66, 1.66, 'piedra', MIEL, { canto: 0.5 }); m.caja(PARED, [0, 3.34, 0.17], [0.34, 0.42, 0.16], 'piedra', CLARA, { canto: 0.7, suerte: 0.22 }); m.caja(PARED, [0, -0.08, 0.1], [2.5, 0.16, 0.66], 'piedra', CLARA, { ao: 0.8, canto: 0.6, suerte: 0.2 });
   },
   rep_balaustrada: (m, fina) => { m.caja(PARED, [0, 0.07, -0.14], [1.5, 0.14, 0.26], 'piedra', MIEL, { ao: 0.75, canto: 0.5, suerte: 0.2 }); corrida(m, new Marco([0, 0.27], [1, 0.27]), [[0, 0], [0.26, 0], [0.29, 0.04], [0.29, 0.09], [0.24, 0.13], [0, 0.14]], 0.78, -0.75, 0.75, 'piedra', CLARA, { tapas: false, canto: 0.6 }); for (let i = 0; i < 5; i++) torno(m, [-0.6 + i * 0.3, 0.14, -0.14], fina ? [[0.07, 0], [0.07, 0.05], [0.045, 0.08], [0.09, 0.22], [0.085, 0.3], [0.04, 0.46], [0.065, 0.52], [0.065, 0.64]] : [[0.06, 0], [0.09, 0.24], [0.04, 0.46], [0.065, 0.64]], fina ? 10 : 5, 'piedra', CLARA); },
+  // Costado del balcón corrido: arranca en el muro y muere contra la baranda.
+  rep_balcon_cabo: (m, fina) => { const c = { ao: 0.9, canto: 0.3 }, f = 0.245; m.caja(PARED, [0, 0.963, f], [0.062, 0.05, 0.49], 'hierro', HIERRO, c); for (const z of [0.082, 0.19, 0.85]) m.caja(PARED, [0, z, f], [0.028, 0.026, 0.49], 'hierro', HIERRO, c); for (const y of fina ? [0.03, 0.135, 0.355, 0.46] : [0.03, 0.245]) m.caja(PARED, [0, 0.48, y], [0.024, 0.93, 0.024], 'hierro', HIERRO, c); if (!fina) return; m.caja(PARED, [0, 0.52, 0.245], [0.02, 0.66, 0.02], 'hierro', HIERRO, c).caja(PARED, [0, 0.52, 0.245], [0.05, 0.1, 0.08], 'hierro', HIERRO, c); },
   rep_copa: (m, fina) => { m.caja(PARED, [0, 0.13, 0], [0.5, 0.26, 0.5], 'piedra', MIEL, { ao: 0.85, canto: 0.6, suerte: 0.2 }); torno(m, [0, 0.26, 0], fina ? [[0.16, 0], [0.16, 0.05], [0.07, 0.11], [0.07, 0.17], [0.2, 0.28], [0.27, 0.44], [0.25, 0.54], [0.29, 0.58], [0.29, 0.62], [0.16, 0.66], [0.12, 0.74], [0.05, 0.8], [0, 0.88]] : [[0.16, 0], [0.07, 0.14], [0.27, 0.44], [0.28, 0.62], [0.1, 0.74], [0, 0.88]], fina ? 14 : 7, 'piedra', CLARA); },
 };
 /** Toldo de lona rayada con faldón de picos y brazos de hierro. */

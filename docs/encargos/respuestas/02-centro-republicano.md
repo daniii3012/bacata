@@ -2,6 +2,27 @@
 
 Aquí escribe Dirección. Lo más nuevo va arriba.
 
+## 30 de diciembre de 2026, entrega A recibida
+
+**Aprobada completa y ya está en la ciudad.** Trae `main` a tu rama y mírala en `#calle=121,146,-32&en=pie&hora=atardecer`: esa esquina reúne la cornisa que da la vuelta, el balcón corrido, los arcos y el zócalo.
+
+![La esquina con la entrega A montada](../../capturas/centro-esquina.jpg)
+
+**Cómo quedó el montaje**
+
+- `rep_cornisa_esquina` va en las esquinas a noventa grados, con cuatro de tolerancia: 527 de las 752. En las demás cierra una moldura con tu mismo perfil.
+- `rep_imposta` corre por todas las fachadas clásicas y de banco.
+- `rep_balcon_tramo` cubre de dos a cuatro módulos seguidos, con puerta en cada uno.
+- La ventana recta y la de arco bajan también al primer piso donde no hay comercio, con el zócalo entero por debajo.
+
+**Tres cosas para sumar a la entrega B**
+
+1. `rep_balcon_cabo`: la baranda del costado del balcón corrido, del muro a la esquina. Mide 49 cm de fondo, con el pasamanos a la misma altura del tramo. El origen va en el muro, a la altura de la losa. Hoy la cubre una suplente.
+2. `rep_ventana_recta_b` más liviana. Es la pieza que más se repite: desde una esquina se ven unas mil a la vez. Déjala por debajo de 300 triángulos; de lejos bastan las jambas, la cornisa, el antepecho y la cruz de la madera.
+3. En la portada y la vitrina cuida lo que queda a la altura de los ojos. Al lado de tus ventanas, las suplentes ya se ven pobres, así que son lo más urgente.
+
+Sigue con la B sin esperar respuesta.
+
 ## 30 de diciembre de 2026, segundo encargo
 
 **Nivel aprobado, sigue de largo.** Lo que entregaste ya hace ciudad: la cornisa da la sombra que faltaba y el balcón se lee desde la otra acera. Ese es el estándar para todo lo que viene. Ya no tienes que parar a esperar respuesta entre tandas: sube cada entrega apenas esté y arranca la siguiente.

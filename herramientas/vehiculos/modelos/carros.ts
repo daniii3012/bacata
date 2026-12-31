@@ -1,0 +1,21 @@
+// Los carros hechos sobre el taller común de Blender (`coche.py`): cada uno tiene su ficha en `<id>.py`.
+import type { Rueda } from '../../../src/vehiculos/formato.ts';
+import type { Medidas } from '../auto.ts';
+import { correrBlender } from '../blender.ts';
+
+type Datos = { id: string; nombre: string; largo: number; ancho: number; alto: number; ejes: [number, number]; llanta: [r: number, ancho: number, rin: number]; via: number; arco: number };
+
+function carro({ id, nombre, largo, ancho, alto, ejes, llanta: [r, w, rin], via, arco }: Datos) {
+  const medidas: Medidas = {
+    largo, ancho, alto, ejes, via, llanta: { r, ancho: w, rin }, cuerpo: [], cabina: [], planta: [], plantaCabina: [], costado: [], cierre: [],
+    proa: 0, popa: 0, comba: 0, combaTecho: 0, panoramico: 0, luneta: 0, redondo: { cuerpo: 0, cabina: 0, union: 0 }, arco: { r: arco, labio: 0.015 },
+  };
+  const ruedas: Rueda[] = ejes.flatMap((z, i) => ([1, -1] as const).map((lado) => ({ x: lado * (via - i * 0.006), y: r, z, r, giro: i === 0, lado, modelo: 'rin' })));
+  return { id, nombre, hacer: () => correrBlender(`herramientas/vehiculos/modelos/${id}.py`, medidas), ruedas, meta: { a: 96000, b: 5400, c: 620 }, metaRueda: { a: 14000, b: 900, c: 80 } };
+}
+
+export default [
+  carro({ id: 'compacto', nombre: 'Compacto', largo: 3.495, ancho: 1.595, alto: 1.48, ejes: [0.655, 3.025], llanta: [0.282, 0.165, 0.183], via: 0.690, arco: 0.324 }),
+  carro({ id: 'sedan', nombre: 'Sedán', largo: 4.25, ancho: 1.74, alto: 1.525, ejes: [0.795, 3.425], llanta: [0.308, 0.185, 0.193], via: 0.752, arco: 0.35 }),
+  carro({ id: 'campero', nombre: 'Campero', largo: 4.315, ancho: 1.822, alto: 1.69, ejes: [0.822, 3.495], llanta: [0.345, 0.215, 0.212], via: 0.785, arco: 0.405 }),
+];

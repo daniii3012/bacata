@@ -91,7 +91,9 @@ Una pieza modelada a mano sirve igual, siempre que cumpla el contrato.
 node herramientas/vehiculos/autos.ts compacto
 ```
 
-Con `BORRADOR=1` sale en segundos y con menos detalle, para probar formas. El archivo queda en `public/arte/vehiculos/`. Cada carro es un texto con medidas en `herramientas/vehiculos/modelos/`.
+Con `BORRADOR=1` sale en segundos y con menos detalle, para probar formas. El archivo queda en `public/arte/vehiculos/`. Cada carro es una ficha en `herramientas/vehiculos/modelos/`: medidas del real, contornos de vidrios y luces, y herrajes. Los que se hacen con el taller común se anotan en `modelos/carros.ts` y necesitan Blender instalado.
+
+Para uno nuevo, copia la ficha del que más se parezca y cambia primero las medidas y los ejes. Compara de lado contra una foto antes de tocar los detalles: si la silueta falla, nada de lo demás la arregla.
 
 ## Contrato de una imagen
 
