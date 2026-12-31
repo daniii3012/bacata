@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Cocina, jugos y mesa compartida. Sigue el edificio y sus dos replanteos.
+**Última entrega:** C · El edificio y las dos plantas. Terminé las 26 piezas y los replanteos del Restrepo y La Perseverancia.
 
 **Dudas:** ninguna pendiente.
+
+## C · El edificio y las dos plantas
+
+Tramo de 12 m con columnas de 5 m, cercha remachada y calados abiertos. La portada avanza 38,8 cm para dejar libre la cara del nombre. El pasillo de prueba toma los seis puestos de la entrada central del Restrepo y cierra la vista con una persiana y el altar. Ajusté los atados y el cilantro al ancho de su puesto. Los dos montajes usan los guacales y bultos ya publicados en oficios.
+
+[Portada desde la calle](13-plaza-de-mercado/c-portada.jpg) · [Altar en relieve](13-plaza-de-mercado/c-altar.jpg) · [Restrepo sin cubierta](13-plaza-de-mercado/c-restrepo.jpg) · [La Perseverancia sin cubierta](13-plaza-de-mercado/c-la-perseverancia.jpg) · [Replanteo](../../../piezas/mercado/montaje.py).
+
+El Restrepo ocupa 90 × 70 m dentro de la ficha de 95 × 75 m, con 2,50 m libres por lado. Son siete naves, seis arcos, 1.368 apoyos y giro de 14°. La Perseverancia ocupa 48 × 38 m, con cuatro naves, cuatro arcos, 396 apoyos y giro de 20°. La entrada se ve abajo en las plantas. El muelle queda a la izquierda al fondo. Al correr `python3 piezas/mercado/montaje.py` se contrastan los límites de ambas mallas con las franjas de paso de 2,40 m y los umbrales de 4,16 m. Pasan 19 comprobaciones de circulación en la grande y 11 en la pequeña. Las luces de las pruebas son provisionales.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](13-plaza-de-mercado/c-conjunto.jpg) | ![Detalle](13-plaza-de-mercado/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](13-plaza-de-mercado/c-dia.jpg) | ![Montaje provisional de noche](13-plaza-de-mercado/c-noche.jpg) |
+
+[Frente y versión sencilla](13-plaza-de-mercado/c-frente.jpg) · [Giro de 45°](13-plaza-de-mercado/c-giro.jpg) · [Contraluz](13-plaza-de-mercado/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `mer_cercha` | — | 3.736 | 240 |
+| `mer_columna` | — | 1.212 | 260 |
+| `mer_muro` | — | 1.836 | 168 |
+| `mer_portada` | — | 2.116 | 348 |
+| `mer_persiana` | — | 1.716 | 60 |
+| `mer_descargue` | — | 1.492 | 332 |
+| `mer_piso` | — | 410 | 48 |
+| `mer_altar` | — | 3.486 | 340 |
+
+[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 26 piezas y pesa 4.573.052 bytes.
 
 ## B · Cocina, jugos y mesa compartida
 

@@ -51,4 +51,30 @@ for s in (-1,1):
 for i in range(4):
     for j in range(4):
         t.caja('enchape',(i-1.5)*3,-.043,3-j*3,2.998,.086,2.998,'#afaa96')
+if tag=='c':
+    # Recorte de los primeros 15 m de la nave de entrada del Restrepo.
+    from montaje import replanteo
+    t.piezas,t.cajas,t.luces=[],[],[]
+    t.suelo=(-.131,0)
+    t.gente=[(-.743,0,-2.183,91),(.838,0,-4.97,261)]
+    obra=replanteo('restrepo')
+    for n,x,f,z,a in obra['piezas']:
+        if abs(x)>6 or f< -16 or n in ('mer_piso','mer_techo') and f<=-16:
+            continue
+        if n=='mer_altar':
+            continue
+        t.poner(n[4:],x,z,7+f,a,'#355d53','#e2c692')
+        if n[4:] in ('frutas','verduras','artesanias','flores','cocina','pescado'):
+            t.luces.append((x*1.61,2.081,7+f))
+    for s in (-1,1):
+        for j in range(5):
+            t.poner('muro',s*6,0,4.5-3*j,s*90)
+        t.poner('muro',s*4.5,0,-9,180)
+    t.poner('portada',0,0,-9.388,180)
+    t.poner('altar',4.5,1.122,-8.653)
+    t.poner('persiana',-4.427,0,-8.574)
+    t.luces.append((4.54,2.441,-7.939))
+    t.vista=(0,1.936,8.231,-4,5.57,1.571)
+    t.ojo=(-1.414,1.144,4.63,41,2.411,1.596)
+    t.noche=(0,1.84,7.18,2,4.971,1.684)
 t.ver(tag)

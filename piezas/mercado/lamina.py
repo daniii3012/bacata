@@ -44,10 +44,10 @@ def dibujar(t, etapa):
     m.surface = material
     meshes, cache = {}, {}
     clientes = [n+'_a' for n in t.reparto]
-    for archivo in (t.archivo, 'personas', 'menudo'):
+    for archivo in (t.archivo, 'personas', 'oficios' if etapa=='c' else 'menudo'):
         bpy.ops.import_scene.gltf(filepath=str(m.ART/(archivo+'.glb')))
         for obj in list(scene.objects):
-            if obj.type == 'MESH' and (archivo == t.archivo or obj.name in clientes+['arbol_a']):
+            if obj.type == 'MESH' and (archivo == t.archivo or obj.name in clientes+['ofi_guacales_b','ofi_bultos_b']):
                 meshes[obj.name] = obj.data
             bpy.data.objects.remove(obj, do_unlink=True)
 
@@ -103,6 +103,31 @@ def dibujar(t, etapa):
     for label, (x, z, span, az, dist, altura) in [('conjunto', t.vista), ('detalle', t.ojo)]:
         m.camera(1160, 725, span, (x, 0, z), az, altura-z, dist)
         foto(label)
+    if etapa=='c':
+        # El Centro también tiene un montaje. Importar siempre el de esta carpeta.
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        m.camera(1160,725,15.21,(0,-6,3.69),-9,-1.81,15)
+        foto('portada')
+        m.camera(940,814,2.027,(4.5,8.613,1.862),14,-.167,2.851)
+        foto('altar')
+        from montaje import replanteo
+        for nombre in ('restrepo','la-perseverancia'):
+            clear()
+            m.light(False)
+            planta=replanteo(nombre)
+            w,d=planta['planta']
+            m.block(0,-.257,w,.261,material('laja','#ae9e91'),0,d)
+            for n,x,f,z,a in planta['piezas']:
+                if n in ('mer_techo','mer_cercha'):
+                    continue
+                obj=m.put(get(n+'_b','#345749','#e4bb82'),x,z,f)
+                obj.rotation_euler.z=radians(a)
+            m.camera(1438,1152,w*1.046,(0,d/2,0),0,130)
+            scene.camera.data.type='ORTHO'
+            scene.camera.data.ortho_scale=w*1.046
+            scene.camera.location=(0,d/2,134)
+            scene.camera.rotation_euler=(0,0,0)
+            foto(nombre)
     if '--' not in sys.argv:
         return
     args = sys.argv[sys.argv.index('--')+2:]

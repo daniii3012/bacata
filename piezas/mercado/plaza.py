@@ -142,7 +142,7 @@ def hierbas(p):
     puesto(p,1.5,1.5,.783,OLD)
     rng=Random(911)
     for i in range(6):
-        x=(i-2.5)*.243
+        x=(i-2.5)*.224
         f=-.778 if i%2 else -.697
         z=2.21+.104*sin(2.317*i)
         rail(p,FAB,(x,f,z),(x,f,2.49),.012,'#caab82')

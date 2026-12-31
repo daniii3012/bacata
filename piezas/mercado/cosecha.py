@@ -9,7 +9,7 @@ def verduras(p):
     for j in range(5):
         box(p,M,(j-2)*.579,-.412,.863,.564,.751,.113,OLD)
     for j in range(3):
-        x=-1.317+.154*j
+        x=-1.271+.129*j
         fruto(p,x,-.348,1.048,.093,.206,.117,LEAF,9,3)
         if not p.sencilla:
             for k in range(7):

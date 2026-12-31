@@ -7,6 +7,8 @@ from plaza import PUESTOS,EDIFICIO,piece,bake
 
 from cosecha import MAS
 from comedor import COMEDOR
+from nave import NAVE
+EDIFICIO.update(NAVE)
 PUESTOS.update(MAS|COMEDOR)
 
 if __name__=='__main__':
