@@ -1,10 +1,43 @@
 **Estado:** para revisar
 
-**Última entrega:** ventana con frontón, balcón y un tramo de cornisa, cada uno en dos niveles. El resto queda pendiente de aprobación.
+**Última entrega:** A, cierre de fachada con siete piezas nuevas y los dos ajustes de la primera entrega. Siguen el primer piso, los remates y los tres lugares.
 
-**Dudas:**
+**Dudas:** ninguna pendiente.
 
-1. ¿Tomamos los 70 cm de vuelo de la cornisa como medida de la familia? Propongo conservarlos. Desde el andén se distinguen la hilera de dentículos y la sombra de las ménsulas incluso a diez metros del muro.
+## Entrega A · Cierre de la fachada
+
+La cornisa conserva los 70 cm aprobados. La vuelta a 90° comparte las cotas y los colores del perfil recto. En la baranda individual las eses pasan de 15 a 30 tramos y los roleos de 12 a 24. Los barrotes rectos tienen sección cuadrada. Comparé los índices y atributos de la sencilla con la versión aprobada y coinciden byte a byte. Apagué el bronce del tirador de la ventana.
+
+Los tres vanos nuevos respetan las medidas de `HUECOS`. El vidrio queda a 17,4 cm detrás del muro. La puerta empieza 1 cm por encima de la losa. En el Chorro probé dos tramos de balcón contiguos sobre la imposta, junto a las casas coloniales. La esquina, la imposta y el balcón corrido requieren conexión en el montaje.
+
+
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 2.075.332 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+
+| En la calle, de día | De noche |
+| --- | --- |
+| ![Prueba A en el Chorro](02-centro-republicano/a-dia.jpg) | ![Luces y reflejos en el mismo montaje](02-centro-republicano/a-noche.jpg) |
+
+| Dos módulos y una persona de 1,72 m | Cinco módulos y tres pisos |
+| --- | --- |
+| ![Muro de seis metros](02-centro-republicano/a-muro2.jpg) | ![Fachada a escala con sol lateral](02-centro-republicano/a-muro5.jpg) |
+
+### Láminas y medidas de montaje
+
+Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a la misma escala y la vista a 45°. Abajo están el contraluz y el detalle a 79 cm. La completa va a la izquierda o arriba en los tramos apaisados.
+
+| Pieza y lámina | Medida o punto de apoyo | Triángulos en `_a` | En `_b` |
+| --- | --- | ---: | ---: |
+| [`rep_puerta_balcon`](02-centro-republicano/a-puerta-balcon.jpg) | Vano de 1,20 × 2,70 m. Umbral a 8 cm sobre el piso | 2.902 | 562 |
+| [`rep_cornisa_esquina`](02-centro-republicano/a-cornisa-esquina.jpg) | Vértice exterior del muro, en la base de la cornisa. Cubre el cuadrante de X y salida positivas | 722 | 326 |
+| [`rep_imposta`](02-centro-republicano/a-imposta.jpg) | Tramo de 3 × 0,32 m. Arranca a 3,88 m del suelo | 592 | 208 |
+| [`rep_zocalo`](02-centro-republicano/a-zocalo.jpg) | Tramo de 1,50 × 0,90 m con reja hundida | 932 | 272 |
+| [`rep_ventana_recta`](02-centro-republicano/a-ventana-recta.jpg) | Vano de 1,20 × 2,10 m. El antepecho baja 44,8 cm | 2.546 | 486 |
+| [`rep_ventana_arco`](02-centro-republicano/a-ventana-arco.jpg) | Vano rectangular de 1,20 × 2,30 m. El medio punto arranca a 1,70 m | 3.344 | 932 |
+| [`rep_balcon_tramo`](02-centro-republicano/a-balcon-tramo.jpg) | Losa de 3 × 0,55 m. Origen en la cara pisable, cinco liras cada 3 m | 5.660 | 944 |
+| [`rep_balcon`](02-centro-republicano/a-balcon.jpg) | Losa de 1,80 × 0,55 m. Volutas ajustadas | 7.208 | 1.366 |
+| [`rep_ventana_fronton`](02-centro-republicano/a-ventana-fronton.jpg) | Vano de 1,20 × 2,20 m. Tirador ajustado | 4.320 | 642 |
+
+Las láminas se regeneran con `blender -b -P piezas/republicana/laminas.py -- A`. Las vistas de calle usan el motor de la ciudad en una prueba temporal. El montaje definitivo queda a cargo de Dirección.
 
 ## Primera entrega del Centro republicano
 
@@ -18,7 +51,7 @@ Prueba temporal en el Chorro, junto a las fachadas coloniales. La cámara está 
 
 ### Piezas y montaje
 
-El [archivo de la familia](../../../public/arte/piezas/republicana.glb) pesa 982 176 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) deja las partes separadas en dos colecciones. Cada conjunto tiene su origen al centro, en el plano del muro.
+El [archivo de la familia](../../../public/arte/piezas/republicana.glb) pesaba 982 176 bytes en la primera entrega. La [fuente de Blender](../../../piezas/republicana/republicana.blend) deja las partes separadas en dos colecciones. Cada conjunto tiene su origen al centro, en el plano del muro.
 
 | Pieza | Medida y anclaje | Triángulos en `_a` | Triángulos en `_b` |
 | --- | --- | ---: | ---: |
@@ -32,7 +65,7 @@ El [archivo de la familia](../../../public/arte/piezas/republicana.glb) pesa 982
 
 ### A escala
 
-El muro de dos módulos y la fachada de cinco usan pisos de 3,50 m y una persona de 1,72 m del elenco de la ciudad. El vano arranca 48,5 cm sobre cada piso. En la prueba, la losa queda 16,9 cm por debajo de ese arranque. Esta combinación sirve para revisar los vuelos mientras se aprueba la primera entrega.
+El muro de dos módulos y la fachada de cinco usan pisos de 3,50 m y una persona de 1,72 m del elenco de la ciudad. El vano arranca 48,5 cm sobre cada piso. En la prueba, la losa queda 16,9 cm por debajo de ese arranque. Esta combinación sirve para revisar los vuelos antes del ajuste de las puertas.
 
 | Dos módulos desde el andén | Cinco módulos y tres pisos con sol lateral |
 | --- | --- |

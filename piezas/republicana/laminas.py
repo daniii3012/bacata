@@ -1,0 +1,189 @@
+"""Pruebas de los GLB. Ejecutar con blender -b -P piezas/republicana/laminas.py -- A"""
+from math import cos, radians, sin
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import muestra as m
+
+# Centro del detalle (x, salida, cota) y ancho del encuadre a 79 cm.
+DETAILS = {
+    'A': {
+        'ventana_fronton': (.04, -.07, .935, .44),
+        'balcon': (.395, .489, .70, .74),
+        'puerta_balcon': (.045, -.072, .95, .68),
+        'cornisa_esquina': (.284, .32, .388, 1.02),
+        'imposta': (0, .14, .15, .87), 'zocalo': (0, .108, .442, .78),
+        'ventana_recta': (.52, .14, -.151, .85), 'ventana_arco': (0, .114, 2.39, .93),
+        'balcon_tramo': (.02, .48, .492, .94),
+    },
+}
+
+
+def clear():
+    for obj in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def setup():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    m.MATERIALS.clear()
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 5
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 2
+    scene.render.threads_mode = 'FIXED'
+    scene.render.threads = 5
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    return scene
+
+
+def sight(meshes, name, detail, view, w, h):
+    clear()
+    m.light(view == 2)
+    full = meshes[name + '_a']
+    coords = np.asarray([tuple(v.co) for v in full.vertices])
+    lo, hi = coords.min(axis=0), coords.max(axis=0)
+    width, depth, height = hi-lo
+    focus = (hi+lo)/2
+    if view == 3:
+        m.put(full)
+        x, f, z, span = detail
+        rise = -.285 if 'cornisa' in name else -.098
+        m.camera(w, h, span, (x, -f, z), 27, rise, .79)
+    else:
+        a = (0, 45, -23)[view]
+        rise = 0 if not view else (-3.1 if 'cornisa' in name else 1.46)
+        angle = radians(a)
+        eye = Vector((12*sin(angle), -12*cos(angle), rise))
+        rotation = np.asarray(eye.to_track_quat('Z', 'Y').to_matrix())
+        projected = (coords - focus) @ rotation
+        dx, dy, _ = np.ptp(projected, axis=0)
+        if view == 0:
+            vertical = width > height * 1.52
+            for s, level in ((-1, 'a'), (1, 'b')):
+                m.put(meshes[name + '_' + level], 0 if vertical else s*width*.582,
+                      -s*height*.64 if vertical else 0)
+            dx, dy = (dx, dy*2.28) if vertical else (dx*2.164, dy)
+        else:
+            m.put(full)
+            focus += rotation @ ((projected.min(axis=0)+projected.max(axis=0)) * .5)
+        m.camera(w, h, 1.135*max(dx, dy*w/h), focus, a, rise)
+    if view != 2:
+        m.block(0, 1, 80, 80, m.surface('panete', '#deb180'), -max(hi[1]+.036, .04), .05)
+
+
+def publish(scene, img, name):
+    path = m.NOTES / (name + '.jpg')
+    fmt = scene.render.image_settings
+    fmt.file_format = 'JPEG'
+    for quality in range(94, 59, -4):
+        fmt.quality = quality
+        img.save_render(str(path), scene=scene)
+        if path.stat().st_size < 300_000:
+            break
+    else:
+        raise ValueError(path)
+    fmt.file_format = 'PNG'
+
+
+def sheet(scene, meshes, name, detail, label):
+    """Cuatro cámaras. La primera reúne los dos niveles con idéntica escala."""
+    w, h, gap = 680, 454, 6
+    width, height = w*2+gap, h*2+gap
+    pixels = np.ones((height, width, 4), np.float32)
+    with TemporaryDirectory() as tmp:
+        for view in range(4):
+            sight(meshes, name, detail, view, w, h)
+            scene.render.filepath = str(Path(tmp) / f'{view}.png')
+            bpy.ops.render.render(write_still=True)
+            frame = bpy.data.images.load(scene.render.filepath)
+            data = np.empty(w*h*4, np.float32)
+            frame.pixels.foreach_get(data)
+            x, y = (view % 2)*(w+gap), (1-view//2)*(h+gap)
+            pixels[y:y+h, x:x+w] = data.reshape((h, w, 4))
+            bpy.data.images.remove(frame)
+    out = bpy.data.images.new(label, width=width, height=height, float_buffer=True)
+    out.pixels.foreach_set(pixels.ravel())
+    out.update()
+    scene.view_settings.look = 'None'
+    scene.view_settings.view_transform = 'Standard'
+    publish(scene, out, label)
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    bpy.data.images.remove(out)
+
+
+def facade(scene, meshes, stage, bays):
+    clear()
+    m.light(False)
+    def put(key, x, z, f=0):
+        return m.put(meshes['rep_' + key + '_a'], x, z, f)
+
+    openings = {n[4:]: op['datos']['vano'] for n, _, op in m.FACADE if 'datos' in op}
+    floors = 2 if bays == 2 else 3
+    top = 4.2 + 3.5*(floors-1)
+    for i in range(bays):
+        x = 3*(i-(bays-1)*.5)
+        for j in range(floors):
+            bottom = 0 if not j else .7+3.5*j
+            ceiling = 4.2+3.5*j
+            if not j and stage != 'A':
+                key = 'portada' if i == bays//2 else 'persiana' if i == 0 and bays > 2 else 'vitrina'
+                sill = 0
+            elif j == 1 and (i != 0 or bays == 2):
+                key, sill = 'puerta_balcon', .08
+                put('balcon' if bays > 2 and i < 3 else 'balcon_tramo', x, bottom+.07)
+            else:
+                key = ('ventana_recta', 'ventana_arco', 'ventana_fronton')[i % 3] if j else 'ventana_arco' if i%2 else 'ventana_recta'
+                sill = .485 if j else 1.21
+            w, h = openings[key]
+            put(key, x, bottom+sill)
+            mat = m.surface('panete', '#d8b587' if not j else m.PLASTER)
+            for sign in (-1, 1):
+                m.block(x+sign*(w+3)/4, (bottom+ceiling)/2, (3-w)/2, ceiling-bottom, mat)
+            if sill:
+                m.block(x, bottom+sill/2, w, sill, mat)
+            m.block(x, (bottom+sill+h+ceiling)/2, w, ceiling-bottom-sill-h, mat)
+        put('imposta', x, 3.88)
+        put('cornisa', x, top+.05)
+        if stage == 'A':
+            for sign in (-1, 1):
+                put('zocalo', x+sign*.75, 0)
+    m.block(0, top+.41, 3*bays, .82, m.surface('panete', m.PLASTER), -.005)
+    put('cornisa_esquina', 1.5*bays, top+.05)
+    put('cornisa', 1.5*bays, top+.05, -1.5).rotation_euler.z = radians(90)
+    m.block(1.5*bays-.16, (top+.82)/2, .32, top+.82, m.surface('panete', m.PLASTER), -.302, 2.698)
+    m.block(0, -.08, 100, .16, m.surface('laja', '#c5c4c9'), 50, 100)
+    person = m.put(meshes['universitaria_a'], 1.5*bays-1.23, f=1.28)
+    low, high = min(v.co.z for v in person.data.vertices), max(v.co.z for v in person.data.vertices)
+    person.scale = (1.72 / (high-low),)*3
+    person.location.z = -low * person.scale.z
+    person.rotation_euler.z = radians(118)
+    if bays == 2:
+        m.camera(1030, 1190, 10.6, (0, 0, 3.93), 17, -2.16, 13)
+    else:
+        m.camera(1640, 1230, 21, (0, -.12, 5.87), 14, -2.5, 27)
+    bpy.ops.render.render()
+    publish(scene, bpy.data.images['Render Result'], f'{stage.lower()}-muro{bays}')
+
+
+if __name__ == '__main__':
+    stage, *wanted = sys.argv[sys.argv.index('--')+1:]
+    scene = setup()
+    meshes = m.library(True, 'centro' if stage == 'D' else 'republicana')
+    for key, target in DETAILS[stage].items():
+        if not wanted or key in wanted:
+            sheet(scene, meshes, ('cen_' if stage == 'D' else 'rep_') + key, target,
+                  stage.lower() + '-' + key.replace('_', '-'))
+    if not wanted or 'muro' in wanted:
+        for count in (2, 5):
+            facade(scene, meshes, stage, count)
