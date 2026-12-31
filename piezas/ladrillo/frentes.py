@@ -87,7 +87,7 @@ def full(p):
 def leaves(p, x, f, z, j, n=42):
     # Geranio redondeado y helecho de frondas más largas que caen sobre el borde.
     flower = j%2 == 0
-    p.mata((x, f, z), (.19, .149, .137 if flower else .08), n, .214 if flower else .327,
+    p.mata((x, f, z), (.19, .149, .137 if flower else .08), n, (.214 if flower else .327)*(.52 if p.sencilla else 1),
            ['#204c2c', '#456432', '#60873d', '#729a4e'] if flower else ['#335729', '#94a74b', '#467640'],
            '#ec5738' if flower else None, 8 if flower else 0, .27 if flower else .88, j+8)
     if p.sencilla:
@@ -127,3 +127,98 @@ def balcony(p):
 
 FRENTE = [piece('lad_ventana', window, (1.8, 1.5)), piece('lad_ventanal', full, (3, 2.2)),
           piece('lad_balcon', balcony, alcance=.9)]
+
+
+def ribbon(p):
+    glass(p, 3, 1.4, 3)
+    sill(p, 3)
+    box(p, C, 0, -.044, 1.445, 3, .254, .09, SAND)
+
+
+def corner(p):
+    # El origen es la arista exterior derecha. Los dos vidrios se besan a 74 mm de las caras.
+    for i in (0, 1):
+        p.mover(giro=90*i)
+        s = -1 if not i else 1
+        p.lamina(V, (.787*s, -.074, .75), 1.426, 1.46)
+        box(p, L, 1.466*s, -.062, .75, .068, .107, 1.5, BLACK)
+        for z in (.037, 1.463, 1.202):
+            w = 1.433 if not i else 1.318
+            box(p, L, s*(1.433-w/2), -.062, z, w, .115, .057, BLACK)
+            if not p.sencilla:
+                box(p, L, s*(1.433-w/2), .001, z+.017, w, .013, .019, '#847774', .003)
+        w = 1.59 if not i else 1.32
+        box(p, C, s*(1.5-w/2), -.045, -.042, w, .27, .084, SAND, .006, cabeceo=0)
+        if not p.sencilla:
+            box(p, L, 1.153*s, -.056, 1.352, .021, .091, .252, BLACK)
+    p.mover()
+
+
+def bathroom(p):
+    glass(p, .6, .6, 1, False)
+    for z in (.216, .384):
+        box(p, L, 0, -.063, z, .502, .098, .042, BLACK, cabeceo=13)
+    sill(p, .72)
+    soldiers(p, 0, .015, .6, 10)
+
+
+def railing(p):
+    box(p, C, 0, .55, -.087, 3, 1.3, .174, '#e8d6c1')
+    for i in range(3):
+        side = i != 0
+        p.mover((1.454 if i == 1 else -1.454) if side else 0, .576 if side else 1.152,
+                giro=i*180-90 if side else 0)
+        r = .576 if side else 1.454
+        for z in (.098, .886):
+            box(p, P, 0, 0, z, r*2, .039, .035)
+        rail(p, P, (-r, 0, 1.028), (r, 0, 1.028), .057, sides=16)
+        n = 10 if side else 24
+        for j in range(1 if side else 0, n+int(not side)):
+            major = j%(5 if side else 6) == 0
+            if p.sencilla and j%2 and not major:
+                continue
+            x = r*(2*j/n-1)
+            box(p, P, x, 0, .518 if major else .49, .043 if major else .019,
+                .043 if major else .021, 1.036 if major else .794, W, .003)
+            if major and not p.sencilla:
+                box(p, I, x, 0, .021, .091, .094, .042)
+    p.mover()
+
+
+def hanging(p):
+    box(p, C, 0, .213, .053, 3, .578, .106, SAND)
+    brick(p, 0, .437, .242, 3, .13, .272)
+    for s in S:
+        brick(p, s*1.435, .186, .242, .13, .372, .272)
+    box(p, 'tierra', 0, .186, .184, 2.74, .372, .221)
+    for j in range(7):
+        leaves(p, (j-3)*.397, .237, .38+.062*cos(j), 2*j+int(j not in (2, 3, 5)))
+
+
+def screen(p):
+    unit = 1.5/22
+    for row in range(11):
+        z = 2*row*unit
+        brick(p, 0, -.087, z+unit/2, 1.5, .167, unit, '#ffebd6', .003)
+        if p.sencilla:
+            continue
+        n = 6 if row%2 else 5
+        for j in range(n):
+            x = (j-(n-1)/2)*.255
+            brick(p, x, -.038, z+1.5*unit, .122, .252, unit-.006,
+                  ('#fff1dc', '#ebc6aa', W)[(j+row)%3], .003)
+    if p.sencilla:
+        for i in range(-2, 3):
+            brick(p, i*.255, -.043, .75, .112, .218, 1.5)
+
+
+def slab(p):
+    sweep(p, [[(s*1.5, f, z) for f,z in [(-.199,-.151),(.079,-.151),(.081,-.13),
+           (.106,-.13),(.109,-.151),(.143,-.151),(.154,-.134),(.154,-.014),
+           (.136,0),(-.199,0)]] for s in S], '#efdece', (1,3,5,6), C)
+
+
+FRENTE += [piece('lad_ventana_corrida', ribbon, (3, 1.4)),
+           piece('lad_ventana_esquina', corner, (1.5, 1.5)),
+           piece('lad_ventana_bano', bathroom, (.6, .6)), piece('lad_balcon_hierro', railing),
+           piece('lad_jardinera', hanging), piece('lad_celosia', screen), piece('lad_losa', slab)]
