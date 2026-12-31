@@ -221,6 +221,10 @@ Se llega por la plazoleta de la fuente, se cruza la portada de piedra y un camin
 
 Se sube por las gradas del atrio, se entra por la puerta mayor y se camina hasta el altar por la nave del centro o por las de los lados, con sus capillas de reja. La cúpula se abre sobre el crucero, hay gente en las bancas y de noche alumbran las arañas. Al lado quedan la casa del Cabildo y la Capilla del Sagrario con sus espadañas. Las medidas viven en `src/mundo/catedral.ts`, el montaje en `src/piezas/catedral.ts` y las piezas en `piezas/hitos/catedral.py` y `naves.py`. Los sillares, las columnas y las cornisas salen de `piezas/hitos/cantera.py`, que sirve para los demás hitos de piedra.
 
+## El Palacio de Justicia, terminado
+
+Se rehízo desde cero mirando el edificio real: la portada cuadrada con la frase de Santander, las dos alas de piedra con su balcón, el puente que las une, la cúpula de vidrio y el bloque alto con galería. Se entra a ras por el oriente o por las gradas del centro, se cruza la portada y se camina el patio hasta la vidriera del fondo. La escalera del centro es una licencia: el real no la tiene. Las medidas viven en `src/mundo/palacio.ts`, el montaje en `src/piezas/palacio.ts` y las piezas en `piezas/hitos/justicia.py`, con los muros aplacados de `muros.py`.
+
 Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso

@@ -59,7 +59,7 @@ def piece(name, build, opening=None, **op):
     return name, weather(build), op
 
 
-def bake(stem, pieces, limits, columns=5, pitch=(3.8, 4), tope=5_000_000):
+def bake(stem, pieces, limits, columns=5, pitch=(3.8, 4), tope=5_000_000, fuente=True):
     path = ART / (stem+'.glb')
     counts = escribir(path, pieces)
     for name, (a, b) in counts.items():
@@ -71,4 +71,5 @@ def bake(stem, pieces, limits, columns=5, pitch=(3.8, 4), tope=5_000_000):
     print(path.name, size)
     assert size <= tope
     # El nombre de origen se resuelve desde el directorio de la familia del Centro.
-    save_source(pieces, '../'+HERE.name+'/'+stem, columns=columns, pitch=pitch)
+    if fuente:
+        save_source(pieces, '../'+HERE.name+'/'+stem, columns=columns, pitch=pitch)

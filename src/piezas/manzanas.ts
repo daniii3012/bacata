@@ -1,5 +1,6 @@
 // Manzanas: los barrios de teja, el Centro republicano y las casas de barrio con el detalle del Chorro. Cada manzana se levanta por ratos cuando alguien se acerca y se suelta al alejarse.
 import { huecoDe, ID as CATEDRAL } from '../mundo/catedral.ts';
+import { hitoDe, huecosDeHitos } from '../mundo/hitos.ts';
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
 import { CONVERSA, DE_PIE, type Quien, type Quieto } from '../arte/gente.ts';
@@ -60,14 +61,14 @@ export class Manzanas {
     for (const m of agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), edificios, esDeTorres)) this.vivas.push({ m, casas: [], barrio: true, gente: [] });
     // Los lugares sueltos del barrio llevan el mismo andén, y los que son casonas se levantan igual que las casas.
     plan.places.forEach((l, i) => {
-      if (!l.planta || l.id === CATEDRAL || l.categoria === 'plaza' || plan.cuadras.some((q) => dentro(l.pos, q.contorno))) return; const barrio = D[vecino(l.pos, plan.blocks).district]; if (!esDeTeja(barrio.tipologia)) return;
+      if (!l.planta || l.id === CATEDRAL || (hitoDe(l.id) && !hitoDe(l.id)!.anden) || l.categoria === 'plaza' || plan.cuadras.some((q) => dentro(l.pos, q.contorno))) return; const barrio = D[vecino(l.pos, plan.blocks).district]; if (!esDeTeja(barrio.tipologia)) return;
       const a = (l.giro * Math.PI) / 180, c = Math.cos(a), n = Math.sin(a), rect = (m: number): Ring => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as Point[]).map(([u, v]) => { const x = u * (l.planta![0] / 2 + m), y = v * (l.planta![1] / 2 + m); return [l.pos[0] + x * c + y * n, l.pos[1] - x * n + y * c]; }), ring = rect(1.4), ficha = CASONAS[l.id], s = new Solid();
       const casas = ficha ? [casona({ ...ficha, id: l.id, contorno: rect(0) }, suelo)] : []; for (const k of casas) raise(s, { ...plan.buildings[0], ring: k.anillo, base: k.piso - 0.1, height: k.alto }, 'colonial', tone(k.lote.muro));
       const lejos = new THREE.Mesh(s.empty ? new THREE.BufferGeometry() : s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; if (casas.length) this.grupo.add(lejos);
       this.vivas.push({ m: { id: 100000 + i, barrio: barrio.id, tipologia: barrio.tipologia, ring, edificios: [], centro: l.pos, radio: Math.hypot(...l.planta) / 2 }, atrio: true, casas, lejos, gente: [] });
     });
     // Calles de piedra: van siempre, porque de lejos pesan casi nada.
-    const bajoIglesia = huecoDe(plan);
+    const bajoIglesia = [...huecoDe(plan), ...huecosDeHitos(plan)];
     for (const [i, d] of D.entries()) { const suyos = plan.floors.filter((f) => f.district === i); if (!suyos.length) continue; const masa = new Masa(), a = d.giro * (Math.PI / 180), c = Math.cos(a), n = Math.sin(a), traza = TRAZA[d.id] ?? TRAZA.candelaria; for (const f of suyos) tender({ masa, suelo: (x, y) => t.calle(x, y) }, f.rings, 'empedrado', color(traza.calle), { paso: t.step, u0: t.x0, v0: t.y0, alza: CALZADA, suerte: 0.3, huecos: bajoIglesia, uv: ([x, y]) => [x * c - y * n, x * n + y * c] }); const m = masa.malla(pinta.suelo); m.castShadow = false; m.name = `calles ${d.id}`; this.grupo.add(m); }
   }
   /** Para saber qué hay al otro lado de la calle y dónde se puede parar una zorra. */

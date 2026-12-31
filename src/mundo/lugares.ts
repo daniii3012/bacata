@@ -6,6 +6,8 @@ import type { Collider } from './ciudad.ts';
 import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
 import { ALTO_Z, BANO, CASA, COTA, enLote, ID as QUINTA, quinta, suelo as sueloDeLaQuinta, TAPIA, tapia, topes as topesDeLaQuinta } from './quinta-bolivar.ts';
 import { catedral, ATRIO, ID as CATEDRAL, pisoEn as pisoEnLaCatedral, topes as topesDeLaCatedral } from './catedral.ts';
+import { asentar, situar, type Hito } from './hito.ts';
+import { hitoDe, HITOS } from './hitos.ts';
 import { cima, funicular, ID as SANTUARIO, pisoEn as pisoEnCima, teleferico, topes as topesDeLaCima } from './monserrate.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { transmicable, type Aereo } from './cable.ts';
@@ -116,7 +118,6 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
     { const [a, b] = P(0, -32.3); k.cylinder(a, b, 5.6 / e, 21.5 / e, s, 0, 0, 16).dome(a, b, 5.6 / e, 21.5 / e, C.dark, 0.9, 18).cylinder(a, b, 1 / e, 3 / e, s, 26 / e, 0, 8).cone(a, b, 1.2 / e, 2.4 / e, 29 / e, C.dark); }
     B(21.5, 29.5, -30, 0, 14.4, C.white, 0, C.teja); B(29.5, 40.3, -38, 0, 13.4, '#cba96f', 0, C.teja); B(29.5, 40.3, -3, 0, 19, '#cba96f'); B(22 - 44.3, 41.2, 0, 6.4, 0.1, '#b7aa92');
   },
-  'palacio-justicia': (k, w, d, h) => { k.box(0, 0, w, d, h * 0.7, '#d5bd8f', 0, 2).box(0, 2, w * 0.72, d * 0.7, h * 0.3, '#d5bd8f', h * 0.7, 2).box(0, -d / 2 - 1, w * 0.3, 3, h * 0.55, '#c9b083'); },
   'casa-narino': (k, w, d, h) => { k.box(0, 0, w, d * 0.7, h * 0.72, C.paper, 0, 1, C.teja).box(0, d * 0.38, w * 0.34, 8, h * 0.8, C.paper).row(6, 4, (x) => k.cylinder(x, d * 0.48, 0.8, h * 0.62, C.white, 0, 0, 8)); },
   observatorio: (k, w, _d, h) => { k.cylinder(0, 0, w * 0.46, h * 0.82, C.white, 0, 1, 8).cylinder(0, 0, w * 0.28, h * 0.2, C.white, h * 0.8, 0, 8).dome(0, 0, w * 0.27, h, C.copper, 0.8, 8); },
   'santuario-carmen': (k, w, d, h) => { const n = 9; for (let i = 0; i < n; i++) k.box(0, 2, w * 0.7, d - 6, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.gable(0, 2, w * 0.72, d - 5, n * 1.7, 1, '#8b3b34'); for (let i = 0; i < 13; i++) k.box(0, -d / 2 + 4.5, 8 - i * 0.12, 8 - i * 0.12, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.cone(0, -d / 2 + 4.5, 5, h - 22, 22, '#b3302c'); for (const x of [-7, 7]) for (let i = 0; i < 4; i++) k.box(x, d * (i / 4 - 0.35), 1.2, 1.2, 18, C.white).cone(x, d * (i / 4 - 0.35), 0.9, 3, 18, '#b3302c', 6); },
@@ -264,6 +265,11 @@ function statue(plan: Plan) {
   one.mesh.scale.setScalar(1.75); one.mesh.position.set(p.pos[0], plan.terrain.height(0, 0) + 4.9, -p.pos[1]); one.mesh.rotation.y = Math.PI - (p.giro * Math.PI) / 180; one.step(0, 0.7, 0.35); return one.mesh;
 }
 
+/** Los hitos se levantan con piezas: sus cuerpos sencillos solo salen en la carta. */
+function enCarta(k: Kit, h: Hito) {
+  const e = k.place.escala ?? 1; for (const [x0, x1, f0, f1, alto, color, z = 0, techo] of h.bultos) { const x = (x0 + x1) / 2 + h.corre, y = -(f0 + f1) / 2 - h.frente, w = (x1 - x0) / e, d = (f1 - f0) / e; if (h.mira === 'sur') k.box(x / e, y / e, w, d, alto / e, color, z / e, 0, techo); else k.box(y / e, -x / e, d, w, alto / e, color, z / e, 0, techo); }
+}
+
 /** Lugares que se levantan con piezas de estación. */
 export const esTerminal = (p: Place) => p.id.startsWith('portal-') || p.id === 'transmicable';
 export function landmarks(plan: Plan, material: THREE.Material, colliders: Collider[]) {
@@ -273,14 +279,14 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || place.id === QUINTA || esTorre(place) || esConjunto(place)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     // Portales, terminal del cable y plazas de mercado se arman por piezas: su volumen solo hace falta en la carta.
-    const porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO || place.id === CATEDRAL, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
+    const hito = hitoDe(place.id), porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO || place.id === CATEDRAL || !!hito, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
     const e = place.escala ?? 1, [w, d] = (place.planta ?? [8 * e, 8 * e]).map((v) => v / e);
     const probe = new Kit(solid, place, 0, []);
     // En los predios grandes el terreno puede subir por la mitad: se mira cada quince metros.
     const nx = Math.max(2, Math.ceil((w * e) / 15)), ny = Math.max(2, Math.ceil((d * e) / 15)), pisos = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => t.height(...probe.at([((i % (nx + 1)) / nx - 0.5) * w, (Math.floor(i / (nx + 1)) / ny - 0.5) * d]))), orden = [...pisos].sort((p, q) => p - q), z = (Math.min(w, d) * e >= 45 && orden[Math.floor(orden.length * 0.85)] - orden[0] < 2.5 ? orden[Math.floor(orden.length * 0.85)] : orden[orden.length - 1]) + (place.categoria === 'cerro' ? 0 : 0.16);
-    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (place.id === CATEDRAL ? catedral(plan)!.z : z), porPiezas ? [] : colliders, Math.max(3, z - orden[0] + 1));
-    (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6); if (porPiezas) placeWalls.length = muros;
+    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (place.id === CATEDRAL ? catedral(plan)!.z : hito ? situar(plan, hito)!.z : z), porPiezas ? [] : colliders, Math.max(3, z - orden[0] + 1));
+    if (hito) enCarta(kit, hito); else (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6); if (porPiezas) placeWalls.length = muros;
   }
   const extra = new Solid();
   // El Liévano, el Capitolio y el Colón se levantan con piezas: aquí van lo que se pisa, lo que estorba y los volúmenes de atrás.
@@ -288,7 +294,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); santuario(plan, colliders); primada(plan, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); santuario(plan, colliders); primada(plan, colliders); for (const h of HITOS) asentar(plan, h, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;

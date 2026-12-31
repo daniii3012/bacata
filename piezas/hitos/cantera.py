@@ -14,7 +14,7 @@ PESOS = (6, 5, 3, 6, 4, 3, 1, 4)
 MOLDURA, OSCURA, DORADO = '#e2d1a6', '#8f8570', '#c79a45'
 
 
-def silleria(p, x0, x1, z0, z1, f=0., vanos=(), largo=1., alto=.5, semilla=0, tonos=PIEDRAS, pesos=PESOS, m=K, junta=.011):
+def silleria(p, x0, x1, z0, z1, f=0., vanos=(), largo=1., alto=.5, semilla=0, tonos=PIEDRAS, pesos=PESOS, m=K, junta=.011, plana=None):
     """Cara de sillares de tonos mezclados con la junta hundida. Cada vano es (x, z, ancho, alto…) y queda libre."""
     r = Random(f'{x0:.2f}{z0:.2f}{semilla}')
     if p.sencilla:
@@ -23,7 +23,7 @@ def silleria(p, x0, x1, z0, z1, f=0., vanos=(), largo=1., alto=.5, semilla=0, to
     fijos = sorted({z0, z1, *[q for _, z, _, h, *_ in vanos for q in (z, z+h) if z0+.02 < q < z1-.02]})
     lineas = fijos+[q for q in (z0+(z1-z0)*i/n for i in range(1, n)) if min(abs(q-w) for w in fijos) > alto*.36]
     lineas.sort()
-    alta = z0 > 14 and not p.sencilla  # Allá arriba basta la cara: la junta la pone el muro de atrás.
+    alta = (z0 > 14 if plana is None else plana) and not p.sencilla  # Allá arriba basta la cara: la junta la pone el muro de atrás.
     pts, caras, tinta = [], [], []
     medio = [sum(hexa(t)[i]*w for t, w in zip(tonos, pesos))/sum(pesos[:len(tonos)]) for i in range(3)]
     for k, (a, b) in enumerate(zip(lineas, lineas[1:])):
@@ -44,7 +44,9 @@ def silleria(p, x0, x1, z0, z1, f=0., vanos=(), largo=1., alto=.5, semilla=0, to
                 tono = hexa(r.choices(tonos, pesos)[0])
                 luz = r.uniform(.94, 1.04)
                 # De lejos las piedras se funden: solo queda un rastro de su tono.
-                tono = tuple(min(1, (t*.35+u_*.65 if p.sencilla else t)*luz) for t, u_ in zip(tono, medio))
+                tono = tuple(min(1, (t*.5+u_*.5 if p.sencilla else t)*luz) for t, u_ in zip(tono, medio))
+                if p.sencilla:  # Sin juntas la pared brilla más: se baja hasta igualar a la de cerca.
+                    tono = tuple(t*k_ for t, k_ in zip(tono, (.965, .95, .91)))
                 o = len(pts)
                 if alta:
                     j = min(junta*1.3, (e-q)*.2)

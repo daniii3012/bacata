@@ -18,6 +18,7 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La Jiménez en el Centro](docs/capturas/jimenez-dia.jpg) | ![La Séptima peatonal de noche](docs/capturas/septima-peatonal-noche.jpg) |
 | ![La Catedral desde la Plaza de Bolívar](docs/capturas/plaza-atardecer.jpg) | ![El sol entrando al Chorro](docs/capturas/chorro-atardecer.jpg) |
 | ![Las naves de la Catedral](docs/capturas/catedral-nave.jpg) | ![La Catedral, el Cabildo y el Sagrario de noche](docs/capturas/catedral-noche.jpg) |
+| ![El Palacio de Justicia desde la Plaza](docs/capturas/palacio-justicia.jpg) | ![El Palacio de Justicia de noche](docs/capturas/palacio-noche.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |

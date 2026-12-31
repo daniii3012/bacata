@@ -10,10 +10,11 @@ OAK, COPPER, SOOT = '#733c20','#688779','#342c27'
 
 
 def construir(site):
+    # Los hitos grandes (los que fijan PESO) no guardan su .blend: se levanta de nuevo desde el .py en menos de un minuto.
     # Un lugar único puede traer sus propios topes y decir cuáles de sus piezas se apoyan en el piso.
     topes, sueltas = getattr(site,'LIMITES',{}), getattr(site,'SIN_PISO',())
     pieces = [piece(site.PREFIX+n,fn,pared=False,piso=n not in sueltas,alcance=getattr(site,'ALCANCE',{}).get(n,.55)) for n,fn in site.PARTS.items()]
-    bake(site.NAME,pieces,lambda n:topes.get(n[len(site.PREFIX):],(8000,1200)), columns=4, pitch=site.PITCH, tope=getattr(site,'PESO',5_000_000))
+    bake(site.NAME,pieces,lambda n:topes.get(n[len(site.PREFIX):],(8000,1200)), columns=4, pitch=site.PITCH, tope=getattr(site,'PESO',5_000_000), fuente=not hasattr(site,'PESO'))
 
 
 def wall(p,w,h,d=1,c=CREAM,m=K,x=0,z=0,f=0,b=.018):

@@ -22,6 +22,7 @@ import { contornoPatio, vecindario } from './barrio.ts';
 import { laderas } from './laderas.ts';
 import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
 import { huecoDe as huecoDeLaCatedral, ID as CATEDRAL } from './catedral.ts';
+import { hitoDe, huecosDeHitos } from './hitos.ts';
 import { jardinDeLaCima, libreEnCima, vistaALaCima } from './monserrate.ts';
 import { enLote, huecoDe, ID as QUINTA, quinta, siembra as jardinDeLaQuinta } from './quinta-bolivar.ts';
 import { rellenos, zanjas } from './zanjas.ts';
@@ -117,7 +118,7 @@ function ground(plan: Plan) {
   /** Lo que queda a nivel de un pedazo de vía: la parte hundida la dibuja su zanja. */
   const aNivel = (id: string, tramos: [number, number][]) => { for (const r of zanjones.flatMap((z) => z.tramos)) if (r.via.id === id) tramos = tramos.flatMap(([a, b]): [number, number][] => (b <= r.de || a >= r.a ? [[a, b]] : [[a, r.de], [r.a, b]].filter(([p, q]) => q - p > 0.5) as [number, number][])); return tramos; };
   // Las cuadras de autor traen su propio suelo: aquí queda el hueco.
-  for (const p of plan.perimeters) streets.polygon([p, ...[...plan.cuadras.map((q) => q.contorno), ...zanjones.map((z) => z.hueco(0.2)), ...huecoDe(plan), ...huecoDeLaCatedral(plan)].filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
+  for (const p of plan.perimeters) streets.polygon([p, ...[...plan.cuadras.map((q) => q.contorno), ...zanjones.map((z) => z.hueco(0.2)), ...huecoDe(plan), ...huecoDeLaCatedral(plan), ...huecosDeHitos(plan)].filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
   const blockTones = plan.districts.map((d) => tone(d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus', 'ladrillo', 'ladrillo-ladera'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
   // En la loma, el corazón de la manzana es kikuyo, monte seco o tierra pisada.
   const LOMA = ['#93a05c', '#8a9655', '#a3a565', '#a58a63'].map((c) => tone(c));
@@ -168,7 +169,7 @@ function ground(plan: Plan) {
     }
   }
   // Cada lugar trae su propio piso: atrio de piedra en las plazas y andén alrededor de los edificios.
-  for (const p of plan.places) if (p.planta && p.id !== QUINTA && p.id !== CATEDRAL && !plan.cuadras.some((q) => inside(p.pos, q.contorno))) {
+  for (const p of plan.places) if (p.planta && p.id !== QUINTA && p.id !== CATEDRAL && !(hitoDe(p.id) && !hitoDe(p.id)!.anden) && !plan.cuadras.some((q) => inside(p.pos, q.contorno))) {
     const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), plaza = p.categoria === 'plaza', extra = p.despeje ?? 3;
     const at = ([x, y]: Point): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c];
     const w = p.planta[0] / 2 + extra, h = p.planta[1] / 2 + extra;
