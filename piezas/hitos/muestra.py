@@ -10,6 +10,7 @@ tag = args[0]
 name = tag if tag != 'muestra' else 'catedral'
 # Ancho de lámina, cota de encuadre, distancia, eje de la puerta, salida, detalle y cota de la plaza.
 views = {
+    'santamaria':(98,9.7,124,0,0,13.06,0),
     'monserrate':(76,14.6,112,0,-6.7,13.71,0),
     'carmen':(94,23,142,0,.639,12.868,0),
     'muestra':(25,6.83,36,-5,0,15.61,0),
@@ -37,4 +38,7 @@ t.noche = (cx,mid,width*1.19,5,dist,mid*.267)
 if name=="monserrate":
     t.gente = [(1.3,3.06,-6.721,28)]
     t.ojo = (0,6.6,17,8,10.5,1.81)
+if name=="santamaria":
+    t.vista = (0,9.7,111,21,156,64)
+    t.noche = (0,10,96,0,118,6)
 t.ver(tag)

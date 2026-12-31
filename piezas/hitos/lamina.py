@@ -87,15 +87,16 @@ def dibujar(t, etapa):
         obj.rotation_euler.z = radians(angle)
     m.block(0, t.suelo[0]-.235, 650, .14, material('laja', '#aea09a'), 320, 644)
     x, z, span, az, dist, altura = t.vista
+    centro = {"santamaria":46, "torres":52.5, "justicia":31, "lourdes":27}.get(t.archivo)
     def ver(nombre, cam, fondo=0):
         u,h,w,ang,d,z0 = cam
         m.camera(1120,700,w,(u,fondo,h),ang,z0-h,d)
         foto(nombre)
-    ver('conjunto', t.vista)
+    ver("conjunto", t.vista, centro or 0)
     ver('detalle', t.ojo)
     ver('frente', (x,z,span,0,dist*1.8,z*.85))
-    ver('giro', (x,z,span*1.12,45,dist*1.25,z*1.16),min(23,dist*.084))
-    ver('espalda', (x,z,span*1.22,148,dist*1.54,z*1.36),min(30,dist*.136))
+    ver('giro', (x,z,span*1.12,45,dist*1.25,z*1.16),centro or min(23,dist*.084))
+    ver('espalda', (x,z,span*1.22,148,dist*1.54,z*1.36),centro or min(30,dist*.136))
     for ob in list(scene.objects):
         if ob.type=='LIGHT':
             bpy.data.objects.remove(ob,do_unlink=True)

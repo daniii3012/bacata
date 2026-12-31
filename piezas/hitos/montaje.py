@@ -82,5 +82,19 @@ def monserrate():
         yield 'mon_costado',x,-29,3.06,180
 
 
+@lugar('plaza-toros')
+def santamaria():
+    radius = 46*cos(radians(5))
+    for j in range(36):
+        a = radians(10*j)
+        x,f = radius*sin(a), radius*cos(a)-46
+        yield 'san_gajo' if j not in (0,18) else 'san_portada',x,f,0,10*j
+        yield 'san_tendido',x,f,0,10*j
+        if j in (0,18):
+            for s in (-1,1):
+                yield 'san_torreon',x+s*4.424*cos(a),f-s*4.424*sin(a),0,10*j
+    yield 'san_ruedo',0,-46,0,0
+
+
 if __name__ == '__main__':
     print(json.dumps({k:list(fn()) for k,fn in SITES.items()}))

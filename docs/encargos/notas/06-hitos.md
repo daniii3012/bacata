@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** 3 · Monserrate. Quedan cuatro hitos, sigue La Santamaría.
+**Última entrega:** 4 · Plaza de La Santamaría. Quedan las Torres del Parque, el Palacio de Justicia y Lourdes.
 
 **Dudas:** ninguna pendiente.
+
+## 4 · Plaza de La Santamaría
+
+La herradura baja más allá del diámetro y recoge el vano en los arranques. Las dos portadas ocupan los gajos 0 y 18. Los tendidos bajan en 24 escalones hasta la barrera. Comprobé el cierre en los 36 encuentros, incluido el último con el primero. Las testas radiales coinciden a escala de milímetro. La portada da el aviso general de 7.500, con 7.792 de los 8.000 permitidos para un tramo de hito.
+
+Para la noche propongo luz ámbar a 0,40 m hacia las dovelas de los arcos mayores, y luz cálida muy tenue a 7,30 m hacia los tres arcos pequeños. Desde la barrera, a 1,70 m, una línea difusa hacia las gradas dejaría oscuro el centro.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/santamaria-conjunto.jpg) | ![Detalle](06-hitos/santamaria-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/santamaria-dia.jpg) | ![Montaje provisional de noche](06-hitos/santamaria-noche.jpg) |
+
+[Frente](06-hitos/santamaria-frente.jpg) · [Tres cuartos](06-hitos/santamaria-giro.jpg) · [Costado y espalda](06-hitos/santamaria-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/santamaria-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 77 apoyos. El montaje suma 297.228 triángulos de cerca y 48.812 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `san_gajo` | — | 6.944 | 1.036 |
+| `san_tendido` | — | 644 | 228 |
+| `san_portada` | — | 7.792 | 1.012 |
+| `san_torreon` | — | 5.376 | 732 |
+| `san_ruedo` | — | 860 | 428 |
+
+[Archivo del juego](../../../public/arte/piezas/santamaria.glb) · [Fuente](../../../piezas/hitos/santamaria.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 5 piezas y pesa 1.255.088 bytes.
 
 ## 3 · Monserrate
 
@@ -132,3 +158,7 @@ Eje de la torre en cero. Tres calles de 9 + 11 + 9 m. Ocho crujías de 7,75 m ha
 ## Ritmo · Monserrate
 
 Dentro de 46 × 29 m centro una iglesia de 19 m de ancho con dos alas abiertas de 13,50 m para el mirador. Reservo los primeros 9 m al atrio, una escalinata de 10 m de ancho con 18 contrahuellas de 17 cm y un descanso. Cuatro tramos de 5 m por costado. Puertas a 3,06 m, cornisa a 12 m, cumbrera a 16,40 m, campanas a 18,06 m y cruz a 32 m. Ocho piezas entre volumen, frente, torre, costado, grada, mirador, baranda y jardín.
+
+## Ritmo · Plaza de La Santamaría
+
+Círculo de 92 m de diámetro. Centro 46 m detrás del eje de la puerta. Los 36 gajos de 10° se apoyan en la apotema, a 45,825 m del centro. Primer orden hasta 7,2 m, alto hasta 13,8 m, almenas a 15 m, portada a 18,8 m y torreones a 21 m. Ruedo hasta radio 24 m y gradas hasta radio 42 m. Cinco tramos distintos entre fachada, tendido, portada, torreón y ruedo.
