@@ -170,3 +170,19 @@ export class Path {
     return { distance: best, where };
   }
 }
+
+const boxes = new WeakMap<object, number[]>();
+/** Si un punto cae en una calzada, con dos metros de margen. */
+export function pisaVia(a: Avenue, x: number, y: number) {
+  let b = boxes.get(a);
+  if (!b) { const xs = a.line.map((p) => p[0]), ys = a.line.map((p) => p[1]); boxes.set(a, (b = [Math.min(...xs) - a.ancho, Math.min(...ys) - a.ancho, Math.max(...xs) + a.ancho, Math.max(...ys) + a.ancho])); }
+  if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) return false;
+  const reach = a.ancho / 2 + 2;
+  for (let i = 1; i < a.line.length; i++) {
+    const p = a.line[i - 1], q = a.line[i];
+    if (Math.min(p[0], q[0]) - reach > x || Math.max(p[0], q[0]) + reach < x || Math.min(p[1], q[1]) - reach > y || Math.max(p[1], q[1]) + reach < y) continue;
+    const dx = q[0] - p[0], dy = q[1] - p[1], k = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - p[0] - dx * k, y - p[1] - dy * k) < reach) return true;
+  }
+  return false;
+}

@@ -32,7 +32,7 @@ function card(m: Mesh, at: THREE.Vector3, heart: THREE.Vector3, size: number, q:
   const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector3(x * size, y * size * stretch, 0).applyQuaternion(q).add(at)), t = [[0, 0], [1, 0], [1, 1], [0, 1]];
   for (const i of [0, 1, 2, 0, 2, 3]) { m.position.push(...v[i].toArray()); m.normal.push(...n.toArray()); m.uv.push((t[i][0] + (long ? 1 : 0)) * 0.5, t[i][1]); m.color.push(color.r, color.g, color.b); m.sway.push(0.4 + at.y * 0.05); }
 }
-const PAINT: Record<Species, [string, string, string]> = { urapan: ['#3d6a2c', '#86a83e', '#5b4a38'], eucalipto: ['#4c7160', '#93ab7c', '#9a8d78'], cipres: ['#24482f', '#557a3c', '#4d3d2f'], palma: ['#4f7a3a', '#9dae55', '#a59d8c'], frailejon: ['#8c9a62', '#d3cf98', '#5a4731'], mata: ['#2f4f27', '#86994a', '#4d3f2e'] };
+const PAINT: Record<Species, [string, string, string]> = { urapan: ['#34602f', '#7c9c42', '#5b4a38'], eucalipto: ['#4c7160', '#93ab7c', '#9a8d78'], cipres: ['#24482f', '#557a3c', '#4d3d2f'], palma: ['#4f7a3a', '#9dae55', '#a59d8c'], frailejon: ['#8c9a62', '#d3cf98', '#5a4731'], mata: ['#2f4f27', '#86994a', '#4d3f2e'] };
 
 /** `rich` = cantidad de tarjetas de hoja; con 0 queda el bulto lejano. */
 function grow(kind: Species, rich: number, seed: number) {
@@ -98,8 +98,8 @@ export class Trees {
 export class Grass {
   readonly mesh: THREE.InstancedMesh; private last = new THREE.Vector2(9e9, 9e9);
   constructor(private terrain: Pick<Terrain, 'height'>, private open: (x: number, y: number) => boolean, private reach = 26, private step = 0.3) {
-    const m = blank(), next = seeded(5), low = hue('#5c7a34'), high = hue('#b4bd66');
-    for (let b = 0; b < 6; b++) { const a = next() * 6.283, r = next() * 0.2, h = 0.09 + next() * 0.13, lean = 0.03 + next() * 0.08, x = Math.cos(a) * r, z = Math.sin(a) * r, dx = Math.cos(a * 3) * 0.014, dz = Math.sin(a * 3) * 0.014; for (const [px, py, pz, k] of [[x - dx, 0, z - dz, 0], [x + dx, 0, z + dz, 0], [x + Math.cos(a) * lean, h, z + Math.sin(a) * lean, 1]]) { m.position.push(px, py, pz); m.normal.push(0, 1, 0); m.uv.push(-1, -1); const c = low.clone().lerp(high, k); m.color.push(c.r, c.g, c.b); m.sway.push(k * 0.45); } }
+    const m = blank(), next = seeded(5), low = hue('#4c6b30'), high = hue('#93a852');
+    for (let b = 0; b < 9; b++) { const a = next() * 6.283, r = next() * 0.21, h = 0.07 + next() * next() * 0.2, lean = 0.02 + next() * 0.09, x = Math.cos(a) * r, z = Math.sin(a) * r, dx = Math.cos(a * 3) * 0.008, dz = Math.sin(a * 3) * 0.008; for (const [px, py, pz, k] of [[x - dx, 0, z - dz, 0], [x + dx, 0, z + dz, 0], [x + Math.cos(a) * lean, h, z + Math.sin(a) * lean, 1]]) { m.position.push(px, py, pz); m.normal.push(0, 1, 0); m.uv.push(-1, -1); const c = low.clone().lerp(high, k); m.color.push(c.r, c.g, c.b); m.sway.push(k * 0.45); } }
     const n = Math.ceil((reach * 2) / step) ** 2; this.mesh = new THREE.InstancedMesh(build(m), foliage(null, 0), n); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
   }
   update(x: number, y: number, active: boolean) {

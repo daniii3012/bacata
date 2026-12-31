@@ -41,6 +41,9 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 ## Cómo se dibuja
 
 - **Relieve y vías:** cada vía tiene una pendiente máxima según su tipo, las que se cruzan llegan a la misma altura y la ladera se corta o se rellena a los lados.
+- **Laderas:** `src/mundo/laderas.ts` dice dónde una vía pegada al cerro necesita muro, relleno, baranda o mirador. Solo hace cuentas; `src/piezas/circunvalar.ts` lo dibuja piedra por piedra y `src/calle/mundo-solido.ts` lo vuelve piso.
+- **Terrazas:** un lugar en ladera se apoya en un corte a la altura de la calle por donde se entra. Lo hace el generador, en `herramientas/plano/terreno.ts`.
+- **Parques con una calle por la mitad:** el plano guarda el contorno entero en `poligono` y los pedazos que quedan al lado de la calzada en `partes`. Lo que se pinta son los pedazos.
 - **Edificios:** el casco de toda la ciudad está siempre. Los marcos, balcones, avisos y rejas aparecen alrededor de quien juega.
 - **Cuadras de autor:** se arman con piezas modeladas cuando quien juega está a menos de 210 m. Más lejos se ve el casco sencillo.
 - **Gente:** ocho personas modeladas, con tres niveles de detalle. El paso, los gestos y las posturas los calcula la tarjeta gráfica.
@@ -56,10 +59,10 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 Está sin optimizar. Queda pendiente, en este orden:
 
 1. No dibujar las piezas que quedan detrás de la cámara.
-1. Cargar la ciudad por celdas de 160 m.
-2. Repartir de nuevo el presupuesto: menos en árboles, más en fachadas.
-3. No dibujar lo que tapa otro edificio.
-4. Medir en un equipo libre y fijar el equipo mínimo.
+2. Cargar la ciudad por celdas de 160 m.
+3. Repartir de nuevo el presupuesto: menos en árboles, más en fachadas.
+4. No dibujar lo que tapa otro edificio.
+5. Medir en un equipo libre y fijar el equipo mínimo.
 
 El plan completo está en [construcción del mundo](construccion-del-mundo.md).
 

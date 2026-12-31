@@ -14,6 +14,7 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
 | ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la avenida de la Hortúa](docs/capturas/metro.jpg) |
 | ![La Séptima en Chapinero](docs/capturas/septima-dia.jpg) | ![La 80 de noche](docs/capturas/ochenta-noche.jpg) |
+| ![La Circunvalar, entre el muro de piedra y la ciudad](docs/capturas/circunvalar-dia.jpg) | ![La tarde desde el Mirador de los Pinos](docs/capturas/circunvalar-atardecer.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
@@ -78,7 +79,7 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | `npm run fichas` | Actualiza la lista de lugares |
 | `npm run catalogos` | Actualiza las páginas de vehículos y vías |
 
-Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=400,-82,90&en=pie`. Para caminar por La Candelaria, `#calle=262,-154,290&en=pie`.
+Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=400,-82,90&en=pie`. Para caminar por La Candelaria, `#calle=262,-154,290&en=pie`. Para ver caer la tarde desde la Circunvalar, `#calle=652,470,-80&en=pie&hora=atardecer`.
 
 Para ver los vehículos de cerca, `#vitrina`.
 

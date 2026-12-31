@@ -6,7 +6,7 @@ import { Drape, Solid, tone, type Facade } from './malla.ts';
 import { esDeTeja, vecino } from './colonial.ts';
 import { CEBRA, libres, LINEA, trozo } from './cruces.ts';
 import { crucesDe, desniveles } from './desniveles.ts';
-import { area, centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
+import { area, centroid, inside, Path, pisaVia, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
 import { Trees, type Species, type Spot } from '../arte/arboles.ts';
 import { dirtMaterial, facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
 import { GROUND, ROOFS, WALLS } from './tema.ts';
@@ -121,7 +121,7 @@ function ground(plan: Plan) {
       const corta = trozo(path, de, fin);
       if (a.tipo === 'troncal') {
         marks.ribbon(corta, -1.3, 1.3, tone(GROUND.curb), 0.05);
-      } else if (a.ancho >= 20) marks.ribbon(corta, -1.2, 1.2, tone(GROUND.park), 0.05);
+      } else if (a.ancho >= 20) { marks.ribbon(corta, -1.2, 1.2, tone(GROUND.curb), 0.05); marks.ribbon(corta, -0.94, 0.94, tone(GROUND.median), 0.065); }
       else marks.ribbon(corta, -0.14, 0.14, tone(GROUND.yellow), 0.05);
       for (let lane = inicio + 3.3; lane < half - 2.4; lane += 3.3) for (const s of [-lane, lane]) marks.ribbon(corta, s - 0.09, s + 0.09, tone(GROUND.line), 0.05, [3.5, 6]);
       }
@@ -166,7 +166,11 @@ function ground(plan: Plan) {
   }
   for (const c of plan.orla.caminos) tierra.huella(c.line, c.ancho, 0.07);
   // Senderos que cruzan los parques grandes.
-  for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) marks.ribbon([p, c], -1.4, 1.4, tone(GROUND.path), 0.2); }
+  for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) {
+    // El sendero se corta donde pasa una calzada.
+    const n = Math.max(1, Math.ceil(Math.hypot(p[0] - c[0], p[1] - c[1]) / 3)), en = (i: number): Point => [p[0] + ((c[0] - p[0]) * i) / n, p[1] + ((c[1] - p[1]) * i) / n]; let de = -1;
+    for (let i = 0; i <= n; i++) { const pisa = plan.avenues.some((a) => !['sendero', 'peatonal'].includes(a.tipo) && pisaVia(a, ...en(i))); if (!pisa && de < 0) de = i; if (de >= 0 && (pisa || i === n)) { const a = pisa ? i - 1 : i; if (a > de) marks.ribbon([en(de), en(a)], -1.4, 1.4, tone(GROUND.path), 0.2); de = -1; } }
+  } }
 
   const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1)); mesh.receiveShadow = true; mesh.renderOrder = i; mesh.name = ['calles', 'avenidas', 'manzanas', 'verdes', 'marcas'][i]; return mesh; });
   const caminos = new THREE.Mesh(tierra.geometry(), dirtMaterial()); caminos.receiveShadow = true; caminos.renderOrder = 6; caminos.name = 'caminos'; meshes.push(caminos);
@@ -296,10 +300,10 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
       const x = p.x + p.dy * s * off, y = p.y - p.dx * s * off;
       if (rural && plan.perimeters.some((r) => inside([x, y], r))) continue;
       if (a.jardin && !rural) continue;
-      if (!rural && (!anden(x, y) || plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y)))) continue;
+      if (!rural && (!anden(x, y) || plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && pisaVia(o, x, y)))) continue;
       (rural && next() < 0.7 ? tall : round).push([x, y, rural ? 0.8 + next() * 0.6 : 0.55 + next() * 0.4]);
     }
-    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const u = d + next() * 6, p = path.sample(u); if (!pasos.some((q) => u > q.de - 9 && u < q.a + 9) && !zanjones.some((z) => z.ubica(p.x, p.y)) && !plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
+    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const u = d + next() * 6, p = path.sample(u); if (!pasos.some((q) => u > q.de - 9 && u < q.a + 9) && !zanjones.some((z) => z.ubica(p.x, p.y)) && !plan.avenues.some((o) => o !== a && pisaVia(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
   }
   const [x0, y0, x1, y1] = plan.limits;
   // Las casas sueltas de la orla, por celdas, para no sembrarles un árbol en la sala.
@@ -312,7 +316,7 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
     const slope = t.slope(x, y), paramo = z > 130 && next() < (-2150 - y) / 420;
     if (paramo) { if (slope < 0.7) frail.push([x, y, 0.7 + next() * 0.8]); continue; }
     const chance = Math.min(0.95, Math.max(0, slope - 0.12) * 2.2 + Math.max(0, z - 120) / 400) + 0.025;
-    if (slope > 1.25 || next() > chance || plan.avenues.some((a) => a.tipo !== 'sendero' && crosses(a, x, y)) || plan.greens.some((g) => ['pista', 'cultivo'].includes(g.tipo) && inside([x, y], g.ring))) continue;
+    if (slope > 1.25 || next() > chance || plan.avenues.some((a) => pisaVia(a, x, y)) || plan.greens.some((g) => ['pista', 'cultivo'].includes(g.tipo) && inside([x, y], g.ring))) continue;
     (next() < 0.55 ? tall : round).push([x, y, 0.9 + next() * 0.9]);
   }
   // La falda: donde la ciudad topa con el cerro, el bosque arranca en la última casa y se aclara loma arriba.
@@ -321,12 +325,12 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
     const b = ring[(i + 1) % ring.length], largo = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / largo, uy = (b[1] - a[1]) / largo;
     for (let n = largo * 2.1 * share; n > 0; n--) {
       const d = falda() * largo, hondo = 3 + Math.pow(falda(), 1.7) * 150, x = a[0] + ux * d + uy * hondo * giro, y = a[1] + uy * d - ux * hondo * giro, talla = falda(), dado = falda(), s = t.slope(x, y); if (s < 0.13 || s > 1.2 || dado > 0.35 + s * 2) continue;
-      if (plan.perimeters.some((r) => inside([x, y], r)) || !clear(x, y) || plan.avenues.some((v) => crosses(v, x, y)) || plan.greens.some((g) => ['pista', 'cultivo', 'asfalto', 'plaza'].includes(g.tipo) && inside([x, y], g.ring)) || plan.orla.caminos.some((c) => Math.abs(c.line[0][0] - x) < 260 && Math.abs(c.line[0][1] - y) < 260 && near(c.line, x, y, c.ancho / 2 + 1.5)) || plan.orla.lotes.some((l) => Math.abs(l.ring[0][0] - x) < 70 && Math.abs(l.ring[0][1] - y) < 70 && inside([x, y], l.ring)) || enCasa(x, y)) continue;
+      if (plan.perimeters.some((r) => inside([x, y], r)) || !clear(x, y) || plan.avenues.some((v) => pisaVia(v, x, y)) || plan.greens.some((g) => ['pista', 'cultivo', 'asfalto', 'plaza'].includes(g.tipo) && inside([x, y], g.ring)) || plan.orla.caminos.some((c) => Math.abs(c.line[0][0] - x) < 260 && Math.abs(c.line[0][1] - y) < 260 && near(c.line, x, y, c.ancho / 2 + 1.5)) || plan.orla.lotes.some((l) => Math.abs(l.ring[0][0] - x) < 70 && Math.abs(l.ring[0][1] - y) < 70 && inside([x, y], l.ring)) || enCasa(x, y)) continue;
       if (hondo < 14 && talla < 0.4) matas.push({ x, y, size: 0.7 + talla * 1.4, kind: 'mata' }); else (talla < 0.72 ? tall : round).push([x, y, 0.75 + falda() * 0.95]);
     } }); }
   // La Sabana: hileras de eucalipto y cercas vivas en los linderos, y sauces a la orilla de los ríos.
   const campo = seeded(6113), pistas = plan.greens.filter((g) => ['pista', 'cultivo', 'asfalto'].includes(g.tipo)).map((g) => g.ring), orla = plan.orla.lotes.map((l) => ({ r: l.ring, c: centroid(l.ring) }));
-  const libre = (x: number, y: number, m = 0) => !plan.perimeters.some((r) => inside([x, y], r)) && !pistas.some((r) => inside([x, y], r)) && !plan.avenues.some((a) => a.tipo !== 'sendero' && crosses(a, x, y)) && !plan.orla.caminos.some((c) => Math.abs(c.line[0][0] - x) < 260 && Math.abs(c.line[0][1] - y) < 260 && near(c.line, x, y, c.ancho / 2 + 1)) && (m > 0 || !orla.some((l) => Math.abs(l.c[0] - x) < 60 && Math.abs(l.c[1] - y) < 60 && inside([x, y], l.r))) && clear(x, y);
+  const libre = (x: number, y: number, m = 0) => !plan.perimeters.some((r) => inside([x, y], r)) && !pistas.some((r) => inside([x, y], r)) && !plan.avenues.some((a) => pisaVia(a, x, y)) && !plan.orla.caminos.some((c) => Math.abs(c.line[0][0] - x) < 260 && Math.abs(c.line[0][1] - y) < 260 && near(c.line, x, y, c.ancho / 2 + 1)) && (m > 0 || !orla.some((l) => Math.abs(l.c[0] - x) < 60 && Math.abs(l.c[1] - y) < 60 && inside([x, y], l.r))) && clear(x, y);
   const rios = plan.rivers.map((r) => ({ path: new Path(r.line), m: r.ancho / 2 }));
   linderos([x0 + 30, y0 + 30, x1 - 30, y1 - 30], 7.5, ([x, y], suerte, i) => {
     if (suerte > 0.66 || (i * 7 + Math.floor(suerte * 100)) % 23 === 0) return; const a = x + (campo() - 0.5) * 1.6, b = y + (campo() - 0.5) * 1.6, talla = campo(), z = t.height(a, b);
@@ -338,18 +342,4 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
   for (const l of plan.orla.lotes) l.ring.forEach((a, i) => { const b = l.ring[(i + 1) % 4], largo = Math.hypot(b[0] - a[0], b[1] - a[1]); if (campo() < 0.34) return; for (let d = 1; d < largo; d += 2.6 + campo() * 3.5) { const x = a[0] + ((b[0] - a[0]) * d) / largo, y = a[1] + ((b[1] - a[1]) * d) / largo; if (!libre(x, y, 1)) continue; if (campo() < 0.13) round.push([x, y, 0.5 + campo() * 0.45]); else matas.push({ x, y, size: 0.5 + campo() * 0.7, kind: 'mata' }); } });
   const pick = (list: number[][], kinds: [Species, number][]): Spot[] => list.map(([x, y, size]) => { let h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; const kind = kinds.find(([, share]) => (h -= share) < 0)?.[0] ?? kinds[0][0]; return { x, y, size, kind }; });
   const loma = laderas(plan); return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...pick(palmas, [['palma', 1]]), ...matas].flatMap((s) => loma.siembra(s) ?? []));
-}
-const boxes = new WeakMap<object, number[]>();
-function crosses(a: Plan['avenues'][number], x: number, y: number) {
-  let b = boxes.get(a);
-  if (!b) { const xs = a.line.map((p) => p[0]), ys = a.line.map((p) => p[1]); boxes.set(a, (b = [Math.min(...xs) - a.ancho, Math.min(...ys) - a.ancho, Math.max(...xs) + a.ancho, Math.max(...ys) + a.ancho])); }
-  if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) return false;
-  const reach = a.ancho / 2 + 2;
-  for (let i = 1; i < a.line.length; i++) {
-    const p = a.line[i - 1], q = a.line[i];
-    if (Math.min(p[0], q[0]) - reach > x || Math.max(p[0], q[0]) + reach < x || Math.min(p[1], q[1]) - reach > y || Math.max(p[1], q[1]) + reach < y) continue;
-    const dx = q[0] - p[0], dy = q[1] - p[1], k = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1)));
-    if (Math.hypot(x - p[0] - dx * k, y - p[1] - dy * k) < reach) return true;
-  }
-  return false;
 }

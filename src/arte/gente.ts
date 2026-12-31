@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { air, dress } from './aire.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
-import { centroid, inside, Path, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
+import { centroid, inside, Path, pisaVia, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 export const DE_PIE = 0, CUENTA = 1, SENTADO = 2, CONVERSA = 3;
 export type Quien = 'estudiante' | 'universitaria' | 'abuelo' | 'senora' | 'oficinista' | 'artista' | 'cuentero' | 'viajera';
@@ -144,7 +144,8 @@ export class Crowd {
   rondar(rutas: Ring[], seed = 31) { const next = seeded(seed); for (const r of rutas) this.pasear(new Path([...r, r[0]]), centroid(r), next); this.last.set(9e9, 9e9); }
   /** Cruces en diagonal por plazas y parques. */
   private strolls(add: (line: Ring, n: number) => void) {
-    const next = seeded(515), cross = (ring: Ring, each: number) => { const c = centroid(ring), size = Math.max(...ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), n = Math.min(34, Math.ceil((size * size) / each)); for (let i = 0; i < n; i++) { const pick = () => { const p = ring[Math.floor(next() * ring.length)], q = ring[Math.floor(next() * ring.length)], u = next(), k = 0.45 + next() * 0.45; return [c[0] + (p[0] + (q[0] - p[0]) * u - c[0]) * k, c[1] + (p[1] + (q[1] - p[1]) * u - c[1]) * k] as [number, number]; }, a = pick(), b = pick(), d = pick(); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 8) add([a, b, d, a], 1); } };
+    const vias = this.plan.avenues.filter((a) => !['sendero', 'peatonal'].includes(a.tipo)), enCalle = (l: Ring) => { const p = new Path(l); for (let d = 0; d < p.length; d += 3) { const s = p.sample(d); if (vias.some((a) => pisaVia(a, s.x, s.y))) return true; } return false; };
+    const next = seeded(515), cross = (ring: Ring, each: number) => { const c = centroid(ring), size = Math.max(...ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), n = Math.min(34, Math.ceil((size * size) / each)); for (let i = 0; i < n; i++) { const pick = () => { const p = ring[Math.floor(next() * ring.length)], q = ring[Math.floor(next() * ring.length)], u = next(), k = 0.45 + next() * 0.45; return [c[0] + (p[0] + (q[0] - p[0]) * u - c[0]) * k, c[1] + (p[1] + (q[1] - p[1]) * u - c[1]) * k] as [number, number]; }, a = pick(), b = pick(), d = pick(); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 8 && !enCalle([a, b, d, a])) add([a, b, d, a], 1); } };
     for (const g of this.plan.greens) if (g.tipo === 'plaza') cross(g.ring, 70); else if (g.tipo === 'parque') cross(g.ring, 380);
     for (const p of this.plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, h] = [p.planta[0] / 2, p.planta[1] / 2]; cross(([[-w, -h], [w, -h], [w, h], [-w, h]] as Ring).map(([x, y]) => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), 90); }
   }

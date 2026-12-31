@@ -34,7 +34,7 @@ export async function buildCity() {
 
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)));
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza').map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)));
 
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
   // Lo que la vía le quita a las manzanas: calzada más franja verde.

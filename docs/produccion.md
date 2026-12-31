@@ -154,9 +154,9 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 **Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
 
-## Lo que sigue en las vías
+## Vías, en curso
 
-**La Circunvalar, la 26 hundida y los deprimidos.** Están en el [catálogo de vías](vias.md). Necesitan que el piso tenga dos niveles: hoy cada punto del mapa tiene una sola altura.
+**Listas:** la 26 hundida, los deprimidos y la Circunvalar, con su muro de piedra, la baranda y dos miradores. El [catálogo de vías](vias.md) dice qué falta en las demás.
 
 ## Siguiente encargo
 

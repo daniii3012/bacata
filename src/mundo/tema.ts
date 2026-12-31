@@ -11,7 +11,7 @@ export const THEMES: Record<Theme, Mood> = {
 
 export const GROUND = {
   asphalt: '#6e6c69', avenue: '#625f5d', troncal: '#8d5a50', curb: '#b9b3a5', block: '#b5ada0', path: '#cbb894', dirt: '#b59c76', line: '#e9e4d2', yellow: '#e8b93a',
-  park: '#7d9552', plaza: '#bfb09a', wetland: '#7f9a62', runway: '#55585f', field: '#a3b06a', water: '#5b93a6', deep: '#3f7487',
+  park: '#7d9552', median: '#66834a', plaza: '#bfb09a', wetland: '#7f9a62', runway: '#55585f', field: '#a3b06a', water: '#5b93a6', deep: '#3f7487',
   pasture: '#a7b566', forest: '#5d7f4d', pine: '#456a4b', paramo: '#a89a62', rock: '#8f8672',
 };
 
