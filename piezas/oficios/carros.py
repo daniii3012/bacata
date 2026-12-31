@@ -102,3 +102,105 @@ def arepas(p):
 
 
 CARROS = dict(tintos=coffee,frutas=fruit,arepas=arepas)
+
+
+def wafers(p):
+    cart(p,.9,.6,'#d09c48')
+    lathe(p,-.18,0,.889,'#c79456',[(.166,0),(.217,.171),(.209,.192)],20,M)
+    for i in range(3 if p.sencilla else 6):
+        z = 1.052+i*(.033 if p.sencilla else .016)
+        lathe(p,-.18,0,z,'#f4b665' if i%2 else '#db9546',[(.163,0),(.164,.014)],30)
+    if not p.sencilla:
+        for j in range(6):
+            z=.902+.028*j
+            r=.169+j*.008
+            lathe(p,-.18,0,z,'#deb271',[(r,0),(r+.007,.013),(r,.019)],18,M)
+        for i in range(12):
+            a=i*pi/6
+            rail(p,M,(-.18+.168*sin(a),.168*cos(a),.892),(-.18+.217*sin(a),.217*cos(a),1.051),.011,'#80512e')
+    for i,c in enumerate(('#b3642e','#621631','#fff1b5')):
+        x,f = (.16 if i!=1 else .337),.174-i*.167
+        lathe(p,x,f,.891,c,[(.074,0),(.079,.172),(.065,.189)],20)
+        lathe(p,x,f,1.079,'#e5d095',[(.076,0),(.077,.032)],20)
+        rail(p,I,(x,f,1.089),(x+.056,f,1.25),.014,STEEL)
+
+
+def juice(p):
+    cart(p,1.2,.7,'#f4861c')
+    for i in range(3):
+        box(p,M,-.197,.233-i*.176,.969,.723,.035,.151,'#e4af60')
+    for j in range(3 if p.sencilla else 4):
+        for i in range(4 if p.sencilla else 6):
+            x = -.481+i*.112 if not p.sencilla else -.44+i*.16
+            f = .149-j*.109 if j<3 else .044
+            z = .995+.105*(j==3)+.012*sin(i+j)
+            lathe(p,x,f,z,('#ffa908','#ef610d','#ff8211')[(i+j)%3],[(.022,0),(.064,.053),(.061,.08),
+                  (.019,.122)] if not p.sencilla else [(.042,0),(.079,.06),(.042,.13)],10)
+            if not p.sencilla:
+                lathe(p,x,f,z+.117,G,[(.014,0),(.006,.014)],7)
+    box(p,I,.336,0,.927,.319,.439,.08,STEEL)
+    rail(p,I,(.346,-.135,.961),(.346,-.135,1.558),.051,STEEL,16)
+    lathe(p,.337,.017,1.168,STEEL,[(.037,0),(.143,.064),(.133,.121),(.067,.117),(.028,.209)],26)
+    lathe(p,.337,.017,1.405,'#ae2726',[(.132,0),(.109,.071),(.033,.111)],24)
+    box(p,I,.337,-.052,1.525,.061,.284,.063,STEEL)
+    rail(p,I,(.336,-.115,1.534),(.642,.126,1.803),.032,STEEL,14)
+    rail(p,L,(.581,.084,1.757),(.705,.149,1.85),.057,DARK,14)
+    cup(p,.337,.047,.966,MANGO)
+
+
+def sweets(p):
+    cart(p,.8,.5,'#205588')
+    for i in range(4):
+        f,z = .196-i*.11,.924+i*.081
+        box(p,L,0,f,z,.763,.117,.093,DARK)
+        for j in range(4 if p.sencilla else 8):
+            x = (j-1.5)*.174 if p.sencilla else (j-3.5)*.089
+            box(p,L,x,f,z+.062,.163 if p.sencilla else .084,.093,.043,
+                (Y,G,BLUE,MELON,'#912648')[j*(i+1)%5],.006)
+    for s in S:
+        rail(p,I,(s*.36,-.189,.88),(s*.36,-.189,1.784),.034)
+    box(p,I,0,-.19,1.768,.763,.037,.037)
+    for i in range(5):
+        x=(i-2)*.14
+        box(p,L,x,-.171,1.604,.132,.072,.238,(R,BLUE,Y,G,'#ff7623')[i],.026)
+        if not p.sencilla:
+            for s in S:
+                box(p,L,x,-.179,1.599+.123*s,.137,.021,.028,'#ebce94')
+            disc(p,L,x,-.132,1.61,.047,.014,'#fee5a3',14)
+    box(p,L,.417,.069,1.071,.157,.219,.044,DARK)
+    box(p,L,.411,.056,1.098,.127,.117,.014,'#4c9592')
+    if not p.sencilla:
+        p.tubo(I,[(.427,.171,1.078),(.49,.199,.979),(.496,.183,.797),(.414,.124,.758),
+                     (.381,.057,.941)],.008,7)
+        for i in range(9):
+            box(p,L,.379+i%3*.031,.14+i//3*.017,1.097,.022,.012,.011,STEEL,.001)
+
+
+def hotdog(p):
+    cart(p,2,1,'#9f2c21')
+    for s in S:
+        rail(p,I,(s*.911,-.319,.9),(s*.911,-.319,2.114),.037,STEEL,12)
+        box(p,FAB,0,s*.298,2.141,2.161,.681,.047,R if s>0 else Y,cabeceo=s*16)
+    for j in range(9):
+        box(p,FAB,.233*(j-4),.621,1.979,.233,.022,.156,Y if j%2 else R,.01)
+    rail(p,I,(0,.172,2.096),(0,.172,1.866),.02)
+    lathe(p,0,.172,1.686,'#ffde95',[(.041,0),(.089,.059),(.079,.12),(.034,.198)],16,GLOW)
+    box(p,I,-.363,.041,.94,1.176,.787,.097,'#413e3d')
+    for j in range(3):
+        x=.394+.214*j
+        lathe(p,x,.223,.889,(R,Y,'#fff2bc')[j],[(.068,0),(.07,.25),(.037,.271),(.012,.362)],16)
+    for i in range(3):
+        x=-.747+i*.309
+        lathe(p,x,-.112,.991,'#8a4020',[(.108,0),(.114,.029),(.109,.051)],18)
+        if not p.sencilla:
+            box(p,L,x,-.112,1.048,.194,.196,.011,Y,0,giro=17)
+            lathe(p,x,-.112,1.057,'#e7983b',[(.119,0),(.109,.044),(.064,.083)],18)
+    for i in range(5 if not p.sencilla else 2):
+        rail(p,L,(-.803,.09+i*.054,1.02),(-.448,.09+i*.054,1.02),.045,'#b84521',12)
+    if not p.sencilla:
+        for s in S:
+            box(p,I,.693,-.176+s*.112,.966,.516,.196,.134,STEEL)
+            box(p,I,.693,-.176+s*.112,1.041,.15,.046,.046,DARK)
+
+
+CARROS.update(obleas=wafers,jugos=juice,dulces=sweets,perros=hotdog)

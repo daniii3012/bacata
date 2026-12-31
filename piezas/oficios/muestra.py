@@ -23,4 +23,14 @@ put('frutas',0,0,0,-3)
 put('arepas',1.95,0,0,-9)
 put('tintos',3.547,0,-.486,-49)
 put('arepas',-3.512,0,-.46,51)
-t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'muestra')
+if t.hay('jugos'):
+    t.piezas = t.piezas[:1]
+    t.gente = [(-3.457,0,-1.143,165),(-.244,0,-.964,197),(2.697,0,-1.015,171)]
+    put('obleas',-3.224,0,-.385,36)
+    put('jugos',-1.648,0,0,11)
+    put('dulces',-.318,0,0,-5)
+    put('perros',1.683,0,-.073,-12)
+    put('arepas',3.511,0,-.566,-31)
+    t.ojo = (-1.404,1.035,5.641,-13,4.752,1.717)
+    t.noche = (1.531,1.224,5.877,16,5.183,1.639)
+t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'a')

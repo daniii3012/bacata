@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra · Tintos, fruta y arepas. Quedan cuatro carritos, los puestos y los objetos de la calle.
+**Última entrega:** A · Obleas, jugos, dulces y perros. Quedan los puestos y los objetos de la calle.
 
 **Dudas:** ninguna pendiente.
+
+## A · Obleas, jugos, dulces y perros
+
+Las obleas se apilan con tres frascos al lado. Las naranjas se acomodan debajo del exprimidor de palanca larga. La chaza lleva cuatro escalones, paquetes colgados y teléfono con cable. Los envases se distinguen por forma y color, sin letras. Bajo el toldo del carro de perros queda el bombillo, con la plancha a la izquierda y las salsas del lado derecho.
+
+Los cuatro carros comparten eje, dos apoyos y manillar. La vista nocturna se acerca a la esquina de perros y arepas. Para la luz del andén propondría luz tibia bajo el toldo a 1,75 m y una luz naranja de corto alcance a 95 cm en la carbonera.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](07-oficios/a-conjunto.jpg) | ![Detalle](07-oficios/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](07-oficios/a-dia.jpg) | ![Montaje provisional de noche](07-oficios/a-noche.jpg) |
+
+[Frente y versión sencilla](07-oficios/a-frente.jpg) · [Giro de 45°](07-oficios/a-giro.jpg) · [Contraluz](07-oficios/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ofi_obleas` | — | 4.604 | 720 |
+| `ofi_jugos` | — | 5.624 | 830 |
+| `ofi_dulces` | — | 5.518 | 544 |
+| `ofi_perros` | — | 4.424 | 778 |
+
+[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 2.141.388 bytes.
 
 ## Muestra · Tintos, fruta y arepas
 
