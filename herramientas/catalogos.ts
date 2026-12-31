@@ -19,8 +19,10 @@ ${familias.map((f) => `## ${f}\n\n| Vehículo | Puntaje | Por qué está | Lo qu
 ## Cómo se hacen
 
 - **Buses troncales y metro** vienen del simulador de TransMilenio del mismo autor. \`herramientas/vehiculos/simulador.ts\` los lee, tira lo que nadie ve y les calcula la sombra de los rincones.
-- **Todo lo demás es modelado propio.** \`herramientas/vehiculos/taller.ts\` cuenta cada carro por sus medidas: silueta de lado, planta y costado. De ahí sale el volumen; encima se cortan ventanas, puertas, farolas y juntas.
-- **Tres niveles por modelo**: de cerca unos 60.000 triángulos con salón, timón y sillas; a media distancia unos 3.000; al fondo unos 500.
+- **Todo lo demás es modelado propio.**
+- **Los carros de todos los días** (taxi, compacto, sedán y campero) salen de una sola piel de lata, como la de un carro de verdad. Una ficha con las medidas del real la dobla; después se cortan los huecos de vidrios, farolas y rejillas, y encima van empaques, juntas y herrajes. El taller común es \`herramientas/vehiculos/coche.py\`, con \`salon.py\` para el interior y \`rines.py\` para las ruedas.
+- **Los que faltan por rehacer** todavía usan \`herramientas/vehiculos/taller.ts\`: silueta de lado, planta y costado.
+- **Tres niveles por modelo**: de cerca unos 100.000 triángulos con salón, timón y sillas en los carros; a media distancia unos 5.000; al fondo unos 600.
 - **Sin marcas.** Se respetan las proporciones, no los emblemas.
 - Para mirarlos con calma está la **vitrina**: botón «Ver los vehículos» en el mapa, o \`#vitrina\` en la dirección.
 `);

@@ -78,8 +78,8 @@ class Piel:
 
     # -- Recortes ------------------------------------------------------------------------------------------------
 
-    def recortar(self, carta, contorno, borrar=True):
-        """Corta la piel por `contorno` y quita lo de adentro. Devuelve el borde como [(punto, normal)]."""
+    def recortar(self, carta, contorno, zona=0):
+        """Corta la piel por `contorno` y quita lo de adentro, o lo marca con el número de `zona`. Devuelve el borde como [(punto, normal)]."""
         bm = self.bm
         fino = subdividir_borde(list(contorno), 0.03)
         us, vs = [p[0] for p in fino], [p[1] for p in fino]
@@ -114,27 +114,30 @@ class Piel:
             r = bmesh.ops.bisect_plane(bm, geom=list(geom), dist=2e-5, plane_co=a, plane_no=corte.normalized())
             caras.update(e for e in r['geom'] if isinstance(e, bmesh.types.BMFace))
             caras = {f for f in caras if f.is_valid}
-        if borrar:
-            fuera = []
-            for f in caras:
-                q = cae(f)
-                if q and punto_en_poligono(q[0], q[1], fino):
-                    fuera.append(f)
-            bmesh.ops.delete(bm, geom=fuera, context='FACES')
+        dentro = []
+        for f in caras:
+            q = cae(f)
+            if q and punto_en_poligono(q[0], q[1], fino):
+                dentro.append(f)
+        if zona:
+            for f in dentro:
+                f.material_index = zona
+        else:
+            bmesh.ops.delete(bm, geom=dentro, context='FACES')
         return borde
 
-    def exportar(self, malla, color, fin=PROPIA):
-        """Pasa la piel recortada a la malla del juego, con las normales de la superficie entera."""
+    def exportar(self, malla, color, fin=PROPIA, zonas=()):
+        """Pasa la piel recortada a la malla del juego, con las normales de la superficie entera. `zonas`: (acabado, color) de cada zona marcada."""
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces)
         self.bm.verts.ensure_lookup_table()
         orden = {v: k for k, v in enumerate(self.bm.verts)}
         verts = [de_V(v.co) for v in self.bm.verts]
         nors = [self.guia.cerca(p)[1] for p in verts]
-        tris = []
-        for f in self.bm.faces:
-            a, b, c = (orden[v] for v in f.verts)
-            tris.append((a, b, c))
-        malla.agregar_tris(verts, nors, tris, fin, color, espejo=True)
+        for k, (acabado, tono) in enumerate([(fin, color), *zonas]):
+            tris = [tuple(orden[v] for v in f.verts) for f in self.bm.faces if f.material_index == k]
+            usados = sorted({v for tri in tris for v in tri})
+            nuevo = {v: q for q, v in enumerate(usados)}
+            malla.agregar_tris([verts[v] for v in usados], [nors[v] for v in usados], [tuple(nuevo[v] for v in tri) for tri in tris], acabado, tono, espejo=True)
 
 
 class Carta:
@@ -144,7 +147,7 @@ class Carta:
         self.punto, self.plano, self.vale = punto, plano, vale
 
 
-def cartas(guia, *, eje_frente=0.62, eje_atras=2.98, radio=0.72):
+def cartas(guia, *, eje_frente=0.62, eje_atras=2.98, radio=0.72, cintura=1.02):
     """Costado (z, y); esquina de adelante y de atrás (arco, y); parabrisas y luneta (x, y); por encima (x, z)."""
 
     def cilindro(cz, lado):
@@ -157,11 +160,11 @@ def cartas(guia, *, eje_frente=0.62, eje_atras=2.98, radio=0.72):
         def plano(p):
             return (math.atan2(p[0], lado * (p[2] - cz)) * radio, p[1])
 
-        return Carta(punto, plano, lambda p, n: lado * (p[2] - cz) > -0.02 and p[1] < 1.02 and n[1] < 0.93)
+        return Carta(punto, plano, lambda p, n: lado * (p[2] - cz) > -0.02 and p[1] < cintura and n[1] < 0.93)
 
     def recto(lado, limite):
         def punto(x, y):
-            r = guia.rayo((x, y, -0.6 if lado < 0 else 4.4), (0.0, 0.0, float(-lado)), 3.2)
+            r = guia.rayo((x, y, -0.6 if lado < 0 else eje_atras + 1.6), (0.0, 0.0, float(-lado)), 3.2)
             return r if r else guia.cerca((x, y, limite))
         return punto
 
@@ -169,8 +172,8 @@ def cartas(guia, *, eje_frente=0.62, eje_atras=2.98, radio=0.72):
         'lado': Carta(lambda z, y: guia.lado(z, y, 1.0), lambda p: (p[2], p[1]), lambda p, n: p[0] > 0.4 and n[0] > 0.2),
         'frente': cilindro(eje_frente, -1),
         'atras': cilindro(eje_atras, 1),
-        'parabrisas': Carta(recto(-1, 1.2), lambda p: (p[0], p[1]), lambda p, n: 0.9 < p[2] < 1.75 and p[1] > 0.94 and n[2] < -0.12),
-        'luneta': Carta(recto(1, 3.3), lambda p: (p[0], p[1]), lambda p, n: p[2] > 2.9 and n[2] > 0.25),
+        'parabrisas': Carta(recto(-1, eje_frente + 0.58), lambda p: (p[0], p[1]), lambda p, n: p[2] < eje_frente + 1.25 and p[1] > cintura - 0.08 and n[2] < -0.12),
+        'luneta': Carta(recto(1, eje_atras + 0.32), lambda p: (p[0], p[1]), lambda p, n: p[2] > eje_atras - 0.5 and n[2] > 0.25),
         'encima': Carta(guia.arriba, lambda p: (p[0], p[2]), lambda p, n: n[1] > 0.3),
     }
 

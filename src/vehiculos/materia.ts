@@ -34,8 +34,16 @@ const CUERPO = `
     else if (f == 7) { pAspero = .58; c *= .88 + .24 * brocha; }
     else if (f == 11 || f == 12) { pAspero = .92; c = c * (.8 + .35 * F.g) + .006; }
     else if (f == 9) { pAspero = .6; float salon = uNight * (.25 + .75 * vEstado.b); pLuz += c * vec3(1., .93, .78) * salon * 1.5; }
-    else if (f == 3) { pAspero = .14; pMetal = .85 * (1. - uNight * vEstado.b); pLuz += vec3(1., .9, .7) * c * (.03 + vEstado.b * mix(.3, 5., uNight)); }
-    else if (f == 4) { pAspero = .2; pLuz += c * vec3(1., .16, .1) * (.05 + vEstado.b * uNight * .9 + vEstado.r * 2.6); }
+    else if (f == 3) { pAspero = .14; pMetal = .85 * (1. - uNight * vEstado.b); pLuz += vec3(1., .9, .7) * c * (.03 + vEstado.b * mix(.3, 5., uNight)) * mix(.22, 1., smoothstep(.42, .8, vTono.r)); }
+    if (f == 3) {
+      // El reflector de la farola va acanalado: listones verticales que devuelven cielo, calle y sombra por turnos.
+      vec2 q = vec2((s.x - s.z * sign(s.x)) / .013, s.y / .034); q.y += .5 * step(.5, fract(q.x * .5)); float u = fract(q.x), cerca = 1. - smoothstep(.25, .8, fwidth(q.x));
+      float liston = mix(.34, 1.3, smoothstep(.05, .55, u)) * mix(1., .55, smoothstep(.7, .98, u)) * mix(1.12, .8, step(.5, fract(q.y))); c *= mix(.86, liston, cerca * .9); }
+    if (f == 4 || f == 8) {
+      // El plástico de los stops viene en pirámides de un centímetro: cada cara devuelve la luz distinto.
+      vec2 q = vec2(s.x - s.z * sign(s.x), s.y) / .0095, w = fract(q) - .5; float cerca = 1. - smoothstep(.2, .7, max(fwidth(q.x), fwidth(q.y)));
+      float cara = abs(w.x) > abs(w.y) ? (w.x > 0. ? .62 : 1.12) : (w.y > 0. ? 1.38 : .5); c *= mix(.86, cara, cerca * .8); }
+    if (f == 4) { pAspero = .2; pLuz += c * vec3(1., .16, .1) * (.05 + vEstado.b * uNight * .9 + vEstado.r * 2.6); }
     else if (f == 8) { pAspero = .2; float pega = step(.05, vEstado.g * sign(s.x)) * step(.5, fract(uTime * 1.45 + suerte)); pLuz += c * vec3(1., .55, .08) * (.04 + pega * 3.2); }
     else if (f == 13) { pAspero = .05; mugre *= .35; }
     else if (f == 2) {
