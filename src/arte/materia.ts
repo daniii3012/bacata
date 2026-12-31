@@ -65,7 +65,7 @@ export const facadeMaterial = () => paint(new THREE.MeshLambertMaterial({ vertex
       vec2 D = normalize(N.xz + 1e-5); float x = dot(vWorld.xz, vec2(-D.y, D.x)) / .27, s = vWorld.y / max(.2, sqrt(1. - N.y * N.y)) / .44; float lod = smoothstep(.14, .6, fwidth(x)); float ola = fract(x) - .5; float h = azar(floor(vec2(x, s)));
       vec3 c = base * (.74 + .5 * h) * mix(1., .55 + .75 * smoothstep(.5, .05, abs(ola)), 1. - lod); c *= 1. - .32 * step(fract(s), .13) * (1. - lod); float musgo = smoothstep(.5, .74, grano(vWorld.xz * .045).r); c = mix(c, vec3(.13, .13, .085), musgo * .5); diffuseColor.rgb = c * (.86 + .28 * grano(vWorld.xz * .17).g);
       relieve = vec3(-D.y, 0., D.x) * ola * 1.5 * (1. - lod);
-    } else { float a = grano(vWorld.xz * .031).r, b = grano(vWorld.xz * .21).g; diffuseColor.rgb = base * (.68 + .5 * a) * (.86 + .26 * b); float charco = smoothstep(.6, .66, a) * uWet * step(.97, N.y); if (kind < .5 && charco > 0.) { diffuseColor.rgb *= 1. - .5 * charco; brillo += cielo(reflect(-V, vec3(0., 1., 0.))) * charco * .22; } }
+    } else { float a = grano(vWorld.xz * .031).r, b = grano(vWorld.xz * .21).g; diffuseColor.rgb = base * (.68 + .5 * a) * (.86 + .26 * b); float charco = smoothstep(.6, .66, a) * uWet * smoothstep(.985, .997, N.y); if (kind < .5 && charco > 0.) { diffuseColor.rgb *= 1. - .5 * charco; brillo += cielo(reflect(-V, vec3(0., 1., 0.))) * charco * .22; } }
   }`);
 
 /**
@@ -77,13 +77,13 @@ export function topeDelSuelo(renderer: THREE.WebGLRenderer, tope = 1.2e-5) {
   if (ext) gl.polygonOffset = (f, u) => ext.polygonOffsetClampEXT(f, u, f * tope);
 }
 export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: layer > 0, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer * 6 }), ['', ''], '', `
-  { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; float lum = dot(base, vec3(.33)); bool pasto = base.g > base.r * 1.04 && base.g > base.b * 1.3; bool gris = !pasto && base.r < base.b * 1.25 && lum < .24, tierra = !pasto && base.r > base.b * 2.7 && base.r < base.g * 1.9;
+  { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; vec3 suelo = frente(); suelo *= sign(suelo.y); float llano = smoothstep(.985, .997, suelo.y), lum = dot(base, vec3(.33)); bool pasto = base.g > base.r * 1.04 && base.g > base.b * 1.3; bool gris = !pasto && base.r < base.b * 1.25 && lum < .24, tierra = !pasto && base.r > base.b * 2.7 && base.r < base.g * 1.9;
     float A = grano(g * .011).r, B = grano(g * .083).g, C = grano(g * .61).b; vec3 c = base;
     if (gris) {
-      // Asfalto: remiendos, grietas, grano y espejos de agua.
+      // Asfalto: remiendos, grietas, grano y espejos de agua, que solo se quedan en lo llano: en la loma el agua corre.
       c *= .74 + .5 * A; vec2 r = vec2(g.x * .96 + g.y * .28, g.y * .96 - g.x * .28); float parche = step(.8, azar(floor(r / vec2(5.3, 3.4)))) * step(.5, grano(floor(r / vec2(5.3, 3.4)) * .37).g); c = mix(c, c * .66, parche * .75);
-      float grieta = smoothstep(.13, .02, grano(g * .017).a) * smoothstep(.42, .6, B); c *= 1. - .48 * grieta; c *= .86 + .28 * C; float agua = smoothstep(.7 - uWet * .26, .76 - uWet * .26, grano(g * .0135 + .31).g * .6 + A * .4) * smoothstep(0., .1, uWet);
-      vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 1., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); vec3 espejo = cielo(reflect(-V, n)); espejo = mix(vec3(dot(espejo, vec3(.3, .55, .15))), espejo, .45); brillo += espejo * f * (agua * .7 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
+      float grieta = smoothstep(.13, .02, grano(g * .017).a) * smoothstep(.42, .6, B); c *= 1. - .48 * grieta; c *= .86 + .28 * C; float agua = smoothstep(.7 - uWet * .26, .76 - uWet * .26, grano(g * .0135 + .31).g * .6 + A * .4) * smoothstep(0., .1, uWet) * llano;
+      vec3 n = normalize(suelo + vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 0., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); vec3 espejo = cielo(reflect(-V, n)); espejo = mix(vec3(dot(espejo, vec3(.3, .55, .15))), espejo, .45); brillo += espejo * f * (agua * .7 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
     } else if (pasto) {
       float a = grano(g * .19).g, b = grano(g * 1.3).b; c = mix(c * vec3(.62, .74, .5), c * vec3(1.22, 1.12, .82), smoothstep(.25, .75, A * .5 + a * .5)); c *= .74 + .5 * b; c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .84) * mix(vec3(.78, .86, .9), vec3(1.1, 1., .86), smoothstep(.35, .65, grano(g * .017 + .3).g)); c = mix(c, vec3(.3, .22, .13), smoothstep(.66, .8, B) * .42); relieve = vec3(a - .5, 0., B - .5) * .7;
     } else if (tierra) {
@@ -92,7 +92,7 @@ export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMate
     } else {
       // Loseta de andén, girada con la trama de la ciudad.
       vec2 r = vec2(g.x * .955 + g.y * .296, g.y * .955 - g.x * .296) / .4, q = fract(r); float lod = smoothstep(.1, .55, max(fwidth(r.x), fwidth(r.y))); float j = (1. - step(.035, q.x) * step(.035, q.y)) * (1. - lod); c *= mix(.86 + .24 * azar(floor(r)), .97, lod) * (1. - .42 * j); c *= .74 + .46 * A; c *= .88 + .24 * B; c = mix(c, c * .55, smoothstep(.72, .9, grano(g * .047).b * .4 + B * .6) * .6);
-      float moja = smoothstep(.62, .7, A) * uWet; brillo += cielo(reflect(-V, vec3(0., 1., 0.))) * moja * (.03 + .5 * pow(1. - max(V.y, 0.), 5.)); c *= 1. - moja * .35;
+      float moja = smoothstep(.62, .7, A) * uWet * (.35 + .65 * llano); brillo += cielo(reflect(-V, suelo)) * moja * (.03 + .5 * pow(1. - max(dot(V, suelo), 0.), 5.)); c *= 1. - moja * .35;
     }
     diffuseColor.rgb = c; }`);
 

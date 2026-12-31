@@ -4,16 +4,20 @@ import type { Species, Spot } from '../arte/arboles.ts';
 import type { Plan, Point, Ring } from './plano.ts';
 
 export type Tope = { ring: Ring; top: number; base?: number };
+export type Crudo = (x: number, f: number) => number;
 export type Sitio = { z: number; F: Point; U: Point; punto(x: number, f: number): Point; local(p: Point): Point };
 /** Cuerpo sencillo para la carta: x0, x1, f0, f1, alto, color, desde qué altura y color del techo. */
 export type Bulto = [x0: number, x1: number, f0: number, f1: number, alto: number, color: string, z?: number, techo?: string];
+/** Cuerpo de planta libre: contorno, tope, color, desde qué altura y color del techo. */
+export type Prisma = [planta: Ring, tope: number, color: string, z: number, techo?: string];
 export type Hito = {
   id: string; /** Hacia dónde da el frente, antes del giro del lote. */ mira: 'sur' | 'occidente'; /** Del centro del lote al centro del frente. */ corre: number; frente: number;
   /** Altura de la cota cero. `crudo` da el terreno bajo un punto del frente. */ cota(crudo: (x: number, f: number) => number): number;
   /** Círculo que lo encierra, para descartar rápido. */ centro: Point; radio: number;
-  /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. */
-  pisos: { loma?: number; en(x: number, f: number): number | undefined }[];
-  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[];
+  /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. `crudo` da el terreno contado desde la misma cota. */
+  pisos: { loma?: number; en(x: number, f: number, crudo: Crudo): number | undefined }[];
+  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[];
+  /** Macizos que se ven cuando las piezas ya no se dibujan: van metidos detrás de ellas. */ macizos?: Prisma[];
   /** El barrio le pone su andén alrededor. */ anden?: boolean; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
 };
 
@@ -35,13 +39,13 @@ export function situar(plan: Plan, h: Hito): Sitio | undefined {
 }
 export const topesEn = (s: Sitio, h: Hito): Tope[] => h.topes().map((t) => ({ ring: t.ring.map((p) => s.punto(...p)), top: s.z + t.top, ...(t.base === undefined ? {} : { base: s.z + t.base }) }));
 /** Altura del piso propio del hito en un punto de su frente, contando la losa de afuera cuando manda ella. */
-export function pisoDe(h: Hito, x: number, f: number, losa = -Infinity) { for (const p of h.pisos) { const v = p.en(x, f); if (v !== undefined && (p.loma === undefined || v > losa)) return v; } return undefined; }
+export function pisoDe(h: Hito, x: number, f: number, losa = -Infinity, crudo: Crudo = () => 0) { for (const p of h.pisos) { const v = p.en(x, f, crudo); if (v !== undefined && (p.loma === undefined || v > losa)) return v; } return undefined; }
 
 /** Lo sembrado, en su lugar del mundo. */
 export const siembraDe = (plan: Plan, h: Hito): Spot[] => { const s = situar(plan, h); return s ? (h.siembra ?? []).map(([x, f, size, kind, alza]) => { const p = s.punto(x, f); return { x: p[0], y: p[1], size, kind, ...(alza ? { z: plan.terrain.crudo(...p) + alza } : {}) }; }) : []; };
 
 /** Pone sus pisos en el terreno y sus estorbos en la lista. */
 export function asentar(plan: Plan, h: Hito, colliders: Tope[]) {
-  const s = situar(plan, h); if (!s) return; const t = plan.terrain, [cx, cy] = s.punto(...h.centro), r = h.radio; colliders.push(...topesEn(s, h));
-  for (const { loma, en } of h.pisos) t.parches.push({ alza: loma ?? 0, obra: true, en(x, y) { if (Math.abs(x - cx) > r || Math.abs(y - cy) > r) return undefined; const v = en(...s.local([x, y])); if (v === undefined) return undefined; const z = s.z + v - (loma ?? 0); return loma === undefined || z > t.crudo(x, y) ? z : undefined; } });
+  const s = situar(plan, h); if (!s) return; const t = plan.terrain, [cx, cy] = s.punto(...h.centro), r = h.radio; colliders.push(...topesEn(s, h)); const crudo: Crudo = (x, f) => t.crudo(...s.punto(x, f)) - s.z;
+  for (const { loma, en } of h.pisos) t.parches.push({ alza: loma ?? 0, obra: true, en(x, y) { if (Math.abs(x - cx) > r || Math.abs(y - cy) > r) return undefined; const v = en(...s.local([x, y]), crudo); if (v === undefined) return undefined; const z = s.z + v - (loma ?? 0); return loma === undefined || z > t.crudo(x, y) ? z : undefined; } });
 }

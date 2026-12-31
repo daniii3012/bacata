@@ -135,7 +135,6 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   },
   'museo-oro': (k, w, d, h) => { k.box(0, 0, w * 0.8, d * 0.8, h * 0.4, C.dark, 0, 5).box(0, 0, w, d, h * 0.56, C.white, h * 0.4, 0).box(0, -d / 2 - 0.1, w * 0.5, 0.4, h * 0.2, C.yellow, h * 0.58); },
   'eje-ambiental': () => {},
-  'torres-parque': (k, w, d, h) => { for (const [x, y, turn, top] of [[-w * 0.27, d * 0.2, 0.2, h * 0.72], [w * 0.05, -d * 0.04, 0.9, h], [w * 0.3, -d * 0.3, 1.7, h * 0.55]] as const) for (let i = 0; i < 7; i++) { const a = turn + i * 0.34; k.prism(wedge(x - Math.cos(turn + 1) * 12, y - Math.sin(turn + 1) * 12, 12, 23, a, a + 0.35, 2), 0, top * (0.38 + 0.62 * Math.sin(((i + 1) / 8) * Math.PI * 0.72)), '#b0532f', 2, '#8d4128'); } },
   planetario: (k, w, d, h) => { k.box(0, 0, w, d, h * 0.45, C.concrete, 0, 5).dome(0, 0, w * 0.38, h * 0.45, C.white, 0.72, 18); },
   'museo-nacional': (k, w, d, h) => { const s = '#b9a98a'; k.box(0, 0, w, d * 0.26, h * 0.7, s, 0, 1).gable(0, 0, w + 1, d * 0.27, h * 0.7, 0.6, C.teja).box(0, 0, w * 0.26, d, h * 0.7, s, 0, 1).gable(0, 0, w * 0.27, d + 1, h * 0.7, 0.6, C.teja).cylinder(0, 0, w * 0.17, h * 0.88, s, 0, 0, 8).dome(0, 0, w * 0.17, h * 0.88, C.teja, 0.7, 8); for (const x of [-1, 1]) for (const y of [-1, 1]) k.box(x * w * 0.42, y * d * 0.42, w * 0.13, d * 0.13, 5, s); },
   monserrate: (k, w, d, h) => { church(k, w * 0.62, d + 6, h, C.white, '#7a4a3a', 1, 1); k.box(-w * 0.42, 3, 8, 14, 5, C.white, 0, 1).gable(-w * 0.42, 3, 9, 15, 5, 0.6, C.teja).box(0, 0, w + 7, d + 13, 0.5, C.stone); for (const s of [-1, 1]) for (const o of [-1, 1]) k.box(o * (w + 14) / 4, s * (d + 12.4) / 2, w / 2, 0.6, 0.9, C.white, 0.5).box(s * (w + 6.4) / 2, s * 5, 0.6, d + 2, 0.9, C.white, 0.5); },
@@ -266,7 +265,10 @@ function statue(plan: Plan) {
 /** Los hitos se levantan con piezas: sus cuerpos sencillos solo salen en la carta. */
 function enCarta(k: Kit, h: Hito) {
   const e = k.place.escala ?? 1; for (const [x0, x1, f0, f1, alto, color, z = 0, techo] of h.bultos) { const x = (x0 + x1) / 2 + h.corre, y = -(f0 + f1) / 2 - h.frente, w = (x1 - x0) / e, d = (f1 - f0) / e; if (h.mira === 'sur') k.box(x / e, y / e, w, d, alto / e, color, z / e, 0, techo); else k.box(y / e, -x / e, d, w, alto / e, color, z / e, 0, techo); }
+  for (const [planta, tope, color, z, techo] of h.prismas ?? []) k.prism(planta.map(([x, f]): Point => (h.mira === 'sur' ? [(x + h.corre) / e, (-f - h.frente) / e] : [(-f - h.frente) / e, (-x - h.corre) / e])), z / e, (tope - z) / e, color, 0, techo);
 }
+/** Lo que se ve de un hito muy alto cuando sus piezas ya no se dibujan. */
+function macizosDe(plan: Plan, h: Hito, solid: Solid) { const s = situar(plan, h); if (!s) return; for (const [planta, tope, color, z, techo] of h.macizos ?? []) { const r = planta.map((p) => s.punto(...p)); solid.walls(r, s.z + z, s.z + tope, tone(color), 2, 0.31, s.z + z, tope - z, false); solid.cap(r, s.z + tope, tone(techo ?? color, 0.9)); } }
 
 /** Lugares que se levantan con piezas de estación. */
 export const esTerminal = (p: Place) => p.id.startsWith('portal-') || p.id === 'transmicable';
@@ -292,7 +294,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); santuario(plan, colliders); primada(plan, colliders); for (const h of HITOS) asentar(plan, h, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); santuario(plan, colliders); primada(plan, colliders); for (const h of HITOS) { asentar(plan, h, colliders); macizosDe(plan, h, extra); } casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;

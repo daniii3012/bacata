@@ -233,7 +233,13 @@ La iglesia a franjas rojas y blancas, completa por fuera y por dentro. De la pla
 
 La torre de piedra dorada, sus agujas y las tres portadas miran otra vez a su plaza: el lote estaba una manzana más arriba y se corrió hasta quedar frente a ella. Se sube por seis gradas, se entra por cualquiera de las tres puertas y se camina la nave blanca y dorada con su triforio, las naves laterales con el viacrucis, las dos capillas de cinco lados, la girola que da la vuelta por detrás del altar y, al fondo, la capilla azul de la Virgen. La plaza tiene piso de ladrillo con cintas de losa, urapanes y nogales, bancas, farolas de dos brazos y sus vendedores. El largo de la iglesia y el dibujo de las vidrieras son una versión propia. Las medidas viven en `src/mundo/lourdes.ts`, el montaje en `src/piezas/lourdes.ts` y las piezas en `piezas/hitos/lourdes.py` y `lourdes_nave.py`; ahí está `casco`, que tiende una bóveda de crucería sobre cualquier planta.
 
-Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
+## Las Torres del Parque, terminadas
+
+Tres torres de ladrillo que giran alrededor de una plaza y bajan en gradas, cada una hacia un lado. Se armaron por gajos de quince grados: cada gajo sube hasta su propia altura y de ahí salen las terrazas sembradas, los quiebres de la fachada y los balcones en punta. A la plaza se sube por la escalinata de occidente o se entra por el norte y por el sur; hay un patio hundido con cafés, un teatrino de gradas curvas con su fuente, jardineras, faroles de tres globos y tres pasajes abovedados que cruzan por debajo de los edificios hasta el jardín. La planta es una versión propia de la idea de Rogelio Salmona, no una copia del plano: las torres están más juntas y el número de pisos es aproximado. Las medidas viven en `src/mundo/torres-parque.ts`, el montaje en `src/piezas/torres-parque.ts` y las piezas en `piezas/hitos/torres.py`.
+
+De paso cambiaron dos cosas en toda la ciudad. Las ventanas de noche ya no brillan todas igual: cada casa tiene su intensidad, su tono y a veces el azul de un televisor. Y los charcos solo se forman en lo llano; antes las calles en loma reflejaban el cielo como si fueran espejos.
+
+Con esto quedan rehechos todos los hitos del encargo 6; lo que se corrigió está en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso
 

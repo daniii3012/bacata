@@ -22,7 +22,7 @@ import { contornoPatio, vecindario } from './barrio.ts';
 import { laderas } from './laderas.ts';
 import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
 import { huecoDe as huecoDeLaCatedral, ID as CATEDRAL } from './catedral.ts';
-import { hitoDe, huecosDeHitos, siembraDeHitos } from './hitos.ts';
+import { hitoDe, huecosDeHitos, pradosDeHitos, siembraDeHitos } from './hitos.ts';
 import { jardinDeLaCima, libreEnCima, vistaALaCima } from './monserrate.ts';
 import { enLote, huecoDe, ID as QUINTA, quinta, siembra as jardinDeLaQuinta } from './quinta-bolivar.ts';
 import { rellenos, zanjas } from './zanjas.ts';
@@ -181,6 +181,7 @@ function ground(plan: Plan) {
     parks.polygon([([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(at), ...cancha], tone(plaza ? GROUND.plaza : GROUND.block), plaza ? 0.2 : 0.16);
     if (plaza) for (let v = -Math.floor(h / 10) * 10; v <= h; v += 10) marks.ribbon([at([-w, v]), at([w, v])], -0.35, 0.35, tone('#a98f6d'), 0.24);
   }
+  for (const r of pradosDeHitos(plan)) parks.polygon([r], tone(GROUND.park), 0.18);
   // La orla: caminos de tierra con lomo de pasto, y lotes de huerta, barro, potrero o cancha.
   const LOTE: Record<string, string> = { huerta: '#6d5539', pasto: '#8f9a4c', barro: '#a58a63', cancha: '#a9875a' };
   for (const l of plan.orla.lotes) {

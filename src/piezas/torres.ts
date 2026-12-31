@@ -34,7 +34,7 @@ const PLANES: Record<string, { sigla: string; filas: () => Generator<Fila> }> = 
 };
 const ALTO = 27, CLARO = color('#e8e4da'), CONCRETO = color('#b9b6ad'), AZOTEA = color('#a9a59b'), GENTE: Quien[] = ['oficinista', 'ejecutiva', 'oficinista', 'universitaria', 'estudiante', 'abuelo', 'senora', 'domiciliario', 'ejecutiva', 'roquero', 'artista'];
 /** De cierta altura para arriba el detalle fino no se alcanza a ver desde la calle: va siempre la pieza sencilla. */
-function conAltura(kit: Kit, nombres: Iterable<string>) { for (const n of nombres) { const f = kit.formas.get(n); if (f && !kit.formas.has(`${n}_alto`)) kit.formas.set(`${n}_alto`, { a: f.b, b: f.b }); } }
+export function conAltura(kit: Kit, nombres: Iterable<string>) { for (const n of nombres) { const f = kit.formas.get(n); if (f && !kit.formas.has(`${n}_alto`)) kit.formas.set(`${n}_alto`, { a: f.b, b: f.b }); } }
 const MODULOS = ['franja', 'reticula', 'cortina', 'parasol', 'ladrillo', 'esquina_cortina', 'esquina_franja', 'esquina_reticula'].map((n) => `per_${n}`), alcance = (nombres: string[], cerca: number, lejos: number, sombra = true) => Object.fromEntries(nombres.flatMap((n) => [n, `${n}_alto`].map((k) => [k, { cerca, lejos, sombra }])));
 export const ALCANCES_TORRES = {
   ...alcance(MODULOS, 17, 260), ...alcance(['per_vestibulo', 'per_marquesina'], 20, 240), ...alcance(['per_antepecho', 'per_plazoleta'], 16, 200), ...alcance(['per_maquinas', 'per_enfriador', 'per_antena', 'per_gondola'], 24, 300),
