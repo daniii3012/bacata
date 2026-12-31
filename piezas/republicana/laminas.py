@@ -23,6 +23,7 @@ DETAILS = {
         'balcon_tramo': (.02, .48, .492, .94),
     },
     'B': {
+        'balcon_cabo': (0, .225, .487, .588), 'ventana_recta': (.53, .136, -.124, .811),
         'vitrina': (.309, -.123, .943, .77), 'persiana': (.055, .13, .238, .58),
         'portada': (.51, -.037, 1.879, .81), 'almohadillado': (.32, .111, .861, .8),
         'marquesina': (1.13, 1.008, .612, 1.17), 'farol': (0, .569, .515, .63),
@@ -71,7 +72,7 @@ def sight(meshes, name, detail, view, w, h):
         m.put(full)
         x, f, z, span = detail
         rise = -.285 if 'cornisa' in name else -.098
-        m.camera(w, h, span, (x, -f, z), 67 if 'reloj' in name else 27, rise, .79)
+        m.camera(w, h, span, (x, -f, z), 67 if 'reloj' in name or 'balcon_cabo' in name else 27, rise, .79)
     else:
         a = (0, 45, -23)[view]
         rise = 0 if not view else (-3.1 if 'cornisa' in name else 1.46)
@@ -166,6 +167,11 @@ def facade(scene, meshes, stage, bays):
             if sill:
                 m.block(x, bottom+sill/2, w, sill, mat)
             m.block(x, (bottom+sill+h+ceiling)/2, w, ceiling-bottom-sill-h, mat)
+        if stage != 'A' and (bays == 2 or i >= 3):
+            if i == bays-2:
+                put('balcon_cabo', x-1.47, 4.27)
+            if i == bays-1:
+                put('balcon_cabo', x+1.47, 4.27)
         put('imposta', x, 3.88)
         put('cornisa', x, top+.05)
         if stage == 'A':

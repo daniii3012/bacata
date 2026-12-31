@@ -1,8 +1,21 @@
-**Estado:** en curso
+**Estado:** para revisar
 
-**Última entrega:** C, remates del Centro. En D empiezo por la galería del Palacio Liévano.
+**Última entrega:** ajustes de B sobre C. Se cierra el costado del balcón corrido y se aligera la ventana más repetida. Queda D.
 
 **Dudas:** ninguna pendiente.
+
+## Ajustes de B tras la aprobación de A
+
+El [archivo de la familia](../../../public/arte/piezas/republicana.glb) reúne ahora 28 piezas y pesa 4.179.776 bytes. Actualicé las dos vistas de conjunto de B con los cabos puestos.
+
+- [`rep_balcon_cabo`](02-centro-republicano/b-balcon-cabo.jpg) usa el mismo dibujo de liras en ambos costados. Origen en el muro, sobre la losa. Fondo de 49 cm y pasamanos de 93,9 a 98,8 cm. Son 1.308 triángulos en la completa y 244 en la sencilla.
+- [`rep_ventana_recta`](02-centro-republicano/b-ventana-recta.jpg) conserva los 2.546 triángulos de la completa. La sencilla pasa de 486 a 166 con la silueta del dintel, la cruz, el vidrio y el antepecho. Son 320.000 triángulos menos por cada mil copias de ese nivel.
+
+Revisé [la esquina indicada al atardecer](02-centro-republicano/b2-esquina.jpg) en `#calle=121,146,-32&en=pie&hora=atardecer`. Las dos vistas de abajo acercan la cámara a la misma baranda en el montaje de Dirección.
+
+| De día | De noche |
+| --- | --- |
+| ![Cabo a la izquierda de las puertas](02-centro-republicano/b2-dia.jpg) | ![Liras laterales y pasamanos continuos](02-centro-republicano/b2-noche.jpg) |
 
 ## Ritmos previstos antes de modelar D
 
