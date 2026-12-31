@@ -100,4 +100,24 @@ def entry(p):
     band(p,7.591,3.861,.329,'#ecbd93',C,f=1.714)
 
 
+def hiladas(build):
+    """Cada cara vertical mide su U sobre la tangente y su V desde la losa."""
+    def aplicar(p):
+        build(p)
+        for me,mat,*_ in p.partes:
+            if mat != B:
+                continue
+            uv=me.uv_layers.active.data
+            for face in me.polygons:
+                nx,ny,nz=face.normal
+                if abs(nz)>.2:
+                    continue
+                length=hypot(nx,ny)
+                for i in face.loop_indices:
+                    x,y,z=me.vertices[me.loops[i].vertex_index].co
+                    uv[i].uv=((-ny*x+nx*y)/length,z-.216)
+    return aplicar
+
+
 PARTS = dict(gajo=module,nucleo=core,terraza=terrace,escalera=stairs,cubierta=crown,acceso=entry)
+PARTS = {k:hiladas(fn) for k,fn in PARTS.items()}

@@ -46,6 +46,8 @@ if name=="santamaria":
     t.noche = (0,10,96,0,118,6)
 if name=="torres":
     t.ojo = (-37,4.85,19.292,1,8.776,1.76)
+    if args[0].startswith('ajuste-'):
+        t.ojo = (-37,6.43,11.32,12,9.273,4.911)
     t.vista = (0,38,237,-15,273,172)
     t.noche = (0,43,182,6,161,17)
 if name=="justicia":

@@ -1,8 +1,35 @@
 **Estado:** para revisar
 
-**Última entrega:** Corrección 2 · Monserrate. Siguen las Torres del Parque.
+**Última entrega:** Corrección 3 · Torres del Parque. Sigue el Carmen.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 3 · Torres del Parque
+
+En ambas distancias la textura se mide sobre la tangente a cada cara y en vertical desde la losa. Revisé en el archivo de juego los 2.540 triángulos de ladrillo en caras verticales. La diferencia de cota de cada arista coincide con la diferencia en V. No cambia la geometría ni el costo de repetición. La nueva vista corta apunta a los antepechos.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-torres-conjunto.jpg) | ![Detalle](06-hitos/ajuste-torres-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-torres-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-torres-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-torres-izquierda.jpg) · [Derecha](06-hitos/ajuste-torres-derecha.jpg) · [Fondo](06-hitos/ajuste-torres-fondo.jpg)
+
+[Frente](06-hitos/ajuste-torres-frente.jpg) · [Tres cuartos](06-hitos/ajuste-torres-giro.jpg) · [Costado y espalda](06-hitos/ajuste-torres-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-torres-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 686 apoyos. El montaje suma 844.912 triángulos de cerca y 33.772 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `tor_gajo` | — | 974 | 50 |
+| `tor_nucleo` | — | 1.652 | 28 |
+| `tor_terraza` | — | 1.296 | 48 |
+| `tor_escalera` | — | 2.396 | 48 |
+| `tor_cubierta` | — | 368 | 144 |
+| `tor_acceso` | — | 1.654 | 434 |
+
+[Archivo del juego](../../../public/arte/piezas/torres.glb) · [Fuente](../../../piezas/hitos/torres.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 6 piezas y pesa 532.236 bytes.
 
 ## Corrección 2 · Monserrate
 
