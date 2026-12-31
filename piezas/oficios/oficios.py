@@ -5,7 +5,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from puesto import piece, bake
 from carros import CARROS
 
-TODO = CARROS
+from puestos import PUESTOS
+TODO = CARROS | PUESTOS
 SUELTOS = {'silla','mesa','sombrilla','sombrilla_cerrada','guacales','basura','bultos'}
 
 if __name__=='__main__':

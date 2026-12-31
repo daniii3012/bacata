@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Obleas, jugos, dulces y perros. Quedan los puestos y los objetos de la calle.
+**Última entrega:** B · Siete puestos de andén y mercado. Quedan la carreta y los objetos sueltos.
 
 **Dudas:** ninguna pendiente.
+
+## B · Siete puestos de andén y mercado
+
+Los girasoles tienen disco y pétalos. El cartucho deja asomar su espádice y los pompones son racimos. Debajo, los cuatro baldes van a distintas alturas. Probé en la misma esquina la caseta de revistas, la silla del lustrabotas con cajón y dos cepillos, los libros de canto y en pila y la carpa campesina.
+
+El paño de plástico lleva tres hileras con gorras, gafas y medias. La zorra del verdulero separa la papa, el plátano y el aguacate en tres compartimientos bajo la pesa de plato. Van en las láminas de piezas. Tanto las portadas como los lomos usan bloques de color sin letras ni marcas.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](07-oficios/b-conjunto.jpg) | ![Detalle](07-oficios/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](07-oficios/b-dia.jpg) | ![Montaje provisional de noche](07-oficios/b-noche.jpg) |
+
+[Frente y versión sencilla](07-oficios/b-frente.jpg) · [Giro de 45°](07-oficios/b-giro.jpg) · [Contraluz](07-oficios/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ofi_flores` | — | 5.568 | 720 |
+| `ofi_periodicos` | — | 2.788 | 384 |
+| `ofi_plastico` | — | 3.628 | 860 |
+| `ofi_libros` | — | 5.212 | 408 |
+| `ofi_lustrabotas` | — | 1.384 | 436 |
+| `ofi_verdulero` | — | 5.732 | 820 |
+| `ofi_carpa` | — | 2.700 | 268 |
+
+[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 3.725.944 bytes.
 
 ## A · Obleas, jugos, dulces y perros
 

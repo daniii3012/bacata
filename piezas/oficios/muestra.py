@@ -33,4 +33,15 @@ if t.hay('jugos'):
     put('arepas',3.511,0,-.566,-31)
     t.ojo = (-1.404,1.035,5.641,-13,4.752,1.717)
     t.noche = (1.531,1.224,5.877,16,5.183,1.639)
-t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'a')
+if t.hay('flores'):
+    t.piezas = t.piezas[:1]
+    t.gente = [(-2.538,0,-1.237,153),(-.807,0,-.91,208),(2.19,0,-.984,167)]
+    put('periodicos',-4.166,0,-.628,35)
+    put('flores',-2.041,0,.123,8)
+    put('lustrabotas',-.225,0,0)
+    put('libros',1.768,0,.032,-11)
+    put('carpa',4.517,0,-.866,-26)
+    t.ojo = (-2.014,.984,5.975,9,4.419,1.583)
+    t.noche = (.29,1.21,11.757,-6,9.404,1.918)
+    t.vista = (.271,1.311,13.58,13,12.751,2.838)
+t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'b')
