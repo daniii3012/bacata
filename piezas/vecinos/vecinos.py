@@ -19,6 +19,10 @@ def cocer(p,lod):
     xyz,norm,uv,c0,c1,bones,ind=p.cocer(min(k,1))
     p.partes=todo
     xyz=perfil(p,xyz)
+    # Mantener la silueta de peinados y sombreros dentro del gálibo sin escalar las piernas.
+    z=xyz[:,1]
+    if z.max()>1.749:
+        z-=np.clip((z-1.636)/(z.max()-1.636),0,1)*(z.max()-1.749)
     tri=ind.reshape(-1,3)
     a,b,c=xyz[tri].transpose(1,0,2)
     faces=np.cross(b-a,c-a)

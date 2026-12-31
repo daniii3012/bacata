@@ -23,7 +23,7 @@ def fotos():
     sys.path.insert(0,str(here.parent/'republicana'))
     from laminas import clear,setup,publish,m
     scene=setup()
-    scene.cycles.samples=4
+    scene.cycles.samples=3
     m.NOTES=here.parents[1]/'docs/encargos/notas/12-vecinos'
     m.NOTES.mkdir(parents=True,exist_ok=True)
     bpy.ops.import_scene.gltf(filepath=str(m.ART/'vecinos.glb'))
@@ -53,7 +53,7 @@ def fotos():
         for n,x in zip(fila,xs):
             pon(n,x,0,ang)
         span=max(2.705,.79*len(fila))
-        m.camera(1464,round(1464*2.081/span),span,(0,0,.905))
+        m.camera(1464,round(1464*2.081/span),span,(0,0,.905),rise=.834)
         tira(k)
 
     m.light(False)

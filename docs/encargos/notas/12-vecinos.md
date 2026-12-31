@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** Primera subida · Tres vecinos. Faltan cuatro para completar la primera fila.
+**Última entrega:** A · Siete vecinos en la calle. Sigue la segunda fila.
 
 **Dudas:** ninguna pendiente.
+
+## A · Siete vecinos en la calle
+
+El colegial se distingue por el cuello y la corbata floja sobre el saco. El obrero lleva casco con nervios y salpicaduras en las botas. El bolso con zapatos sigue la mano de la ejecutiva. La maleta del domiciliario va al tronco. Los siete ocupan la misma fila en las dos vistas. Para las articulaciones comprobé a cada lado la presencia de pesos de animación a 0,50, 0,92, 1,14 y 1,405 m. Las medias de la colegiala tienen un cambio de sección a la altura de la rodilla. El tamaño de los escolares en la calle queda en manos de Dirección.
+
+| Fila de frente | Fila de espaldas |
+| --- | --- |
+| ![Conjunto](12-vecinos/a-conjunto.jpg) | ![Detalle](12-vecinos/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](12-vecinos/a-dia.jpg) | ![Montaje provisional de noche](12-vecinos/a-noche.jpg) |
+
+[Tres niveles de arriba abajo](12-vecinos/a-frente.jpg) · [Giro de 45°](12-vecinos/a-giro.jpg) · [Contraluz](12-vecinos/a-silueta.jpg).
+
+Primeros planos con luz lateral · [Colegial](12-vecinos/a-colegial.jpg) · [Obrero](12-vecinos/a-obrero.jpg) · [Ejecutiva](12-vecinos/a-ejecutiva.jpg) · [Domiciliario](12-vecinos/a-domiciliario.jpg)
+
+| Pieza | Alto en m | Cerca | Media | Lejos |
+| --- | ---: | ---: | ---: | ---: |
+| `vec_colegial` | 1,744 | 8.352 | 1.566 | 548 |
+| `vec_obrero` | 1,73 | 8.348 | 1.550 | 560 |
+| `vec_ejecutiva` | 1,745 | 8.344 | 1.566 | 534 |
+| `vec_domiciliario` | 1,726 | 8.356 | 1.578 | 600 |
+
+[Archivo del juego](../../../public/arte/piezas/vecinos.glb) · [Fuente](../../../piezas/vecinos/vecinos.blend) · [Muestra](../../../piezas/vecinos/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 1.838.948 bytes.
 
 ## Primera subida · Tres vecinos
 

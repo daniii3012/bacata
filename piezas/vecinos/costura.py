@@ -117,7 +117,8 @@ def falda_lana(p,colegio=False):
     def medias(q):
         m=q.copy()
         m[...,0]=np.abs(m[...,0])
-        return hilo(m,[(.103,-.016,.071),(.095,-.002,.315),(.095,.003,.67)],[.036,.052,.058])
+        return hilo(m,[(.103,-.016,.071),(.095,-.002,.315),(.095,.012,.467),
+                       (.095,.018,.509),(.095,.003,.67)],[.036,.052,.044,.053,.058])
     forma(p,medias,(0,0,.37),(.166,.092,.33),CREAM if colegio else '#393139',FIJO,pierna,.009,480)
     g.zapatos(p,color='#302128',prenda=FIJO)
 
@@ -190,3 +191,107 @@ def colegiala(p):
 
 
 GENTE=[celador,vendedora,colegiala]
+
+def colegial(p):
+    retrato(p,False,'corto',0,.824,(1.11,-.089,-.003,.003,.064,-.006,.906,.016))
+    piernas(p,.88)
+    g.manos(p,.76)
+    chaqueta(p,.909,mangas=.94,arruga=1.21)
+    uniforme(p)
+    for s in S:
+        ovalo(p,(s*.088,.004,1.613),(.014,.021,.021),W,PIEL,cabeza,n=126)
+
+
+def casco(p,moto=False):
+    def campo(q):
+        cuenco=elipse(q,(0,-.012,1.682),(.103,.131,.113))
+        if moto:
+            media=q.copy()
+            media[...,0]=np.abs(q[...,0])
+            oreja=elipse(media,(.086,-.028,1.614),(.029,.08,.103),17)
+            return junta(corte(cuenco,1.654-q[...,2]-.237*q[...,1]),oreja,.018)
+        else:
+            plato=elipse(q,(0,.011,1.664),(.119,.158,.013))
+            return junta(corte(cuenco,1.664-q[...,2]),plato,.011)
+    forma(p,campo,(0,-.003,1.658),(.131,.188,.157),'#303741' if moto else '#ffbc36',
+          FIJO,cabeza,.0056,803,LISO)
+    if moto:
+        for s in S:
+            cordon(p,[(s*.092,.011,1.592),(s*.06,.059,1.518),(0,.072,1.495)],.009,INK,FIJO,cabeza)
+        ovalo(p,(0,.083,1.698),(.112,.072,.031),'#628294',FIJO,cabeza,305)
+    else:
+        for s in S:
+            cordon(p,[(s*.039,.092,1.69),(s*.039,.062,1.749),(s*.039,0,1.786),
+                      (s*.039,-.069,1.761)],.011,'#eda42d',FIJO,cabeza)
+
+
+def chaleco(p):
+    def corte_v(q):
+        d=torre(q,[(.927,.213,.166,0),(1.087,.199,.154,.008),(1.312,.209,.158,0),
+                   (1.414,.179,.102,-.006),(1.46,.144,.068,0)])
+        x,y,z=[q[...,j] for j in range(3)]
+        d=np.maximum(d,-d-.022)
+        return np.maximum(d,np.minimum(.012+.52*np.maximum(0,z-1.26)-np.abs(x),y+.008))
+    def bandas(q,t):
+        k=(np.abs(q[:,2]-1.101)<.029)|(np.abs(q[:,2]-1.019)<.014)
+        return np.where(k[:,None],t*.232,t)
+    forma(p,corte_v,(0,0,1.197),(.248,.194,.295),W,EXTRA,tronco,.009,1258,TELA,bandas)
+    for s in S:
+        cordon(p,[(s*.092,.146,1.114),(s*.106,.136,1.299),(s*.121,.069,1.411),
+                  (s*.113,.003,1.452),(s*.11,-.097,1.38),(s*.096,-.147,1.135)],.017,'#e7dfaa',n=261)
+
+
+def obrero(p):
+    retrato(p,False,'calvo',.31,1.16,(.986,.076,.004,.003,.15,.003,.792,.013),.77)
+    casco(p)
+    g.manos(p,1)
+    chaqueta(p,1.1,mangas=1.17)
+    piernas(p,1.124,True)
+    chaleco(p)
+    for s in S:
+        for i in range(3):
+            ovalo(p,(s*(.08+i*.017),.102-i*.018,.06+i*.004),(.016,.022,.009),'#b1a48f',FIJO,pierna,67,.004)
+
+
+def bolsa_mano(p,zapatos=False):
+    def agarre(q):
+        return g.clase(2),1,1,1
+    cordon(p,[(.323,-.07,.643),(.272,.018,.822),(.321,.146,.643)],.012,'#5e4134',FIJO,agarre,171)
+    caja_redonda(p,(.333,.036,.526),(.075,.16,.147),'#794137' if zapatos else '#cfad72',FIJO,agarre,431,.009)
+    if zapatos:
+        for s in S:
+            ovalo(p,(.337,.032+s*.071,.668),(.039,.046,.103),INK,FIJO,agarre,155)
+            cordon(p,[(.344,.032+s*.071,.71),(.406,.038+s*.071,.741)],.009,INK,FIJO,agarre)
+    else:
+        for i in range(3):
+            ovalo(p,(.331,.093-i*.055,.667),(.055,.039,.061),'#66833c',FIJO,agarre)
+
+
+def ejecutiva(p):
+    retrato(p,True,'largo',.18,1.044,(.978,-.069,.002,-.002,.12,.006,.94,.007))
+    g.manos(p,.84)
+    piernas(p,.906,False,True)
+    chaqueta(p,1.03,True,.963,arruga=.44)
+    for s in S:
+        cordon(p,[(s*.068,.026,1.452),(s*.091,.114,1.329),(.015,.134,1.112)],.019,'#adaaa6',ARRIBA)
+    g.bufanda(p)
+    bolsa_mano(p,True)
+
+
+def domiciliario(p):
+    retrato(p,False,'calvo',.092,1.21,(1.131,-.041,.006,.002,.181,-.01,.779,.027),.22)
+    g.manos(p,.89)
+    piernas(p,.926,True)
+    chaqueta(p,1.136,mangas=1.18,arruga=1.28)
+    g.capota(p)
+    casco(p,True)
+    caja_redonda(p,(0,-.314,1.185),(.229,.186,.255),W,EXTRA,n=570,v=.011)
+    caja_redonda(p,(0,-.311,1.408),(.24,.196,.06),'#e2d7c4',EXTRA,n=311,v=.01)
+    for s in S:
+        cordon(p,[(s*.131,-.185,1.396),(s*.128,.015,1.452),(s*.125,.103,1.353),
+                  (s*.122,.116,1.144),(s*.176,-.14,1.038)],.023,INK,n=246)
+        cordon(p,[(s*.212,-.496,.999),(s*.211,-.496,1.369)],.011,'#d2cead')
+    caja_redonda(p,(0,-.503,1.174),(.219,.011,.024),'#ecdfab')
+
+
+GENTE.extend([colegial,obrero,ejecutiva,domiciliario])
