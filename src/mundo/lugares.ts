@@ -5,6 +5,7 @@ import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
 import { ALTO_Z, BANO, CASA, COTA, enLote, ID as QUINTA, quinta, suelo as sueloDeLaQuinta, TAPIA, tapia, topes as topesDeLaQuinta } from './quinta-bolivar.ts';
+import { catedral, ATRIO, ID as CATEDRAL, pisoEn as pisoEnLaCatedral, topes as topesDeLaCatedral } from './catedral.ts';
 import { cima, funicular, ID as SANTUARIO, pisoEn as pisoEnCima, teleferico, topes as topesDeLaCima } from './monserrate.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { transmicable, type Aereo } from './cable.ts';
@@ -105,42 +106,15 @@ const tower = (k: Kit, w: number, d: number, h: number, color: string, facade: F
 const deck = (k: Kit) => { k.cylinder(0, 0, 5, 0.6, C.wood, 0.4, 0, 12); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.box(Math.cos(a) * 4.7, Math.sin(a) * 4.7, 0.2, 0.2, 1.1, C.dark, 1); } };
 const wheel = (k: Kit, x: number, y: number, r: number, color: string) => { const hub = r + 5; for (const s of [-2, 2]) { k.beam([x - r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white).beam([x + r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white); } const n = 18; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; const p: [number, number, number] = [x + Math.cos(a) * r, y, hub + Math.sin(a) * r]; k.beam(p, [x + Math.cos(b) * r, y, hub + Math.sin(b) * r], 0.45, color); if (i % 2 === 0) k.beam([x, y, hub], p, 0.16, C.white); k.box(p[0], y, 2.2, 2.4, 2.2, [C.red, C.yellow, C.green, '#4f86b8'][i % 4], p[2] - 2.6); } };
 
-/** Atrio de la Catedral: explanada a la altura de las puertas y gradas que se pierden en la loma de la Plaza. Medidas en metros del mundo. */
-const ATRIO = { vuelo: 6, huella: 0.36, alza: 0.155, gradas: 15 };
-const atrio = (k: Kit, w: number, d: number) => {
-  const e = k.place.escala ?? 1, { vuelo, huella, alza, gradas } = ATRIO, x0 = -w / 2 - vuelo / e, m = d / 2 + 1.5, t = huella / e, r = alza / e, hondo = -3 / e, tono = '#b7aa92';
-  const x1 = -w / 2 + 2; k.box((x0 + x1) / 2, 0, x1 - x0, d + 3, 0.02, tono);
-  for (let i = 0; i < gradas; i++) {
-    const x = x0 - i * t, z = -i * r, luz = 0.97 + 0.05 * Math.sin(i * 2.3);
-    k.cara([[x, m, z], [x, -m, z], [x, -m, z - r], [x, m, z - r]], tono, 0.8).cara([[x - t, -m, z - r], [x, -m, z - r], [x, m, z - r], [x - t, m, z - r]], tono, luz);
-    k.cara([[x - t, -m, hondo], [x, -m, hondo], [x, -m, z - r], [x - t, -m, z - r]], tono, 0.86).cara([[x, m, hondo], [x - t, m, hondo], [x - t, m, z - r], [x, m, z - r]], tono, 0.86);
-  }
-};
-/** El piso que se camina sobre ese atrio. */
-const pisoDelAtrio = (place: Place, z: number, terreno: Plan['terrain']) => {
-  const a = (place.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, d] = place.planta!, m = d / 2 + 1.5 * (place.escala ?? 1), borde = -w / 2 - ATRIO.vuelo, pie = borde - ATRIO.gradas * ATRIO.huella;
-  // La losa de la Plaza va 24 cm sobre el terreno: con la misma alza, la primera grada empalma sin escalón invisible.
-  const alza = 0.24; return { alza, en(x: number, y: number) {
-    const X = x - place.pos[0], Y = y - place.pos[1]; if (Math.abs(X) + Math.abs(Y) > w + d) return undefined;
-    const u = X * c - Y * s, v = X * s + Y * c; if (u < pie || u > -w / 2 + 7 || Math.abs(v) > m) return undefined;
-    const h = z + 0.03 - (Math.max(0, borde - u) / ATRIO.huella) * ATRIO.alza - alza; return h > terreno.crudo(x, y) ? h : undefined;
-  } };
-};
-
 const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> = {
   'plaza-bolivar': (k) => { k.box(0, 0, 9, 9, 1.4, C.stone).box(0, 0, 3.4, 3.4, 3, C.stone, 1.4).box(0, 0, 4.2, 4.2, 0.4, C.stone, 4.4); },
-  // Catedral: frente al occidente con tres portadas, dos torres de campanas y cúpula sobre el crucero.
-  'catedral-primada': (k, w, d, h) => {
-    const s = C.stone, X = w / 2, f = 1.5; k.box(3, 0, w - 12, d * 0.5, 17, s).gable(3, 0, w - 11, d * 0.52, 17, 0.5, C.teja).box(4, 0, w - 16, d - 2, 10, s, 0, 0, C.teja).box(-X + 4 + f, 0, 6, d - 18, 14.5, s).box(-X + 4 + f, 0, 5, d * 0.36, 5, s, 14.5);
-    k.taper([[-X + 1 + f, -d * 0.19], [-X + 7 + f, -d * 0.19], [-X + 7 + f, d * 0.19], [-X + 1 + f, d * 0.19]], 19.5, [[0.5, 1.6], [0.01, 2.9]], s);
-    for (const y of [-d / 2 + 5, d / 2 - 5]) {
-      k.box(-X + 5.4, y, 10, 10, 15, s).box(-X + 5.4, y, 10.8, 10.8, 0.7, C.paper, 15).box(-X + 5.4, y, 8.6, 8.6, 9.5, s, 15.7).box(-X + 5.4, y, 9.4, 9.4, 0.6, C.paper, 25.2).cylinder(-X + 5.4, y, 3.7, 5.2, s, 25.8, 0, 8).dome(-X + 5.4, y, 3.9, 31, C.dark, 1.15, 12).cylinder(-X + 5.4, y, 0.8, 1.8, s, 35.2, 0, 8).cone(-X + 5.4, y, 0.9, 2.2, 37, C.dark).beam([-X + 5.4, y, 38.8], [-X + 5.4, y, h + 1], 0.09, C.yellow);
-      for (const face of [0, 1, 2, 3] as const) { const u = [-X + 5.4, y, X - 5.4, -y][face], out = [-y, -X + 5.4, y, X - 5.4][face]; k.opening(face, u, out + 4.3, 17.4, 2.5, 6, C.paper); if (face === 3) k.opening(3, u, out + 5, 0.3, 2.5, 5, C.paper, '#4a2f1f').opening(3, u, out + 5, 8.6, 1.7, 3.6, C.paper, '#33424a'); }
-    }
-    for (const y of [-7, 0, 7]) k.opening(3, -y, X - 1 - f, 0.3, y ? 2.6 : 3.6, y ? 5.2 : 7, C.paper, '#4a2f1f'); for (const y of [-7, 7]) k.opening(3, -y, X - 1 - f, 8.4, 1.8, 3.6, C.paper, '#33424a'); k.opening(3, 0, X - 1 - f, 9, 2.4, 4, C.paper, '#33424a');
-    for (const y of [-10.4, -3.7, 3.7, 10.4]) k.column(-X + f + 0.3, y, 0.55, 14, C.paper); atrio(k, w, d);
-    k.cylinder(X * 0.36, 0, 6, 6, s, 20, 0, 16).dome(X * 0.36, 0, 6.3, 26, C.dark, 1, 18).cylinder(X * 0.36, 0, 1.2, 2.4, s, 32, 0, 8).cone(X * 0.36, 0, 1.4, 2, 34.4, C.dark);
-    for (const face of [0, 2] as const) for (let i = 0; i < 6; i++) k.opening(face, (face ? -1 : 1) * (-X + 16 + i * ((w - 26) / 5)), d / 2 - 1, 2.6, 1.8, 4.6, C.paper, '#33424a');
+  // La Catedral se levanta con piezas: este bulto solo sale en la carta. Medidas en metros de su propio frente.
+  'catedral-primada': (k) => {
+    const e = k.place.escala ?? 1, s = C.stone, B = (x0: number, x1: number, f0: number, f1: number, h: number, color: string, z = 0, techo?: string) => k.box((-(f0 + f1) / 2 - 31) / e, (9.3 - (x0 + x1) / 2) / e, (f1 - f0) / e, (x1 - x0) / e, h / e, color, z / e, 0, techo), P = (x: number, f: number): [number, number] => [(-f - 31) / e, (9.3 - x) / e];
+    B(-21.5, 21.5, -8.4, 0, 17.6, s); B(-21.5, 21.5, -61.5, -8.4, 8.6, s, 0, C.teja); B(-12.9, 12.9, -61.5, -8.4, 15, s, 0, C.teja); k.gable(...P(0, -35), 53 / e, 26 / e, 15 / e, 0.25, C.teja); B(-7.5, 7.5, -1.8, 0, 9.6, s, 17.6); B(-4, 4, -1.6, 0, 2, s, 27.2);
+    for (const x of [-17.05, 17.05]) { const [a, b] = P(x, -3.85); B(x - 3.7, x + 3.7, -7.5, -0.2, 9.3, s, 17.6); B(x - 4.6, x + 4.6, -8.4, 0.7, 0.6, C.paper, 26.4); B(x - 2.6, x + 2.6, -6.4, -1.3, 8.4, s, 27); k.dome(a, b, 2 / e, 35.4 / e, C.dark, 1.2, 12).cone(a, b, 0.6 / e, 8 / e, 38 / e, C.dark); }
+    { const [a, b] = P(0, -32.3); k.cylinder(a, b, 5.6 / e, 21.5 / e, s, 0, 0, 16).dome(a, b, 5.6 / e, 21.5 / e, C.dark, 0.9, 18).cylinder(a, b, 1 / e, 3 / e, s, 26 / e, 0, 8).cone(a, b, 1.2 / e, 2.4 / e, 29 / e, C.dark); }
+    B(21.5, 29.5, -30, 0, 14.4, C.white, 0, C.teja); B(29.5, 40.3, -38, 0, 13.4, '#cba96f', 0, C.teja); B(29.5, 40.3, -3, 0, 19, '#cba96f'); B(22 - 44.3, 41.2, 0, 6.4, 0.1, '#b7aa92');
   },
   'palacio-justicia': (k, w, d, h) => { k.box(0, 0, w, d, h * 0.7, '#d5bd8f', 0, 2).box(0, 2, w * 0.72, d * 0.7, h * 0.3, '#d5bd8f', h * 0.7, 2).box(0, -d / 2 - 1, w * 0.3, 3, h * 0.55, '#c9b083'); },
   'casa-narino': (k, w, d, h) => { k.box(0, 0, w, d * 0.7, h * 0.72, C.paper, 0, 1, C.teja).box(0, d * 0.38, w * 0.34, 8, h * 0.8, C.paper).row(6, 4, (x) => k.cylinder(x, d * 0.48, 0.8, h * 0.62, C.white, 0, 0, 8)); },
@@ -299,15 +273,13 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || place.id === QUINTA || esTorre(place) || esConjunto(place)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     // Portales, terminal del cable y plazas de mercado se arman por piezas: su volumen solo hace falta en la carta.
-    const porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
+    const porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO || place.id === CATEDRAL, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
     const e = place.escala ?? 1, [w, d] = (place.planta ?? [8 * e, 8 * e]).map((v) => v / e);
     const probe = new Kit(solid, place, 0, []);
     // En los predios grandes el terreno puede subir por la mitad: se mira cada quince metros.
     const nx = Math.max(2, Math.ceil((w * e) / 15)), ny = Math.max(2, Math.ceil((d * e) / 15)), pisos = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => t.height(...probe.at([((i % (nx + 1)) / nx - 0.5) * w, (Math.floor(i / (nx + 1)) / ny - 0.5) * d]))), orden = [...pisos].sort((p, q) => p - q), z = (Math.min(w, d) * e >= 45 && orden[Math.floor(orden.length * 0.85)] - orden[0] < 2.5 ? orden[Math.floor(orden.length * 0.85)] : orden[orden.length - 1]) + (place.categoria === 'cerro' ? 0 : 0.16);
-    // La Catedral se apoya en su frente, a la altura de la Plaza, y la loma sube por los costados.
-    const frente = place.id === 'catedral-primada' ? Math.max(...[-0.5, -0.25, 0, 0.25, 0.5].map((v) => t.crudo(...probe.at([-w / 2 - ATRIO.vuelo / e, v * d])))) + 1.35 : undefined; if (frente !== undefined) t.parches.push(pisoDelAtrio(place, frente, t));
-    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (frente ?? z), porPiezas ? [] : colliders, Math.max(3, z - orden[0] + 1));
+    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (place.id === CATEDRAL ? catedral(plan)!.z : z), porPiezas ? [] : colliders, Math.max(3, z - orden[0] + 1));
     (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6); if (porPiezas) placeWalls.length = muros;
   }
   const extra = new Solid();
@@ -316,7 +288,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); santuario(plan, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); santuario(plan, colliders); primada(plan, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;
@@ -330,6 +302,12 @@ function toros(plan: Plan, solid: Solid, colliders: Collider[]) {
 }
 
 /** Monserrate: pisos de la plaza, la iglesia y la subida, con sus muros. */
+function primada(plan: Plan, colliders: Collider[]) {
+  const q = catedral(plan); if (!q) return; const t = plan.terrain, centro = q.punto(9, -24), cerca = (x: number, y: number) => Math.abs(x - centro[0]) < 62 && Math.abs(y - centro[1]) < 62; colliders.push(...topesDeLaCatedral(q));
+  // La losa de la Plaza va 24 cm sobre el terreno: con la misma alza, la primera grada empalma sin escalón invisible.
+  t.parches.push({ alza: ATRIO.loma, obra: true, en(x, y) { if (!cerca(x, y)) return undefined; const p = q.local([x, y]); if (p[1] <= ATRIO.vuelo) return undefined; const h = pisoEnLaCatedral(...p); if (h === undefined) return undefined; const z = q.z + h - ATRIO.loma; return z > t.crudo(x, y) ? z : undefined; } });
+  t.parches.push({ alza: 0, obra: true, en(x, y) { if (!cerca(x, y)) return undefined; const p = q.local([x, y]); if (p[1] > ATRIO.vuelo) return undefined; const h = pisoEnLaCatedral(...p); return h === undefined ? undefined : q.z + h; } });
+}
 function santuario(plan: Plan, colliders: Collider[]) {
   const q = cima(plan); if (!q) return; const centro = q.punto(-10, -3); colliders.push(...topesDeLaCima(q));
   plan.terrain.parches.push({ alza: 0, en(x, y) { if (Math.abs(x - centro[0]) > 82 || Math.abs(y - centro[1]) > 82) return undefined; const h = pisoEnCima(...q.local([x, y])); return h === undefined ? undefined : q.z + h; } });

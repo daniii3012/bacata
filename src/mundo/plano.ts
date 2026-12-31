@@ -69,7 +69,7 @@ export class Parche {
 
 export class Terrain {
   /** Pisos hechos a mano que mandan sobre la rejilla: cuadras de autor y atrios. */
-  parches: { en(x: number, y: number): number | undefined; /** Cuánto sube el piso sobre esa altura. */ alza?: number }[] = [];
+  parches: { en(x: number, y: number): number | undefined; /** Cuánto sube el piso sobre esa altura. */ alza?: number; /** Piso en alto de un edificio: la calle de al lado no se arrima a él. */ obra?: boolean }[] = [];
   readonly x0: number; readonly y0: number; readonly step: number; readonly columns: number; readonly rows: number; readonly data: Int16Array;
   constructor(x0: number, y0: number, step: number, columns: number, rows: number, data: Int16Array) { this.x0 = x0; this.y0 = y0; this.step = step; this.columns = columns; this.rows = rows; this.data = data; }
   at(column: number, row: number) {
@@ -81,6 +81,8 @@ export class Terrain {
     for (const p of this.parches) { const h = p.en(x, y); if (h !== undefined) return h; }
     return this.crudo(x, y);
   }
+  /** La calle: igual que `height`, pero sin subirse a los atrios. */
+  calle(x: number, y: number) { for (const p of this.parches) { if (p.obra) continue; const h = p.en(x, y); if (h !== undefined) return h; } return this.crudo(x, y); }
   /** El terreno sin parches. */
   crudo(x: number, y: number) {
     const fx = (x - this.x0) / this.step, fy = (y - this.y0) / this.step;

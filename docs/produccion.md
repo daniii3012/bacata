@@ -217,16 +217,20 @@ La cima se camina completa: el sendero llega a la escalera de piedra con el viac
 
 Se llega por la plazoleta de la fuente, se cruza la portada de piedra y un camino empedrado sube entre jardines hasta la casa. Por dentro se recorren el salón, la alcoba, el despacho, la cocina y el comedor; detrás están el patio del aljibe, los cañones, la alberca y la escalera al mirador. El jardín es una sola superficie que se amolda a la ladera y a los muros. Las medidas viven en `src/mundo/quinta-bolivar.ts`, el montaje en `src/piezas/quinta-bolivar.ts` y las piezas en `piezas/hitos/quinta.py`.
 
+## La Catedral, terminada
+
+Se sube por las gradas del atrio, se entra por la puerta mayor y se camina hasta el altar por la nave del centro o por las de los lados, con sus capillas de reja. La cúpula se abre sobre el crucero, hay gente en las bancas y de noche alumbran las arañas. Al lado quedan la casa del Cabildo y la Capilla del Sagrario con sus espadañas. Las medidas viven en `src/mundo/catedral.ts`, el montaje en `src/piezas/catedral.ts` y las piezas en `piezas/hitos/catedral.py` y `naves.py`. Los sillares, las columnas y las cornisas salen de `piezas/hitos/cantera.py`, que sirve para los demás hitos de piedra.
+
 Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso
 
-**El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral tiene su atrio con gradas. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
+**El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
 
 | Parte | Frente | Contenido |
 |---|---|---|
 | 1 | Piezas | Completa: vanos, balcones, primer piso, pilastras, áticos, mansardas, cupulines y marquesinas ya están en la calle |
-| 2 | Lugares | Catedral, Santuario del Carmen y Egipto. Ya están el Liévano, el Capitolio y el Colón |
+| 2 | Lugares | Santuario del Carmen y Egipto. Ya están la Catedral, el Liévano, el Capitolio y el Colón |
 | 3 | Plano | Mobiliario y vida de la Séptima peatonal. Las reglas de las manzanas ya están |
 | 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |
 | 5 | Sonido | Voces para tres pregones |

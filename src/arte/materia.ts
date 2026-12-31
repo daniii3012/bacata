@@ -68,6 +68,14 @@ export const facadeMaterial = () => paint(new THREE.MeshLambertMaterial({ vertex
     } else { float a = grano(vWorld.xz * .031).r, b = grano(vWorld.xz * .21).g; diffuseColor.rgb = base * (.68 + .5 * a) * (.86 + .26 * b); float charco = smoothstep(.6, .66, a) * uWet * step(.97, N.y); if (kind < .5 && charco > 0.) { diffuseColor.rgb *= 1. - .5 * charco; brillo += cielo(reflect(-V, vec3(0., 1., 0.))) * charco * .22; } }
   }`);
 
+/**
+ * Las capas del suelo se separan empujándolas hacia la cámara. Vistas de canto ese empuje crecía metros y la calle de atrás se colaba por los muros:
+ * aquí se le pone tope, proporcional a cada capa para que conserven su orden.
+ */
+export function topeDelSuelo(renderer: THREE.WebGLRenderer, tope = 1.2e-5) {
+  const gl = renderer.getContext() as WebGL2RenderingContext, ext = gl.getExtension('EXT_polygon_offset_clamp') as { polygonOffsetClampEXT(f: number, u: number, c: number): void } | null;
+  if (ext) gl.polygonOffset = (f, u) => ext.polygonOffsetClampEXT(f, u, f * tope);
+}
 export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: layer > 0, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer * 6 }), ['', ''], '', `
   { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; float lum = dot(base, vec3(.33)); bool pasto = base.g > base.r * 1.04 && base.g > base.b * 1.3; bool gris = !pasto && base.r < base.b * 1.25 && lum < .24, tierra = !pasto && base.r > base.b * 2.7 && base.r < base.g * 1.9;
     float A = grano(g * .011).r, B = grano(g * .083).g, C = grano(g * .61).b; vec3 c = base;
