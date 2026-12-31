@@ -59,6 +59,27 @@ def shop(p):
             box(p, L, x, -1.134, z+h/2+.027, w, .169, h, SNACK[(i*2+4*j)%7], 0)
             if not p.sencilla:
                 box(p, L, x, -1.046, z+.15, w*.81, .013, .057, '#f3d698', 0)
+    if not p.sencilla:
+        # Teteros de aceite con tapa, paquetes apilados y pequeñas latas con reborde.
+        for j in range(3):
+            z = .502+j*.373
+            for i in range(7):
+                x = -.201+i*.195
+                if j == 1 and i in (0, 1, 4, 6):
+                    p.torno(L, (x, -.921, z), [(.065, 0), (.066, .173), (.032, .211), (.026, .236)],
+                            12, color='#d78c28')
+                    p.torno(L, (x, -.921, z+.232), [(.032, 0), (.032, .033)], 10, color=RED)
+                    box(p, L, x, -.858, z+.119, .083, .012, .078, '#ffeb9c', 0)
+                elif (i+j)%2:
+                    for h in range(3):
+                        box(p, L, x, -.921, z+.043+.084*h, .158, .157, .077,
+                            SNACK[(i+j+h)%7], .012, giro=6*sin(i*h+j))
+                else:
+                    p.torno(L, (x, -.924, z), [(.069, 0), (.072, .021), (.07, .151),
+                            (.072, .16), (.071, .178)], 10, color=SNACK[(i+j+1)%7])
+                    p.torno(I, (x, -.924, z+.164), [(.073, 0), (.073, .017)], 10, color='#d6d3b9')
+        for z in (.474, .847, 1.22):
+            box(p, M, .363, -.934, z, 1.523, .246, .049)
     box(p, 'enchape', 0, -.281, .423, 2.334, .487, .846, '#bddfdc')
     box(p, 'tablon', 0, -.065, .067, 2.334, .138, .132)
     box(p, M, 0, -.246, .895, 2.352, .664, .103, '#f4c095', .017)
@@ -100,7 +121,7 @@ def shutter(p):
     for i in range(23):
         h = .128+i*.102
         if p.sencilla:
-            box(p, H, 0, -.083, h, 2.24, .04, .073)
+            box(p, P, 0, -.083, h, 2.24, .04, .073)
         else:
             # Una abolladura compartida por tres fajas.
             rows = []
@@ -108,7 +129,7 @@ def shutter(p):
                 k = .057*max(0, 1-abs(i-5)/2.4)*max(0, 1-abs(x+.558)/.174)
                 rows.append([(x, f-k, h+z) for f, z in [(-.122, 0), (-.069, 0), (-.054, .013),
                             (-.058, .034), (-.076, .041), (-.083, .097), (-.122, .1)]])
-            sweep(p, rows, '#e5dacf', (1, 2), H)
+            sweep(p, rows, '#e5dacf', (1, 2), P)
     box(p, I, 0, -.05, .063, 2.28, .12, .125, RUST)
     for x in (-.876, .876):
         box(p, I, x, .032, .177, .079, .112, .293, RUST)

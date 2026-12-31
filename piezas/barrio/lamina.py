@@ -15,6 +15,10 @@ base = m.surface
 
 
 def material(kind, tint='#ffffff', vertex=False):
+    if kind == 'esmalte':
+        return base('pintada', tint, vertex)
+    if kind == 'canteria':
+        return base('piedra', tint, vertex)
     if kind not in ESCALAS:
         return base(kind, tint, vertex)
     key = kind, tint, vertex
@@ -51,6 +55,13 @@ def dibujar(t, etapa):
             m.PAINT, m.PLASTER = a, b
             mesh = meshes[name].copy()
             m.paint(mesh, name == 'universitaria_a')
+            # La muestra del Centro tiñe la madera. La lámina lleva el mismo tinte A.
+            layers = mesh.color_attributes
+            data, colors = layers[:2]
+            for i, c in enumerate(data.data):
+                if round(c.color[3]*255) == 23:
+                    r, g, b0, _ = layers['Muestra'].data[i].color
+                    layers['Muestra'].data[i].color = (*(v*k for v, k in zip((r, g, b0), m.linear(a))), 1)
             cache[name, a, b] = mesh
         return cache[name, a, b]
 

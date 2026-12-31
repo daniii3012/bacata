@@ -8,7 +8,7 @@ sys.path.insert(0, str(HERE.parent / 'republicana'))
 from oficio import ART, escribir, sweep
 from fachada import save_source
 
-P, I, M, C, V, L, H = 'pintada', 'hierro', 'madera', 'concreto', 'vidrio', 'liso', 'lamina'
+P, I, M, C, V, L, H = 'esmalte', 'hierro', 'madera', 'concreto', 'vidrio', 'liso', 'lamina'
 S = (-1, 1)
 W = '#ffffff'
 
@@ -37,10 +37,26 @@ def disc(p, m, x, f, z, r, d, c, n=16):
     p.torno(m, (x, f, z), [(r, 0), (r, d*.72), (r*.84, d)], n, cabeceo=90, color=c)
 
 
+def weather(build):
+    def finish(p):
+        build(p)
+        for me, mat, _, _, marks, _ in p.partes:
+            if mat != P:
+                continue
+            # El óxido de los cantos se concentra abajo y en las uniones.
+            for face in me.polygons:
+                x, y, z = face.center
+                if z > .44 and not (.865 < z < .899 and abs(x) > .55):
+                    marks[face.index] = 0
+                elif z < .1 and abs(x) > .33:
+                    marks[face.index] = 1
+    return finish
+
+
 def piece(name, build, opening=None, **op):
     if opening:
         op['datos'] = {'vano': list(opening)}
-    return name, build, op
+    return name, weather(build), op
 
 
 def bake(stem, pieces, limits, columns=5, pitch=(3.8, 4)):

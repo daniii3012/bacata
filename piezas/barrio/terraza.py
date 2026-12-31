@@ -23,7 +23,7 @@ def balcony(p):
         for s in S:
             strip(p, P, x-.158, .524, x, .524+s*.159, .798, .035, .048, '#e3cca4', 0)
             strip(p, P, x+.158, .524, x, .524+s*.159, .798, .035, .048, '#e3cca4', 0)
-        box(p, H, x, .796, .2, .265, .027, .203, '#fce5bc', .01)
+        box(p, P, x, .796, .2, .265, .027, .203, '#fce5bc', .01)
 
 
 def parapet(p):
@@ -176,7 +176,7 @@ def spiral(p):
         z = 2.8*(i+1)/n
         rows = [[pt(u, r, h) for r, h in ((.059, z-.041), (.829, z-.041), (.829, z), (.059, z))]
                 for u in (i, i+.5, i+1)]
-        sweep(p, rows, '#dfb595' if i%3 else '#c89774', (1,), H)
+        sweep(p, rows, '#dfb595' if i%3 else '#c89774', (1,), P)
         rail(p, P, pt(i, .804, z-.039), pt(i, .804, z+.911), .027, W, 6)
     for h in (.485, .91):
         p.tubo(P, [pt(i*.25, .804, h+2.8*(1+i*.25)/n) for i in range(65)], .023, 7)

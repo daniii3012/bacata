@@ -51,7 +51,8 @@ def casa(x, index, pintura, pisos):
                 pon('reja_larga', x+u, z+.908, f)
         else:
             for u in ((-1.22, 1.22) if index != 2 else (-1.934, 0, 1.934)):
-                ventana(u, ('sol' if u<0 else 'volada') if index == 1 and i == 1 else None)
+                reja = ('sol' if u<0 else 'volada') if index == 1 and i == 1 else None
+                ventana(u, reja, 'ventana_corrediza' if index == 1 and i == 2 else 'ventana')
         t.muro(mat, x, z, f, 6, 2.648, huecos, color)
         for s in (-1, 1):
             c(mat, x+2.9*s, z+1.324, f-.312, .2, 2.648, 6, color)
@@ -108,4 +109,7 @@ if '--' in sys.argv and 'd' in sys.argv:
                 pon('muro_zinc' if s*i<=0 else 'muro_tabla', j*s, 1.0+.85*i, -1.5*i-1.204)
     c('laja', 0, 2.437, -4.50, 7.51, .223, 2.5)
     c('concreto', 0, -.103, 4.102, 8.8, .2, 4.102)
+if 'esmalte' in sys.argv:
+    t.ojo = (7.56, 1.56, 2.776, 7, 1.125, 1.61)
+    t.noche = (7.238, 1.61, 4.267, -21, 3.33, 1.66)
 t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'muestra')

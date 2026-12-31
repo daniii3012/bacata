@@ -177,7 +177,8 @@ def sliding(p, count=2):
         offset = .126 if count == 2 and i == 0 else 0
         f = -.103 if i%2 else -.047
         frame(p, L, x+offset, f, .045, span+.022, 1.112, .038, .038, c)
-        box(p, L, x+offset, f, .926, span, .036, .033, c)
+        if count == 3:
+            box(p, L, x+offset, f, .294, span, .036, .04, c)
         if p.sencilla:
             continue
         frame(p, L, x+offset, f-.013, .079, span-.047, 1.036, .012, .03, DARK, .002)

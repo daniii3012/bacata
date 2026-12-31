@@ -1,8 +1,45 @@
 **Estado:** para revisar
 
-**Última entrega:** D · Escaleras y muros de ladera. Encargo completo con 35 piezas. Queda el montaje por Dirección.
+**Última entrega:** Esmalte y tienda a un metro. Encargo completo. Actualicé las cuatro tandas sobre la última versión del taller.
 
 **Dudas:** ninguna pendiente.
+
+## Esmalte y tienda a un metro
+
+Las catorce piezas de metal pintado usan el material 23 y aceptan el tinte A. La máscara de desgaste cuida la parte alta y marca las esquinas bajas. Se mantienen los dibujos y la separación de los barrotes. La corrediza de aluminio llega de arriba abajo y la de sala tiene el travesaño en el tercio inferior. La de lámina conserva el basculante alto.
+
+Añadí tres repisas con latas, botellas de aceite y paquetes. La toma de día está a 1,13 m de la fachada, a menos de un metro del borde de la bandeja. El bombillo destaca de noche. La propuesta de una luz interior para el montaje sigue en la nota B. Las capturas anteriores a este cambio se conservan como registro.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/esmalte-conjunto.jpg) | ![Detalle](03-casa-de-barrio/esmalte-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/esmalte-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/esmalte-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/esmalte-frente.jpg) · [Giro de 45°](03-casa-de-barrio/esmalte-giro.jpg) · [Contraluz](03-casa-de-barrio/esmalte-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_ventana` | 1,5 × 1,2 | 1.696 | 218 |
+| `bar_ventana_corrediza` | 1,5 × 1,2 | 1.258 | 146 |
+| `bar_ventana_larga` | 2,4 × 1,2 | 1.874 | 230 |
+| `bar_reja_rombos` | 1,5 × 1,2 | 2.560 | 300 |
+| `bar_reja_volutas` | 1,5 × 1,2 | 3.924 | 292 |
+| `bar_reja_sol` | 1,5 × 1,2 | 3.740 | 292 |
+| `bar_reja_volada` | 1,5 × 1,2 | 2.940 | 280 |
+| `bar_reja_larga` | 2,4 × 1,2 | 3.204 | 252 |
+| `bar_puerta` | 0,95 × 2,35 | 3.098 | 326 |
+| `bar_puerta_reja` | 0,95 × 2,35 | 3.570 | 206 |
+| `bar_garaje` | 2,7 × 2,35 | 3.874 | 302 |
+| `bar_tienda` | 2,4 × 2,5 | 10.092 | 1.032 |
+| `bar_persiana` | 2,4 × 2,5 | 3.298 | 612 |
+| `bar_balcon` | — | 952 | 504 |
+| `bar_caracol` | — | 2.528 | 1.004 |
+| `bar_pasamanos` | — | 328 | 112 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.936.460 bytes.
 
 ## D · Escaleras y muros de ladera
 
@@ -122,7 +159,7 @@ En los tres frentes de 6 m probé enchape claro con reja verde de rombos, ladril
 
 La reja y la ventana comparten el origen. La platina sale 8,7 cm del muro y deja sitio para el basculante. Cada dibujo mantiene su contorno de lejos, incluidas las curvas en ese. La puerta lleva bocallave, buzón con visera inclinada, montante y golpes en la parte baja.
 
-Revisé los tres recorridos indicados en el encargo. Para las diferencias de color y los herrajes miré [una cuadra del Quiroga](https://commons.wikimedia.org/wiki/File%3ABogota_Quiroga_bario_-_casas_calle_28_C_sur_con_carrera_19_B_bis.JPG) y [una casa de Kennedy](https://www.fincaraiz.com.co/casa-en-arriendo-en-kennedy-central-bogota/193423636). El montaje en la ciudad es temporal. Usé el espacio abierto de la ladera para comparar alturas sin modificar el plano.
+Revisé los tres recorridos indicados en el encargo. Para las diferencias de color y los herrajes miré [una cuadra del Quiroga](https://commons.wikimedia.org/wiki/File%3ABogota_Quiroga_bario_-_casas_calle_28_C_sur_con_carrera_19_B_bis.JPG). El montaje en la ciudad es temporal. Usé el espacio abierto de la ladera para comparar alturas sin modificar el plano.
 
 Para hornear se ejecuta `blender -b -P piezas/barrio/barrio.py`. Con `blender -b -P piezas/barrio/muestra.py` se ven los tres frentes y la persona de 1,72 m.
 
