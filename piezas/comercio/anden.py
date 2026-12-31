@@ -90,4 +90,4 @@ def awning(p):
 
 
 CALLE = dict(aviso_bandera=blade,aviso_neon=neon,pasacalle=banner,maniqui=dummy,
-             maniqui_media=lambda p:dummy(p,True),perchero=rack,toldo=awning)
+             maniqui_pose=lambda p:dummy(p,pose=True),maniqui_media=lambda p:dummy(p,True),perchero=rack,toldo=awning)

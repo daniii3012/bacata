@@ -1,8 +1,31 @@
 **Estado:** para revisar
 
-**Última entrega:** C · Avisos, lona, maniquíes y perchero. Las 22 piezas de comercio popular quedan para revisar.
+**Última entrega:** Retoque · Tres maniquíes y vitrina. Quedan 23 piezas con la segunda pose.
 
 **Dudas:** ninguna pendiente.
+
+## Retoque · Tres maniquíes y vitrina
+
+Corte en hombro, muñeca y cintura. Los cuerpos se forman por secciones ovaladas y la prenda lleva su propia pared y un dobladillo vuelto. El torso sobre pie y los dos cuerpos miden 1,70 m. Se conserva el origen a nivel de andén. La pose nueva adelanta un pie y recoge el brazo hacia la cadera. El local de ropa incorpora también los moldes corregidos. Para evitar la veta de madera, las blusas ahora usan tela de color propio en rosa, mostaza y verde azulado. El tinte A sigue en la ropa colgada.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](08-comercio/poses-conjunto.jpg) | ![Detalle](08-comercio/poses-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](08-comercio/poses-dia.jpg) | ![Montaje provisional de noche](08-comercio/poses-noche.jpg) |
+
+[Frente y versión sencilla](08-comercio/poses-frente.jpg) · [Giro de 45°](08-comercio/poses-giro.jpg) · [Contraluz](08-comercio/poses-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `com_maniqui` | — | 2.308 | 268 |
+| `com_maniqui_media` | — | 1.636 | 182 |
+| `com_maniqui_pose` | — | 2.352 | 268 |
+| `com_local_ropa` | 3 × 3 | 9.334 | 906 |
+
+[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.870.880 bytes.
 
 ## C · Avisos, lona, maniquíes y perchero
 

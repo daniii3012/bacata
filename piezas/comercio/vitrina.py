@@ -40,30 +40,72 @@ def hanger(p,x,f,z,w,c=W,accent=False):
     box(p,FAB,x,f+.046,z+.231*w,.696*w,.012,.068*w,MILK,0)
 
 
-def dummy(p,short=False):
-    turn(p,0,0,0,[(.211,0),(.213,.026)],STEEL,18 if not p.sencilla else 10,I)
+def dummy(p,short=False,pose=False):
+    """Secciones ovaladas independientes para el molde, la tela y los cortes."""
+    def form(sections,material=L,c=MILK,n=12,pleat=0):
+        if p.sencilla:
+            n=5
+        rings=[]
+        for x,f,z,rx,ry in sections:
+            rings.append([(x+rx*cos(a)*(1+pleat*cos(7*a)),f+ry*sin(a)*(1+pleat*cos(7*a)),z)
+                          for a in [i*2*pi/n for i in range(n)]])
+        sweep(p,rings,c,(),material,56)
+    turn(p,0,0,0,[(.209,0),(.209,.023)],STEEL,24 if not p.sencilla else 10,I)
     if short:
-        rail(p,I,(0,0,.018),(0,0,.865),.037,STEEL)
-    for s in S:
-        if not short:
-            p.tubo(L,[(s*.115,.006,.082),(s*.114,-.012,.268),(s*.104,.021,.49),
-                     (s*.079,0,.829)], [.039,.061,.052,.09],10,color=MILK)
-            box(p,L,s*.114,.054,.063,.099,.214,.072,MILK,.032)
-        if not p.sencilla:
-            p.tubo(L,[(s*.174,.004,1.329),(s*.222,0,1.149),(s*.239,.043,.972),
-                     (s*.201,.077,.841)],[.062,.049,.035,.024],12,color=MILK)
-            turn(p,s*.207,.077,.752,[(.019,0),(.039,.058),(.021,.125)],MILK,12)
-        else:
-            rail(p,L,(s*.182,0,1.322),(s*.224,.051,.78),.081,MILK)
-    turn(p,0,0,.807,[(.147,0),(.16,.073),(.119,.244),(.172,.454),(.18,.522),
-         (.093,.579),(.059,.611)],W,20 if not p.sencilla else 10,DRESS)
-    turn(p,0,0,1.397,[(.057,0),(.049,.091),(.083,.112),(.107,.196),(.093,.271),
-         (.049,.303)],MILK,20 if not p.sencilla else 10)
-    if not short:
-        turn(p,0,0,.563,[(.225,0),(.173,.186),(.147,.371)],'#273b58',14 if not p.sencilla else 10,FAB)
+        rail(p,I,(0,0,.017),(0,0,.935),.031,STEEL,10)
+    neck=[(0,0,1.375,.059,.056),(0,0,1.448,.054,.052),(.002,.063,1.474,.035,.051),
+          (0,.021,1.512,.073,.092),(0,.007,1.594,.091,.107),(0,-.009,1.659,.082,.088),
+          (0,-.01,1.692,.053,.061),(0,-.01,1.7,.022,.024)]
+    form([neck[i] for i in (0,1,3,4,5,7)] if p.sencilla else neck,n=16)
     if not p.sencilla:
-        turn(p,0,0,.919,[(.154,0),(.152,.041)],'#603824',18)
-        box(p,I,0,.152,.938,.069,.019,.043,'#b38753')
+        form([(0,0,.807,.152,.094),(0,0,.874,.163,.108),(0,0,.999,.104,.079),
+              (0,0,1.189,.122,.085),(0,0,1.332,.173,.076),(0,0,1.372,.088,.06)])
+    # Tirantes anchos y borde inferior vuelto con aire por debajo.
+    blouse=[(0,0,.869,.172,.117),(0,0,.857,.187,.13),(0,0,.875,.188,.131),
+            (0,0,1.022,.132,.099),(0,.002,1.118,.137,.102),(0,.021,1.224,.161,.131),
+            (0,.011,1.274,.161,.118),(0,0,1.334,.168,.091),(0,0,1.363,.147,.077),
+            (0,0,1.394,.083,.069),(0,0,1.386,.059,.055)]
+    form(([blouse[i] for i in (1,3,5,7,10)]
+         if p.sencilla else blouse),FAB,GOLD if short else SEA if pose else ROSE,20)
+    if not p.sencilla:
+        form([(0,0,.998,.142,.108),(0,0,1.037,.139,.107)],FAB,'#6c3931',14)
+        box(p,I,0,.11,1.016,.051,.012,.029,'#af8953',.003)
+    if not short:
+        skirt=[(0,0,.551,.213,.149),(0,0,.542,.23,.163),(0,0,.561,.23,.163),
+               (0,0,.724,.187,.13),(0,0,.844,.173,.115),(0,0,.931,.151,.102)]
+        form(skirt[1::2] if p.sencilla else skirt,FAB,'#254655' if pose else '#28364c',24,.045)
+    for s in S:
+        reach=pose and s>0
+        if not short:
+            x = s*(.163 if reach else .092)
+            f = .081 if reach else -.018
+            leg=[(x,.069+f,.023,.045,.098),(x,.063+f,.052,.046,.107),
+                 (x,f,.102,.034,.045),(x*.97,f,.179,.036,.037),
+                 (x*.93,f-.027,.309,.057,.068),(.091*s,f+.006,.467,.051,.051),
+                 (.086*s,f,.523,.06,.056),(.078*s,.007,.68,.073,.078),
+                 (.073*s,0,.846,.083,.09)]
+            form([leg[i] for i in (0,2,5,8)] if p.sencilla else leg,n=12)
+        wrist=.175 if reach else .241
+        elbow=.33 if reach else .242
+        wz=.962 if reach else .887
+        ef=.029 if reach else -.012
+        arm=[(s*wrist,.089,wz,.024,.026),(s*(wrist*.66+elbow*.34),.087,wz+.041,.031,.031),
+             (s*elbow,ef,1.103 if reach else 1.069,.041,.041),(s*(elbow*.83+.034),ef,1.149 if reach else 1.102,.043,.046),
+             (s*(elbow*.42+.119),.006,1.212,.046,.052),(s*.19,0,1.286,.047,.054),
+             (s*.176,0,1.326,.037,.045),(s*.158,0,1.349,.018,.029)]
+        if reach:
+            # Cortes oblicuos para mantener el grueso perpendicular al antebrazo.
+            arm[:3]=[(.164,.103,wz,.034,.024),(.194,.084,wz+.041,.046,.031),
+                     (.264,.044,1.047,.058,.038),(.306,.031,1.086,.052,.039),
+                     (.326,ef,1.113,.036,.041)]
+            if p.sencilla:
+                arm=arm[:1]+arm[3:]
+        form([arm[i] for i in (0,2,-1)] if p.sencilla else arm,n=11)
+        if not p.sencilla:
+            form([(s*wrist,.089,wz-.007,.023,.025),(s*wrist,.089,wz+.001,.023,.025)],I,STEEL,9)
+            form([(s*(wrist-.021),.116,wz-.142,.014,.021),(s*wrist,.106,wz-.071,.025,.044),
+                  (s*wrist,.091,wz-.006,.022,.026)],n=10)
+            form([(s*.152,0,1.28,.019,.051),(s*.149,0,1.337,.013,.039)],I,STEEL,9)
 
 
 def lightbox(p):
