@@ -36,6 +36,20 @@ DETAILS = {
         'copa': (.037, .167, .528, .788), 'mansarda': (.727, -.806, 2.346, 1.226),
         'buhardilla': (.031, .117, 1.944, 1.176), 'cupulin': (.013, .208, 1.914, 1.116),
     },
+    'D': {
+        'lievano_galeria': (0, .333, 5.885, 1.41), 'lievano_fondo': (.093, -3.861, 1.293, .719),
+        'lievano_cuerpo': (.207, .644, .872, 1.206), 'lievano_mansarda': (.31, .116, 2.193, 1.389),
+        'lievano_pabellon': (0, .426, 3.794, 1.385),
+        'capitolio_columna': (1.195, 1.619, 15.94, 1.827),
+        'capitolio_entablamento': (0, .144, 1.927, 1.415),
+        'capitolio_gradas': (.876, 2.617, .522, 1.32), 'capitolio_ala': (0, .41, 19.83, 1.483),
+        'capitolio_patio': (.15, .521, 8.193, 1.592), 'capitolio_piso': (0, -.16, .003, 1.207),
+        'capitolio_salon': (0, .319, 1.319, 2.097),
+        'colon_escalinata': (1.417, 2.637, .851, 1.211),
+        'colon_portada': (.174, -.486, 1.533, .94), 'colon_balcon': (2.596, .997, -.676, 1.259),
+        'colon_salon': (.034, .382, 7.046, 1.292), 'colon_lateral': (1.497, .19, 5.968, 1.207),
+        'colon_remate': (1.271, .623, 1.639, 1.812),
+    },
 }
 
 
@@ -72,10 +86,14 @@ def sight(meshes, name, detail, view, w, h):
         m.put(full)
         x, f, z, span = detail
         rise = -.285 if 'cornisa' in name else -.098
+        if name.endswith(('gradas', 'escalinata', 'piso')):
+            rise = .53
         m.camera(w, h, span, (x, -f, z), 67 if 'reloj' in name or 'balcon_cabo' in name else 27, rise, .79)
     else:
         a = (0, 45, -23)[view]
         rise = 0 if not view else (-3.1 if 'cornisa' in name else 1.46)
+        if name.endswith(('gradas', 'escalinata', 'piso')):
+            rise = (1.1, 6, 3.4)[view]
         angle = radians(a)
         eye = Vector((12*sin(angle), -12*cos(angle), rise))
         rotation = np.asarray(eye.to_track_quat('Z', 'Y').to_matrix())
@@ -84,14 +102,17 @@ def sight(meshes, name, detail, view, w, h):
         if view == 0:
             vertical = width > height * 1.52
             for s, level in ((-1, 'a'), (1, 'b')):
-                m.put(meshes[name + '_' + level], 0 if vertical else s*width*.582,
-                      -s*height*.64 if vertical else 0)
+                obj = m.put(meshes[name + '_' + level], 0 if vertical else s*width*.582)
+                if vertical:
+                    obj.location = Vector(rotation[:, 1]) * (-s*dy*.64)
             dx, dy = (dx, dy*2.28) if vertical else (dx*2.164, dy)
         else:
             m.put(full)
             focus += rotation @ ((projected.min(axis=0)+projected.max(axis=0)) * .5)
         m.camera(w, h, 1.135*max(dx, dy*w/h), focus, a, rise)
-    if view != 2:
+        if name.startswith('cen_'):
+            bpy.context.scene.camera.location += eye
+    if view != 2 and not name.endswith(('gradas', 'escalinata', 'piso', 'entablamento', 'ala')):
         m.block(0, 1, 80, 80, m.surface('panete', '#deb180'), -max(hi[1]+.036, .04), .05)
 
 
@@ -240,6 +261,10 @@ if __name__ == '__main__':
         if not wanted or key in wanted:
             sheet(scene, meshes, ('cen_' if stage == 'D' else 'rep_') + key, target,
                   stage.lower() + '-' + key.replace('_', '-'))
-    if not wanted or 'muro' in wanted:
+    if stage == 'D':
+        if not wanted or 'muro' in wanted:
+            from vistas import places
+            places(scene, meshes, clear, publish)
+    elif not wanted or 'muro' in wanted:
         for count in (2, 5):
             facade(scene, meshes, stage, count)

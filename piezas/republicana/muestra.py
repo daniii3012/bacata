@@ -95,6 +95,8 @@ def paint(mesh, person=False):
     data, colors = mesh.color_attributes[:2]
     out = mesh.color_attributes.new(name='Muestra', type='FLOAT_COLOR', domain='CORNER')
     slots = {}
+    joinery = '#f3ead2' if mesh.name.startswith('cen_colon_') else PAINT
+    plaster = '#e2ac66' if mesh.name.startswith('cen_lievano_') else PLASTER
     for poly in mesh.polygons:
         kind = 'ropa' if person else MATERIALES[round(data.data[poly.loop_start].color[3] * 255)]
         if kind not in slots:
@@ -104,7 +106,7 @@ def paint(mesh, person=False):
         for i in poly.loop_indices:
             occlusion, wear, seed, _ = data.data[i].color
             r, g, b, alpha = colors.data[i].color
-            tint = CLOTHES[round(alpha * 255)] if person else {'pintada': PAINT, 'panete': PLASTER}.get(kind, '#ffffff')
+            tint = CLOTHES[round(alpha * 255)] if person else {'pintada': joinery, 'panete': plaster}.get(kind, '#ffffff')
             k = (.67 + .33 * occlusion) * (1 + .22 * wear)
             if kind == 'piedra':
                 k *= .86 + .30 * seed

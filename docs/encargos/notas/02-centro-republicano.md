@@ -1,8 +1,85 @@
 **Estado:** para revisar
 
-**Última entrega:** ajustes de B sobre C. Se cierra el costado del balcón corrido y se aligera la ventana más repetida. Queda D.
+**Última entrega:** D, con 18 tramos propios del Liévano, el Capitolio y el Teatro Colón. Están completas las entregas A a D y los ajustes de B. A ya está en la ciudad. Queda la integración de los tres lugares por Dirección.
 
 **Dudas:** ninguna pendiente.
+
+## Entrega D · Palacio Liévano, Capitolio Nacional y Teatro Colón
+
+### Palacio Liévano
+
+Los 25 arcos dejan ver el fondo y permiten mirar de un extremo a otro por debajo de la galería. La puerta interior está a 3,75 m del frente. Para conservar el paso y la luz de los faroles, la masa del edificio debe empezar detrás de los 4,24 m de fondo del módulo. Los tres pabellones cubren nueve ejes y las dos alas de mansarda cubren los otros dieciséis.
+
+| Desde la plaza | A pie de arco |
+| --- | --- |
+| ![Liévano de día](02-centro-republicano/d-lievano-dia.jpg) | ![Liévano de noche](02-centro-republicano/d-lievano-noche.jpg) |
+
+[Mirada a lo largo de la galería](02-centro-republicano/d-lievano-interior.jpg) · [Frente completo](02-centro-republicano/d-lievano-frente.jpg) · [Dos ejes con una persona de 1,72 m](02-centro-republicano/d-lievano-escala.jpg)
+
+### Capitolio Nacional
+
+El techo de casetones llega hasta la tercera fila de columnas. Dejé el patio abierto tras el pórtico para que se vean los arcos del fondo desde la plaza. En los 48 m centrales, los primeros 17 m de profundidad corresponden al pórtico y los 24 m siguientes, al patio. Las galerías requieren 4,16 m más por detrás de cada arco. Reservé hasta 28,16 m a cada lado del eje central en el patio y hasta 45,16 m de fondo.
+
+| La columnata desde la plaza | El patio visto desde las gradas |
+| --- | --- |
+| ![Pórtico de día](02-centro-republicano/d-capitolio-dia.jpg) | ![Ventanas encendidas tras las columnas](02-centro-republicano/d-capitolio-noche.jpg) |
+
+[Desde la segunda fila de columnas](02-centro-republicano/d-capitolio-interior.jpg) · [Frente completo](02-centro-republicano/d-capitolio-frente.jpg) · [Escala del pórtico con una persona de 1,72 m](02-centro-republicano/d-capitolio-escala.jpg)
+
+### Teatro Colón
+
+**Propongo retirar el frente 1,50 m hacia el interior del predio** y conservar la línea posterior. La casa de enfrente queda a unos 4,45 m del frente original. Con la salida de 3,82 m de la escalinata quedaban apenas 63 cm en planta. El retiro deja unos 2,13 m. La prueba conserva la casa, el andén y la pendiente de la calle 10.
+
+La escalinata es independiente. Puse el origen de la fachada a 86 cm sobre el terreno en el centro del nuevo frente y la base de los diez peldaños a −1,80 m respecto de ese origen. La pendiente oculta parte de los escalones cuesta arriba. Las fotos prueban el encaje visual. Queda comprobar las colisiones peatonales al integrar.
+
+| Con el retiro de 1,50 m | Desde la acera de enfrente |
+| --- | --- |
+| ![Portadas y relación con la pendiente](02-centro-republicano/d-colon-dia.jpg) | ![Salón y balcón iluminados](02-centro-republicano/d-colon-noche.jpg) |
+
+[Antes del retiro](02-centro-republicano/d-colon-sin-retiro.jpg) · [Abanicos y forja desde el otro extremo](02-centro-republicano/d-colon-abanicos.jpg) · [Frente completo](02-centro-republicano/d-colon-frente.jpg) · [Escala de las puertas con una persona de 1,72 m](02-centro-republicano/d-colon-escala.jpg)
+
+### Para reproducir el montaje
+
+El horneado se hace con `blender -b -P piezas/republicana/centro.py -- fuente`. [El replanteo](../../../piezas/republicana/montaje.py) imprime el despiece por lugar al ejecutar `python3 piezas/republicana/montaje.py`. Cada fila da el nombre base, la distancia horizontal desde el centro, la salida hacia la calle, la altura del apoyo y el giro local en grados. Las distancias ya están en metros del mundo. No hace falta aplicar otra vez el factor de escala de los lugares.
+
+En Three.js, la posición local es `(x, altura, salida)` y el giro es sobre Y. Usé los siguientes orígenes para las capturas. El avance se mide desde el centro del predio hacia la plaza o la calle, en la dirección del frente ya girado.
+
+| Lugar | Giro del conjunto sobre Y | Avance al centro de la fachada |
+| --- | ---: | ---: |
+| Liévano | 70° | 16 m |
+| Capitolio | 160° | 33,50 m |
+| Colón | 160° | 25,50 m con el retiro |
+
+Los [volúmenes de apoyo de las láminas](../../../piezas/republicana/vistas.py) sirven de referencia para los cierres laterales y posteriores. El archivo contiene los tramos de fachada, galerías y patio. Las plantas del mapa y el código de la ciudad se mantienen intactos.
+
+El [GLB de esta entrega](../../../public/arte/piezas/centro.glb) quedó en 3.535.288 bytes. La [fuente de Blender](../../../piezas/republicana/centro.blend) separa las piezas completas y las sencillas.
+
+### Láminas y medidas de montaje
+
+Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a la misma escala y la vista a 45°. Abajo están el contraluz y el detalle a 79 cm. La completa va a la izquierda o arriba en los tramos apaisados.
+
+| Pieza y lámina | Medida o punto de apoyo | Triángulos en `_a` | En `_b` |
+| --- | --- | ---: | ---: |
+| [`cen_lievano_galeria`](02-centro-republicano/d-lievano-galeria.jpg) | 5,36 m de ancho, luz de 4,16 m y arranque a 3,58 m | 2.762 | 552 |
+| [`cen_lievano_fondo`](02-centro-republicano/d-lievano-fondo.jpg) | Mismo origen que la galería, puerta a 3,75 m del frente | 1.878 | 410 |
+| [`cen_lievano_cuerpo`](02-centro-republicano/d-lievano-cuerpo.jpg) | Dos pisos entre las cotas 6,48 y 16,50 m | 3.964 | 860 |
+| [`cen_lievano_mansarda`](02-centro-republicano/d-lievano-mansarda.jpg) | Un eje de 5,36 m a la cota 16,50 m | 938 | 410 |
+| [`cen_lievano_pabellon`](02-centro-republicano/d-lievano-pabellon.jpg) | Tres ejes por pabellón, centros a −58,96, 0 y 58,96 m | 3.996 | 1.136 |
+| [`cen_capitolio_columna`](02-centro-republicano/d-capitolio-columna.jpg) | De 1,44 a 18,40 m, tres por eje | 7.352 | 1.008 |
+| [`cen_capitolio_entablamento`](02-centro-republicano/d-capitolio-entablamento.jpg) | Ancho de 8 m a la cota 18,40 m, fondo de 17 m | 1.936 | 328 |
+| [`cen_capitolio_gradas`](02-centro-republicano/d-capitolio-gradas.jpg) | Ocho peldaños de 18 cm y plataforma hasta el patio | 100 | 100 |
+| [`cen_capitolio_ala`](02-centro-republicano/d-capitolio-ala.jpg) | Cinco módulos de 8,10 m por ala | 4.540 | 1.028 |
+| [`cen_capitolio_patio`](02-centro-republicano/d-capitolio-patio.jpg) | Módulo de 8 m a la cota 1,44 m, girado 90° en los costados | 2.858 | 1.072 |
+| [`cen_capitolio_piso`](02-centro-republicano/d-capitolio-piso.jpg) | Paño de 8 × 8 m con origen al centro de la cara pisable | 716 | 24 |
+| [`cen_capitolio_salon`](02-centro-republicano/d-capitolio-salon.jpg) | Frontón de 24 m entre las cotas 23,50 y 27 m | 506 | 456 |
+| [`cen_colon_escalinata`](02-centro-republicano/d-colon-escalinata.jpg) | Ancho de 19,20 m y apoyo a −1,80 m | 124 | 124 |
+| [`cen_colon_portada`](02-centro-republicano/d-colon-portada.jpg) | Un eje de 6,40 m con dos peldaños de acceso al umbral | 5.712 | 1.234 |
+| [`cen_colon_balcon`](02-centro-republicano/d-colon-balcon.jpg) | Tramo de 6,40 m con el piso a 7,35 m | 5.552 | 1.080 |
+| [`cen_colon_salon`](02-centro-republicano/d-colon-salon.jpg) | Puerta alta sobre el mismo eje y apoyo que el balcón | 3.608 | 1.206 |
+| [`cen_colon_lateral`](02-centro-republicano/d-colon-lateral.jpg) | Paño de 9,40 m a cada lado, centros a ±14,30 m | 3.276 | 764 |
+| [`cen_colon_remate`](02-centro-republicano/d-colon-remate.jpg) | Ancho de 19,20 m, desde 16,20 hasta 20 m | 4.700 | 1.404 |
+
+Las láminas se regeneran con `blender -b -P piezas/republicana/laminas.py -- D`. Las vistas de calle usan el motor de la ciudad en una prueba temporal. El montaje definitivo queda a cargo de Dirección.
 
 ## Ajustes de B tras la aprobación de A
 
