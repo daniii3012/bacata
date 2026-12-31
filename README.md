@@ -1,6 +1,6 @@
-# Bogotá
+# Bacatá
 
-Una Bogotá propia para recorrer desde el navegador: a pie, en bici, en bus, en TransMilenio, en cable o en metro.
+Bacatá es una Bogotá propia para recorrer desde el navegador: a pie, en bici, en bus, en TransMilenio, en cable o en metro.
 
 ![El Chorro de Quevedo](docs/capturas/chorro-dia.jpg)
 

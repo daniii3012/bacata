@@ -4,7 +4,7 @@
   "private": true,
   "repository": "github:daniii3012/bacata",
   "type": "module",
-  "description": "Una Bogotá propia para recorrer y conducir desde el navegador",
+  "description": "Bacatá: una Bogotá propia para recorrer y conducir desde el navegador",
   "license": "MIT",
   "engines": {
     "node": ">=22.18"
