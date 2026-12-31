@@ -229,6 +229,10 @@ Se rehízo desde cero mirando el edificio real: la portada cuadrada con la frase
 
 La iglesia a franjas rojas y blancas, completa por fuera y por dentro. De la plazoleta se sube por la escalinata a cualquiera de las tres puertas; adentro están el coro, las tres naves de bóvedas estrelladas, las capillas, el púlpito, el crucero con su linterna y el altar mayor. Los vitrales se encienden con el cielo de día y se apagan de noche. La plazoleta del frente es una licencia: la iglesia real da a una calle angosta y ahí no se alcanza a ver la torre. Las medidas viven en `src/mundo/carmen.ts`, el montaje en `src/piezas/carmen.ts` y las piezas en `piezas/hitos/carmen.py` y `carmen_nave.py`. El oficio gótico (franjas, gabletes, columnas torcidas, vitrales y pinturas por capas) está en `piezas/hitos/gotico.py` y sirve también para Lourdes.
 
+## La basílica de Lourdes, terminada
+
+La torre de piedra dorada, sus agujas y las tres portadas miran otra vez a su plaza: el lote estaba una manzana más arriba y se corrió hasta quedar frente a ella. Se sube por seis gradas, se entra por cualquiera de las tres puertas y se camina la nave blanca y dorada con su triforio, las naves laterales con el viacrucis, las dos capillas de cinco lados, la girola que da la vuelta por detrás del altar y, al fondo, la capilla azul de la Virgen. La plaza tiene piso de ladrillo con cintas de losa, urapanes y nogales, bancas, farolas de dos brazos y sus vendedores. El largo de la iglesia y el dibujo de las vidrieras son una versión propia. Las medidas viven en `src/mundo/lourdes.ts`, el montaje en `src/piezas/lourdes.ts` y las piezas en `piezas/hitos/lourdes.py` y `lourdes_nave.py`; ahí está `casco`, que tiende una bóveda de crucería sobre cualquier planta.
+
 Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso

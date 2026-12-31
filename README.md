@@ -21,6 +21,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![El Palacio de Justicia desde la Plaza](docs/capturas/palacio-justicia.jpg) | ![El Palacio de Justicia de noche](docs/capturas/palacio-noche.jpg) |
 | ![El Santuario del Carmen](docs/capturas/carmen-frente.jpg) | ![La nave del Carmen](docs/capturas/carmen-nave.jpg) |
 | ![El altar y las pinturas del Carmen](docs/capturas/carmen-altar.jpg) | ![El Carmen de noche](docs/capturas/carmen-noche.jpg) |
+| ![La basílica y la Plaza de Lourdes](docs/capturas/lourdes-plaza.jpg) | ![Lourdes al atardecer](docs/capturas/lourdes-atardecer.jpg) |
+| ![La nave de Lourdes](docs/capturas/lourdes-nave.jpg) | ![La capilla azul de la Virgen](docs/capturas/lourdes-virgen.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |

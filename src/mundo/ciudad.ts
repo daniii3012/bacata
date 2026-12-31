@@ -22,7 +22,7 @@ import { contornoPatio, vecindario } from './barrio.ts';
 import { laderas } from './laderas.ts';
 import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
 import { huecoDe as huecoDeLaCatedral, ID as CATEDRAL } from './catedral.ts';
-import { hitoDe, huecosDeHitos } from './hitos.ts';
+import { hitoDe, huecosDeHitos, siembraDeHitos } from './hitos.ts';
 import { jardinDeLaCima, libreEnCima, vistaALaCima } from './monserrate.ts';
 import { enLote, huecoDe, ID as QUINTA, quinta, siembra as jardinDeLaQuinta } from './quinta-bolivar.ts';
 import { rellenos, zanjas } from './zanjas.ts';
@@ -400,5 +400,5 @@ function plant(plan: Plan, share: number, matas: Spot[], huesos: Esqueletos) {
   const fijo = (list: number[][], kind: Species): Spot[] => list.map(([x, y, size]) => ({ x, y, size, kind }));
   // Una mata de cada siete florece, menos en el monte alto.
   for (const m of matas) if (m.kind === 'mata' && azar(m.y, m.x) < 0.14 && (m.z ?? t.height(m.x, m.y)) < 70) m.kind = 'flores';
-  const loma = laderas(plan), enCima = libreEnCima(plan), vista = vistaALaCima(plan), casona = quinta(plan), fueraDeLaQuinta = (s: { x: number; y: number }) => !casona || !enLote(...casona.local([s.x, s.y])); return new Trees(t, [...[...sembrar(round, 0), ...sembrar(tall, 1), ...fijo(frail, 'frailejon'), ...fijo(palmas, 'palma'), ...matas].map((s): Spot => (['mata', 'flores'].includes(s.kind) || vista(s.x, s.y, s.size) ? s : { ...s, kind: 'mata', size: Math.min(2, 0.9 + s.size * 0.6) })).filter((s) => libreEnSede(s.x, s.y, ['mata', 'flores'].includes(s.kind) ? 0.7 : 2.6) && (['mata', 'flores'].includes(s.kind) ? enCima(s.x, s.y, 0.7) : enCima(s.x, s.y, 2.8))).filter(fueraDeLaQuinta).flatMap((s) => loma.siembra(s) ?? []), ...jardinDeLaCima(plan), ...jardinDeLaQuinta(plan)], huesos);
+  const loma = laderas(plan), enCima = libreEnCima(plan), vista = vistaALaCima(plan), casona = quinta(plan), fueraDeLaQuinta = (s: { x: number; y: number }) => !casona || !enLote(...casona.local([s.x, s.y])); return new Trees(t, [...[...sembrar(round, 0), ...sembrar(tall, 1), ...fijo(frail, 'frailejon'), ...fijo(palmas, 'palma'), ...matas].map((s): Spot => (['mata', 'flores'].includes(s.kind) || vista(s.x, s.y, s.size) ? s : { ...s, kind: 'mata', size: Math.min(2, 0.9 + s.size * 0.6) })).filter((s) => libreEnSede(s.x, s.y, ['mata', 'flores'].includes(s.kind) ? 0.7 : 2.6) && (['mata', 'flores'].includes(s.kind) ? enCima(s.x, s.y, 0.7) : enCima(s.x, s.y, 2.8))).filter(fueraDeLaQuinta).flatMap((s) => loma.siembra(s) ?? []), ...jardinDeLaCima(plan), ...jardinDeLaQuinta(plan), ...siembraDeHitos(plan)], huesos);
 }

@@ -67,13 +67,15 @@ class Ojo:
 
 
 # ------------------------------------------------------------------ muros a franjas
-def hiladas(p, x0, x1, filas, f=0., vanos=(), filo=None, m=E_, semilla=0, junta=.008, hondo=.0):
-    """Cara de muro por hiladas (a, b, tono, largo de cada pieza). Los vanos y el `filo` cortan cada hilada al sesgo."""
+def hiladas(p, x0, x1, filas, f=0., vanos=(), filo=None, m=E_, semilla=0, junta=.008, hondo=.0, trama=1.5):
+    """Cara de muro por hiladas (a, b, tono, largo de cada pieza). Con varios tonos, cada pieza toma el suyo. Los vanos y el `filo` cortan cada hilada al sesgo."""
     r = Random(f'{x0:.2f}{semilla}')
     pts, caras, tinta = [], [], []
     filo = filo or (lambda v: (x0, x1))
     for a, b, tono, largo in filas:
-        cortes = sorted({a, b, *[c for w in vanos for c in w.cortes if a+.02 < c < b-.02]})
+        # Un paño liso va en retícula, para que la sombra de los rincones no se riegue por todo el muro.
+        liso = largo >= 40 and trama and not p.sencilla
+        cortes = sorted({a, b, *([trama*i for i in range(int(a/trama)-1, int(b/trama)+2) if a+.2 < trama*i < b-.2] if liso else []), *[c for w in vanos for c in w.cortes if a+.02 < c < b-.02]})
         for a_, b_ in zip(cortes, cortes[1:]):
             c = (a_+b_)/2
             e = 1e-4
@@ -91,12 +93,14 @@ def hiladas(p, x0, x1, filas, f=0., vanos=(), filo=None, m=E_, semilla=0, junta=
                 u, v = max(la, lb), min(ra, rb)
                 n = max(1, round((v-u)/largo)) if v > u else 1
                 corte = [] if n < 2 else sorted(u+(v-u)*(i+r.uniform(-.22, .22))/n for i in range(1, n))
+                if liso:
+                    corte = [trama*i for i in range(int(x0/trama)-1, int(x1/trama)+2) if u+.05 < trama*i < v-.05]
                 ba, bb = [la]+corte+[ra], [lb]+corte+[rb]
                 j = 0 if p.sencilla else junta
                 for i in range(len(ba)-1):
                     q = [(ba[i], a_), (ba[i+1], a_), (bb[i+1], b_), (bb[i], b_)]
-                    k = r.uniform(.93, 1.05)
-                    t = tuple(min(1, w*k) for w in hexa(tono))
+                    k = r.uniform(.93, 1.05) if largo < 40 else 1.  # Un paño liso no se parte en tonos.
+                    t = tuple(min(1, w*k) for w in hexa(r.choice(tono) if isinstance(tono, (list, tuple)) else tono))
                     dx = lambda s, w: min(j, max(0, w)*.3)*s
                     wa, wb = ba[i+1]-ba[i], bb[i+1]-bb[i]
                     pts_ = [(q[0][0]+dx(1, wa), f, a_+j), (q[1][0]-dx(1, wa), f, a_+j), (q[2][0]-dx(1, wb), f, b_-j), (q[3][0]+dx(1, wb), f, b_-j)]
@@ -529,7 +533,7 @@ class Pintura:
             der.append((x-n[0]*w, z-n[1]*w))
         return self.mancha(izq+der[::-1], c, 3)
 
-    def pintar(self, p, f, dentro=None, paso=.0022):
+    def pintar(self, p, f, dentro=None, paso=.0022, m=L_):
         """Deja la pintura en la pieza. `dentro` es el vano que la recorta."""
         pts, caras, tinta = [], [], []
         for i, (q, c) in enumerate(self.capas):
@@ -539,7 +543,7 @@ class Pintura:
             pts += [(x, f+.004+paso*i, z) for x, z in q]
             caras.append(tuple(range(o, o+len(q))))
             tinta.append(c)
-        p.malla(L_, pts, caras, color=tinta, suave=10)
+        p.malla(m, pts, caras, color=tinta, suave=10)
         _afuera(p)
 
 

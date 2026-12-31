@@ -107,7 +107,7 @@ Ladrillo, árboles y vitrinas. Un pueblo empedrado entre torres.
 | Lugar | Barrio | Nivel | Puntaje | Por qué está |
 |---|---|---|---|---|
 | Plaza de Usaquén | Usaquén | A | 4,6 | Pueblo empedrado y mercado de las pulgas los domingos |
-| Basílica de Lourdes | Zona Rosa | A | 4,4 | Gótico gris sobre la plaza más movida de Chapinero |
+| Basílica de Lourdes | Zona Rosa | A | 4,4 | Torre gótica de piedra dorada sobre la plaza más movida de Chapinero |
 | Mirador de La Calera | Usaquén | A | 4,4 | La ciudad encendida desde arriba, con canelazo |
 | Zona T | El Chicó | A | 4,2 | Calle en T de terrazas, calentadores y música |
 | Parque de la 93 | El Chicó | A | 4,0 | Restaurantes alrededor de un prado con esculturas |

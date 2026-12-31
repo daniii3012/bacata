@@ -24,7 +24,7 @@ Casi todo se arregla en pocos sitios: las columnas de cuatro hitos salen de la m
 | **Monserrate** | Es la iglesia blanca del cerro y hoy se ve arena. Muros en `panete` blanco cálido, `#f4efe4`. La piedra queda solo en portada, esquinas, zócalo y escalinata |
 | **Torres del Parque** | En los antepechos curvos el ladrillo quedó parado. Gira la textura: las hiladas siguen la curva, acostadas. Es lo que más se ve del edificio |
 | **Palacio de Justicia** (rehecho por Dirección el 31 de diciembre) | La cornisa se corta en las esquinas y deja un hueco negro: hace falta la pieza que da la vuelta. En el último tramo de cada ala, `jus_costado` atraviesa las ventanas: encógelo hasta el plano interior del muro |
-| **Lourdes** | Los gabletes terminan en el aire, con tacos sueltos alrededor. Que bajen hasta un apoyo, y que los adornos nazcan de la moldura |
+| **Lourdes** (rehecha por Dirección el 31 de diciembre) | Los gabletes terminan en el aire, con tacos sueltos alrededor. Que bajen hasta un apoyo, y que los adornos nazcan de la moldura |
 | **Santamaría** | Nada. **Aprobada** |
 
 ## Cómo comprobarlo
