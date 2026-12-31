@@ -1,13 +1,16 @@
-// Metro Línea 1 (viaducto, estaciones y frente de obra), estaciones de TransMilenio y carrilera del tren.
+// Metro Línea 1 (viaducto, estaciones y frente de obra) y carrilera del tren.
 // Medidas del tren: 134 m, seis vagones, 2,90 m de ancho y 3,90 m de alto (Alcaldía de Bogotá, diciembre de 2026).
 import * as THREE from 'three';
 import type { Collider } from './ciudad.ts';
 import { desniveles } from './desniveles.ts';
 import { beam } from './lugares.ts';
 import { Solid, tone, type Facade } from './malla.ts';
-import { Path, type Plan, type Point, type Ring } from './plano.ts';
+import { inside, Path, type Plan, type Point, type Ring } from './plano.ts';
+import { CENTRO_PUENTE, estacionesDeBus, FIN } from './transmi.ts';
 
-const CLEAR = 13.2, SPAN = 32, HALF = 48;
+const CLEAR = 13.2, SPAN = 32;
+/** Media estación, en metros del eje. */
+export const HALF = 48;
 const M = { concrete: '#c4c0b4', pale: '#d3d0c5', dark: '#8d8b84', rail: '#6c625a', steel: '#9da5a8', white: '#e7e5db', glass: '#7f9aa3', red: '#b9302a', yellow: '#e2ac2f', scaffold: '#c79a3c', brick: '#a9583f' };
 
 export type Viaduct = { path: Path; built: number; height: (d: number) => number };
@@ -80,7 +83,9 @@ export function metro(plan: Plan, material: THREE.Material, colliders: Collider[
     const s = tile(a), medio = (b - a) / 2, extra = (d: number) => { const u = d < a ? (a - d) / 26 : d > b ? (d - b) / 26 : Math.min(d - a, b - d) / (medio * 0.86); return 2.7 * Math.max(0, 1 - u) ** 2; }, corte = (d: number): number[][] => { const p = at(d), h = -2.3 - extra(d); return ([[-1.9, -2.2], [-1.72, h], [1.72, h], [1.9, -2.2]] as Point[]).map(([o, e]) => [p.x + p.dy * o, p.y - p.dx * o, p.z + e]); };
     for (let d = a - 26; d < b + 26; d += 2) { const p = corte(d), q = corte(d + 2); for (let k = 1; k < 4; k++) s.quad([p[k - 1], q[k - 1], q[k], p[k]], tone(k === 2 ? M.dark : M.concrete)); }
   }
-  const pilas = [...Array.from({ length: Math.ceil((v.path.length - 3) / SPAN) }, (_, i) => 3 + i * SPAN).filter((d) => !largas.some(([a, b]) => d > a - 13 && d < b + 13)).map((d) => clear(plan, v.path, d)), ...largas.flat()];
+  const sueltas = [...Array.from({ length: Math.ceil((v.path.length - 3) / SPAN) }, (_, i) => 3 + i * SPAN).filter((d) => !largas.some(([a, b]) => d > a - 13 && d < b + 13)).map((d) => clear(plan, v.path, d)), ...largas.flat()];
+  // Donde el viaducto va encima de una estación de TransMilenio, las pilas caen pasada la cebra, en el puente descubierto y pasado el segundo vagón.
+  const encima = estacionesDeBus(plan).flatMap((e) => { const [a, b, c] = [5.9, CENTRO_PUENTE, FIN - 2.4].map((d) => { const q = e.eje.sample(e.pie + d * e.w); return v.path.nearest(q.x, q.y); }); return b.distance < 6 ? [[a.where, b.where, c.where]] : []; }), pilas = [...sueltas.filter((d) => !encima.some((e) => d > Math.min(...e) - 9 && d < Math.max(...e) + 9)), ...encima.flat()].sort((a, b) => a - b);
   for (const d of pilas) {
     const p = at(d), s = tile(d), z0 = t.height(p.x, p.y), station = near(d), done = d < v.built, wide = station ? 7.6 : 2.6, gorda = largas.some((o) => o.includes(d)) ? 2.7 : 0, neck = p.z - 2.35 - gorda - (station ? 2.6 : 1.9), top = p.z - 2.35 - gorda;
     const ring = (w: number, l: number): Ring => ([[-w, -l], [-w * 0.6, -l * 1.15], [w * 0.6, -l * 1.15], [w, -l], [w, l], [w * 0.6, l * 1.15], [-w * 0.6, l * 1.15], [-w, l]] as Point[]).map(([a, b]) => [p.x + p.dy * a + p.dx * b, p.y - p.dx * a + p.dy * b]);
@@ -94,28 +99,31 @@ export function metro(plan: Plan, material: THREE.Material, colliders: Collider[
     colliders.push({ ring: ring(1.45, 1.15), top: neck });
   }
 
+  // Andenes y cubierta se arman por piezas (`terminales.ts`): su volumen solo hace falta en la carta.
+  const carta = new Solid();
   for (const s of stations) {
     const solid = tile(s.at), done = s.at + HALF < v.built, a = s.at - HALF, b = s.at + HALF, c = at(s.at);
     if (!done) { scaffold(solid, at, s.at); if (s.acceso) access(plan, solid, colliders, s.acceso, c, true, v.height(s.at)); continue; }
     for (const side of [-1, 1]) {
       const x = (k: number, w: number): [number, number] => (side > 0 ? [k, k + w] : [-k - w, -k]);
-      extrude(solid, at, a, b, 12, slab(...x(4.7, 3.9), 0.62, 1.12), (i) => (i === 1 ? '#b9b2a2' : M.concrete));
-      extrude(solid, at, a, b, 12, slab(...x(4.72, 0.12), 1.12, 1.2), M.yellow);
-      extrude(solid, at, a, b, 4, slab(...x(4.84, 0.08), 1.12, 2.7), M.glass, 3);
-      extrude(solid, at, a, b, 4, slab(...x(8.5, 0.14), -0.4, 1.9), M.white);
-      extrude(solid, at, a, b, 4, slab(...x(8.52, 0.08), 1.9, 4.1), M.glass, 3);
-      extrude(solid, at, a, b, 24, slab(...x(8.5, 0.18), 4.1, 4.5), M.red);
-      for (let d = a + 4; d < b; d += 8) { const p = at(d), o = side * 8.3; beam(solid, [p.x + p.dy * o, p.y - p.dx * o, p.z + 1.1], [p.x + p.dy * o, p.y - p.dx * o, p.z + 6.2], 0.16, M.white); }
+      extrude(carta, at, a, b, 12, slab(...x(4.7, 3.9), 0.62, 1.12), (i) => (i === 1 ? '#b9b2a2' : M.concrete));
+      extrude(carta, at, a, b, 12, slab(...x(4.72, 0.12), 1.12, 1.2), M.yellow);
+      extrude(carta, at, a, b, 4, slab(...x(4.84, 0.08), 1.12, 2.7), M.glass, 3);
+      extrude(carta, at, a, b, 4, slab(...x(8.5, 0.14), -0.4, 1.9), M.white);
+      extrude(carta, at, a, b, 4, slab(...x(8.52, 0.08), 1.9, 4.1), M.glass, 3);
+      extrude(carta, at, a, b, 24, slab(...x(8.5, 0.18), 4.1, 4.5), M.red);
+      for (let d = a + 4; d < b; d += 8) { const p = at(d), o = side * 8.3; beam(carta, [p.x + p.dy * o, p.y - p.dx * o, p.z + 1.1], [p.x + p.dy * o, p.y - p.dx * o, p.z + 6.2], 0.16, M.white); }
     }
     // Cubierta: bóveda baja, abierta al centro para el aire y la luz.
     const arc = (from: number, to: number, lift: number): Point[] => { const out: Point[] = [], n = 7, h = (o: number) => 6.1 + 2.9 * Math.cos((o / 10.6) * (Math.PI / 2)) + lift; for (let i = 0; i <= n; i++) { const o = from + ((to - from) * i) / n; out.push([o, h(o)]); } for (let i = n; i >= 0; i--) { const o = from + ((to - from) * i) / n; out.push([o, h(o) - 0.28]); } return out; };
-    extrude(solid, at, a - 3, b + 3, 8, arc(-10.2, -1.5, 0), M.white); extrude(solid, at, a - 3, b + 3, 8, arc(1.5, 10.2, 0), M.white); extrude(solid, at, a - 3, b + 3, 4, arc(-2, 2, 0.5), M.glass, 3);
+    extrude(carta, at, a - 3, b + 3, 8, arc(-10.2, -1.5, 0), M.white); extrude(carta, at, a - 3, b + 3, 8, arc(1.5, 10.2, 0), M.white); extrude(carta, at, a - 3, b + 3, 4, arc(-2, 2, 0.5), M.glass, 3);
     if (s.acceso) access(plan, solid, colliders, s.acceso, c, false, v.height(s.at));
   }
   launcher(tile(v.built), at, v.built);
   spur(plan, tile(0), at);
-  rails(plan, group, material); busStations(plan, group, material, colliders);
+  rails(plan, group, material);
   for (const solid of tiles.values()) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'metro'; group.add(mesh); }
+  if (!carta.empty) { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'metro'; mesh.visible = false; group.add(mesh); }
   return group;
 }
 type Frame = (d: number) => { x: number; y: number; dx: number; dy: number; z: number };
@@ -163,33 +171,20 @@ function spur(plan: Plan, solid: Solid, at: Frame) {
   extrude(solid, frame, 3, size, 8, [[-3, 0], [3, 0], [3, -0.4], [1.4, -1.8], [-1.4, -1.8], [-3, -0.4]], M.concrete); for (const o of [-3.1, 2.9]) extrude(solid, frame, 3, size, 8, slab(o, o + 0.2, -0.4, 1.1), M.pale);
   for (let d = 18; d < size - 4; d += 20) { const p = frame(d); beam(solid, [p.x, p.y, plan.terrain.height(p.x, p.y) - 1], [p.x, p.y, p.z - 1.8], 0.7, M.concrete); }
 }
-/** Carrilera del tren de la Sabana sobre el separador. */
+/** Carrilera del tren de la Sabana, por la franja verde de sus avenidas. */
 function rails(plan: Plan, group: THREE.Group, material: THREE.Material) {
   const line = plan.lines.find((l) => l.modo === 'tren'); if (!line) return;
   const path = new Path(line.trazado!), solid = new Solid(), t = plan.terrain, at: Frame = (d) => { const p = path.sample(Math.max(0, Math.min(path.length, d))); return { ...p, z: t.height(p.x, p.y) }; };
-  extrude(solid, at, 0, path.length, 6, slab(-1.5, 1.5, -0.4, 0.16), '#8b8174');
-  for (const o of [-0.5, 0.5]) extrude(solid, at, 0, path.length, 6, slab(o - 0.05, o + 0.05, 0.14, 0.32), M.rail);
-  for (let d = 0; d < path.length; d += 1.6) { const p = at(d); beam(solid, [p.x + p.dy, p.y - p.dx, p.z + 0.17], [p.x - p.dy, p.y + p.dx, p.z + 0.17], 0.09, '#5c4636'); }
+  // Sobre la franja verde va con balasto y traviesas; al cruzar una calle los rieles quedan embebidos en el pavimento.
+  const franjas = plan.greens.filter((g) => g.tipo === 'jardin').map((g) => ({ ring: g.ring, x0: Math.min(...g.ring.map((p) => p[0])), x1: Math.max(...g.ring.map((p) => p[0])), y0: Math.min(...g.ring.map((p) => p[1])), y1: Math.max(...g.ring.map((p) => p[1])) })), verde = (d: number) => { const p = path.sample(d); return franjas.some((f) => p.x > f.x0 && p.x < f.x1 && p.y > f.y0 && p.y < f.y1 && inside([p.x, p.y], f.ring)); };
+  const bordes = [0]; let como = verde(0.5); const suyo = [como]; for (let d = 1; d < path.length; d += 1) if (verde(d) !== como) { como = !como; if (d - bordes.at(-1)! < 3) { bordes.pop(); suyo.pop(); if (!bordes.length) { bordes.push(0); suyo.push(como); } } else { bordes.push(d); suyo.push(como); } } bordes.push(path.length);
+  bordes.slice(1).forEach((hasta, i) => {
+    const de = bordes[i]; if (hasta - de < 0.3) return;
+    if (!suyo[i]) { // Entre el prado y la calle hay unos cinco metros de andén, más altos que la calzada.
+      const u = suyo[i - 1] ? Math.min(hasta, de + 4.9) : de, v = suyo[i + 1] ? Math.max(u, hasta - 4.9) : hasta; for (const [a, b, h] of [[de, u, 0.195], [u, v, 0.085], [v, hasta, 0.195]]) if (b - a > 0.2) for (const o of [-0.5, 0.5]) extrude(solid, at, a, b, 6, slab(o - 0.05, o + 0.05, 0, h), M.rail);
+      return; }
+    extrude(solid, at, de, hasta, 6, [[-1.55, 0.1], [-1.2, 0.29], [1.2, 0.29], [1.55, 0.1], [1.55, -0.4], [-1.55, -0.4]], '#8b8174'); for (const o of [-0.5, 0.5]) extrude(solid, at, de, hasta, 6, slab(o - 0.05, o + 0.05, 0.28, 0.46), M.rail);
+    for (let d = de + 0.4; d < hasta - 0.2; d += 1.6) { const p = at(d); beam(solid, [p.x + p.dy, p.y - p.dx, p.z + 0.31], [p.x - p.dy, p.y + p.dx, p.z + 0.31], 0.09, '#5c4636'); }
+  });
   const mesh = new THREE.Mesh(solid.geometry(), material); mesh.receiveShadow = true; mesh.name = 'carrilera'; group.add(mesh);
-}
-/** Estaciones de TransMilenio: vagones de vidrio y aluminio sobre plataforma, en el separador. */
-function busStations(plan: Plan, group: THREE.Group, material: THREE.Material, colliders: Collider[]) {
-  const solid = new Solid(), t = plan.terrain;
-  for (const s of plan.stations.filter((o) => o.tipo === 'bus')) {
-    const g = (s.giro * Math.PI) / 180, dx = Math.sin(g), dy = Math.cos(g), at: Frame = (d) => { const x = s.pos[0] + dx * d, y = s.pos[1] + dy * d; return { x, y, dx, dy, z: t.height(x, y) }; };
-    for (const [a, b] of [[-31, -3], [3, 31]]) {
-      extrude(solid, at, a, b, 7, slab(-2.4, 2.4, -0.8, 0.95), M.dark);
-      for (const side of [-1, 1]) {
-        extrude(solid, at, a + 0.4, b - 0.4, 3.5, side < 0 ? slab(-2.35, -2.27, 0.95, 3.5) : slab(2.27, 2.35, 0.95, 3.5), M.glass, 6);
-        for (let d = a + 0.5; d <= b; d += 3.4) { const p = at(d), o = side * 2.3; beam(solid, [p.x + dy * o, p.y - dx * o, p.z + 0.9], [p.x + dy * o, p.y - dx * o, p.z + 3.9], 0.09, M.steel); }
-        extrude(solid, at, a - 0.8, b + 0.8, 7, side < 0 ? slab(-3, -2.86, 3.55, 4.05) : slab(2.86, 3, 3.55, 4.05), M.red);
-      }
-      extrude(solid, at, a - 0.8, b + 0.8, 7, [[-3, 3.9], [0, 4.7], [3, 3.9], [3, 3.75], [0, 4.5], [-3, 3.75]], '#cfd3d1');
-      const corner = ([[-2.4, a], [2.4, a], [2.4, b], [-2.4, b]] as Point[]).map(([o, d]): Point => [s.pos[0] + dx * d + dy * o, s.pos[1] + dy * d - dx * o]); colliders.push({ ring: corner, top: at(0).z + 4.5 });
-    }
-    extrude(solid, at, -3, 3, 6, slab(-1.6, 1.6, -0.6, 0.9), M.dark); extrude(solid, at, -3.4, 3.4, 6, slab(-1.8, 1.8, 3.3, 3.5), '#cfd3d1');
-    // Tótem rojo con el nombre, visible desde el andén de enfrente.
-    for (const d of [-33.5, 33.5]) { const p = at(d); beam(solid, [p.x, p.y, p.z], [p.x, p.y, p.z + 4.6], 0.34, M.red); beam(solid, [p.x, p.y, p.z + 4.6], [p.x, p.y, p.z + 5], 0.36, M.yellow); }
-  }
-  const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'transmilenio'; group.add(mesh);
 }

@@ -149,5 +149,6 @@ export function locomotive() {
 /** Cabina del cable: burbuja roja con vidrio alrededor, colgada de su brazo. */
 export function gondola(color = '#b8261f') {
   const s = new Shell(), y = -4.25; coach(s, { length: 2.5, width: 1.02, floor: y, tall: y + 2.2, color, low: color, band: '#e8e2d4', top: '#ddd8cc', sill: y + 0.85, head: y + 1.75, bay: 0.95, front: 0.62, back: 0.62 });
+  for (const w of [1, -1]) s.box(0.74, 0.86, 0.03, WINDOW, [0, y + 1.3, w * 1.245]);
   s.tube([[0, y + 2.2, 0], [0, -1.2, 0.1], [0.28, -0.5, 0.05], [0.1, 0, 0]], 0.055, ['#6c7175', METAL]).box(0.26, 0.24, 0.9, ['#3a3d42', MATTE], [0.02, 0.04, 0]); const g = new THREE.Group(); g.add(s.mesh('cabina')); return g;
 }

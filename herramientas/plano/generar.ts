@@ -2,12 +2,13 @@
 // Uso: npm run plano
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { adelgazar, area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, ribbonsNear, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
-import { follow, stops, type Line } from './lineas.ts';
+import { carrilera, follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 import { ANCHO, esquinas, ladera as tallar, volumenes } from '../../src/mundo/macarena.ts';
 import { orla } from './orla.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, PLAZA } from '../../src/mundo/campus.ts';
+import { HUELLA, predios } from '../../src/mundo/cable.ts';
 import { balcones } from '../../src/mundo/laderas.ts';
 import { Path, type Ladera } from '../../src/mundo/plano.ts';
 
@@ -36,7 +37,9 @@ export async function buildCity() {
 
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza').map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)));
+  // Las estaciones intermedias del cable no son lugares del álbum, pero también necesitan su terraza en la loma.
+  const deCable = lines.filter((l) => l.modo === 'cable').flatMap((l) => predios(l.trazado!)).filter((o) => !places.some((p) => p.planta && Math.hypot(p.pos[0] - o.pos[0], p.pos[1] - o.pos[1]) < 5)).map((o) => rectangle(o.pos, [HUELLA[0] + 4, HUELLA[1] + 4], o.giro));
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)).concat(deCable), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza').map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)).concat(deCable));
 
   // La sede de la Macarena no se apoya en una terraza: se talla la ladera para que el edificio baje con ella.
   { const antes = { ...terrain, heights: terrain.heights.slice() }, natural = (p: Point) => sample(antes, p); terrain.heights.forEach((_, i) => { terrain.heights[i] = tallar([terrain.x0 + (i % terrain.columns) * terrain.step, terrain.y0 + Math.floor(i / terrain.columns) * terrain.step], natural); }); }
@@ -47,10 +50,10 @@ export async function buildCity() {
   const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));
   const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
   const parks = greens.filter((g) => !['lago', 'asfalto', 'cultivo'].includes(g.tipo)).map((g) => g.poligono);
-  const parcels = places.filter((p) => p.planta).map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
+  const parcels = [...places.filter((p) => p.planta).map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro)), ...deCable];
 
-  // Rieles: el viaducto y el tren siguen su avenida con curvas amplias.
-  const tracks = new Map(lines.filter((l) => l.trazado).map((l) => [l.id, l.modo === 'cable' ? l.trazado! : follow(l.trazado!, roads, l.modo === 'viaducto' ? 24 : 12)]));
+  // Rieles: el viaducto sigue su avenida con curvas amplias y el tren va por la franja verde del costado.
+  const tracks = new Map(lines.filter((l) => l.trazado).map((l) => [l.id, l.modo === 'cable' ? l.trazado! : l.modo === 'tren' ? carrilera(l, roads) : follow(l.trazado!, roads, l.modo === 'viaducto' ? 24 : 12)]));
   const stations = stops(lines, tracks, roads, [...parcels, ...parks, ...greens.filter((g) => g.tipo === 'lago').map((g) => g.poligono)], asphalt);
   const corridor = lines.filter((l) => l.modo === 'viaducto').map((l) => ({ line: tracks.get(l.id)!, width: 13 }));
   // Celdas de 60 m por donde pasa el viaducto: solo ahí vale la pena medir con precisión.

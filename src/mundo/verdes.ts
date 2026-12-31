@@ -28,6 +28,8 @@ export function senderos(plan: Plan): Sendero[] {
 /** Metros hasta el borde del sendero más cercano: negativo encima de él, infinito si no hay ninguno a la vista. */
 export function alSendero(plan: Plan) {
   const L = 16, celdas = new Map<number, [Point, Point, number][]>(), llave = (i: number, j: number) => i * 8192 + j;
-  for (const v of senderos(plan)) for (let k = 1; k < v.linea.length; k++) { const a = v.linea[k - 1], b = v.linea[k], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8)), puestas = new Set<number>(); for (let q = 0; q <= n; q++) for (const dx of [-5, 5]) for (const dy of [-5, 5]) { const c = llave(Math.floor((a[0] + ((b[0] - a[0]) * q) / n + dx) / L), Math.floor((a[1] + ((b[1] - a[1]) * q) / n + dy) / L)); if (!puestas.has(c)) { puestas.add(c); (celdas.get(c) ?? celdas.set(c, []).get(c)!).push([a, b, v.medio]); } } }
+  // Entre los rieles del tren tampoco crece pasto alto.
+  const vias = [...senderos(plan), ...plan.lines.filter((l) => l.modo === 'tren').map((l) => ({ linea: l.trazado!, medio: 1.35 }))];
+  for (const v of vias) for (let k = 1; k < v.linea.length; k++) { const a = v.linea[k - 1], b = v.linea[k], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 8)), puestas = new Set<number>(); for (let q = 0; q <= n; q++) for (const dx of [-5, 5]) for (const dy of [-5, 5]) { const c = llave(Math.floor((a[0] + ((b[0] - a[0]) * q) / n + dx) / L), Math.floor((a[1] + ((b[1] - a[1]) * q) / n + dy) / L)); if (!puestas.has(c)) { puestas.add(c); (celdas.get(c) ?? celdas.set(c, []).get(c)!).push([a, b, v.medio]); } } }
   return (x: number, y: number) => { let m = Infinity; for (const [a, b, medio] of celdas.get(llave(Math.floor(x / L), Math.floor(y / L))) ?? []) { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) - medio); } return m; };
 }

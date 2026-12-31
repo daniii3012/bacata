@@ -84,3 +84,29 @@ export function stops(lines: Line[], tracks: Map<string, Ring>, roads: Road[], s
   }
   return out;
 }
+
+/** Punto donde se cruzan dos segmentos. */
+function choque(a: Point, b: Point, c: Point, d: Point): Point | undefined { const e = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]); if (Math.abs(e) < 1e-9) return undefined; const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / e, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / e; return t < 0 || t > 1 || u < 0 || u > 1 ? undefined : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+/** Lado de cada avenida por el que va la carrilera, mirando hacia donde avanza el tren: 1 a la derecha, -1 a la izquierda. */
+const COSTADO: Record<string, 1 | -1> = { 'calle-13': -1, nqs: 1, autonorte: 1, cien: -1, novena: -1 };
+/** La vía del tren va por la franja verde de sus avenidas, no por el separador: ahí están las estaciones de TransMilenio. */
+export function carrilera(l: Line, roads: (Road & { jardin?: number })[], tramo = 4): Ring {
+  const [inicio, fin] = [l.trazado![0], l.trazado!.at(-1)!], vias = l.ejes!.map((id) => roads.find((r) => r.id === id)!);
+  const cerca = (line: Ring, p: Point) => { let best = { d: Infinity, s: 0, p }, s = 0; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], L = length(a, b) || 1e-9, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L / L)), q: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = length(p, q); if (d < best.d) best = { d, s: s + L * t, p: q }; s += L; } return best; };
+  // Dónde se encuentra cada avenida con la siguiente.
+  const nudos: Point[] = [inicio]; for (let i = 1; i < vias.length; i++) { const [a, b] = [vias[i - 1], vias[i]], juntos = resample(a.line, 3).map((p) => ({ p, d: cerca(b.line, p).d })).reduce((m, o) => (o.d < m.d ? o : m)); nudos.push(cerca(b.line, juntos.p).p); } nudos.push(fin);
+  const tiras = vias.map((r, i) => {
+    let line = r.line, de = cerca(line, nudos[i]).s, a = cerca(line, nudos[i + 1]).s; const total = line.reduce((n, p, k) => n + (k ? length(line[k - 1], p) : 0), 0); if (a < de) { line = [...line].reverse(); de = total - de; a = total - a; }
+    const lado = COSTADO[r.id], suyo = a > de && line === r.line ? lado : -lado, J = r.jardin ?? 0, centro = suyo > 0 && J >= 6 ? Math.max(5.5, (4.4 + J - 0.2) / 2) : (1.3 + J) / 2, fuera = (r.ancho / 2 + Math.min(centro, J - 1.5)) * lado, out: Ring = [];
+    const en = (s: number): Point => { let k = 1, left = Math.max(0, Math.min(total, s)); while (k < line.length - 1 && left > length(line[k - 1], line[k])) left -= length(line[k - 1], line[k++]); const p = line[k - 1], q = line[k], L = length(p, q) || 1, extra = s < 0 ? s : s > total ? s - total : 0, t = (left + extra) / L, dx = (q[0] - p[0]) / L, dy = (q[1] - p[1]) / L; return [p[0] + dx * t * L + dy * fuera, p[1] + dy * t * L - dx * fuera]; };
+    for (let s = de - (i ? 48 : 0); s <= a + (i < vias.length - 1 ? 48 : 0); s += tramo) out.push(en(s)); return out;
+  });
+  let via = tiras[0]; for (let i = 1; i < tiras.length; i++) {
+    const otra = tiras[i]; let corte: { j: number; k: number; p: Point } | undefined; for (let j = Math.max(1, via.length - 28); j < via.length && !corte; j++) for (let k = 1; k < Math.min(28, otra.length); k++) { const p = choque(via[j - 1], via[j], otra[k - 1], otra[k]); if (p) { corte = { j, k, p }; break; } }
+    if (!corte) { via = [...via.slice(0, -17), ...otra.slice(17)]; continue; }
+    // Si la curva se metería a la manzana de la esquina, pasa por dentro del cruce.
+    const giro = (via[corte.j][0] - via[corte.j - 1][0]) * (otra[corte.k][1] - otra[corte.k - 1][1]) - (via[corte.j][1] - via[corte.j - 1][1]) * (otra[corte.k][0] - otra[corte.k - 1][0]), lado = giro > 0 ? -1 : 1, adentro = COSTADO[vias[i - 1].id] === lado && COSTADO[vias[i].id] === lado, n = nudos[i], q: Point = adentro ? [corte.p[0] + (n[0] - corte.p[0]) * 0.62, corte.p[1] + (n[1] - corte.p[1]) * 0.62] : corte.p, quita = adentro ? 4 : 0;
+    via = [...via.slice(0, corte.j - quita), q, ...otra.slice(corte.k + quita)];
+  }
+  return ease(resample(via, tramo), 3);
+}

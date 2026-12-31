@@ -117,3 +117,10 @@ export const waterMaterial = (empuje: number) => paint(new THREE.MeshLambertMate
     vec3 techo = cielo(R); float nube = smoothstep(.47, .6, nubes(R.xz / (R.y + .13) * 1.25)) * smoothstep(.015, .16, R.y); techo = mix(techo, mix(uHaze, vec3(1.), .25) * (1. - uNight * .8), nube * .6);
     // El fondo se adivina a ratos: lama verdosa y manchas de lenteja de agua en lo quieto.
     float lama = grano(g * .009).r; vec3 fondo = base * mix(vec3(.2, .26, .2), vec3(.38, .42, .3), lama); diffuseColor.rgb = fondo * (1. - espejo); brillo += techo * min(espejo * 1.15, .92); }`);
+
+/** Vidrio de verdad para lo que se mira de lado a lado: estaciones, barandas, ventanales. De frente deja ver, de canto refleja el cielo y siempre tiene algo de mugre. */
+export const cristal = () => paint(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, color: '#8fb0b4' }), ['varying vec2 vPano;', 'vPano = uv;'], 'varying vec2 vPano;', `
+  { vec3 N = frente(), V = normalize(cameraPosition - vWorld), R = reflect(-V, N); float canto = pow(1. - max(dot(N, V), 0.), 3.); vec3 espejo = cielo(vec3(R.x, max(R.y, .03), R.z)) * (1. - uNight * .45);
+    float mugre = grano(vPano * vec2(.23, .05)).g * .6 + grano(vPano * .9).r * .4, raya = smoothstep(.05, .0, abs(fract((vPano.x + vPano.y * .55) * .21) - .5)) * .5, pie = smoothstep(.5, 0., vPano.y);
+    diffuseColor.rgb = mix(vec3(.2, .27, .27), vec3(.55, .52, .46), smoothstep(.55, .85, mugre) * .5 + pie * .3); diffuseColor.a = clamp(.1 + .62 * canto + .1 * smoothstep(.5, .9, mugre) + .1 * pie + .05 * raya, 0., .9);
+    brillo += espejo * (.05 + .8 * canto + .05 * raya) * .9; }`);
