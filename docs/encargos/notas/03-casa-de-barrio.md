@@ -1,8 +1,28 @@
 **Estado:** para revisar
 
-**Última entrega:** Esmalte y tienda a un metro. Encargo completo. Actualicé las cuatro tandas sobre la última versión del taller.
+**Última entrega:** Retoque · Jardín de llantas. Se conserva el replanteo de la escalera.
 
 **Dudas:** ninguna pendiente.
+
+## Retoque · Jardín de llantas
+
+En cada tramo quedan ocho llantas plantadas y cuatro solo con tierra. De cada tallo caen hojas de 4 a 9 cm sobre el borde. Alternan hojas redondas, angostas y anchas con flor naranja. El aro cercano sube a 24 lados. El montaje se probó aislado del muro de la cuadra vecina con la luz del juego.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/matas-conjunto.jpg) | ![Detalle](03-casa-de-barrio/matas-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/matas-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/matas-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/matas-frente.jpg) · [Giro de 45°](03-casa-de-barrio/matas-giro.jpg) · [Contraluz](03-casa-de-barrio/matas-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_llantas` | — | 7.352 | 1.356 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 4.229.136 bytes.
 
 ## Esmalte y tienda a un metro
 

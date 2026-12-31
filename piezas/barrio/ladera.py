@@ -43,6 +43,33 @@ def zinc(p):
         box(p, M, 0, -.067, h, 1.5, .095, .119)
 
 
+def creeper(p,x,f,z,kind,seed):
+    from random import Random
+    rng=Random(seed)
+    greens=[('#2d4937','#638453'),('#56743e','#9aab52'),('#274733','#61805b')][kind]
+    for j in range(2 if p.sencilla else 5):
+        side = (j%2*2-1)*rng.uniform(.043,.162)
+        drop = rng.uniform(.114,.239) if j!=2 else -.062
+        def point(t):
+            return (x+side*t, f+.023+.238*sin(1.86*t),z+.068*sin(t*pi)-drop*t*t)
+        p.tubo('madera',[point(i/5) for i in range(6)],.0038,4,color=greens[0])
+        n=5 if p.sencilla else 11
+        for i in range(n):
+            t=(i+rng.uniform(.23,.9))/n
+            a,b,c=point(t)
+            length=rng.uniform(.041,.078)
+            u=(1 if i%2 else -1)*length
+            r=(.31,.177,.38)[kind]*length
+            pts=[(a,b,c),(a+.41*u,b+.013+.011*cos(i),c+r),(a+.77*u,b+.027,c+.74*r-.014),
+                 (a+u,b+.036,c-.023),(a+.69*u,b+.02-.012*cos(i),c-r-.015),(a+.27*u,b+.019,c-r)]
+            if p.sencilla:
+                pts=pts[::2]+[pts[5]]
+            p.malla('hoja',pts,[tuple(range(len(pts)))],color=greens[(j+i)%2])
+        if kind==2 and not p.sencilla:
+            a,b,c=point(.71)
+            disc(p,'hoja',a,b+.023,c,.014,.016,'#e27d46',7)
+
+
 def tires(p):
     box(p, 'tierra', 0, -.518, .471, 3, .41, .942, '#a98b79', .012)
     for j in range(2):
@@ -53,15 +80,12 @@ def tires(p):
             if p.sencilla:
                 profile = [(.118, 0), (.244, 0), (.244, .152), (.15, .179)]
             f = -.288-.039*j
-            p.torno(L, (x, f, z), profile, 16 if not p.sencilla else 12, cabeceo=90,
+            p.torno(L, (x, f, z), profile, 24 if not p.sencilla else 12, cabeceo=90,
                     color='#363437' if (i+j)%3 else '#484040', suave=49, tapas=False)
-            if (i+j)%3 == 1:
-                p.mata((x, f+.134, z), (.086, .075, .073), 14, .191,
-                       ['#42653e', '#79903c', '#a5ad52'], semilla=10*i+j)
-    if not p.sencilla:
-        for i in range(4):
-            p.mata((-.92+i*.556, -.469, .955), (.115, .07, .069), 14, .187,
-                   ['#58783d', '#427232', '#9ca452'], '#ed9c36', 2, semilla=i)
+            p.torno('tierra',(x,f-.051,z),[(.137,0),(.131,.098)],12,
+                    cabeceo=90,color='#99765a')
+            if (i+j)%3!=1:
+                creeper(p,x,f+.016,z,(i//2+2*j)%3,i+j*6)
 
 
 def stairs(p):

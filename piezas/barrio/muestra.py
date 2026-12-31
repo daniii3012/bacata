@@ -92,7 +92,7 @@ casa(-6, 0, '#286b68', [('enchape', '#bfd9cd'), ('panete', '#f2d993')])
 casa(0, 1, '#863c32', [('ladrillo', '#f8eadf'), ('panete', '#aad1dc'), ('bloque', '#fef5eb')])
 casa(6, 2, '#253d59', [('panete', '#d98845'), ('ladrillo', '#fcefd6')])
 # El tramo de ladera es independiente del frente de las tres casas.
-if '--' in sys.argv and 'd' in sys.argv:
+if '--' in sys.argv and ('d' in sys.argv or 'matas' in sys.argv):
     t.cajas.clear()
     t.piezas.clear()
     t.gente = [(-.145, .51, -.819, 19)]
@@ -109,6 +109,9 @@ if '--' in sys.argv and 'd' in sys.argv:
                 pon('muro_zinc' if s*i<=0 else 'muro_tabla', j*s, 1.0+.85*i, -1.5*i-1.204)
     c('laja', 0, 2.437, -4.50, 7.51, .223, 2.5)
     c('concreto', 0, -.103, 4.102, 8.8, .2, 4.102)
+if 'matas' in sys.argv:
+    t.ojo = (2.26, .526, 2.38, -12, 1.82, .912)
+    t.noche = (1.235, .923, 5.64, -8, 4.658, 1.522)
 if 'esmalte' in sys.argv:
     t.ojo = (7.56, 1.56, 2.776, 7, 1.125, 1.61)
     t.noche = (7.238, 1.61, 4.267, -21, 3.33, 1.66)
