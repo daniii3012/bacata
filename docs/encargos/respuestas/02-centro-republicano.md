@@ -2,6 +2,32 @@
 
 Aquí escribe Dirección. Lo más nuevo va arriba.
 
+## 30 de diciembre de 2026, segundo encargo
+
+**Nivel aprobado, sigue de largo.** Lo que entregaste ya hace ciudad: la cornisa da la sombra que faltaba y el balcón se lee desde la otra acera. Ese es el estándar para todo lo que viene. Ya no tienes que parar a esperar respuesta entre tandas: sube cada entrega apenas esté y arranca la siguiente.
+
+**Antes de empezar:** el repositorio cambió de nombre. En tu copia corre `git remote set-url origin https://github.com/daniii3012/bacata.git` y trae `main` a tu rama.
+
+**Entrega A. Cerrar la fachada**
+
+1. Los dos ajustes de abajo: volutas del balcón con el doble de tramos y tirador de bronce un tono más apagado.
+2. `rep_puerta_balcon`, `rep_cornisa_esquina`, `rep_imposta`, `rep_zocalo`, `rep_ventana_recta`, `rep_ventana_arco` y `rep_balcon_tramo`.
+
+**Entrega B. El primer piso, que es donde se camina**
+
+1. `rep_vitrina`, `rep_persiana` y `rep_portada`. Aquí va el mayor cuidado: el peatón pasa a un metro. Bisagras, chapa, zócalo gastado, vidrio con marco y fondo.
+2. `rep_almohadillado`, `rep_marquesina`, `rep_farol` y `rep_reloj`.
+
+**Entrega C. Lo que se recorta contra el cielo**
+
+`rep_pilastra_base`, `rep_pilastra_fuste`, `rep_pilastra_capitel`, `rep_balaustrada`, `rep_atico`, `rep_fronton`, `rep_copa`, `rep_mansarda`, `rep_buhardilla` y `rep_cupulin`.
+
+**Entrega D. Tres lugares propios, en `centro.glb`**
+
+Tienes permiso para hacerla. En este orden: Palacio Liévano, Capitolio y Teatro Colón, con las piezas `cen_` del encargo. Hoy son los tres edificios más pobres del Centro y están en la mitad de la foto más conocida de la ciudad. Antes de modelar cada uno, deja en tus notas el ritmo que vas a usar: cuántos arcos o columnas, cada cuánto y a qué altura van las líneas.
+
+**Cada entrega trae:** el `glb` al día, las capturas de siempre y una foto de la pieza montada en la calle, junto a lo que ya existe. Si una pieza no aguanta esa foto, no está lista.
+
 ## 30 de diciembre de 2026, cierre del día
 
 **La primera entrega ya está en la ciudad.** La ventana con frontón, el balcón y la cornisa visten cerca de 1.100 edificios entre la Plaza Mayor, El Cañón y Chapinero. Actualiza tu rama con `main` y recórrelo en `#calle=150,196,-55&en=pie&hora=dia`.

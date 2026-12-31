@@ -47,7 +47,7 @@ Todas llevan el prefijo `rep_`, para no chocar con las que ya existen.
 | `rep_marquesina` | 3,0 m | Hierro y vidrio sobre una entrada |
 | `rep_farol`, `rep_reloj` | — | De pared |
 
-**Tercera tanda, en `centro.glb`:** los tramos propios de tres lugares, con el prefijo `cen_`: Palacio Liévano (galería de arcos, mansarda y pabellones), Teatro Colón (portada y remate) y Capitolio (columnata y patio). Medidas en `datos/lugares.json`. Antes de esta tanda, espera respuesta.
+**Tercera tanda, en `centro.glb`:** los tramos propios de tres lugares, con el prefijo `cen_`: Palacio Liévano (galería de arcos, mansarda y pabellones), Teatro Colón (portada y remate) y Capitolio (columnata y patio). Medidas en `datos/lugares.json`.
 
 ## Contrato
 
