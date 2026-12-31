@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra · Franja, retícula y vestíbulo. Faltan los otros sistemas, la azotea y las cinco torres.
+**Última entrega:** A · Cinco sistemas de fachada y su planta baja. Sigue la azotea.
 
 **Dudas:** ninguna pendiente.
+
+## A · Cinco sistemas de fachada y su planta baja
+
+Las ocho plantas cierran sobre 18 × 18 m. Dos pisos de franja abrazan el vestíbulo, el machón de ladrillo enmarca la retícula y las aletas del costado dejan ver hojas proyectantes. Los tres retornos miran a la derecha, con el pivote a 30 cm del vértice. Los tramos de 3 m y sus esquinas gastan entre 12 y 54 triángulos de lejos. La talanquera va en la rasante, la rampa baja 12° y necesita un hueco en el suelo. La prueba en el juego se hizo sobre una plataforma continua que tapa el descenso.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/a-conjunto.jpg) | ![Detalle](11-perfil/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/a-dia.jpg) | ![Montaje provisional de noche](11-perfil/a-noche.jpg) |
+
+[Versión sencilla a 300 m](11-perfil/a-distancia.jpg) · [Frente y versión sencilla](11-perfil/a-frente.jpg) · [Giro de 45°](11-perfil/a-giro.jpg) · [Contraluz](11-perfil/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `per_cortina` | — | 1.052 | 54 |
+| `per_parasol` | — | 1.428 | 50 |
+| `per_ladrillo` | — | 540 | 50 |
+| `per_esquina_cortina` | — | 412 | 52 |
+| `per_esquina_franja` | — | 412 | 52 |
+| `per_esquina_reticula` | — | 204 | 12 |
+| `per_marquesina` | — | 2.632 | 312 |
+| `per_parqueadero` | — | 1.644 | 278 |
+| `per_plazoleta` | — | 3.506 | 514 |
+
+[Archivo del juego](../../../public/arte/piezas/perfil.glb) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 12 piezas y pesa 1.058.064 bytes.
 
 ## Muestra · Franja, retícula y vestíbulo
 

@@ -16,12 +16,25 @@ t.anden(30,5)
 t.poner('vestibulo')
 for side in range(4):
     for i in range(8):
+        if tag!='muestra':
+            u,f=[(8.7,0),(9,-17.7),(-8.7,-18),(-9,-.3)][side]
+            t.poner('esquina_'+('franja' if i<2 else 'cortina' if side%2 else 'reticula'),u,3.4*i,f,side*90)
         for j in range(6):
-            if side==0 and i<2 and j in (2,3):
+            if side==0 and i<2 and (j in (2,3) or (tag!='muestra' and j>=4 and not i)):
                 continue
             x=(j-2.5)*3
             u,f=[(x,0),(9,-9-x),(-x,-18),(-9,-9+x)][side]
             key='franja' if side%2 or i<2 else 'reticula'
+            if tag!='muestra' and i>=2:
+                if side%2:
+                    key='cortina' if (i+j)%4==1 else 'parasol'
+                elif j==0 or j==5:
+                    key='ladrillo'
             t.poner(key,u,3.4*i,f,side*90)
 t.caja('concreto',0,27.107,0,18,.186,18)
+if tag!='muestra':
+    t.poner('marquesina',0,3.405,.091)
+    t.poner('parqueadero',6)
+    t.poner('plazoleta',-6,0,3.621,180)
+    t.ojo=(.091,2.697,23,14,18.87,2.813)
 t.ver(tag)

@@ -120,3 +120,123 @@ def lobby(p):
 
 FACADE=dict(franja=band,reticula=grid)
 STREET=dict(vestibulo=lobby)
+
+def curtain(p):
+    box(p,C,0,-.327,.147,3,.553,.294,GRAY)
+    for i in range(3):
+        u=i-1
+        box(p,I,u-.46,-.073,1.7,.08,.144,3.4,ALU)
+        if p.sencilla:
+            lite(p,u,-.102,.286,1,3.114)
+            continue
+        lite(p,u,-.102,.282,1,2.161,'#cbdcdf' if i==1 else W)
+        box(p,I,u,-.079,2.411,1,.088,.059,ALU)
+        p.mover(u,-.1,3.365,cabeceo=-13 if i==2 else 0)
+        lite(p,.023,0,-.938,.937,.937)
+        frame(p,I,.027,.018,-.935,.928,.932,.041,.067,ALU)
+        box(p,L,.02,.019,-.887,.881,.042,.013,'#564d46')
+        p.mover()
+    rain(p,3,-.05,.268)
+
+
+def shade(p):
+    glazing(p,0,-.273,.15,3,3.25,4,ALU)
+    box(p,C,0,-.27,.084,3,.544,.168,GRAY)
+    for x in (-1,0,1):
+        box(p,I,x,.014,1.732,.089,.688,3.335,LIME,.01,giro=-27)
+        if not p.sencilla:
+            for z in (.413,3.021):
+                box(p,I,x,-.23,z,.17,.286,.066,ALU)
+                disc(p,I,x+.024,-.081,z,.018,.016,INK)
+    rain(p,3,.002,.155)
+
+
+def pier(p):
+    box(p,B,-1.185,-.271,1.7,.63,.542,3.4,'#d7ab92')
+    box(p,B,.315,-.297,.34,2.37,.488,.68,'#e6c4ad')
+    box(p,C,.315,-.338,3.298,2.37,.448,.204,GRAY)
+    glazing(p,.315,-.316,.661,2.37,2.545,2)
+    box(p,I,.296,-.25,1.923,.068,.14,2.51,INK)
+    if not p.sencilla:
+        box(p,K,.311,-.149,.686,2.371,.462,.051,LIME)
+        rain(p,2.32,-.053,.637)
+
+
+def corner(kind):
+    def build(p):
+        if kind=='reticula':
+            box(p,C,0,-.3,1.7,.6,.6,3.4,'#cec5b5',.024)
+            if not p.sencilla:
+                for z in (.278,3.104):
+                    box(p,K,0,-.3,z,.625,.625,.07,LIME)
+                rain(p,.6,0,.23)
+            return
+        z=1.178 if kind=='franja' else .294
+        box(p,C,0,-.301,z/2,.6,.598,z,GRAY)
+        box(p,I,.214,-.082,1.7,.159,.164,3.4,INK if kind=='franja' else ALU)
+        for j in range(2):
+            p.mover(.3 if j else 0,-.3 if j else 0,0,giro=j*90)
+            lite(p,0,-.092,z,.6,3.4-z)
+            box(p,I,-.263,-.075,1.7,.074,.136,3.4,ALU)
+            if not p.sencilla:
+                box(p,I,0,-.089,3.34,.57,.155,.102,ALU)
+                rain(p,.57,-.002,z-.012)
+            p.mover()
+    return build
+
+
+def canopy(p):
+    box(p,C,0,1.2,.205,6,2.4,.196,LIME,.027)
+    box(p,I,0,2.396,.16,6,.044,.206,ALU)
+    for x in (-2.653,-1.61,-.56,.56,1.61,2.653):
+        box(p,I,x,1.195,.101,.142,2.38,.152,ALU)
+        for f in (.533,1.881):
+            if not p.sencilla:
+                p.torno(I,(x,f,.018),[(.097,0),(.097,.021)],24,color=INK)
+            p.torno(G,(x,f,.011),[(.077,0),(.077,.018)],6 if p.sencilla else 24,color='#fff3d8')
+    for s in S:
+        rail(p,I,(s*2.61,2.027,.284),(s*2.61,0,1.428),.043,ALU,10)
+
+
+def carpark(p):
+    box(p,C,-.726,-2.978,-.54,4.55,6.066,.187,GRAY,cabeceo=12)
+    for x in (-2.905,1.443):
+        box(p,K,x,-2.984,-.391,.188,6.116,.214,LIME,cabeceo=12)
+    box(p,K,2.274,-2.95,.197,1.452,5.9,.394,GRAY)
+    box(p,B,2.266,-1.338,.851,1.387,1.9,.919)
+    box(p,C,2.249,-1.342,3.287,1.5,2.223,.226,LIME)
+    box(p,V,2.265,-1.344,2.221,1.28,1.806,1.931,'#a6bfcb')
+    for s in S:
+        for a in S:
+            box(p,I,2.255+s*.632,-1.34+a*.901,2.233,.114,.092,1.865,INK)
+    box(p,P,1.179,-.432,.57,.382,.431,1.14)
+    box(p,I,-.724,-.195,1.054,4.016,.097,.149,'#eac260')
+    disc(p,I,1.189,-.161,1.051,.138,.092,INK,10 if p.sencilla else 24)
+    for i in range(8):
+        box(p,I,-2.561+i*.466,-.195,1.054,.208,.099,.151,INK,0)
+    if not p.sencilla:
+        for j in range(16):
+            box(p,I,-.691,-.66-j*.321,-.049-j*.0681,4.063,.086,.029,INK,cabeceo=12)
+        for z in (1.311,2.922):
+            box(p,I,2.256,-1.344,z,1.366,1.955,.092,INK)
+        box(p,G,2.26,-.399,3.112,.827,.187,.082,'#ffe7c2')
+
+
+def square(p):
+    box(p,C,0,1.971,.308,6,1.782,.616,'#d5c8ba',.045)
+    box(p,'tierra',0,1.972,.61,5.69,1.476,.121,'#604533')
+    for s in S:
+        box(p,I,s*1.62,2.712,.243,.104,.575,.486,INK)
+    for j in range(5):
+        box(p,'tablon',0,2.539+.101*j,.49,4.513,.094,.081,'#ac7650')
+    for i in range(-3,4):
+        p.mover(i*.777,1.816,.128,giro=48*i)
+        plant(p,0,0)
+    p.mover()
+    rain(p,6,2.862,.582)
+
+
+FACADE.update(cortina=curtain,parasol=shade,ladrillo=pier)
+for style in ('cortina','franja','reticula'):
+    FACADE['esquina_'+style]=corner(style)
+STREET.update(marquesina=canopy,parqueadero=carpark,plazoleta=square)
