@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Cinco sistemas de fachada y su planta baja. Sigue la azotea.
+**Última entrega:** B · Azotea de la torre de prueba. Siguen las cinco torres.
 
 **Dudas:** ninguna pendiente.
+
+## B · Azotea de la torre de prueba
+
+El piso de trabajo está a 27,20 m. El antepecho se repite seis veces por frente. La góndola apoya sus contrapesos detrás del riel y la canasta queda a 3,23 m bajo la cubierta. Dejé libre la cara de 9 × 4 m de la valla. El detalle muestra aspas y rejillas desde arriba. El mástil sube 12 m y lleva tres parábolas y una luz roja. La toma a 300 m usa solo las versiones sencillas.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/b-conjunto.jpg) | ![Detalle](11-perfil/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/b-dia.jpg) | ![Montaje provisional de noche](11-perfil/b-noche.jpg) |
+
+[Versión sencilla a 300 m](11-perfil/b-distancia.jpg) · [Frente y versión sencilla](11-perfil/b-frente.jpg) · [Giro de 45°](11-perfil/b-giro.jpg) · [Contraluz](11-perfil/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `per_antepecho` | — | 292 | 60 |
+| `per_maquinas` | — | 2.008 | 60 |
+| `per_enfriador` | — | 2.040 | 210 |
+| `per_antena` | — | 2.572 | 244 |
+| `per_gondola` | — | 1.196 | 348 |
+| `per_valla` | — | 1.176 | 228 |
+
+[Archivo del juego](../../../public/arte/piezas/perfil.glb) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 1.607.912 bytes.
 
 ## A · Cinco sistemas de fachada y su planta baja
 

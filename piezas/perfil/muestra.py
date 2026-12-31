@@ -37,4 +37,20 @@ if tag!='muestra':
     t.poner('parqueadero',6)
     t.poner('plazoleta',-6,0,3.621,180)
     t.ojo=(.091,2.697,23,14,18.87,2.813)
+if tag=='b':
+    for side in range(4):
+        for j in range(6):
+            x=(j-2.5)*3
+            u,f=[(x,0),(9,-9-x),(-x,-18),(-9,-9+x)][side]
+            t.poner('antepecho',u,27.2,f,side*90)
+    t.poner('maquinas',-2,27.2,-6)
+    t.poner('antena',-6.4,27.2,-12)
+    for x in (2.75,5.62):
+        t.poner('enfriador',x,27.2,-4)
+    t.poner('valla',2.981,27.2,-13.83)
+    t.poner('gondola',-2.612,27.2)
+    t.vista=(-3,18.8,73,25,83,35.1)
+    t.ojo=(-1.4,30,28.8,21,29,43)
+    t.lejos=(0,19.1,75,-18,300,2)
+    t.noche=(0,17.9,77,19,85,8)
 t.ver(tag)
