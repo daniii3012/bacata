@@ -8,7 +8,8 @@ export class Labels {
   selected = '';
   private v = new THREE.Vector3();
   constructor(private root: HTMLElement, private list: Label[], private open: (label: Label) => void) { list.sort((a, b) => b.weight - a.weight); }
-  update(camera: THREE.PerspectiveCamera, distance: number, width: number, height: number, panels: HTMLElement[] = []) {
+  /** `alto` aplana los nombres junto con la hoja del mapa. */
+  update(camera: THREE.PerspectiveCamera, distance: number, width: number, height: number, panels: HTMLElement[] = [], alto = 1) {
     // Los paneles de la interfaz también ocupan sitio.
     const taken = panels.filter((p) => p.offsetParent !== null || getComputedStyle(p).display !== 'none').map((p): [number, number, number, number] => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter((r) => r[2] > r[0]);
     let count = 0;
@@ -16,7 +17,7 @@ export class Labels {
       const chosen = label.id === this.selected;
       let show = chosen || (this.layers.has(label.kind) && distance >= label.near && distance <= label.far && count < 90);
       if (show) {
-        this.v.copy(label.at).project(camera);
+        this.v.copy(label.at); this.v.y *= alto; this.v.project(camera);
         const x = (this.v.x * 0.5 + 0.5) * width, y = (-this.v.y * 0.5 + 0.5) * height;
         if (this.v.z > 1 || x < -60 || x > width + 60 || y < -20 || y > height + 20) show = false;
         else {

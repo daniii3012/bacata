@@ -83,7 +83,7 @@ function relief(plan: Plan) {
     if (!index.length) continue;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3)); geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(color, 3)); geometry.setIndex(index);
-    const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(geometry, material); mesh.receiveShadow = true; mesh.name = 'relieve';
     group.add(mesh);
   }
   return group;
@@ -167,7 +167,7 @@ function ground(plan: Plan) {
   // Senderos que cruzan los parques grandes.
   for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) marks.ribbon([p, c], -1.4, 1.4, tone(GROUND.path), 0.2); }
 
-  const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1)); mesh.receiveShadow = true; mesh.renderOrder = i; return mesh; });
+  const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1)); mesh.receiveShadow = true; mesh.renderOrder = i; mesh.name = ['calles', 'avenidas', 'manzanas', 'verdes', 'marcas'][i]; return mesh; });
   const caminos = new THREE.Mesh(tierra.geometry(), dirtMaterial()); caminos.receiveShadow = true; caminos.renderOrder = 6; caminos.name = 'caminos'; meshes.push(caminos);
 
   const water: THREE.Mesh[] = [];
@@ -178,7 +178,7 @@ function ground(plan: Plan) {
   for (const g of plan.greens) if (g.tipo === 'humedal') { const c = centroid(g.ring), talla = Math.sqrt(Math.abs(area(g.ring))) / 330; for (const [k, dx, dy] of [[0.46, -0.2, 0.05], [0.34, 0.42, -0.12], [0.22, 0.05, 0.6]]) pools.polygon([g.ring.map((p): Point => [c[0] + (p[0] - c[0]) * k + dx * 170 * talla, c[1] + (p[1] - c[1]) * k + dy * 70 * talla])], tone(GROUND.water), 0.24); }
   // El río va por debajo de las avenidas: donde se cruzan se lee un puente.
   const shine = (layer: number) => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 170, specular: '#46565f', polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer * 6 });
-  const river = new THREE.Mesh(wet.geometry(), shine(1.5)), pond = new THREE.Mesh(pools.geometry(), shine(5)); pond.renderOrder = 6; water.push(river, pond);
+  const river = new THREE.Mesh(wet.geometry(), shine(1.5)), pond = new THREE.Mesh(pools.geometry(), shine(5)); pond.renderOrder = 6; river.name = 'rio'; pond.name = 'laguna'; water.push(river, pond);
   for (const g of plan.greens) if (g.tipo === 'lago') {
     const level = Math.min(...g.ring.map((p) => t.height(...p))) + 0.35;
     const shape = new THREE.Shape(g.ring.map(([x, y]) => new THREE.Vector2(x, y)));

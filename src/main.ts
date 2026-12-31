@@ -7,6 +7,7 @@ import { Drive, within, type Input } from './calle/recorrido.ts';
 import { Semaforos } from './calle/semaforos.ts';
 import { Traffic } from './calle/transito.ts';
 import { VEHICLES } from './calle/vehiculos.ts';
+import { Carta } from './mapa/carta.ts';
 import { Labels, type Label } from './mapa/etiquetas.ts';
 import { buildCity } from './mundo/ciudad.ts';
 import { cableRoutes, funicularTrack } from './mundo/lugares.ts';
@@ -55,6 +56,8 @@ async function start() {
   // Los vehículos llegan de a pocos: la ciudad abre sin esperarlos.
   for (const c of CATALOGO) void flota.cargar(c.modelo).then(() => (dirty = 3));
   const cabins = new Cabins(plan); scene.add(drive.group, drive.convoy, flota.grupo, cabins.group);
+  // El mapa es otra hoja: el mundo pintado solo se dibuja cuando se recorre. `vista=mundo` lo muestra desde arriba para revisarlo.
+  const carta = new Carta(plan, city.group), pintado = new URLSearchParams(location.hash.slice(1)).get('vista') === 'mundo';
   const zoneOf = new Map(plan.zones.map((z) => [z.id, z]));
 
   // Luz y cielo -------------------------------------------------------------
@@ -67,13 +70,13 @@ async function start() {
     air.uSky.value.set(k.sky); air.uHaze.value.set(k.haze); air.uGlow.value.set(k.glow); air.uSunTone.value.set(k.sun); air.uNight.value = k.night; air.uWet.value = k.wet; air.uClouds.value = k.clouds; air.uSun.value.set(...k.sunAt).normalize();
     sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower;
     Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation }); lens.look.shade.set(k.shade); lens.look.light.set(k.light);
-    pinta.cielo(); haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
+    carta.tema(next); renderer.setClearColor(carta.cielo); pinta.cielo(); haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
   };
   const haze = () => { air.uThick.value = THEMES[theme].thick * ({ mapa: 0.1, sobrevuelo: 0.55, recorrer: 1 } as Record<string, number>)[mode]; lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
   let dirty = 3;
 
   // Transporte dibujado sobre el mapa ----------------------------------------
-  const network = new THREE.Group(); network.visible = false; scene.add(network);
+  const network = new THREE.Group(); network.visible = false; (pintado ? scene : carta.hoja).add(network);
   const paths = new Map(plan.avenues.map((a) => [a.id, a.line]));
   const draw = (line: Point[], color: string, lift: number) => { const path = new Path(line), points: THREE.Vector3[] = []; for (let d = 0; d <= path.length + 20; d += 20) { const p = path.sample(d); points.push(new THREE.Vector3(p.x, t.height(p.x, p.y) + lift, -p.y)); } const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(8, points.length), 7, 6), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.94 })); mesh.renderOrder = 20; network.add(mesh); };
   for (const l of plan.lines) for (const line of l.trazado ? [l.trazado] : (l.ejes ?? []).map((id) => paths.get(id)!)) draw(line, l.color, l.modo ? 24 : 12);
@@ -91,14 +94,14 @@ async function start() {
   const names = new Labels($('etiquetas'), labels, (l) => (l.kind === 'mirador' ? lookFrom(plan.views.find((v) => `v:${v.id}` === l.id)!) : select(plan.places.find((p) => p.id === l.id)!)));
 
   // Cámara del mapa --------------------------------------------------------------
-  const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 11000, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
+  const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 13000, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
   type Shot = { target: THREE.Vector3; distance: number; polar: number; azimuth: number };
   const read = (): Shot => ({ target: controls.target.clone(), distance: controls.getDistance(), polar: controls.getPolarAngle(), azimuth: controls.getAzimuthalAngle() });
   const pose = (s: Shot) => { controls.target.copy(s.target); camera.position.setFromSphericalCoords(s.distance, s.polar, s.azimuth).add(s.target); camera.lookAt(s.target); };
   let flight: { from: Shot; to: Shot; at: number; time: number } | undefined;
-  const fly = (to: Partial<Shot>, time = 1.5) => { const from = read(), next = { ...from, ...to }; next.azimuth = from.azimuth + Math.atan2(Math.sin(next.azimuth - from.azimuth), Math.cos(next.azimuth - from.azimuth)); if (calm) { pose(next); dirty = 3; return; } flight = { from, to: next, at: 0, time }; };
+  const fly = (to: Partial<Shot>, time = 1.5) => { const from = read(), next = { ...from, ...to }; if (plana) { next.target = next.target.clone().setY(0); next.polar = 0.001; next.azimuth = 0; } next.azimuth = from.azimuth + Math.atan2(Math.sin(next.azimuth - from.azimuth), Math.cos(next.azimuth - from.azimuth)); if (calm) { pose(next); dirty = 3; return; } flight = { from, to: next, at: 0, time }; };
   // De entrada se mira de occidente a oriente: la ciudad contra los cerros.
-  const home: Shot = { target: new THREE.Vector3(-563, 27, -442), distance: innerWidth < innerHeight ? 10200 : 7250, polar: 0.96, azimuth: -1.12 };
+  const home: Shot = { target: new THREE.Vector3(-563, 27, -442), distance: innerWidth < innerHeight ? 10200 : 7250, polar: 0.96, azimuth: -1.12 }, plano: Shot = { target: new THREE.Vector3(innerWidth < innerHeight ? -700 : -1500, 0, -900), distance: 11800, polar: 0.001, azimuth: 0 };
   controls.addEventListener('start', () => (flight = undefined)); controls.addEventListener('change', () => (dirty = 3));
 
   const card = $('ficha'), panels = ['cabecera', 'distritos', 'ficha', 'entrar', 'controles'].map((id) => $(id));
@@ -121,8 +124,16 @@ async function start() {
   }
   for (const [id, k] of Object.entries(THEMES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.hora = id; b.textContent = k.nombre; b.onclick = () => light(id as Theme); $('horas').append(b); }
   for (const b of $('capas').querySelectorAll('button')) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const kind = { lugares: 'lugar', transporte: 'parada', miradores: 'mirador' }[b.dataset.capa!]!; if (on) names.layers.add(kind); else names.layers.delete(kind); if (b.dataset.capa === 'transporte') network.visible = on; dirty = 3; };
-  $('inclinar').onclick = () => { const flat = controls.getPolarAngle() > 0.2; $('inclinar').setAttribute('aria-pressed', String(flat)); fly({ polar: flat ? 0.02 : 0.96, azimuth: flat ? 0 : home.azimuth }, 1); };
-  $('norte').onclick = () => fly(home); $('recorrer').onclick = () => enter(chosen?.pos ?? [-14, -30], chosen ? undefined : 1.1); $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave(); $('ver-vehiculos').onclick = () => { location.hash = 'vitrina'; location.reload(); };
+  // 2D y 3D: la misma hoja, aplanada y vista desde arriba con el norte arriba, o levantada y mirando a los cerros.
+  let plana = false, hojaDe = 1, hojaA = 1, hojaEn = 1;
+  const suelo = (p: THREE.Vector3) => t.height(p.x, -p.z);
+  const vista = (dosD: boolean, vuela = true) => {
+    plana = dosD; controls.enableRotate = !dosD; for (const b of $('dimension').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.vista === '2d') === dosD)); try { localStorage.setItem('mapa', dosD ? '2d' : '3d'); } catch { /* sin memoria no pasa nada */ }
+    hojaDe = carta.alto; hojaA = dosD ? 0 : 1; hojaEn = vuela && !calm ? 0 : 1; if (hojaEn === 1) carta.aplanar(hojaA); const target = controls.target.clone(); target.y = dosD ? 0 : suelo(target); const todo = Math.abs(controls.getDistance() - (dosD ? home : plano).distance) < 60;
+    if (vuela) fly(todo ? (dosD ? plano : home) : { target, polar: dosD ? 0.001 : 0.96, azimuth: dosD ? 0 : home.azimuth }, 1.1); dirty = 3;
+  };
+  for (const b of $('dimension').querySelectorAll('button')) b.onclick = () => vista(b.dataset.vista === '2d');
+  $('norte').onclick = () => fly(plana ? plano : home); $('recorrer').onclick = () => { const c = controls.target, cerca = controls.getDistance() < 2600; enter(chosen?.pos ?? (cerca ? [c.x, -c.z] : [-14, -30]), chosen || cerca ? undefined : 1.1); }; $('sobrevolar').onclick = () => tour(); $('volver').onclick = () => leave(); $('ver-vehiculos').onclick = () => { location.hash = 'vitrina'; location.reload(); };
   const callar = (suena: boolean) => { ambiente.poner(suena); $('sonido').setAttribute('aria-pressed', String(suena)); try { localStorage.setItem('sonido', suena ? 'si' : 'no'); } catch { /* sin memoria no pasa nada */ } };
   $('sonido').onclick = () => callar(!ambiente.encendido); try { if (localStorage.getItem('sonido') === 'no') callar(false); } catch { /* igual */ }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (mode === 'recorrer' || e === 'pointerdown') ambiente.arrancar(); });
@@ -187,6 +198,8 @@ async function start() {
   const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lens.size(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; }; addEventListener('resize', resize); resize();
   light('dia'); pose(home); setMode('mapa'); tally();
   const query = new URLSearchParams(location.hash.slice(1));
+  let guardada: string | null = null; try { guardada = localStorage.getItem('mapa'); } catch { /* igual */ }
+  if ((query.get('vista') ?? guardada) === '2d') { vista(true, false); pose(plano); }
   if (query.get('hora')) light(query.get('hora') as Theme);
   if (query.get('lugar')) { const p = plan.places.find((o) => o.id === query.get('lugar')); if (p) { select(p, false); pose({ target: up(p.pos, (p.alto ?? 6) * 0.4), distance: Number(query.get('d') ?? 320), polar: Number(query.get('p') ?? 1.02), azimuth: Number(query.get('a') ?? home.azimuth) }); } }
   if (query.get('mapa')) { const [x, y, d, p, a] = query.get('mapa')!.split(',').map(Number); pose({ target: up([x, y]), distance: d, polar: p, azimuth: a }); }
@@ -202,11 +215,13 @@ async function start() {
     if (mode === 'mapa') {
       if (flight) { flight.at = Math.min(1, flight.at + dt / flight.time); const u = flight.at, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = flight.from, b = flight.to; pose({ target: a.target.clone().lerp(b.target, e), distance: a.distance * Math.pow(b.distance / a.distance, e), polar: a.polar + (b.polar - a.polar) * e, azimuth: a.azimuth + (b.azimuth - a.azimuth) * e }); if (u === 1) flight = undefined; dirty = 3; }
       else { controls.update(); const c = controls.target, [x0, y0, x1, y1] = plan.limits; c.x = THREE.MathUtils.clamp(c.x, x0, x1); c.z = THREE.MathUtils.clamp(c.z, -y1, -y0); }
-      const floor = t.height(camera.position.x, -camera.position.z) + 26; if (camera.position.y < floor) camera.position.y = floor;
+      if (hojaEn < 1) { hojaEn = Math.min(1, hojaEn + dt / 1.1); const u = hojaEn; carta.aplanar(hojaDe + (hojaA - hojaDe) * u * u * (3 - 2 * u)); dirty = 3; }
+      const floor = t.height(camera.position.x, -camera.position.z) * carta.alto + 26; if (camera.position.y < floor) camera.position.y = floor;
       const far = controls.getDistance(); camera.near = Math.max(2, far * 0.02); camera.updateProjectionMatrix();
-      rodar(far < 3600 ? () => traffic.update(dt) : undefined);
+      if (pintado) rodar(far < 3600 ? () => traffic.update(dt) : undefined);
       sun.position.copy(controls.target).addScaledVector(sunAt, 4000); sun.target.position.copy(controls.target);
-      if (dirty > 0) { names.update(camera, far, innerWidth, innerHeight, panels); dirty--; }
+      if (dirty > 0) { names.update(camera, far, innerWidth, innerHeight, panels, carta.alto); if (!pintado) lens.plano(carta.scene, camera, carta.tinta); dirty--; }
+      if (!pintado) { ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: 0, medio: 'pie', velocidad: 0, recorrido: 0, piso: 'anden', noche: air.uNight.value, gente: 0, bajoTecho: false, activo: false }); requestAnimationFrame(frame); return; }
     } else if (mode === 'recorrer') {
       drive.update(dt, input()); drive.aim(camera, dt); rodar(() => { traffic.update(dt, drive, drive); drive.dibujar(flota); detail.dibujar(flota); });
       sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
@@ -222,6 +237,8 @@ async function start() {
     cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  // El mundo pintado se prepara por detrás mientras se mira el mapa.
+  if (!pintado) setTimeout(() => void renderer.compileAsync(scene, camera), 400);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
   if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, flota, traffic, semaforos, ride, subir, detail, ambiente, barrios, manzanas, reparto, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }

@@ -11,7 +11,7 @@ export class Lens {
   look = { exposure: 1, contact: 1, bloom: 0.5, shade: new THREE.Color('#2b3a66'), light: new THREE.Color('#ffe7c2'), split: 0.32, saturation: 1.12, vignette: 0.3, ink: 0 };
   private scene = target(4); private ao = target(0, THREE.UnsignedByteType); private down = [target(), target(), target(), target()]; private up = [target(), target(), target()];
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private room = new THREE.Scene(); private eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private aoPass; private shrink; private grow; private finish;
+  private aoPass; private shrink; private grow; private finish; private copia;
   constructor(private renderer: THREE.WebGLRenderer, readonly sharp = 1) {
     this.scene.depthTexture = new THREE.DepthTexture(4, 4, THREE.FloatType);
     this.room.add(this.quad); this.quad.frustumCulled = false;
@@ -29,6 +29,12 @@ export class Lens {
       { tDepth: { value: this.scene.depthTexture }, uInv: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() }, uReach: { value: 1.1 } });
     this.shrink = pass(`uniform sampler2D tMap; uniform vec2 uTexel; uniform float uCut; void main(){ vec3 c = vec3(0.); for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2) c += min(texture2D(tMap, vUv + vec2(i, j) * uTexel).rgb, vec3(14.)); c *= .25; float l = max(c.r, max(c.g, c.b)); c *= uCut > 0. ? smoothstep(uCut, uCut + .9, l) : 1.; gl_FragColor = vec4(c, 1.); }`, { tMap: { value: null }, uTexel: { value: new THREE.Vector2() }, uCut: { value: 0 } });
     this.grow = pass(`uniform sampler2D tMap, tSide; uniform vec2 uTexel; void main(){ vec3 c = texture2D(tMap, vUv).rgb * 4.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i != 0 || j != 0) c += texture2D(tMap, vUv + vec2(i, j) * uTexel).rgb * (i == 0 || j == 0 ? 2. : 1.); gl_FragColor = vec4(c / 16. + texture2D(tSide, vUv).rgb, 1.); }`, { tMap: { value: null }, tSide: { value: null }, uTexel: { value: new THREE.Vector2() } });
+    this.copia = pass(`uniform sampler2D tScene, tDepth; uniform vec2 uTexel; uniform vec3 uTinta; uniform float uNear, uFar;
+      float depth(vec2 uv){ float z = texture2D(tDepth, uv).r * 2. - 1.; return 2. * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
+      void main(){ vec3 c = texture2D(tScene, vUv).rgb; float aqui = depth(vUv), e = 0.; for (int i = -1; i <= 1; i += 2) e += depth(vUv + vec2(i, 0) * uTexel) + depth(vUv + vec2(0, i) * uTexel);
+        float filo = smoothstep(.008, .03, (e - aqui * 4.) / aqui) * smoothstep(5200., 900., aqui); c = mix(c, uTinta, filo * .55);
+        c = clamp(c, 0., 1.); c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); gl_FragColor = vec4(c, 1.); }`,
+      { tScene: { value: this.scene.texture }, tDepth: { value: this.scene.depthTexture }, uTexel: { value: new THREE.Vector2() }, uTinta: { value: null }, uNear: { value: 1 }, uFar: { value: 1 } });
     this.finish = pass(`uniform sampler2D tScene, tAo, tBloom, tDepth; uniform vec2 uTexel; uniform vec3 uShade, uLight; uniform float uExposure, uContact, uBloom, uSplit, uSaturation, uVignette, uInk, uNear, uFar, uTime;
       float depth(vec2 uv){ float z = texture2D(tDepth, uv).r * 2. - 1.; return 2. * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
       void main(){ vec3 c = texture2D(tScene, vUv).rgb; float here = depth(vUv);
@@ -44,6 +50,11 @@ export class Lens {
         vec2 q = vUv - .5; c *= 1. - dot(q, q) * uVignette; c += (fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61., vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014;
         gl_FragColor = vec4(c, 1.); }`,
       { tScene: { value: this.scene.texture }, tAo: { value: this.ao.texture }, tBloom: { value: this.up[0].texture }, tDepth: { value: this.scene.depthTexture }, uTexel: { value: new THREE.Vector2() }, uShade: { value: null }, uLight: { value: null }, uExposure: { value: 1 }, uContact: { value: 1 }, uBloom: { value: 0 }, uSplit: { value: 0 }, uSaturation: { value: 1 }, uVignette: { value: 0 }, uInk: { value: 0 }, uNear: { value: 1 }, uFar: { value: 1 }, uTime: air.uTime });
+  }
+  /** La carta sale tal cual, con un filo de tinta donde un volumen se separa de lo que tiene detrás. */
+  plano(scene: THREE.Scene, camera: THREE.PerspectiveCamera, tinta: THREE.Color) {
+    const r = this.renderer, u = this.copia.uniforms; r.setRenderTarget(this.scene); r.render(scene, camera);
+    u.uTexel.value.set(1 / this.scene.width, 1 / this.scene.height); u.uNear.value = camera.near; u.uFar.value = camera.far; u.uTinta.value = tinta; this.draw(this.copia, null);
   }
   size(width: number, height: number) {
     const k = this.renderer.getPixelRatio() * this.sharp, w = Math.round(width * k), h = Math.round(height * k);

@@ -28,7 +28,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
 | `src/sonido/` | Ambiente sintetizado |
-| `src/mapa/` | Etiquetas del mapa |
+| `src/mapa/` | El mapa del menú, en 2D y 3D, y sus etiquetas |
 | `pruebas/` | Lo que no se puede romper |
 
 ## Convenciones
@@ -48,6 +48,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Tránsito:** cada carril es una fila. Los de cerca guardan distancia, frenan y paran a recoger gente en cada cuadro. Los de lejos se mueven en cuentas gruesas y no se dibujan.
 - **Cruces:** `src/mundo/cruces.ts` dice dónde se encuentran dos avenidas y a quién le toca. De ahí salen los semáforos, la cebra, el corte del separador y las paradas del tránsito.
 - **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
+- **Mapa:** `src/mapa/carta.ts` vuelve a dibujar la ciudad como mapa, con las mismas formas del mundo y una paleta corta por hora: manzanas claras, avenidas marcadas, verdes y agua planos, y color solo en los lugares. El 2D es la misma hoja aplanada. El aspecto pintado queda para cuando se recorre.
 - **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
 
 ## Rendimiento
@@ -71,5 +72,7 @@ Sirven para revisar siempre el mismo punto:
 | `#lugar=monserrate` | El mapa sobre un lugar |
 | `#calle=262,-44&en=bici` | La calle, en un punto y un vehículo |
 | `#mapa=0,600,2500,0.9,0.4` | El mapa con una cámara exacta: x, y, distancia, inclinación y giro |
+| `&vista=2d` o `3d` | El mapa plano o en relieve |
+| `&vista=mundo` | El mundo pintado visto desde arriba, para revisar |
 | `#vitrina` | Los vehículos, uno por uno |
 | `&hora=dia`, `atardecer` o `noche` | La hora |
