@@ -5,7 +5,8 @@ import { bodywork, GLASS, LAMP, MATTE, METAL, PAINT, Shell } from './carroceria.
 import { OPENINGS } from './materia.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import { merge } from '../calle/transito.ts';
-import { traits } from '../mundo/ciudad.ts';
+import { traits } from '../mundo/rasgos.ts';
+import { vecindario } from '../mundo/barrio.ts';
 import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
@@ -141,7 +142,7 @@ export class Detail {
     { const g = lamina(), crop = new THREE.InstancedBufferAttribute(new Float32Array(520 * 4), 4); g.setAttribute('crop', crop); this.crops.set('letrero', crop); this.mesh('letrero', new THREE.InstancedMesh(g, printed(this.placas.textura, 0.16), 520)); }
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
-    for (const b of plan.buildings) if (!b.autor && !esDeTeja(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
+    const { casas: deBarrio } = vecindario(plan); for (const [i, b] of plan.buildings.entries()) if (!b.autor && !deBarrio.has(i) && !esDeTeja(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
     // Cada manzana aparece en todas las celdas que toca su borde.
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     const casas = plan.blocks.flatMap((b, i) => (!b.autor && plan.districts[b.district].tipologia === 'casa' ? [i] : [])), desde = Math.floor(casas.length * 0.618); this.gris = casas.find((n, i) => i >= desde && this.aparcar(n).length > 2) ?? -1;

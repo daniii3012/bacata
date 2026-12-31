@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ACCESOS, alCampus, alMundo, ANILLO, CALZADA, libre as despejado, PASEOS } from './campus.ts';
 import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
-import { Drape, Solid, tone, type Facade } from './malla.ts';
+import { Casco, Drape, Solid, tone } from './malla.ts';
 import { esDeTeja, vecino } from './colonial.ts';
 import { ANTETECHO, esRepublicano } from './republicano.ts';
 import { CEBRA, libres, LINEA, trozo } from './cruces.ts';
@@ -11,9 +11,11 @@ import { crucesDe, desniveles } from './desniveles.ts';
 import { area, centroid, inside, Path, pisaVia, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
 import { Trees, type Species, type Spot } from '../arte/arboles.ts';
 import { dirtMaterial, facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
-import { GROUND, ROOFS, WALLS } from './tema.ts';
+import { GROUND } from './tema.ts';
 import { lejania } from './lejania.ts';
 import { linderos, potrero } from './sabana.ts';
+import { traits } from './rasgos.ts';
+import { contornoPatio, vecindario } from './barrio.ts';
 import { laderas } from './laderas.ts';
 import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
 import { rellenos, zanjas } from './zanjas.ts';
@@ -22,7 +24,8 @@ import type { Farol } from '../arte/detalle.ts';
 const TILE = 640;
 /** `base` es desde qué altura estorba: por debajo se pasa. */
 export type Collider = { ring: Ring; top: number; base?: number };
-export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees; facades: THREE.Material; faroles: Farol[] };
+/** Volúmenes lejanos: `casco` apaga los que ya se levantaron con detalle. */
+export type City = { group: THREE.Group; casco: Casco; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees; facades: THREE.Material; faroles: Farol[] };
 
 export async function buildCity(plan: Plan, progress: (share: number, text: string) => void, options: { treeShare: number }): Promise<City> {
   const group = new THREE.Group();
@@ -35,7 +38,7 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   progress(0.55, 'Construyendo barrio por barrio'); await breathe();
   const colliders: Collider[] = [];
   const facades = facadeMaterial();
-  group.add(...buildings(plan, facades, colliders));
+  const casco = new Casco(); group.add(...buildings(plan, facades, colliders, casco));
   progress(0.8, 'Poniendo los lugares en su sitio'); await breathe();
   const hundidas = zanjas(plan, facades, colliders), tierra = rellenos(plan); if (tierra) group.add(tierra); colliders.push(...laderas(plan).choques());
   group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders), hundidas.group);
@@ -43,7 +46,7 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   const trees = plant(plan, options.treeShare, [...hundidas.matas, ...horizonte.arboles]);
   group.add(trees.group);
   progress(1, 'Listo');
-  return { group, colliders, water, trees, facades, faroles: hundidas.faroles };
+  return { group, casco, colliders, water, trees, facades, faroles: hundidas.faroles };
 }
 
 /** Color del campo según altura, pendiente y zona. */
@@ -109,12 +112,14 @@ function ground(plan: Plan) {
   const aNivel = (id: string, tramos: [number, number][]) => { for (const r of zanjones.flatMap((z) => z.tramos)) if (r.via.id === id) tramos = tramos.flatMap(([a, b]): [number, number][] => (b <= r.de || a >= r.a ? [[a, b]] : [[a, r.de], [r.a, b]].filter(([p, q]) => q - p > 0.5) as [number, number][])); return tramos; };
   // Las cuadras de autor traen su propio suelo: aquí queda el hueco.
   for (const p of plan.perimeters) streets.polygon([p, ...[...plan.cuadras.map((q) => q.contorno), ...zanjones.map((z) => z.hueco(0.2))].filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
-  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
-  for (const b of plan.blocks) {
+  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
+  // En la loma, el corazón de la manzana es kikuyo, monte seco o tierra pisada.
+  const LOMA = ['#93a05c', '#8a9655', '#a3a565', '#a58a63'].map((c) => tone(c));
+  for (const [i, b] of plan.blocks.entries()) {
     if (b.autor) continue;
-    blocks.polygon(b.rings, blockTones[b.district], 0.14);
+    blocks.polygon(b.rings, plan.districts[b.district].tipologia === 'ladera' ? LOMA[(i * 7) % 4] : blockTones[b.district], 0.14);
     // Donde la manzana es jardín, el andén va aparte por todo el borde.
-    if (blockTones[b.district] !== tone(GROUND.block)) { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
+    if (blockTones[b.district] !== tone(GROUND.block) || plan.districts[b.district].tipologia === 'ladera') { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
   }
   const red = crucesDe(plan);
   for (const a of plan.avenues) {
@@ -213,42 +218,29 @@ function ground(plan: Plan) {
   return { meshes: [...meshes, ...water], water };
 }
 
-const FACADES: Record<string, Facade> = { colonial: 1, pueblo: 1, republicano: 5, torres: 2, comercio: 5, inglesa: 1, ladrillo: 2, 'ladrillo-ladera': 2, casa: 1, popular: 1, ladera: 1, conjunto: 1, 'conjunto-alto': 2, bodega: 4, oficinas: 3, campus: 2 };
-
-/** Carácter de un edificio: color, cubierta y clase de fachada. Siempre sale igual para el mismo edificio. */
-export function traits(b: Building, type: string) {
-  const next = seeded(Math.floor(b.tint * 9973 + b.ring[0][0] * 7 + b.ring[0][1] * 13));
-  const wall = tone(WALLS[type][Math.floor(next() * WALLS[type].length)], 0.92 + next() * 0.16);
-  const roofs = ROOFS[b.roof === 'teja' ? 'teja' : b.roof === 'aguda' ? 'aguda' : b.roof === 'terraza' ? 'terraza' : b.roof === 'diente' ? 'diente' : 'plana'];
-  const roof = tone(roofs[Math.floor(next() * roofs.length)], 0.94 + next() * 0.12);
-  let kind = FACADES[type];
-  if (type === 'torres' && next() < 0.5) kind = 3;
-  if ((type === 'casa' || type === 'popular') && next() < 0.28) kind = 5;
-  // Ladrillo a la vista solo si el tono es de ladrillo; lo demás va pañetado y pintado.
-  const hsl = new THREE.Color().setRGB(...wall).getHSL({ h: 0, s: 0, l: 0 }), brick = !['colonial', 'pueblo'].includes(type) && hsl.h > 0.015 && hsl.h < 0.075 && hsl.s > 0.28;
-  return { next, wall, roof, kind, seed: next(), plaster: !brick };
-}
 /** `muro` cambia el color que le tocaría por suerte y `liso` dice si va pañetado o en ladrillo. */
 export function raise(solid: Solid, b: Building, type: string, muro?: [number, number, number], liso?: boolean) {
-  const { next, wall: suerte, roof, kind, seed, plaster: suyo } = traits(b, type), plaster = liso ?? suyo, foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
+  const { next, wall: suerte, roof, kind, seed, plaster: suyo } = traits(b, type), plaster = liso ?? suyo, foot = (b.pie ?? b.base) - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
   const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
-  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
+  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster, b.culatas); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
   if (b.roof === 'escalonada' && b.height > 14) {
     const cut = top - 3.1;
     solid.walls(b.ring, foot, cut, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, cut - 0.05, roof);
     const up = shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base, b.height, plaster); solid.cap(up, top, roof); return;
   }
   if (b.roof === 'diente' && b.ring.length <= 6) { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); solid.hip(b.ring, top, 0.24, roof, 0.95); return; }
-  solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, top, roof);
+  solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base, b.height, plaster, b.culatas); solid.cap(b.ring, top, roof);
   const box = (at: Point, w: number, h: number, color: [number, number, number], z = top) => { const r: Ring = [[at[0] - w, at[1] - w], [at[0] + w, at[1] - w], [at[0] + w, at[1] + w], [at[0] - w, at[1] + w]]; solid.walls(r, z, z + h, color, 0, seed, z, h, plaster); solid.cap(r, z + h, tone('#8d877c')); };
   if (b.roof === 'terraza') { if (next() < 0.6) box(shrinkPoint(b.ring[0], center, 0.55), 1.3, 2.3, wall); if (next() < 0.45) box(shrinkPoint(b.ring[2 % b.ring.length], center, 0.5), 0.6, 1.7, tone('#33475c')); }
   else if (b.height > 24) box(center, 3, 3.4, tone('#8b8780'));
 }
 const shrinkPoint = (p: Point, c: Point, k: number): Point => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k];
 
-function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) {
-  const tiles = new Map<string, Solid>();
-  for (const b of plan.buildings) {
+
+function buildings(plan: Plan, material: THREE.Material, colliders: Collider[], casco: Casco) {
+  // Antes de levantar nada, las casas de barrio se asientan a nivel de su calle.
+  const tiles = new Map<string, Solid>(); vecindario(plan);
+  for (const [i, b] of plan.buildings.entries()) {
     if (b.autor) { /* Los del campus traen sus propios choques: tienen galería y patio. */ if (b.autor[0] >= 0 && !plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     // Los barrios de teja los levanta `piezas/manzanas.ts`, manzana por manzana.
     if (esDeTeja(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
@@ -257,10 +249,10 @@ function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) 
     const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
     let solid = tiles.get(key);
     if (!solid) tiles.set(key, (solid = new Solid()));
-    raise(solid, b, plan.districts[b.district].tipologia);
-    colliders.push({ ring: b.ring, top: b.base + b.height });
+    const desde = solid.indices; raise(solid, b, plan.districts[b.district].tipologia); casco.anotar(i, solid, desde);
+    colliders.push({ ring: b.ring, top: b.base + b.height }); const patio = contornoPatio(b); if (patio) colliders.push({ ring: patio, top: Math.max(...patio.map((p) => plan.terrain.height(...p))) + 1.9 });
   }
-  return [...tiles.values()].map((solid) => { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'edificios'; return mesh; });
+  return [...tiles.values()].map((solid) => { const g = solid.geometry(), mesh = new THREE.Mesh(g, material); casco.enlazar(solid, g); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'edificios'; return mesh; });
 }
 
 /** Árboles por lugar: urapanes en parques, eucaliptos y pinos en ladera, frailejones en el páramo. */

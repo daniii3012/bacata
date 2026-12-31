@@ -50,7 +50,8 @@ type Tinte = [number, number, number] | ((x: number, y: number) => [number, numb
 export class Drape {
   private position = new Numbers(1 << 16);
   private color = new Numbers(1 << 16);
-  constructor(private terrain: Terrain) {}
+  private terrain: Terrain;
+  constructor(terrain: Terrain) { this.terrain = terrain; }
 
   polygon(rings: Ring[], color: [number, number, number], lift = 0) {
     const flat: number[] = [], holes: number[] = [];
@@ -114,6 +115,8 @@ export function bay(kind: number, seed: number, size: number, tall: number): [nu
   return [Math.min(9.9, size / Math.max(1, Math.round(size / want))), Math.min(9.4, tall / Math.max(1, Math.round(tall / h)))];
 }
 const pack = ([w, h]: [number, number]) => Math.floor(w * 100) + h / 10;
+/** Bloque sin pañetar: lo que de una casa de barrio no da a la calle. */
+const CULATA = tone('#9c5e44');
 /** Volúmenes con atributos de fachada: `facade` = metros a lo largo, metros sobre el piso, clase + azar, módulo empacado. */
 export class Solid {
   private position = new Numbers(1 << 14);
@@ -128,9 +131,10 @@ export class Solid {
     if (points.length === 4) this.index.push(this.count, this.count + 2, this.count + 3);
     this.count += points.length;
   }
-  walls(ring: Ring, z0: number, z1: number, color: [number, number, number], kind: Facade = 0, seed = 0, ground = z0, tall = z1 - ground, plaster = true) {
+  walls(ring: Ring, z0: number, z1: number, color: [number, number, number], kind: Facade = 0, seed = 0, ground = z0, tall = z1 - ground, plaster = true, culatas?: (desde: Point) => boolean) {
     for (const { a, b, size, luck } of wallsOf(ring, seed)) {
-      this.quad([[...a, z0], [...b, z0], [...b, z1], [...a, z1]], color, [0, z0 - ground, size, z0 - ground, size, z1 - ground, 0, z1 - ground], (size < 2 && kind < 4 ? 0 : kind) + luck + (plaster ? 10 : 0), pack(bay(kind, luck, size, Math.max(1, tall))));
+      const cruda = culatas?.(a);
+      this.quad([[...a, z0], [...b, z0], [...b, z1], [...a, z1]], cruda ? CULATA : color, [0, z0 - ground, size, z0 - ground, size, z1 - ground, 0, z1 - ground], (size < 2 && kind < 4 ? 0 : kind) + luck + (plaster && !cruda ? 10 : 0), pack(bay(kind, luck, size, Math.max(1, tall))));
     }
   }
   cap(ring: Ring, z: number, color: [number, number, number]) {
@@ -154,6 +158,8 @@ export class Solid {
     return rise;
   }
   get empty() { return this.count === 0; }
+  /** Índices que lleva: sirve para saber qué tramo ocupa cada edificio. */
+  get indices() { return this.index.length; }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.position.done(), 3));
@@ -189,4 +195,17 @@ export function boxOf(ring: Ring) {
     best = u1 - u0 >= v1 - v0 ? { area: total, long: u, length: u1 - u0, width: v1 - v0, center } : { area: total, long: v, length: v1 - v0, width: u1 - u0, center };
   }
   return best!;
+}
+/** Apaga y prende edificios sueltos dentro de las mallas grandes, dejando su tramo de índices en un solo punto. */
+export class Casco {
+  private tramos = new Map<number, { solid: Solid; desde: number; hasta: number }>(); private indices = new Map<Solid, THREE.BufferAttribute>(); private apagados = new Map<number, Uint32Array | Uint16Array>();
+  anotar(i: number, solid: Solid, desde: number) { this.tramos.set(i, { solid, desde, hasta: solid.indices }); }
+  enlazar(solid: Solid, g: THREE.BufferGeometry) { const i = g.getIndex() as THREE.BufferAttribute; i.setUsage(THREE.DynamicDrawUsage); this.indices.set(solid, i); }
+  ver(edificios: number[], si: boolean) {
+    for (const e of edificios) {
+      const t = this.tramos.get(e), dato = t && this.indices.get(t.solid); if (!t || !dato || si !== this.apagados.has(e)) continue; const a = dato.array as Uint32Array;
+      if (si) { a.set(this.apagados.get(e)!, t.desde); this.apagados.delete(e); } else { this.apagados.set(e, a.slice(t.desde, t.hasta)); a.fill(a[t.desde], t.desde, t.hasta); }
+      dato.addUpdateRange(t.desde, t.hasta - t.desde); dato.needsUpdate = true;
+    }
+  }
 }

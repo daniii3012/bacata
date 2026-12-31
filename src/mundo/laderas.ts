@@ -10,7 +10,7 @@ export const ANDEN = 8.6, CARA = 8.78, LOMO = 0.52, BROCAL = [8.66, 8.98] as con
 const PASO = 2, MINIMO = 0.6, MAXIMO = 4.2;
 /** Miradores: sobre qué vía, en qué metro, medio largo por el andén y cuánto se asoman. */
 const MIRADORES = [
-  { id: 'mirador-pinos', nombre: 'Mirador de los Pinos', via: 'circunvalar', d: 1333, medio: 16, vuelo: 12.4 },
+  { id: 'mirador-pinos', nombre: 'Mirador de los Pinos', via: 'circunvalar', d: 1376, medio: 16, vuelo: 12.4 },
   { id: 'mirador-luna', nombre: 'Mirador de la Media Luna', via: 'circunvalar', d: 3519, medio: 15, vuelo: 12 },
 ];
 

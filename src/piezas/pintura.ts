@@ -30,7 +30,10 @@ const CUERPO = `
     // Los materiales con textura son los doce primeros y los que siguen al impreso.
     pT = pM < 12 ? pM : pM == 23 ? 1 : pM == 24 ? 4 : pM == 25 ? 0 : pM >= 18 ? pM - 6 : -1;
     if (pT >= 0) {
-      vec2 q = vMt / LADO[pT]; vec3 r = texture(tRelieve, vec3(q, float(pT))).xyz; vec3 t = texture(tColor, vec3(q, float(pT))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
+      vec2 q = vMt / LADO[pT], qx = dFdx(q), qy = dFdy(q);
+      // Ladrillo, bloque y baldosa: cada hilada toma otra hilada de la textura, corrida piezas enteras, para que ninguna mancha se repita en columna.
+      if (pM == 18 || pM == 19 || pM == 21) { vec2 n = pM == 18 ? vec2(8., 30.) : pM == 19 ? vec2(6., 8.) : vec2(8.); float fila = floor(q.y * n.y); q += floor(vec2(azar(vec2(fila, 7.)), azar(vec2(fila, 19.))) * n * vec2(1., .5)) * vec2(1., 2.) / n; }
+      vec3 r = textureGrad(tRelieve, vec3(q, float(pT)), qx, qy).xyz; vec3 t = textureGrad(tColor, vec3(q, float(pT)), qx, qy).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
       if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); }
       else if (pM == 23) { vec3 media = textureLod(tColor, vec3(.5, .5, 1.), 12.).rgb; c *= vA.rgb * mix(1., dot(t, vec3(.333)) / max(dot(media, vec3(.333)), .05), .3); nm *= .22; }
       else if (pM == 25) { vec3 media = textureLod(tColor, vec3(.5, .5, 0.), 12.).rgb; c *= mix(1., dot(t, vec3(.333)) / max(dot(media, vec3(.333)), .05), .1); nm *= .22; float lava = grano(vec2(pared.x * .31 + suerte, pared.y * .023)).g; c = mix(c, c * vec3(.8, .78, .76), smoothstep(.6, .88, lava) * .28); c *= 1.17 - .3 * G.r; }

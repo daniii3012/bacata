@@ -65,6 +65,18 @@
   [-267, -1952],
   [-43, -1557]
  ],
+ "intactos": [
+  {
+   "nombre": "Sede de la Macarena, trazada sobre su ladera",
+   "pos": [735, 575],
+   "radio": 130
+  },
+  {
+   "nombre": "Mirador de la Media Luna",
+   "pos": [1253, 2553],
+   "radio": 110
+  }
+ ],
  "amarres": [
     { "nombre": "Llegada del sendero a la explanada de Monserrate", "pos": [1175, 446], "altura": 470 },
   {
@@ -133,9 +145,9 @@
    "nombre": "Alto de Juan Rey",
    "ancho": 308,
    "puntos": [
-    [335, -1420, 161],
-    [456, -1554, 221],
-    [551, -1808, 268]
+    [335, -1420, 104],
+    [456, -1554, 142],
+    [551, -1808, 200]
    ]
   },
   {

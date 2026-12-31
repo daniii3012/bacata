@@ -12,6 +12,8 @@ export type Relief = {
   abismos?: { nombre: string; ancho: number; hondo: number; puntos: Ring }[];
   /** Cruces cuya altura manda la ciudad de al lado: la vía que sube al cerro arranca de ahí. */
   amarres?: { nombre: string; pos: Point; altura: number }[];
+  /** Lugares trazados sobre su propia ladera: ahí no se acuesta el cerro. */
+  intactos?: { nombre: string; pos: Point; radio: number }[];
 };
 export type Grid = { x0: number; y0: number; step: number; columns: number; rows: number; heights: Float32Array };
 
@@ -105,6 +107,40 @@ function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number 
   return levels;
 }
 
+/** Pendiente que aguanta cada celda: dentro de la ciudad la de una calle que se sube a pie; afuera, la que quiera el cerro. */
+const DE_BARRIO = 0.26, DE_CERRO = 1.6, AFUERA = 80, RELLENO = 0.2;
+function aguante(grid: Grid, ciudad: Ring[], intactos: NonNullable<Relief['intactos']>) {
+  const { x0, y0, step, columns, rows } = grid, lejos = new Float32Array(columns * rows).fill(Infinity);
+  for (const ring of ciudad) {
+    const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]), c1 = Math.min(columns - 1, Math.ceil((Math.max(...xs) - x0) / step)), r1 = Math.min(rows - 1, Math.ceil((Math.max(...ys) - y0) / step));
+    for (let row = Math.max(0, Math.floor((Math.min(...ys) - y0) / step)); row <= r1; row++) for (let column = Math.max(0, Math.floor((Math.min(...xs) - x0) / step)); column <= c1; column++) if (inside([x0 + column * step, y0 + row * step], ring)) lejos[row * columns + column] = 0;
+  }
+  barrer(grid, (i, j, d) => { if (lejos[j] + d < lejos[i]) lejos[i] = lejos[j] + d; }, 1);
+  return lejos.map((d, i) => { const x = x0 + (i % columns) * step, y = y0 + Math.floor(i / columns) * step; for (const { pos, radio } of intactos) d = Math.max(d, AFUERA - Math.max(0, Math.hypot(x - pos[0], y - pos[1]) - radio)); return DE_BARRIO + (DE_CERRO - DE_BARRIO) * soft(d / AFUERA); });
+}
+/** Recorre la malla de ida y vuelta llevando a cada celda lo que saben sus ocho vecinas. */
+function barrer({ step, columns, rows }: Grid, lleva: (i: number, vecina: number, d: number) => void, vueltas: number) {
+  const g = step * Math.SQRT2;
+  for (let v = 0; v < vueltas; v++) for (const s of [1, -1]) for (let a = 0; a < rows; a++) for (let b = 0; b < columns; b++) {
+    const row = s > 0 ? a : rows - 1 - a, column = s > 0 ? b : columns - 1 - b, i = row * columns + column, w = column - s >= 0 && column - s < columns, e = column + s >= 0 && column + s < columns, n = row - s >= 0 && row - s < rows;
+    if (w) lleva(i, i - s, step); if (n) { lleva(i, i - s * columns, step); if (w) lleva(i, i - s * columns - s, g); if (e) lleva(i, i - s * columns + s, g); }
+  }
+}
+/** Acuesta las laderas habitadas: casi todo es cortar la loma, y un poco rellenar el valle. */
+function acostar(grid: Grid, tope: Float32Array) {
+  const h = grid.heights, corte = h.slice(), relleno = h.slice(), k = (i: number, j: number) => (tope[i] + tope[j]) / 2;
+  barrer(grid, (i, j, d) => { const s = k(i, j) * d; if (corte[j] + s < corte[i]) corte[i] = corte[j] + s; if (relleno[j] - s > relleno[i]) relleno[i] = relleno[j] - s; }, 4);
+  for (let i = 0; i < h.length; i++) h[i] = corte[i] + (relleno[i] - corte[i]) * RELLENO;
+}
+/** Después de trazar las vías quedan cortes duros a los lados: se reparten por la manzana sin tocar la calzada. */
+function repartir({ step, columns, rows, heights: h }: Grid, tope: Float32Array, fijo: Float32Array) {
+  const vivas: number[] = []; for (let r = 1; r < rows - 1; r++) for (let c = 1; c < columns - 1; c++) { const i = r * columns + c; if (tope[i] < 0.6 && fijo[i] < 0.97) vivas.push(i); }
+  for (let v = 0; v < 160; v++) for (let n = 0; n < vivas.length; n++) {
+    const i = vivas[v % 2 ? vivas.length - 1 - n : n], s = tope[i] * step; let baja = 0, sube = 0;
+    for (const j of [i - 1, i + 1, i - columns, i + columns]) { const d = h[i] - h[j]; if (d - s > baja) baja = d - s; if (-d - s > sube) sube = -d - s; } h[i] += (sube - baja) * 0.5;
+  }
+}
+
 export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[], predios: Ring[] = [], terrazas: Ring[] = []): Grid {
   const [x0, y0, x1, y1] = relief.limites;
   const step = relief.paso;
@@ -118,6 +154,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
     heights[row * columns + column] = base + ridgeHeight(relief, x, y) + noise(x / 90, y / 90, 5) * 0.5 - chasm(relief, [x, y]);
   }
   const grid = { x0, y0, step, columns, rows, heights };
+  const tope = aguante(grid, [relief.perimetro, ...(relief.pueblos ?? []).map((p) => p.contorno)], relief.intactos ?? []); acostar(grid, tope);
 
   // Cada vía se asienta: su perfil no pasa de la pendiente que admite, en los cruces todas llegan a la
   // misma altura, y la ladera se corta o se rellena a los lados.
@@ -172,6 +209,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
     if (!n || alto - bajo <= 8.5) continue; const medio = suma / n, entrada = peso ? calle / peso : medio, nivel = entrada + Math.max(-3, Math.min(3, medio - entrada)), resto = lado > 60 ? 0.2 : 0, borde = 11 + Math.max(24, Math.min(68, (alto - bajo) * 1.2));
     for (const [i, d] of celdas) { const k = 1 - soft((d - 8) / (borde - 8)); heights[i] += (nivel + (heights[i] - medio) * resto - heights[i]) * k * (d < 1 ? 1 : d < 10 ? 1 - soft((vial[i] - 0.85) * 10) : 1 - weight[i]); weight[i] = Math.max(weight[i], k); }
   }
+  repartir(grid, tope, weight);
   // Los ríos excavan su cauce.
   for (const { eje, ancho } of water) {
     if (ancho < 12) continue;
