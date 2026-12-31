@@ -190,11 +190,13 @@ class Coche:
         for forma in contornos:
             self.piel.recortar(carta, forma, zona=len(self.zonas))
 
-    def cerrar_piel(self, color=None):
+    def cerrar_piel(self, color=None, arcos=None):
+        """`arcos`: (acabado, color) del filo de los pasos de rueda cuando llevan moldura."""
+        fin, tono = arcos or (PROPIA, self.lata)
         self.piel.exportar(self.opaca, color or self.lata, zonas=self.zonas)
         for borde in self.pasos.values():
-            pestana(self.opaca, borde, 0.030, PROPIA, self.lata, cerrado=False)
-            marco(self.sobre, borde, perfil_cinta(0.007, 0.0022, 0.012), PROPIA, self.lata, cerrado=False)
+            pestana(self.opaca, borde, 0.030, fin, tono, cerrado=False)
+            marco(self.sobre, borde, perfil_cinta(0.007, 0.0022, 0.012), fin, tono, cerrado=False)
 
     # -- Vidrios --
 
@@ -398,7 +400,7 @@ class Coche:
              lados=6, fin=PLASTICO, color='#151618')
 
     def bajos(self, piso, medio, guarda=True, escape=0.42):
-        """Guardapolvos, piso, ejes y exhosto."""
+        """Guardapolvos, piso, ejes y exhosto. `escape=None`: eléctrico, con la batería plana de eje a eje y sin exhosto."""
         R, r = self.r_arco, self.r_llanta
         (z0, z1), W = self.ejes, medio
         for ze in self.ejes:
@@ -420,6 +422,9 @@ class Coche:
         medio_z = (z0 + z1) * 0.5
         caja_bisel(self.opaca, (0.0, piso - 0.008, medio_z), (W * 1.78, 0.024, z1 - z0 - R * 2 - 0.03), (0, 0, 0), 0.006, 1, MATE, '#101113')
         caja_bisel(self.opaca, (0.0, piso + 0.050, medio_z), (W * 1.20, 0.024, z1 - z0 + 0.80), (0, 0, 0), 0.006, 1, MATE, '#101113')
+        if escape is None:
+            caja_bisel(self.opaca, (0.0, piso + 0.012, medio_z), (W * 1.50, 0.070, z1 - z0 - R * 1.7), (0, 0, 0), 0.012, 2, METAL, '#26282b')
+            return
         torno(self.opaca, [(0.001, 0.0), (0.062, 0.01), (0.062, 0.26), (0.001, 0.27)], (escape - 0.01, piso - 0.008, z1 + 0.02), eje='z', lados=14, fin=METAL, color='#4e4d4b', tapas=False)
         fin_cola = self.luneta.punto(escape, piso + 0.06)[0][2]
         torno(self.opaca, [(0.021, 0.0), (0.021, 0.20), (0.018, 0.202), (0.018, 0.12)], (escape, piso - 0.020, fin_cola - 0.185), eje='z', giro=(-0.05, 0.0, 0.0), lados=16, fin=METAL,

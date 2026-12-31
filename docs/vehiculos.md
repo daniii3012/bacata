@@ -54,10 +54,10 @@ El puntaje va de 1 a 5: 30 % qué tanto se ve en la calle, 20 % silueta, 20 % id
 
 - **Buses troncales y metro** vienen del simulador de TransMilenio del mismo autor. `herramientas/vehiculos/simulador.ts` los lee, tira lo que nadie ve y les calcula la sombra de los rincones.
 - **Todo lo demás es modelado propio.**
-- **Los carros de todos los días** (taxi, compacto, sedán y campero) y el **amigo fiel** salen de una sola piel de lata, como la de un carro de verdad. Una ficha con las medidas del real la dobla; después se cortan los huecos de vidrios, farolas y rejillas, y encima van empaques, juntas y herrajes. El taller común es `herramientas/vehiculos/coche.py`, con `salon.py` para el interior y `rines.py` para las ruedas. `salon.py` trae dos tableros: el moderno y uno clásico, plano y con la palanca saliendo del centro.
+- **Los carros de todos los días** (taxi, compacto, sedán, campero y la camioneta familiar) y el **amigo fiel** salen de una sola piel de lata, como la de un carro de verdad. Una ficha con las medidas del real la dobla; después se cortan los huecos de vidrios, farolas y rejillas, y encima van empaques, juntas y herrajes. El taller común es `herramientas/vehiculos/coche.py`, con `salon.py` para el interior y `rines.py` para las ruedas. `salon.py` trae tres tableros: el moderno, uno clásico, plano y con la palanca saliendo del centro, y el de pantalla.
 - **La buseta y el zonal azul** comparten `colectivo.py`: salón completo, puertas de dos hojas y tablero de ruta.
 - **Las motos** se arman pieza por pieza en `modelos/moto.py`; quien las maneja sale de `quien.py`, con su ropa cosida en `cuerpos.py`.
-- **El eléctrico** es el último que falta por rehacer; todavía usa `herramientas/vehiculos/taller.ts`.
+- **La camioneta eléctrica** sale del mismo taller, con lo suyo: trompa cerrada, techo de vidrio de punta a punta, manijas al ras, piso plano sin exhosto y un tablero que es casi solo pantalla. Al andar no ruge: zumba.
 - **Tres niveles por modelo**: de cerca unos 100.000 triángulos con salón, timón y sillas en los carros; a media distancia unos 5.000; al fondo unos 600.
 - **Cuando llovizna**, la lata y los vidrios se llenan de gotas con relieve. De lejos solo queda la pintura más lustrosa.
 - **Sin marcas.** Se respetan las proporciones, no los emblemas.

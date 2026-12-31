@@ -32,6 +32,7 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La sede La Macarena de la Universidad Distrital: un solo techo que baja con el cerro](docs/capturas/macarena-techo.jpg) | ![La plaza, la escalinata y los murales de la sede](docs/capturas/macarena-plaza.jpg) |
 | ![La Circunvalar, entre el muro de piedra y la ciudad](docs/capturas/circunvalar-dia.jpg) | ![La tarde desde el Mirador de los Pinos](docs/capturas/circunvalar-atardecer.jpg) |
 | ![Campero, sedán, compacto y taxi zapatico](docs/capturas/carros.jpg) | ![La Séptima de noche con su tráfico](docs/capturas/carros-noche.jpg) |
+| ![La camioneta eléctrica parqueada en una calle de Cedritos](docs/capturas/electrica-dia.jpg) | ![La misma, con la línea de luz encendida al caer la tarde](docs/capturas/electrica-atardecer.jpg) |
 | ![Monserrate: la iglesia, las dos estaciones y la vía del funicular](docs/capturas/monserrate-cima.jpg) | ![La ciudad de noche desde el mirador de Monserrate](docs/capturas/ciudad-desde-monserrate-noche.jpg) |
 | ![El santuario al atardecer](docs/capturas/monserrate-atardecer.jpg) | ![El funicular llegando a la cima](docs/capturas/funicular.jpg) |
 | ![La Quinta de Bolívar: el camino de piedra que sube a la casa](docs/capturas/quinta-camino.jpg) | ![El patio, el aljibe y el comedor al atardecer](docs/capturas/quinta-patio.jpg) |

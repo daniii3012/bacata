@@ -95,6 +95,8 @@ Con `BORRADOR=1` sale en segundos y con menos detalle, para probar formas. El ar
 
 Para uno nuevo, copia la ficha del que más se parezca y cambia primero las medidas y los ejes. Compara de lado contra una foto antes de tocar los detalles: si la silueta falla, nada de lo demás la arregla.
 
+Un eléctrico pide tres cosas en la ficha: `escape=None` en `bajos` para dejar el piso plano, `pantalla=True` en `salon` para el tablero sin perillas, y su renglón con `zumba` en `src/sonido/ambiente.ts`. Si aparece una tira cruzando un vidrio, casi siempre es la lata doblada: en `z_tope`, el primer número tiene que quedar más atrás que la esquina del panorámico.
+
 Los buses usan además `colectivo.py`: costados distintos, porque la puerta va de un solo lado, ventanas corredizas, salón con sillas y tubos, y franjas de color que siguen la lata. La primera ficha es `modelos/buseta.py`. Una malla más densa de lo que pide la forma empeora el resultado: al bajarla de peso se rompe cerca de los cortes finos.
 
 ## Contrato de una imagen
@@ -156,7 +158,7 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 ## Tercer encargo, terminado
 
-**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. La buseta, el zonal azul, la camioneta familiar y las motos ya se rehicieron a partir de los reales; sigue el eléctrico. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
+**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. Todos los que ruedan por la calle ya están hechos a partir de los reales; la camioneta eléctrica fue la última. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
 
 ## Vías, en curso
 

@@ -140,7 +140,7 @@ Una avenida vacía no parece Bogotá. El [catálogo de vehículos](vehiculos.md)
 | Vehículos en las avenidas | Unos 10.000 en toda la ciudad, uno cada 23 a 36 m de carril |
 | Dibujados | Los que están a menos de 520 m |
 | Parqueados visibles | Cerca de 460 en un barrio |
-| Peso de los 17 modelos | 31 MB, se bajan mientras ya se puede caminar |
+| Peso de los 17 modelos | 46 MB, se bajan mientras ya se puede caminar |
 | Triángulos de toda la flota en la Caracas | Unos 700.000 |
 | Lo que cuesta mover el tránsito | Unos 2 ms por cuadro |
 

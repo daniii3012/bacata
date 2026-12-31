@@ -104,20 +104,61 @@ def _tablero_clasico(salon, adorno):
         tubo(adorno, [(vx + signo * 0.026, vy - 0.030, vz - 0.070), (vx + signo * 0.150, vy - 0.004, vz - 0.060)], [0.005, 0.007], lados=6, fin=PLASTICO, color='#151618')
 
 
-def _muebles(salon, adorno, banca, taxi, tela, borde_tela, clasico=False):
+def _tablero_pantalla(salon, adorno):
+    """Tablero de eléctrico: una repisa limpia de lado a lado, una pantalla en la mitad y nada de palancas."""
+    caja_bisel(salon, (0.0, 0.836, 1.130), (1.24, 0.084, 0.290), (0.04, 0, 0), 0.034, 3, PLASTICO, '#232529')
+    caja_bisel(salon, (0.0, 0.796, 1.268), (1.24, 0.062, 0.040), (-0.10, 0, 0), 0.012, 2, MATE, '#b9b4a8')
+    caja_bisel(adorno, (0.0, 0.831, 1.280), (1.22, 0.006, 0.006), (0, 0, 0), 0.002, 1, LED, '#c9a878')
+    caja_bisel(salon, (0.0, 0.732, 1.230), (1.24, 0.090, 0.090), (0.18, 0, 0), 0.022, 2, PLASTICO, '#2b2d32')
+    caja_bisel(salon, (0.360, 0.690, 1.200), (0.50, 0.130, 0.160), (0.16, 0, 0), 0.022, 2, PLASTICO, '#26282c')
+    # Pantalla: el mapa a la derecha y el carro a la izquierda.
+    caja_bisel(salon, (0.0, 0.872, 1.300), (0.060, 0.080, 0.060), (0, 0, 0), 0.010, 2, PLASTICO, '#17181b')
+    caja_bisel(adorno, (0.0, 0.930, 1.342), (0.315, 0.206, 0.012), (-0.14, 0, 0), 0.005, 2, PLASTICO, '#0b0c0e')
+    en = lambda x, y: (x, 0.930 + y, 1.3495 + y * 0.14)
+    caja_bisel(adorno, en(0.0, 0.0), (0.298, 0.188, 0.0012), (-0.14, 0, 0), 0.0005, 1, LED, '#20282d')
+    caja_bisel(adorno, en(0.048, 0.006), (0.190, 0.160, 0.0022), (-0.14, 0, 0), 0.0005, 1, LED, '#3b4d50')
+    for x, y, a, h, tono in ((0.020, 0.030, 0.010, 0.106, '#8b938c'), (0.074, -0.010, 0.128, 0.007, '#8b938c'), (0.090, 0.040, 0.090, 0.007, '#76807a'), (0.104, 0.006, 0.007, 0.140, '#76807a'), (0.052, -0.012, 0.070, 0.008, '#3f83c9'),
+                             (-0.100, 0.020, 0.040, 0.086, '#8d9598'), (-0.100, 0.024, 0.026, 0.040, '#343c41'), (0.0, -0.084, 0.250, 0.008, '#59646a'), (-0.100, -0.050, 0.062, 0.006, '#4f9d62')):
+        caja_bisel(adorno, en(x, y), (a, h, 0.0034), (-0.14, 0, 0), 0.0004, 1, LED, tono)
+    # Consola baja: carga del celular, tapa corrediza y descansabrazos.
+    caja_bisel(salon, (0.0, 0.440, 1.660), (0.215, 0.215, 0.900), (0, 0, 0), 0.030, 3, PLASTICO, '#33353a')
+    caja_bisel(salon, (0.0, 0.566, 1.360), (0.200, 0.018, 0.250), (0.30, 0, 0), 0.008, 2, CAUCHO, '#17181a')
+    caja_bisel(adorno, (-0.046, 0.580, 1.368), (0.070, 0.008, 0.150), (0.30, 0, 0), 0.004, 2, PLASTICO, '#0c0d0f')
+    caja_bisel(salon, (0.0, 0.551, 1.640), (0.200, 0.014, 0.290), (0, 0, 0), 0.006, 2, PLASTICO, '#1b1c1f')
+    for x in (-0.048, 0.048):
+        torno(adorno, [(0.036, 0.0), (0.039, 0.003), (0.042, 0.0)], (x, 0.558, 1.690), eje='y', lados=24, fin=METAL, color='#8f9397', tapas=False)
+    caja_bisel(salon, (0.0, 0.572, 1.900), (0.205, 0.062, 0.310), (0, 0, 0), 0.026, 3, MATE, '#c4bfb4')
+    # Timón: aro achatado, tres brazos y dos ruedecitas.
+    vx, vy, vz, inc = -0.315, 0.868, 1.440, -0.42
+    aro = []
+    for i in range(36):
+        a = i / 36 * math.tau
+        k = (abs(math.cos(a)) ** 2.5 + abs(math.sin(a)) ** 2.5) ** (-1 / 2.5)
+        u, v = math.cos(a) * 0.176 * k, math.sin(a) * 0.166 * k
+        aro.append((vx + u, vy + v * math.cos(inc), vz + v * math.sin(inc)))
+    tubo(salon, aro, 0.0150, lados=10, fin=CAUCHO, color='#191a1d', cerrado=True)
+    caja_bisel(salon, (vx, vy - 0.004, vz - 0.010), (0.128, 0.086, 0.040), (inc, 0, 0), 0.020, 3, PLASTICO, '#212327')
+    for dx, dy, a, h in ((0.112, 0.0, 0.110, 0.032), (-0.112, 0.0, 0.110, 0.032), (0.0, -0.100, 0.040, 0.120)):
+        caja_bisel(salon, (vx + dx, vy + dy * math.cos(inc), vz + dy * math.sin(inc) - 0.008), (a, h, 0.020), (inc, 0, 0), 0.007, 2, PLASTICO, '#26282c')
+    for dx in (-0.096, 0.096):
+        torno(adorno, [(0.001, -0.006), (0.009, -0.006), (0.010, 0.0), (0.009, 0.006), (0.001, 0.006)], (vx + dx, vy, vz + 0.006), eje='x', lados=14, fin=METAL, color='#9fa3a7', tapas=False)
+    tubo(salon, [(vx, vy, vz - 0.02), (vx, vy - 0.092, vz - 0.25)], [0.036, 0.044], lados=12, fin=PLASTICO, color='#1a1b1f')
+
+
+def _muebles(salon, adorno, banca, taxi, tela, borde_tela, clasico=False, pantalla=False):
     """Tablero, sillas, carteras y pedales en las medidas del zapatico; `salon` los lleva a las de cada carro."""
     caja_bisel(salon, (0.0, 0.315, 1.98), (1.28, 0.030, 1.92), (0, 0, 0), 0.005, 1, MATE, '#18181a')
     caja_bisel(salon, (-0.31, 0.334, 1.38), (0.44, 0.008, 0.52), (0, 0, 0), 0.003, 1, CAUCHO, '#111214')
     caja_bisel(salon, (0.31, 0.334, 1.38), (0.44, 0.008, 0.52), (0, 0, 0), 0.003, 1, CAUCHO, '#111214')
-    caja_bisel(salon, (0.0, 0.62, 1.00), (1.28, 0.62, 0.03), (0.15, 0, 0), 0.006, 1, MATE, '#131416')
+    caja_bisel(salon, (0.0, 0.555, 1.05) if pantalla else (0.0, 0.62, 1.00), (1.18, 0.48, 0.03) if pantalla else (1.28, 0.62, 0.03), (0.15, 0, 0), 0.006, 1, MATE, '#131416')
     caja_bisel(salon, (0.0, 0.62, 3.24), (1.16, 0.62, 0.03), (-0.12, 0, 0), 0.006, 1, MATE, '#16171a')
     caja_bisel(salon, (0.0, 0.945, 3.04), (1.14, 0.024, 0.36), (0.04, 0, 0), 0.008, 1, MATE, '#26262a')
 
-    for xp, hp in ((-0.41, 0.055), (-0.31, 0.055), (-0.21, 0.075)):
+    for xp, hp in ((-0.32, 0.055), (-0.21, 0.085)) if pantalla else ((-0.41, 0.055), (-0.31, 0.055), (-0.21, 0.075)):
         tubo(salon, [(xp, 0.58, 1.13), (xp, 0.43, 1.18)], 0.006, lados=6, fin=METAL, color='#3a3c40')
         caja_bisel(salon, (xp, 0.425, 1.185), (0.046, hp, 0.014), (-0.35, 0, 0), 0.003, 1, CAUCHO, '#151618')
 
-    (_tablero_clasico if clasico else _tablero_moderno)(salon, adorno)
+    (_tablero_pantalla if pantalla else _tablero_clasico if clasico else _tablero_moderno)(salon, adorno)
 
     # Sillas delanteras + banca trasera
     def silla_delantera(sx):
@@ -146,10 +187,12 @@ def _muebles(salon, adorno, banca, taxi, tela, borde_tela, clasico=False):
 
     # Carteras interiores de puertas (inserto claro en tela, apoyabrazos, manija plateada y manivela)
     for z_p, l_p in ((1.51, 0.88), (2.42, 0.72)):
-        caja_bisel(salon, (0.655, 0.675, z_p), (0.048, 0.56, l_p), (0, 0, 0), 0.014, 2, PLASTICO, '#303339', espejo=True)
-        caja_bisel(salon, (0.633, 0.755, z_p), (0.016, 0.24, l_p * 0.78), (0, 0, 0), 0.006, 1, MATE, '#595750', espejo=True)
+        caja_bisel(salon, (0.655, 0.675 if not pantalla else 0.630, z_p), (0.048, 0.56 if not pantalla else 0.47, l_p), (0, 0, 0), 0.014, 2, PLASTICO, '#303339', espejo=True)
+        caja_bisel(salon, (0.633, 0.755, z_p), (0.016, 0.24, l_p * 0.78), (0, 0, 0), 0.006, 1, MATE, tela if pantalla else '#595750', espejo=True)
         caja_bisel(salon, (0.616, 0.685, z_p + 0.04), (0.062, 0.055, l_p * 0.44), (0, 0, 0), 0.015, 2, PLASTICO, '#202227', espejo=True)
         caja_bisel(adorno, (0.623, 0.840, z_p - l_p * 0.24), (0.018, 0.036, 0.095), (0, 0, 0), 0.004, 1, METAL, '#9ca0a7', espejo=True)
+        if pantalla:
+            continue
         zm_v = z_p - l_p * 0.12
         caja_bisel(adorno, (0.613, 0.635, zm_v), (0.018, 0.020, 0.078), (0.5, 0, 0), 0.005, 1, PLASTICO, '#1c1d21', espejo=True)
         torno(adorno, [(0.001, 0.0), (0.011, 0.0), (0.011, -0.024), (0.001, -0.024)],
@@ -188,10 +231,10 @@ def acomodar(origen, destino, kx, y0, ky, z0, kz):
     destino.idx.extend(q + base for q in origen.idx)
 
 
-def salon(c, *, kx=1.0, y0=0.0, ky=1.0, z0=0.0, kz=1.0, taxi=False, tela='#3b3c40', borde_tela='#2a2b2f', parales=(), techo=None, retrovisor=None, banca=(0.0, 0.0), clasico=False):
-    """`c` es el Coche. `parales`: listas de (z, y) sobre el costado con su radio; `techo`: (medio ancho, z0, z1); `banca`: cuánto baja y se corre la de atrás; `clasico`: tablero plano y sillas sin cabecera."""
+def salon(c, *, kx=1.0, y0=0.0, ky=1.0, z0=0.0, kz=1.0, taxi=False, tela='#3b3c40', borde_tela='#2a2b2f', parales=(), techo=None, retrovisor=None, banca=(0.0, 0.0), clasico=False, pantalla=False):
+    """`c` es el Coche. `parales`: listas de (z, y) sobre el costado con su radio; `techo`: (medio ancho, z0, z1); `banca`: cuánto baja y se corre la de atrás; `clasico`: tablero plano y sillas sin cabecera; `pantalla`: tablero de eléctrico, sin palancas ni manivelas."""
     s, a, b = Malla(), Malla(), Malla()
-    _muebles(s, a, b, taxi, tela, borde_tela, clasico)
+    _muebles(s, a, b, taxi, tela, borde_tela, clasico, pantalla)
     acomodar(s, c.salon, kx, y0, ky, z0, kz)
     acomodar(a, c.adorno, kx, y0, ky, z0, kz)
     acomodar(b, c.salon, kx, y0 + banca[0], ky, z0 + banca[1], kz)

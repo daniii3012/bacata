@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { Malla } from './malla.ts';
 import type { Medidas, Obra } from './auto.ts';
-import { Piel } from './taller.ts';
 
 function blenderBin(): string {
   for (const ruta of [process.env.BLENDER, 'blender', '/opt/homebrew/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender']) {
@@ -15,10 +14,7 @@ function blenderBin(): string {
   throw new Error('No se encontró Blender 5.3 para modelar el vehículo');
 }
 
-/** `sobre`: juntas, empaques y boceles. Van encima de la lata, no le hacen sombra ni se simplifican. */
-export type ObraBlender = Obra & { salon: Malla; rueda: Malla; sobre: Malla };
-
-export function correrBlender(guion: string, m: Medidas, extra: string[] = []): ObraBlender {
+export function correrBlender(guion: string, m: Medidas, extra: string[] = []): Obra {
   const salida = join(tmpdir(), `bogota-vehiculo-${process.pid}-${Date.now()}.bmv`);
   const args = ['-b', '--factory-startup', '-P', resolve(guion), '--', salida, ...extra];
   if (process.env.BORRADOR) args.push('--borrador');
@@ -54,7 +50,7 @@ export function correrBlender(guion: string, m: Medidas, extra: string[] = []): 
       for (let i = 0; i < ni; i++) { idx[i] = dv.getUint16(o, true); o += 2; }
       letreros.push({ que, v, i: idx });
     }
-    return { piel: new Piel(), zonas: [], opaca, salon, vidrio, adorno, rueda, sobre, letreros, m };
+    return { opaca, salon, vidrio, adorno, rueda, sobre, letreros, m };
   } finally {
     if (existsSync(salida)) unlinkSync(salida);
   }
