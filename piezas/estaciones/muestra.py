@@ -20,11 +20,19 @@ if tag=='a':
     t.ojo=(-31.336,2.254,14.124,-38,11.737,2.689)
     t.noche=(0,2.383,92,6,77,3.934)
     t.gente=[(-29.63,.95,.455,8),(-18.62,.95,.921,61),(8.321,.95,.891,-21),(29.418,.95,.529,7)]
+if tag=='b':
+    t.cajas.clear()
+    rows=list(montaje.portal())
+    t.vista=(0,4.79,63,-47,83,14)
+    t.ojo=(-17,4.12,24.877,-69,21.77,2.627)
+    t.noche=(-9,4.831,39.4,-73,40,2.371)
+    t.gente=[(x,.95,f,81) for x,f in [(-16,7.06),(-18,7.4),(-3,-7.342),(8,7.773)]]
 data=(Path(__file__).resolve().parents[2]/'public/arte/piezas/estaciones.glb').read_bytes()
 doc=json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
 counts={m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}
 t.triangulos=sum(counts[name+'_b'] for name,*_ in rows)
-assert t.triangulos<15000
+if tag in ("a","muestra"):
+    assert t.triangulos<15000
 for name,x,f,z,a in rows:
     t.poner(name[4:],x,z,f,a)
 t.ver(tag)

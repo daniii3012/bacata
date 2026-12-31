@@ -1,8 +1,32 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Estación de bus completa. Siguen el portal, el metro y el cable.
+**Última entrega:** B · Portal de buses. Faltan el metro y el cable.
 
 **Dudas:** ninguna pendiente.
+
+## B · Portal de buses
+
+Cuatro naves de 12 × 24 m llegan a 10 m en la clave. Los andenes de 3,60 m de ancho van en pares de 6 m, a 0,95 m sobre la calle. Las columnas salen del piso del pasajero y bifurcan hacia el cordón inferior de cada cercha. La franja de iluminación cenital usa lámina clara entre dos nervios. El material del juego es opaco, de modo que la transparencia real queda pendiente de un material de Dirección. El reloj lleva esfera sin números y tres renglones luminosos sin letras. El [replanteo](../../../piezas/estaciones/montaje.py) suma 5.968 triángulos de lejos.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](10-estaciones/b-conjunto.jpg) | ![Detalle](10-estaciones/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](10-estaciones/b-dia.jpg) | ![Montaje provisional de noche](10-estaciones/b-noche.jpg) |
+
+[Frente y versión sencilla](10-estaciones/b-frente.jpg) · [Giro de 45°](10-estaciones/b-giro.jpg) · [Contraluz](10-estaciones/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `est_nave` | — | 4.436 | 356 |
+| `est_nave_cabo` | — | 2.360 | 272 |
+| `est_columna` | — | 756 | 136 |
+| `est_anden_portal` | — | 648 | 144 |
+| `est_reloj` | — | 824 | 304 |
+
+[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.455.888 bytes.
 
 ## A · Estación de bus completa
 

@@ -18,3 +18,18 @@ def bus(sample=False):
                 yield 'est_rampa',s*(43-3*i),0,i*.2375,90+s*90
     if not sample:
         yield 'est_puente_vagon',0,0,.95,0
+
+
+def portal():
+    for j in range(4):
+        x=-18+j*12
+        yield 'est_nave',x,0,0,0
+        for s in (-1,1):
+            for k in (-3,3):
+                yield 'est_anden_portal',x+k,7.28*s,0,0
+    for j in range(5):
+        for s in (-1,1):
+            yield 'est_columna',-23.851+12*j if j<4 else 24,7.28*s,.95,0 if s>0 else 180
+    yield 'est_nave_cabo',24,0,0,90
+    for s in (-1,1):
+        yield 'est_reloj',3,7.28*s,5.718,-90

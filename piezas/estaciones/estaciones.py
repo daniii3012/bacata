@@ -5,7 +5,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from obra import piece,bake
 from bus import BUS
 
-PARTS=dict(BUS)
+from portal import PORTAL
+
+PARTS=BUS | PORTAL
 
 if __name__=='__main__':
     bake('estaciones',[piece('est_'+key,fn,pared=False,piso=False) for key,fn in PARTS.items()],
