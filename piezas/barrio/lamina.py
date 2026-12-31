@@ -34,6 +34,7 @@ def material(kind, tint='#ffffff', vertex=False):
 
 def dibujar(t, etapa):
     scene = setup()
+    scene.cycles.samples = 3
     m.NOTES = m.ART.parents[2]/'docs/encargos/notas'/t.notas
     m.NOTES.mkdir(parents=True, exist_ok=True)
     m.surface = material
@@ -73,7 +74,7 @@ def dibujar(t, etapa):
         obj.rotation_euler.z = radians(angle)
     m.block(0, t.suelo[0]-.235, 650, .14, material('laja', '#aea09a'), 320, 644)
     for label, (x, z, span, az, dist, altura) in [('conjunto', t.vista), ('detalle', t.ojo)]:
-        m.camera(1536, 946, span, (x, 0, z), az, altura-z, dist)
+        m.camera(1330, 832, span, (x, 0, z), az, altura-z, dist)
         foto(label)
     if '--' not in sys.argv:
         return
@@ -100,7 +101,7 @@ def dibujar(t, etapa):
                 obj.scale = (scale,)*3
                 obj.location = Vector(((i%cols-(cols-1)/2)*w+offset, 0, (rows-1)/2-i//cols))-mid
         ratio = w*cols/rows
-        m.camera(min(1860, round(1680*ratio)), min(1680, round(1860/ratio)), w*cols*1.02,
+        m.camera(min(1470, round(1250*ratio)), min(1250, round(1470/ratio)), w*cols*1.02,
                  (0, 0, 0))
         scene.camera.data.sensor_fit = 'HORIZONTAL'
         foto(view)

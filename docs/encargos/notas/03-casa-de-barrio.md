@@ -1,8 +1,35 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Corrediza, ventana de sala, rejas y garaje. Siguen la tienda, la terraza y la ladera.
+**Última entrega:** B · Primer piso y tienda de esquina. Quedan los pisos altos, la terraza y la ladera.
 
 **Dudas:** ninguna pendiente.
+
+## B · Primer piso y tienda de esquina
+
+El primer piso de la esquina abre una ventanilla entre los barrotes. El local necesita 1,53 m libres detrás del muro para los estantes y la nevera. El mostrador sale 8,6 cm y la bandeja, 23,2 cm. El toldo apoya a 2,57 m. En la prueba nocturna el bombillo se enciende y el estante queda en sombra. Propongo sumar una luz cálida bajo el techo en el montaje, a 58 cm hacia dentro y 2,06 m de altura.
+
+El mismo vano admite la persiana abollada con dos candados. El umbral sube 30,7 cm hasta el origen de la puerta. La pieza de enchape deja ver el mortero donde se soltaron las baldosas, junto al guardaescoba.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/b-conjunto.jpg) | ![Detalle](03-casa-de-barrio/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/b-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/b-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/b-frente.jpg) · [Giro de 45°](03-casa-de-barrio/b-giro.jpg) · [Contraluz](03-casa-de-barrio/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_tienda` | 2,4 × 2,5 | 7.156 | 1.032 |
+| `bar_persiana` | 2,4 × 2,5 | 3.298 | 612 |
+| `bar_zocalo` | — | 1.376 | 384 |
+| `bar_umbral` | — | 144 | 44 |
+| `bar_contadores` | — | 2.164 | 756 |
+| `bar_toldo` | — | 1.664 | 872 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 17 piezas y pesa 2.763.272 bytes.
 
 ## A · Corrediza, ventana de sala, rejas y garaje
 

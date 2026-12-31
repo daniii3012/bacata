@@ -6,7 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from obra import bake
 from vanos_barrio import VANOS
 
-PIEZAS = VANOS
+from tienda import CALLE
+
+PIEZAS = VANOS + CALLE
 
 
 def limits(name):
