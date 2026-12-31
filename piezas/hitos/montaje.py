@@ -42,5 +42,25 @@ def catedral():
     yield 'cat_crucero',-5,-31,25,0
 
 
+@lugar('santuario-carmen')
+def carmen():
+    yield 'car_portal',0,.639,0,0
+    yield 'car_roseton',0,.639,12,0
+    yield 'car_campanas',0,-3.316,25.2,0
+    yield 'car_aguja',0,-3.316,38.4,0
+    yield 'car_nave',0,0,0,0
+    for s in (-1,1):
+        yield 'car_testero',s*10,0,0,0
+        yield 'car_testero',s*10,-62,0,180
+        yield 'car_pinaculo',s*13.981,.092,17.85,0
+        yield 'car_pinaculo',s*5.1,.12,24.817,0
+        for k in (-1,1):
+            yield 'car_pinaculo',s*3.561,-3.316+3.561*k,35.473,0
+        for j in range(8):
+            yield 'car_costado',s*14.5,-7.75*(j+.5),0,s*90
+    yield 'car_roseton',0,-62,10.8,180
+    yield 'car_portal',0,-62,0,180
+
+
 if __name__ == '__main__':
     print(json.dumps({k:list(fn()) for k,fn in SITES.items()}))

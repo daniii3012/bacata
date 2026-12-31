@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** 1 · Catedral Primada y Capilla del Sagrario. Quedan seis hitos, sigue el Carmen.
+**Última entrega:** 2 · Santuario del Carmen. Quedan cinco hitos, sigue Monserrate.
 
 **Dudas:** ninguna pendiente.
+
+## 2 · Santuario del Carmen
+
+La rosca de la puerta alterna dovelas claras y rojas sobre el arco apuntado. En los costados se repite la ventana doble y las franjas dan la vuelta a la cabecera. La versión lejana conserva las franjas del muro y aclara los nervios verticales. Los ocho pináculos se colocan en tres cotas distintas.
+
+Luz blanca cálida desde los 0,35 m en los ejes de las columnas hacia arriba, una línea tenue a 12 m hacia el rosetón y cuatro focos miel a 25,50 m hacia los huecos de la torre. Mantendría la aguja oscura para que se lea la cruz.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/carmen-conjunto.jpg) | ![Detalle](06-hitos/carmen-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/carmen-dia.jpg) | ![Montaje provisional de noche](06-hitos/carmen-noche.jpg) |
+
+[Frente](06-hitos/carmen-frente.jpg) · [Tres cuartos](06-hitos/carmen-giro.jpg) · [Costado y espalda](06-hitos/carmen-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/carmen-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 35 apoyos. El montaje suma 126.164 triángulos de cerca y 16.964 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `car_portal` | — | 7.456 | 916 |
+| `car_roseton` | — | 6.220 | 704 |
+| `car_costado` | — | 3.961 | 519 |
+| `car_aguja` | — | 244 | 84 |
+| `car_campanas` | — | 7.312 | 832 |
+| `car_pinaculo` | — | 412 | 140 |
+| `car_nave` | — | 2.816 | 768 |
+| `car_testero` | — | 5.442 | 654 |
+
+[Archivo del juego](../../../public/arte/piezas/carmen.glb) · [Fuente](../../../piezas/hitos/carmen.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.891.408 bytes.
 
 ## 1 · Catedral Primada y Capilla del Sagrario
 
@@ -66,3 +95,7 @@ Las vistas del juego de esta familia usan una plataforma temporal aislada del te
 Frente de 54 m al occidente. Al mirar desde la plaza el sur queda a la derecha. Reservo los últimos 10 m al Sagrario y centro la iglesia en x = −5. De norte a sur van 9 + 7 + 12 + 7 + 9 + 10 m. Las torres caen en −22,50 y 12,50. Los tres vanos en −14,50, −5 y 4,50. El arranque es el piso del atrio existente.
 
 La portada central llega a 14 m. El segundo cuerpo llega a 25 m, la balaustrada a 28 y el frontón central a 34. En las torres marco 30, 41 y 48 m y cierro con la cúpula y la cruz a 59 m. Fondo de 62 m en ocho tramos de 7,75 m. Preveo catorce tramos distintos contando portada, lateral, cuerpo alto, frontón, remate con santo, torre baja, campanario, reloj, cúpula, Sagrario, costado, testero, nave y crucero.
+
+## Ritmo · Santuario del Carmen
+
+Eje de la torre en cero. Tres calles de 9 + 11 + 9 m. Ocho crujías de 7,75 m hasta los 62 m de fondo. Modulo la fábrica en franjas horizontales de 60 cm. Portal hasta 12 m, hombros a 18 m, rosetón al centro de la segunda calle a 18,6 m, arranque del cuerpo de campanas a 25,2 m. Aguja desde 38,4 m y cruz a 51 m. Ocho tramos distintos entre portada, rosetón, costado, aguja, campanas, pináculo, nave y testero.

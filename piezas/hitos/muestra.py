@@ -10,6 +10,7 @@ tag = args[0]
 name = tag if tag != 'muestra' else 'catedral'
 # Ancho de lámina, cota de encuadre, distancia, eje de la puerta, salida, detalle y cota de la plaza.
 views = {
+    'carmen':(94,23,142,0,.639,12.868,0),
     'muestra':(25,6.83,36,-5,0,15.61,0),
     'catedral':(107,26,133,-5,0,13.6,0),
 }
