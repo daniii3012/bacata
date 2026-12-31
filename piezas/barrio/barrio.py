@@ -5,12 +5,11 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from obra import bake
 from vanos_barrio import VANOS
-
 from tienda import CALLE
-
 from terraza import TERRAZA
+from ladera import LOMA
 
-PIEZAS = VANOS + CALLE + TERRAZA
+PIEZAS = VANOS + CALLE + TERRAZA + LOMA
 
 
 def limits(name):

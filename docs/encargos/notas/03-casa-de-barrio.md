@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** C · Placa, balcón y terrazas. Queda la ladera.
+**Última entrega:** D · Escaleras y muros de ladera. Encargo completo con 35 piezas. Queda el montaje por Dirección.
 
 **Dudas:** ninguna pendiente.
+
+## D · Escaleras y muros de ladera
+
+El primer peldaño arranca en el centro del borde bajo. Para continuar la escalera se desplaza cada pieza 1,50 m hacia dentro y 85 cm hacia arriba. El pasamanos se repite con ese mismo desplazamiento, a 68,6 cm a cada lado del eje. Armé tres tramos seguidos para comprobar las juntas.
+
+Cada módulo de contención recibe doce llantas con tierra y matas. La chapa se abolla entre dos apoyos y deja óxido bajo las fijaciones. La tabla conserva el travesaño de reparación. Para volver a ver la ladera en Blender se añade `-- d` al comando de la muestra. Sin argumentos se ven las tres casas.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/d-conjunto.jpg) | ![Detalle](03-casa-de-barrio/d-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/d-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/d-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/d-frente.jpg) · [Giro de 45°](03-casa-de-barrio/d-giro.jpg) · [Contraluz](03-casa-de-barrio/d-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_muro_tabla` | — | 1.376 | 168 |
+| `bar_muro_zinc` | — | 1.048 | 216 |
+| `bar_llantas` | — | 2.412 | 468 |
+| `bar_peldanos` | — | 64 | 64 |
+| `bar_pasamanos` | — | 328 | 112 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.776.412 bytes.
 
 ## C · Placa, balcón y terrazas
 

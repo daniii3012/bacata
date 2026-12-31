@@ -8,8 +8,8 @@ from montar import Prueba
 t = Prueba('barrio', '03-casa-de-barrio', 'bar_')
 c, pon = t.caja, t.poner
 t.vista = (0, 5.02, 23.7, 12, 27, 3.27)
-t.ojo = (-5.59, 6.33, 7.79, 20, 6.2, 8.43)
-t.noche = (.46, 6.87, 14.36, 12, 9.86, 2.92)
+t.ojo = (-2.11, 1.45, 6.58, -16, 6.69, 1.69)
+t.noche = (3.7, 3.65, 14.78, 12, 10.41, 1.73)
 t.gente = [(5.53, 0, 1.42, 126)]
 t.anden(21.6)
 
@@ -90,4 +90,22 @@ def casa(x, index, pintura, pisos):
 casa(-6, 0, '#286b68', [('enchape', '#bfd9cd'), ('panete', '#f2d993')])
 casa(0, 1, '#863c32', [('ladrillo', '#f8eadf'), ('panete', '#aad1dc'), ('bloque', '#fef5eb')])
 casa(6, 2, '#253d59', [('panete', '#d98845'), ('ladrillo', '#fcefd6')])
+# El tramo de ladera es independiente del frente de las tres casas.
+if '--' in sys.argv and 'd' in sys.argv:
+    t.cajas.clear()
+    t.piezas.clear()
+    t.gente = [(-.145, .51, -.819, 19)]
+    t.vista = (0, 2.23, 10.43, 29, 14, 3.1)
+    t.noche = (-.78, 1.97, 9.18, 8, 7.65, 1.71)
+    t.pintura = '#e19b33'
+    for i in range(3):
+        pon('peldanos', 0, .85*i, -1.5*i)
+        for s in (-1, 1):
+            pon('pasamanos', .686*s, .85*i, -1.5*i)
+            pon('llantas', s*2.25, .85*i, -1.5*i)
+            c('tierra', s*2.25, .85*i/2+.5, -1.5*i-.681, 3, .85*i+1, .82, '#a5856e')
+            for j in (1.5, 3):
+                pon('muro_zinc' if s*i<=0 else 'muro_tabla', j*s, 1.0+.85*i, -1.5*i-1.204)
+    c('laja', 0, 2.437, -4.50, 7.51, .223, 2.5)
+    c('concreto', 0, -.103, 4.102, 8.8, .2, 4.102)
 t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'muestra')
