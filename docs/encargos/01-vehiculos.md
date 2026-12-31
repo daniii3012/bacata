@@ -96,6 +96,6 @@ Con `BORRADOR=1` sale en segundos y sirve para probar formas. El final tarda ent
 3. Farola y rin, a menos de un metro.
 4. Por la ventana del conductor.
 5. De noche con luces.
-6. En la calle, entre los demás: `#calle=262,-44&en=pie`.
+6. En la calle, entre los demás: `#calle=556,1162,23&en=pie`.
 
 Pasa cuando se reconoce sin leer el nombre, ningún filo sale dentado y aguanta mirarse a un metro.

@@ -78,7 +78,7 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | `npm run fichas` | Actualiza la lista de lugares |
 | `npm run catalogos` | Actualiza las páginas de vehículos y vías |
 
-Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=296,-62,90&en=pie`. Para caminar por La Candelaria, `#calle=205,-120,20&en=pie`.
+Para llegar directo a la cuadra terminada, abre la dirección local con `#calle=400,-82,90&en=pie`. Para caminar por La Candelaria, `#calle=262,-154,290&en=pie`.
 
 Para ver los vehículos de cerca, `#vitrina`.
 

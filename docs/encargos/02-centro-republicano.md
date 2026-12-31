@@ -2,7 +2,7 @@
 
 **Meta:** que caminar por la Séptima y la Plaza de Bolívar se sienta como estar entre edificios de verdad: piedra tallada, sombra bajo las cornisas, balcones de hierro y ventanas con fondo.
 
-La familia colonial ya existe y es el nivel de referencia. Mírala en `#calle=296,-62,90&en=pie`, y su programa en [`piezas/colonial/fachada.py`](../../piezas/colonial/fachada.py). Falta la republicana: hoy esas fachadas salen de un relieve sencillo.
+La familia colonial ya existe y es el nivel de referencia. Mírala en `#calle=400,-82,90&en=pie`, y su programa en [`piezas/colonial/fachada.py`](../../piezas/colonial/fachada.py). Falta la republicana: hoy esas fachadas salen de un relieve sencillo.
 
 Tú haces las piezas. Dirección las coloca en la ciudad.
 

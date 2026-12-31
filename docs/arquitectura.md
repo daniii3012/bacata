@@ -70,7 +70,7 @@ Sirven para revisar siempre el mismo punto:
 | Enlace | Qué abre |
 |---|---|
 | `#lugar=monserrate` | El mapa sobre un lugar |
-| `#calle=262,-44&en=bici` | La calle, en un punto y un vehículo |
+| `#calle=262,-154&en=bici` | La calle, en un punto y un vehículo |
 | `#mapa=0,600,2500,0.9,0.4` | El mapa con una cámara exacta: x, y, distancia, inclinación y giro |
 | `&vista=2d` o `3d` | El mapa plano o en relieve |
 | `&vista=mundo` | El mundo pintado visto desde arriba, para revisar |
