@@ -69,14 +69,16 @@ export function skyDome() {
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: air,
     vertexShader: 'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec3 v; uniform vec3 uSky, uHaze, uGlow, uSun, uSunTone; uniform float uTime, uNight, uClouds; ${NOISE} ${SKY}
-      float h(vec3 p){ return fract(sin(dot(floor(p), vec3(12.98, 78.23, 37.71))) * 43758.5); }
+      float h(vec3 p, float s){ return fract(sin(dot(p, vec3(12.98, 78.23, 37.71)) + s) * 43758.5); }
+      // Cada estrella es un punto redondo dentro de su celda, con su propio brillo y su titilar.
+      float estrellas(vec3 d){ vec3 i = floor(d * 230.); float k = h(i, 0.); if (k < .986) return 0.; vec3 q = i + .5 + (vec3(h(i, 1.), h(i, 2.), h(i, 3.)) - .5) * .5; float r = length(q); if (abs(r - 230.) > .32) return 0.; float e = distance(d * 230., q * (230. / r)), b = h(i, 4.); return exp(-e * e * mix(46., 20., b)) * (.18 + b * b * b * 1.5) * (.82 + .18 * sin(uTime * 2.4 + k * 9000.)); }
       void main(){ vec3 d = normalize(v); vec3 c = cielo(d); float up = max(d.y, 0.);
         vec2 q = d.xz / (up + .13) * 1.25; float m = nubes(q), edge = .56 - uClouds * .16; float body = smoothstep(edge, edge + .13, m) * smoothstep(.015, .16, up);
         // La nube recibe luz del lado del sol y se enfría por debajo.
         float lift = nubes(q + normalize(uSun.xz + .001) * .22); float lit = clamp(.62 + (m - lift) * 5., 0., 1.);
         float s = max(dot(d, uSun), 0.); vec3 cloud = mix(mix(uSky, uHaze, .62) * .86, uSunTone * 1.18 + uGlow * pow(s, 4.) * .5, lit); cloud *= 1. - uNight * .78;
         c = mix(c, cloud, body * .93);
-        c += step(.9977, h(d * 230.)) * uNight * smoothstep(.08, .4, up) * (1. - body) * .9;
+        c += estrellas(d) * vec3(1., .97, .9) * uNight * smoothstep(.08, .4, up) * (1. - body);
         gl_FragColor = vec4(c, 1.); }`,
   }));
   dome.renderOrder = -10; dome.frustumCulled = false; return dome;
