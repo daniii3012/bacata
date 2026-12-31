@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Zapatos, telas, cafetería, ferretería, persianas y pasaje. Quedan los pisos altos y los avisos de la calle.
+**Última entrega:** B · Bodegas, oficinas, vidrio espejo, losa y aire. Quedan los avisos y la mercancía del andén.
 
 **Dudas:** ninguna pendiente.
+
+## B · Bodegas, oficinas, vidrio espejo, losa y aire
+
+Los dos pisos altos alternan cuadrícula de bodega con cartones y oficina con persiana desnivelada, cordón y ventilador. Dejar 54 cm de fondo en esas dos ventanas. Al extremo derecho hay dos módulos de 3 × 3,20 m con antepecho azul petróleo y paños que toman el reflejo y la luz nocturna del juego.
+
+En el borde de losa marqué canal, goterón y manchas. El aire se instala desde el pie del soporte a la derecha de la ventana y el desagüe baja 73 cm desde allí. En el primer piso de la muestra se ven la ferretería, la cafetería y la persiana media.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](08-comercio/b-conjunto.jpg) | ![Detalle](08-comercio/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](08-comercio/b-dia.jpg) | ![Montaje provisional de noche](08-comercio/b-noche.jpg) |
+
+[Frente y versión sencilla](08-comercio/b-frente.jpg) · [Giro de 45°](08-comercio/b-giro.jpg) · [Contraluz](08-comercio/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `com_ventana_bodega` | 2,4 × 1,6 | 1.866 | 278 |
+| `com_ventana_oficina` | 1,5 × 1,5 | 2.490 | 268 |
+| `com_vidrio_espejo` | — | 1.654 | 150 |
+| `com_losa` | — | 404 | 52 |
+| `com_aire` | — | 2.080 | 222 |
+
+[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 3.126.848 bytes.
 
 ## A · Zapatos, telas, cafetería, ferretería, persianas y pasaje
 
