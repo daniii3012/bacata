@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** 2 · Santuario del Carmen. Quedan cinco hitos, sigue Monserrate.
+**Última entrega:** 3 · Monserrate. Quedan cuatro hitos, sigue La Santamaría.
 
 **Dudas:** ninguna pendiente.
+
+## 3 · Monserrate
+
+Los peldaños llegan al descanso a 3,06 m sobre el mirador bajo. Sobre esa cota se apoya la puerta. Las balaustradas que dan hacia la ciudad continúan a ambos costados y dejan 10 m libres en el eje. El volumen de piedra bajo la nave va incluido. El replanteo fija la forma y los apoyos, el piso transitable queda a cargo de Dirección.
+
+Propongo balizas de tono miel a 30 cm sobre la línea de los escalones y dirigidas al siguiente peldaño. Dos haces cálidos desde el descanso a 3,35 m apuntarían a los muros blancos y una luz a 18,40 m hacia la campana. Evitar deslumbrar hacia la ciudad.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/monserrate-conjunto.jpg) | ![Detalle](06-hitos/monserrate-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/monserrate-dia.jpg) | ![Montaje provisional de noche](06-hitos/monserrate-noche.jpg) |
+
+[Frente](06-hitos/monserrate-frente.jpg) · [Tres cuartos](06-hitos/monserrate-giro.jpg) · [Costado y espalda](06-hitos/monserrate-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/monserrate-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 44 apoyos. El montaje suma 73.568 triángulos de cerca y 13.912 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `mon_iglesia` | — | 520 | 136 |
+| `mon_portada` | — | 5.116 | 824 |
+| `mon_torre` | — | 2.200 | 852 |
+| `mon_costado` | — | 1.165 | 183 |
+| `mon_gradas` | — | 4.752 | 1.016 |
+| `mon_mirador` | — | 528 | 108 |
+| `mon_baranda` | — | 1.672 | 388 |
+| `mon_jardin` | — | 2.084 | 152 |
+
+[Archivo del juego](../../../public/arte/piezas/monserrate.glb) · [Fuente](../../../piezas/hitos/monserrate.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.001.840 bytes.
 
 ## 2 · Santuario del Carmen
 
@@ -99,3 +128,7 @@ La portada central llega a 14 m. El segundo cuerpo llega a 25 m, la balaustrada 
 ## Ritmo · Santuario del Carmen
 
 Eje de la torre en cero. Tres calles de 9 + 11 + 9 m. Ocho crujías de 7,75 m hasta los 62 m de fondo. Modulo la fábrica en franjas horizontales de 60 cm. Portal hasta 12 m, hombros a 18 m, rosetón al centro de la segunda calle a 18,6 m, arranque del cuerpo de campanas a 25,2 m. Aguja desde 38,4 m y cruz a 51 m. Ocho tramos distintos entre portada, rosetón, costado, aguja, campanas, pináculo, nave y testero.
+
+## Ritmo · Monserrate
+
+Dentro de 46 × 29 m centro una iglesia de 19 m de ancho con dos alas abiertas de 13,50 m para el mirador. Reservo los primeros 9 m al atrio, una escalinata de 10 m de ancho con 18 contrahuellas de 17 cm y un descanso. Cuatro tramos de 5 m por costado. Puertas a 3,06 m, cornisa a 12 m, cumbrera a 16,40 m, campanas a 18,06 m y cruz a 32 m. Ocho piezas entre volumen, frente, torre, costado, grada, mirador, baranda y jardín.
