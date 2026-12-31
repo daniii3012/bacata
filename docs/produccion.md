@@ -164,6 +164,10 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 El campus ocupa el recinto entre la 26, la NQS y el parque, y su planta dibuja un búho: el anillo vial es la silueta, las dos pistas son los ojos, una plazoleta de ladrillo es el pico y las alamedas son las alas. Adentro hay 17 edificios blancos con galería, una sede de ladrillo con patio redondo, el auditorio, la concha acústica, la plaza con el mural y tres porterías. De noche se encienden los ojos. El trazado vive en `src/mundo/campus.ts` y lo usan el plano, el piso, los árboles, las colisiones y los dos mapas; el modelado está en `src/piezas/campus.ts`. Es una interpretación a escala, no un levantamiento.
 
+## La sede La Macarena, terminada
+
+La sede de la Universidad Distrital es un solo techo rojo que baja con el cerro, abierto en patios con materas y cruzado por vigas de concreto. Se entra por la portería de la Circunvalar, se sube el camino de descansos hasta la plaza y de ahí la escalinata de veinte peldaños lleva al pórtico, entre dos murales propios. El generador talla la ladera para que la tierra nunca tape un piso ni rompa el techo, y el bosque la cierra por detrás. En la ciudad real la vía pasa por arriba de la sede; aquí pasa por el frente, para que se vea entera al llegar. El trazado vive en `src/mundo/macarena.ts` y el modelado en `src/piezas/macarena.ts`.
+
 ## El mapa, terminado
 
 La hoja del mapa (`src/mapa/carta.ts`) es una sola escena que usan el mapa grande y el minimapa. La niebla (`src/mapa/niebla.ts`) lleva una cuadrícula de 32 m con tres estados: tapado, visto de lejos y recorrido. Un mirador destapa lo que ninguna loma esconde, calculado sobre el terreno. Las mallas grandes se parten en baldosas de 1.300 m que comparten vértices, para que el minimapa dibuje solo lo que alcanza a ver.

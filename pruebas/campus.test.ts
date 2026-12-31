@@ -24,7 +24,7 @@ test('los edificios no se tocan ni pisan vías, canchas o plazas', () => {
   for (const o of OBRAS) { const r = contorno(o).map(alCampus); for (const p of ANILLO) assert.ok(aLinea(p, r, true) > CALZADA / 2 + 1 && !adentro(p, r), `${o.nombre} pisa el anillo`); for (const e of [...OJOS.map((q) => q.borde), ...PLAZAS]) assert.ok(!tocan(r, e), `${o.nombre} pisa una cancha o una plaza`); for (const a of ACCESOS) for (const p of a.linea) assert.ok(!adentro(p, r) && aLinea(p, r, true) > a.ancho / 2 + 0.5, `${o.nombre} tapa ${a.nombre}`); }
 });
 test('no quedó manzana ni casa de otro barrio adentro', () => {
-  for (const b of city.buildings) if (!(b.autor && b.autor[0] < 0)) assert.ok(!tocan(b.ring, recinto), 'hay un edificio ajeno en el campus'); assert.equal(city.buildings.filter((b) => b.autor && b.autor[0] < 0).length, OBRAS.length);
+  for (const b of city.buildings) if (b.autor?.[0] !== -1) assert.ok(!tocan(b.ring, recinto), 'hay un edificio ajeno en el campus'); assert.equal(city.buildings.filter((b) => b.autor?.[0] === -1).length, OBRAS.length);
 });
 test('las alamedas llegan de las canchas a la cola y nadie siembra en ellas', () => {
   for (const p of PASEOS) if (p.alameda) { const [a, b] = [p.linea[0], p.linea.at(-1)!]; assert.ok(Math.abs(a[1] - b[1]) > 150); for (const q of p.linea) { assert.ok(!libre(q, 0)); assert.ok(!OBRAS.some((o) => adentro(alMundo(q), contorno(o, p.ancho / 2))), 'una alameda choca con un edificio'); } }

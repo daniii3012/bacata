@@ -54,7 +54,7 @@ Quinientos años en veinte cuadras. Teja baja contra torres de vidrio.
 | Casa de Nariño | Plaza de Bolívar | B | 3,0 | Palacio neoclásico tras la reja y el cambio de guardia |
 | Observatorio Astronómico | Plaza de Bolívar | B | 3,0 | Torre octogonal blanca, el observatorio más antiguo de América |
 | Biblioteca Nacional | La Macarena | B | 3,0 | Bloque blanco y sobrio frente al parque |
-| Universidad Distrital | La Macarena | B | 3,0 | Terrazas de concreto pegadas al cerro |
+| Universidad Distrital | La Macarena | B | 3,0 | Un solo techo rojo que baja con la ladera, abierto en patios y materas |
 | Plaza de La Concordia | La Candelaria | C | 2,7 | Mercado pequeño con galería en el segundo piso |
 | Iglesia de Las Nieves | El Centro | C | 2,5 | Franjas rojas y crema entre cines viejos |
 | Templete del Libertador | El Centro | C | 2,4 | Cúpula pequeña donde termina el Eje Ambiental |

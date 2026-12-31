@@ -5,6 +5,7 @@ import { adelgazar, area, box, centroid, clean, difference, distanceToLine, half
 import { follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
+import { ANCHO, esquinas, ladera as tallar, volumenes } from '../../src/mundo/macarena.ts';
 import { orla } from './orla.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, PLAZA } from '../../src/mundo/campus.ts';
 import { balcones } from '../../src/mundo/laderas.ts';
@@ -36,6 +37,9 @@ export async function buildCity() {
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
   const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza').map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)));
+
+  // La sede de la Macarena no se apoya en una terraza: se talla la ladera para que el edificio baje con ella.
+  { const antes = { ...terrain, heights: terrain.heights.slice() }, natural = (p: Point) => sample(antes, p); terrain.heights.forEach((_, i) => { terrain.heights[i] = tallar([terrain.x0 + (i % terrain.columns) * terrain.step, terrain.y0 + Math.floor(i / terrain.columns) * terrain.step], natural); }); }
 
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
   // Lo que la vía le quita a las manzanas: calzada más franja verde.
@@ -257,6 +261,9 @@ export async function buildCity() {
     shapes(verde).filter((s) => Math.abs(area(s.outer)) > 40).forEach((s, i) => monte.push({ id: `ladera-${via.id}-${l.de}-${w > 0 ? 'cerro' : 'ciudad'}-${i}`, nombre: via.nombre, tipo: 'ladera', poligono: adelgazar(s.outer) }));
   } }
 
+  // Entre la ladera y el cerro quedaban astillas de calle junto a la Macarena: ahí también hay monte.
+  { const zona = intersection([esquinas([-70, ANCHO + 90, 4, 150])], urban), via = roads.find((r) => r.id === 'circunvalar')!, puestos = [...monte.map((g) => g.poligono), ...blocks.map((b) => b.shape.outer)].filter((r) => r.some((p) => Math.hypot(p[0] - 730, p[1] - 560) < 260) && intersection([r], zona).length); shapes(difference(zona, [...offset(puestos, 0.05), ...ribbon(via.line, via.ancho + 2 * anden + 0.4), ...parcels, ...parks])).filter((s) => Math.abs(area(s.outer)) > 25).forEach((s, i) => monte.push({ id: `ladera-macarena-cerro-${i}`, nombre: via.nombre, tipo: 'ladera', poligono: adelgazar(s.outer) })); }
+
   // 4b'. Franja verde de las avenidas: sardinel, ciclorruta por un costado y jardín arbolado, con boca en cada calle que llega.
   const casilla = new Map<string, Ring[]>(), pon = (r: Ring) => { const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 60); i <= Math.floor(Math.max(...xs) / 60); i++) for (let j = Math.floor(Math.min(...ys) / 60); j <= Math.floor(Math.max(...ys) / 60); j++) { const k = `${i},${j}`; (casilla.get(k) ?? casilla.set(k, []).get(k)!).push(r); } };
   for (const b of blocks) pon(b.shape.outer); for (const r of [...parcels, ...parks]) pon(r); const lleno = (p: Point) => (casilla.get(`${Math.floor(p[0] / 60)},${Math.floor(p[1] / 60)}`) ?? []).some((r) => inside(p, r));
@@ -313,6 +320,8 @@ export async function buildCity() {
   for (let i = pockets.length - 1; i >= 0; i--) if (inside(centroid(pockets[i]), campus)) pockets.splice(i, 1);
   const universidad = districts.findIndex((d) => d.id === 'universidad');
   OBRAS.forEach((o, i) => { const ring = contorno(o); buildings.push({ ring, height: o.pisos * o.piso + 0.9, roof: 'plana', district: universidad, tint: (i * 37) % 256, base: ring.reduce((s, p) => s + sample(terrain, p), 0) / 4, autor: [-1, i] }); });
+  // 5c. Sede de la Macarena: sus volúmenes van al mapa y el modelo lo levanta `piezas/macarena.ts`.
+  volumenes().forEach((v, i) => buildings.push({ ring: v.ring, height: v.alto, roof: 'plana', district: universidad, tint: (i * 37) % 256, base: v.base, autor: [-2, i] }));
   // El punto del mapa es la plaza; el modelo suelto de antes sobra.
   const sitios = places.map((p) => (p.id === 'u-nacional' ? { ...p, pos: alMundo(PLAZA.centro).map((v) => +v.toFixed(1)) as Point, planta: undefined } : p));
   const verdes = greens.map((g) => (g.id === 'simon-bolivar' ? { ...g, poligono: mayor(difference(parque, [campus])) } : g)); verdes.push({ id: 'ciudad-universitaria', nombre: 'Ciudad Universitaria', tipo: 'campus', poligono: campus });

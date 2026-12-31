@@ -15,6 +15,7 @@ import { GROUND, ROOFS, WALLS } from './tema.ts';
 import { lejania } from './lejania.ts';
 import { linderos, potrero } from './sabana.ts';
 import { laderas } from './laderas.ts';
+import { aMundo as enLadera, ANCHO, libreEnSede } from './macarena.ts';
 import { rellenos, zanjas } from './zanjas.ts';
 import type { Farol } from '../arte/detalle.ts';
 
@@ -310,6 +311,9 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
     const hilera = (l: Ring, lado: number, paso: number, talla: number) => { const path = new Path(l); for (let d = paso / 2; d < path.length; d += paso * (0.92 + monte() * 0.16)) { const s = path.sample(d), q: Point = [s.x + s.dy * lado, s.y - s.dx * lado]; if (despejado(q, 0.7)) round.push([...alMundo(q), talla * (0.85 + monte() * 0.3)]); } };
     for (const a of PASEOS) if (a.alameda) for (const k of [-1, 1]) hilera(a.linea, k * (a.ancho / 2 + 1.7), 8.5, 0.72); for (const k of [-1, 1]) hilera([...ANILLO, ANILLO[0]], k * (CALZADA / 2 + 4.2), 11, 0.85); for (const k of [-1, 1]) hilera(ACCESOS[0].linea, k * (ACCESOS[0].ancho / 2 + 3.4), 9, 0.9);
   }
+  // El bosque que abraza la sede de la Macarena por detrás y por los costados, y los árboles viejos del prado de adelante.
+  const bosque = seeded(1948); for (let i = 0; i < 620 * share; i++) { const x = -58 + bosque() * (ANCHO + 112), d = 12 + Math.sqrt(bosque()) * 118, dado = bosque(), talla = 0.7 + bosque() * 0.75, p = enLadera([x, d]); if (!libreEnSede(...p, dado < 0.24 ? 1.2 : 4) || (x > 0 && x < ANCHO && d < 40) || plan.avenues.some((a) => pisaVia(a, ...p))) continue; if (dado < 0.24) matas.push({ x: p[0], y: p[1], size: talla, kind: 'mata' }); else (dado < 0.62 ? round : tall).push([...p, talla]); }
+  for (const [x, d, talla] of [[62, 6.4, 0.7], [76, 9, 1], [81, 17, 1.15], [90, 8, 0.9], [96, 20, 1.2], [-9, 9, 0.95], [-13, 19, 1.2], [20.5, 9.4, 0.7]]) round.push([...enLadera([x, d]), talla]);
   // Franja verde de las avenidas: urapanes y eucaliptos en hilera, palmas camino al aeropuerto y matas entre árbol y árbol.
   const vera = seeded(5501), franjas = new Map<string, Ring[]>(); for (const g of plan.greens) if (g.tipo === 'jardin') { const k = g.id.slice(7, g.id.lastIndexOf('-')); (franjas.get(k) ?? franjas.set(k, []).get(k)!).push(g.ring); }
   for (const a of plan.avenues) if (a.jardin) { const path = new Path(a.line); for (const w of [1, -1]) { const zonas = (franjas.get(`${a.id}-${w}`) ?? []).map((r) => ({ r, x: r[0][0], y: r[0][1] })), centro = w > 0 && a.jardin >= 6 ? (4.4 + a.jardin) / 2 : (1.5 + a.jardin) / 2;
@@ -367,5 +371,5 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
   // Linderos de los lotes de la orla: mata, cerca y algún árbol de sombra.
   for (const l of plan.orla.lotes) l.ring.forEach((a, i) => { const b = l.ring[(i + 1) % 4], largo = Math.hypot(b[0] - a[0], b[1] - a[1]); if (campo() < 0.34) return; for (let d = 1; d < largo; d += 2.6 + campo() * 3.5) { const x = a[0] + ((b[0] - a[0]) * d) / largo, y = a[1] + ((b[1] - a[1]) * d) / largo; if (!libre(x, y, 1)) continue; if (campo() < 0.13) round.push([x, y, 0.5 + campo() * 0.45]); else matas.push({ x, y, size: 0.5 + campo() * 0.7, kind: 'mata' }); } });
   const pick = (list: number[][], kinds: [Species, number][]): Spot[] => list.map(([x, y, size]) => { let h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; const kind = kinds.find(([, share]) => (h -= share) < 0)?.[0] ?? kinds[0][0]; return { x, y, size, kind }; });
-  const loma = laderas(plan); return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...pick(palmas, [['palma', 1]]), ...matas].flatMap((s) => loma.siembra(s) ?? []));
+  const loma = laderas(plan); return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...pick(palmas, [['palma', 1]]), ...matas].filter((s) => libreEnSede(s.x, s.y, s.kind === 'mata' ? 0.7 : 2.6)).flatMap((s) => loma.siembra(s) ?? []));
 }

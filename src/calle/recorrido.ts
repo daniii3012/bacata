@@ -108,8 +108,13 @@ export class Drive {
     this.stride += (this.speed / (0.42 + this.speed * 0.16)) * dt * 2.6;
     const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4));
   }
-  /** Pendiente que aguanta el vehículo. Sobre un sendero hay escalones y a pie se sube el doble. */
-  private climb() { return this.vehicle.climb * (this.vehicle.manejo === 'pie' && this.world.at(this.x, this.y) === STREET ? 2.2 : 1); }
+  /** Pendiente que aguanta el vehículo. Sobre un sendero o una plaza hay escalones y a pie se sube el doble. */
+  private climb(x = this.x, y = this.y) { const s = this.world.at(x, y); return this.vehicle.climb * (this.vehicle.manejo === 'pie' && (s === STREET || s === PLAZA) ? 2.2 : 1); }
+  /** A pie se sube un peldaño si lo que sigue no es una pared ni una falda más parada que una escalera. */
+  private peldano(alza: number, aqui: number) {
+    if (this.vehicle.manejo !== 'pie' || alza > 0.26) return false;
+    const d = 0.75, x = this.x + Math.sin(this.heading) * d, y = this.y + Math.cos(this.heading) * d; return (this.suelo(x, y) - aqui) / d < Math.max(this.climb(), this.climb(x, y));
+  }
   /** Piso bajo un punto, al nivel en que se viene andando. */
   private suelo(x: number, y: number) { return this.world.piso(x, y, this.z); }
   private grade(sign: number) {
@@ -139,8 +144,8 @@ export class Drive {
     const v = this.vehicle, total = this.speed * dt, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.8));
     for (let i = 0; i < steps; i++) {
       let nx = this.x + (Math.sin(this.heading) * total) / steps, ny = this.y + (Math.cos(this.heading) * total) / steps;
-      const rise = (this.suelo(nx, ny) - this.suelo(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps);
-      if (this.world.at(nx, ny) === WATER || rise > this.climb() * 1.25) {
+      const aqui = this.suelo(this.x, this.y), alza = this.suelo(nx, ny) - aqui, rise = alza / Math.max(0.02, Math.abs(total) / steps);
+      if (this.world.at(nx, ny) === WATER || (rise > this.climb() * 1.25 && !this.peldano(alza + this.world.lift(nx, ny, this.z) - this.world.lift(this.x, this.y, this.z), aqui))) {
         // Agua o pendiente imposible: intenta resbalar por el borde antes de frenar.
         const free = [0.7, -0.7, 1.3, -1.3].map((a): Point => [this.x + (Math.sin(this.heading + a) * total * 0.5) / steps, this.y + (Math.cos(this.heading + a) * total * 0.5) / steps]).find((p) => this.world.at(...p) !== WATER && (this.suelo(...p) - this.suelo(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps) < v.climb);
         if (!free) { this.speed *= 0.2; return; } [nx, ny] = free; this.speed *= 0.96;

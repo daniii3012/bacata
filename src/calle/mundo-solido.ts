@@ -2,6 +2,7 @@
 import type { Collider } from '../mundo/ciudad.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, OJOS, PASEOS, PLAZAS, recintoDe } from '../mundo/campus.ts';
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
+import { AUDITORIO, esquinas, HONDO, pisos, VANOS } from '../mundo/macarena.ts';
 import { laderas, type Laderas } from '../mundo/laderas.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
@@ -49,6 +50,8 @@ export class SolidWorld {
       this.stroke(eje, CALZADA, STREET); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho, STREET);
     }
     for (const v of this.loma.vias) for (const m of v.miradores) this.paint(m.anillo, PLAZA);
+    // La sede de la Macarena: nada de pasto bajo sus pisos.
+    for (const p of pisos()) this.paint(esquinas(p.t), PLAZA); for (const v of VANOS) this.paint(esquinas([v.x0, v.x1, v.frente - 4, v.frente + HONDO]), PLAZA); this.paint(esquinas(AUDITORIO.t), PLAZA);
   }
   private paint(ring: Ring, value: number, keep = -1) {
     const [x0, y0] = this.plan.limits, ys = ring.map((p) => p[1]);

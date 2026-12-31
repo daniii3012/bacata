@@ -28,9 +28,8 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
-| `src/mapa/` | La hoja del mapa, sus nombres y la niebla de lo no explorado |
 | `src/sonido/` | Ambiente sintetizado |
-| `src/mapa/` | El mapa del menú, en 2D y 3D, y sus etiquetas |
+| `src/mapa/` | El mapa del menú, en 2D y 3D, sus etiquetas y la niebla de lo no explorado |
 | `pruebas/` | Lo que no se puede romper |
 
 ## Convenciones
@@ -58,6 +57,8 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Piezas suplentes:** las que faltan por modelar las hace `src/piezas/suplentes.ts` con el mismo nombre. Apenas `republicana.glb` trae la modelada, la suplente se retira sola.
 - **Atrios:** un lugar puede apoyarse en su frente y dejar que la loma suba por detrás. La Catedral lo hace: `src/mundo/lugares.ts` dibuja las gradas y le presta al terreno un piso caminable.
 - **Luz rebotada:** `src/arte/lente.ts` toma el color de lo que hay alrededor de cada punto y se lo suma, así un muro naranja calienta el andén. En el mismo paso sale la sombra de los rincones.
+- **Lugares con trazado propio:** el campus, la plaza y la sede La Macarena tienen un archivo solo de medidas en `src/mundo/` (`campus.ts`, `emblemas.ts`, `macarena.ts`) y otro que los modela en `src/piezas/`. El generador, los árboles, las colisiones y los mapas leen el mismo trazado.
+- **Peldaños:** a pie se sube un escalón de hasta 26 cm si lo que sigue no es una pared. Lo decide `src/calle/recorrido.ts`.
 - **Rayos de sol:** la neblina se ilumina donde le llega el sol y queda oscura donde lo tapa un edificio. De noche hacen lo mismo los faroles. La fuerza de cada hora está en `src/mundo/tema.ts`.
 - **Imagen final:** la sombra de contacto, el rebote, los rayos, el resplandor, el tono y la viñeta se aplican al cuadro completo.
 

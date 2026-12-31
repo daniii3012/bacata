@@ -10,18 +10,12 @@ import { color, Marco, Masa, Tanda, type Color, type Kit, type Reparto } from '.
 import type { Lamina } from './pintadas.ts';
 import type { Material, Pintura } from './pintura.ts';
 import { azotea } from './suplentes.ts';
+import { cilindro, losa, plano, vidrio } from './trazos.ts';
 
 type P3 = [number, number, number];
 const BLANCO: Color = [1, 1, 1], CAL = color('#f1ebdf'), CAL_HONDA = color('#d9d1c2'), ZOCALO = color('#b9b0a2'), LOSA = color('#e4dccd'), CUBIERTA = color('#aaa498'), NEGRO = color('#3d4448'), VERDE = color('#3f6a5c'), AZUL = color('#4d6f8c'), LADRILLO = color('#f0c9b2'), OCRE = color('#e6a23c'), PISTA = color('#c4664a'), GRAMA = color('#7ea24a'), GRAMA_HONDA = color('#6b9040'), TIZA = color('#f6f2e6'), PASEO = color('#eadbc4'), GRIS = color('#c9c4ba');
 const MARCOS = [NEGRO, VERDE, AZUL, NEGRO], M = 3.6, ALTO = 3.5;
 
-const plano = (m: Masa, k: Marco, x0: number, x1: number, z0: number, z1: number, f: number, mat: Material, c: Color, op: Parameters<Masa['cara']>[3] = {}) => m.cara([k.p(x0, z0, f), k.p(x1, z0, f), k.p(x1, z1, f), k.p(x0, z1, f)], mat, c, { uv: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], ...op });
-/** Ventanal: `suerte` cero deja ver el salón sin cortinas; la pieza decide después si está prendido. */
-const vidrio = (m: Masa, k: Marco, x0: number, x1: number, z0: number, z1: number, f: number, corre = 0) => plano(m, k, x0, x1, z0, z1, f, 'vidrio', BLANCO, { suerte: 0.03, uv: [[x0 + corre, z0], [x1 + corre, z0], [x1 + corre, z1], [x0 + corre, z1]] });
-/** Cara horizontal en un marco: hacia arriba, o hacia abajo si es un cielo raso. */
-const losa = (m: Masa, k: Marco, x0: number, x1: number, f0: number, f1: number, z: number, mat: Material, c: Color, op: Parameters<Masa['cara']>[3] = {}, abajo = false) => { const p: P3[] = [k.p(x0, z, f1), k.p(x1, z, f1), k.p(x1, z, f0), k.p(x0, z, f0)], uv = [[x0, f1], [x1, f1], [x1, f0], [x0, f0]]; return m.cara(abajo ? p.reverse() : p, mat, c, { uv: abajo ? uv.reverse() : uv, ...op }); };
-/** Cilindro parado: columnas, postes y tubos. */
-function cilindro(m: Masa, k: Marco, [x, z, f]: P3, r: number, h: number, mat: Material, c: Color, lados = 10, { r1 = r, ao = [0.7, 1] as [number, number] } = {}) { for (let i = 0; i < lados; i++) { const a = (i / lados) * Math.PI * 2, b = ((i + 1) / lados) * Math.PI * 2, P = (g: number, y: number, q: number) => k.p(x + Math.cos(g) * q, z + y, f + Math.sin(g) * q); m.cara([P(b, 0, r), P(a, 0, r), P(a, h, r1), P(b, h, r1)], mat, c, { ao: [ao[0], ao[0], ao[1], ao[1]], canto: 0.1, uv: [[b * r, 0], [a * r, 0], [a * r, h], [b * r, h]] }); } }
 
 const PARED = new Marco([0, 0], [1, 0]);
 /** Ventanal de aula: antepecho, alféizar, parasoles de concreto y cuatro hojas de lámina. `baja` cuelga una persiana a media altura. */
