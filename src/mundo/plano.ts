@@ -1,4 +1,5 @@
 // Carga el plano generado y ofrece altura del terreno y geometría básica al resto del visor.
+import type { FuenteDesnivel } from './desniveles.ts';
 import { dentro, local, mundo, type Cuadra } from './lote.ts';
 export type Point = [number, number];
 export type Ring = Point[];
@@ -6,19 +7,23 @@ export type Level = 'A' | 'B' | 'C';
 export type Place = { id: string; nombre: string; nivel: Level; categoria: string; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntaje: number; interior: boolean; esencia: string };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; giro: number; fusiona: string[]; lema: string };
 export type Zone = { id: string; nombre: string; color: string; promesa: string; contraste: string };
-export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; line: Ring };
+/** Tramo de vía que bordea el cerro: monte a la derecha y ciudad a la izquierda, con el ancho que se despeja a cada lado. */
+export type Ladera = { de: number; a: number; cerro: number; ciudad: number };
+export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; line: Ring; laderas?: Ladera[] };
 export type Line = { id: string; nombre: string; color: string; modo?: string; estado?: string; sinConstruir?: number; ejes?: string[]; trazado?: Ring; paradas: { nombre: string; pos: Point; tipo?: string }[] };
 export type Station = { linea: string; nombre: string; pos: Point; giro: number; tipo: 'bus' | 'metro'; acceso?: { pos: Point; giro: number } };
 export type Building = { district: number; height: number; roof: string; tint: number; base: number; ring: Ring; autor?: [number, number] };
 export type View = { id: string; nombre: string; desde: Point; hacia: string; sobre?: string };
 
 export type Plan = {
+  desniveles: FuenteDesnivel[];
   limits: [number, number, number, number];
   perimeters: Ring[];
   avenues: Avenue[];
   districts: District[];
   zones: Zone[];
-  blocks: { district: number; rings: Ring[]; autor?: boolean }[];
+  /** `orilla`: andén suelto de una vía de ladera, sin casas. */
+  blocks: { district: number; rings: Ring[]; autor?: boolean; orilla?: boolean }[];
   buildings: Building[];
   /** Calles de piedra de los barrios de teja. */
   floors: { district: number; rings: Ring[] }[];
@@ -95,13 +100,14 @@ export async function loadPlan(base = import.meta.env.BASE_URL): Promise<Plan> {
     avenues: raw.avenidas.map((a: any) => ({ ...a, line: pairs(a.eje) })),
     districts: raw.barrios,
     zones: raw.distritos,
-    blocks: raw.manzanas.map((m: any, i: number) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)), autor: i >= primeraManzana || undefined })),
+    blocks: raw.manzanas.map((m: any, i: number) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)), autor: i >= primeraManzana || undefined, orilla: !!m.o || undefined })),
     buildings: raw.edificios.map((e: number[], i: number) => ({ district: e[0], height: e[1] / 10, roof: raw.cubiertas[e[2]], tint: e[3] / 255, base: e[4] / 10, ring: pairs(e, 5), autor: raw.deAutor.edificios[i - primerEdificio] })),
     floors: raw.pisos.map((m: any) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)) })),
     places: raw.lugares,
     greens: raw.verdes.map((g: any) => ({ id: g.id, nombre: g.nombre, tipo: g.tipo, ring: pairs(g.poligono) })),
     rivers: raw.aguas.map((a: any) => ({ id: a.id, nombre: a.nombre, ancho: a.ancho, line: pairs(a.eje) })),
     views: raw.vistas,
+    desniveles: raw.desniveles ?? [],
     stations: raw.estaciones,
     lines: raw.transmilenio.map((l: any) => ({ ...l, paradas: l.paradas.map((s: string) => { const [nombre, at, tipo] = s.split('|'); return { nombre, tipo, pos: at.split(',').map(Number) as Point }; }) })),
     terrain, cuadras,

@@ -47,7 +47,7 @@ async function start() {
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), semaforos = new Semaforos(plan), traffic = new Traffic(plan, flota, semaforos, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
   manzanas.conocer(world); world.fijos = barrios.flatMap((b) => b.fijos()); world.techos = barrios.flatMap((b) => b.techos());
   const grass = new Grass(t, (x, y) => world.at(x, y) === FIELD && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
-  const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = barrios.flatMap((b) => b.gente()); for (const b of barrios) crowd.rondar(b.rutas(world)); const detail = new Detail(plan, world, barrios.flatMap((b) => b.faroles()), semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
+  const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = barrios.flatMap((b) => b.gente()); for (const b of barrios) crowd.rondar(b.rutas(world)); const detail = new Detail(plan, world, [...barrios.flatMap((b) => b.faroles()), ...city.faroles], semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
   const ambiente = new Ambiente(barrios.flatMap((b) => b.focos()));
   drive.group.visible = false; drive.convoy.visible = false;
   const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });

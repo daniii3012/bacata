@@ -146,7 +146,7 @@ Una avenida vacía no parece Bogotá. El [catálogo de vehículos](vehiculos.md)
 
 Reglas que le dan verdad:
 
-- **La mezcla dice dónde se está.** Articulados solo en las troncales, busetas y zonales en las avenidas, carros viejos en los barrios.
+- **La mezcla dice dónde se está.** Articulados solo en las troncales, zonales azules en las avenidas y, muy de vez en cuando, una buseta vieja o un Amigo fiel.
 - **Nadie anda solo.** Se guarda distancia, se frena, el bus para y pone la direccional, la moto se cuela.
 - **El semáforo manda.** Son 104 cruces y en cada uno las vías se turnan. Se frena detrás de la cebra, no se bloquea la esquina y de ahí sale el trancón.
 - **De noche la calle se pinta.** Haces tibios adelante, rojo atrás al frenar y el salón prendido en los buses.

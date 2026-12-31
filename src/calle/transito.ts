@@ -5,6 +5,7 @@ import { Path, seeded, type Plan } from '../mundo/plano.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Gesto, Traje } from '../vehiculos/flota.ts';
 import { PARE } from '../mundo/cruces.ts';
+import { desniveles } from '../mundo/desniveles.ts';
 import type { Semaforos } from './semaforos.ts';
 import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
@@ -12,10 +13,10 @@ import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 type Carro = { modelo: string; traje: Traje; u: number; top: number; speed: number; freno: number; rodado: number; parada: number; espera: number; /** Última posición conocida, cuándo se movió y cuál cruce sigue. */ x: number; y: number; visto: number; sigue: number };
 /** Un cruce visto desde la fila: dónde se para y dónde ya se salió. */
 type Alto = { alto: number; salida: number; cruce: number; turno: number };
-type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[]; altos: Alto[] };
-/** De cada cien que pasan, cuántos son de cada uno. */
-const CIUDAD: [string, number][] = [['compacto', 21], ['sedan', 17], ['campero', 13], ['zapatico', 16], ['motociclista', 12], ['domicilio', 6], ['zonal', 6], ['buseta', 4], ['amigo', 3], ['ye', 2]];
-const CAMPO: [string, number][] = [['campero', 34], ['sedan', 16], ['compacto', 14], ['motociclista', 20], ['buseta', 10], ['amigo', 6]];
+type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[]; altos: Alto[]; /** Rasante de la zanja, donde la vía va hundida. */ bajo?: (d: number) => number | undefined };
+/** De cada cien que pasan, cuántos son de cada uno. La buseta tradicional ya salió de servicio y el "amigo fiel" casi no se ve: encontrarse uno es de suerte. */
+const CIUDAD: [string, number][] = [['compacto', 22], ['sedan', 18], ['campero', 14.9], ['zapatico', 16], ['motociclista', 12.5], ['domicilio', 6.5], ['zonal', 8], ['ye', 2], ['buseta', 0.04], ['amigo', 0.06]];
+const CAMPO: [string, number][] = [['campero', 41], ['sedan', 20], ['compacto', 16.7], ['motociclista', 22], ['amigo', 0.3]];
 const TRONCAL: [string, number][] = [['articulado', 42], ['biarticulado', 34], ['electrico', 24]];
 /** Metros de carril por vehículo: entre menos, más trancón. */
 const AIRE: Record<string, number> = { troncal: 25, arteria: 23, avenida: 25, secundaria: 36, rural: 170 };
@@ -31,6 +32,7 @@ export class Traffic {
     for (const a of plan.avenues) {
       if (['peatonal', 'sendero'].includes(a.tipo)) continue;
       const path = new Path(a.line), rural = a.tipo === 'rural', half = a.ancho / 2, inner = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0, lanes = Math.max(1, Math.floor((half - inner - 1.6) / 3.3)), n = Math.round(((path.length * lanes) / (AIRE[a.tipo] ?? 26)) * amount);
+      const primera = this.filas.length;
       for (const way of [1, -1] as const) {
         const L = path.length, altos = (semaforos.red.pasos.get(a.id) ?? []).map((q): Alto => ({ cruce: q.cruce, turno: q.turno, alto: (way > 0 ? q.de : L - q.a) - PARE, salida: (way > 0 ? q.a : L - q.de) + 1.5 })).filter((q) => q.alto > 6).sort((q, r) => q.alto - r.alto);
         const carriles: Carro[][] = Array.from({ length: lanes }, () => []), entre: Carro[][] = Array.from({ length: Math.max(0, lanes - 1) }, () => []);
@@ -41,15 +43,18 @@ export class Traffic {
         carriles.forEach((carros, k) => this.formar(path, way, altos, inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => this.formar(path, way, altos, inner + 3.35 + k * 3.3, carros));
         if (a.tipo === 'troncal') this.formar(path, way, altos, 4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))));
       }
+      this.hundir(primera, a.id);
     }
   }
   private carro(modelo: string): Carro { const next = this.next; return { modelo, traje: vestir(modelo, next), u: 0, top: (VELOZ[modelo] ?? 11.5) * (0.82 + next() * 0.4), speed: 7, freno: 0, rodado: 0, parada: BUSES.has(modelo) || modelo === 'zapatico' ? 60 + next() * 400 : Infinity, espera: 0, x: 9e9, y: 9e9, visto: 0, sigue: 0 }; }
   /** Reparte la fila por toda la vía con espacios desiguales. */
   private formar(path: Path, way: 1 | -1, altos: Alto[], lane: number, carros: Carro[]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (c.parada < Infinity) c.parada += c.u; }); this.filas.push({ path, way, lane, carros, altos }); }
+  /** Las filas de una vía hundida ruedan por el fondo. */
+  private hundir(desde: number, id: string) { const suyas = desniveles(this.plan).filter((z) => z.tramos.some((r) => r.via.id === id)); if (suyas.length) for (const f of this.filas.slice(desde)) f.bajo = (d) => { for (const z of suyas) { const h = z.deVia(id, d); if (h !== undefined) return h; } return undefined; }; }
   private largo(modelo: string) { return this.flota.modelos.get(modelo)?.ficha.largo ?? (modelo.includes('articulado') || modelo === 'electrico' ? 19 : 5); }
 
   /** Avanza todo y anota en la flota lo que quede a menos de `reach` de `eye`. */
-  update(dt: number, player?: { x: number; y: number }, eye?: { x: number; y: number }, reach = 520) {
+  update(dt: number, player?: { x: number; y: number; z?: number }, eye?: { x: number; y: number }, reach = 520) {
     const t = this.plan.terrain, noche = air.uNight.value > 0.2; this.tic++; this.reloj += dt; const cuadro = dt;
     for (const f of this.filas) {
       const { path, way, lane, carros, altos } = f, L = path.length;
@@ -72,14 +77,14 @@ export class Traffic {
         }
         if (c.parada < Infinity) { const falta = c.parada - c.u; if (falta < 40) goal = Math.min(goal, Math.sqrt(Math.max(0, falta) * 4.4)); if (falta < 0.5) { detenido = true; goal = 0; if ((c.espera += dt) > 4.5 + c.traje.suerte * 4) { c.espera = 0; c.parada = c.u + 140 + this.next() * 420; } } }
         c.x = p.x; c.y = p.y;
-        if (player && !distante) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }
+        if (player && !distante) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4 && (player.z === undefined || Math.abs(player.z - (f.bajo?.(way > 0 ? c.u : L - c.u) ?? t.height(p.x, p.y))) < 2.8)) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }
         const cambio = THREE.MathUtils.clamp(goal - c.speed, -9 * dt, 2.8 * dt); c.speed = Math.max(0, c.speed + cambio); c.freno += ((cambio < -1.6 * dt || c.speed < 0.3 ? 1 : 0) - c.freno) * Math.min(1, dt * 9);
         c.u += c.speed * dt; c.rodado += c.speed * dt; if (c.u > L) { c.u = largo; c.sigue = 0; if (c.parada < Infinity) c.parada = 80 + this.next() * 300; }
         if (eye ? Math.hypot(eye.x - p.x, eye.y - p.y) > reach : i % 3) continue;
         const ficha = this.flota.modelos.get(c.modelo)?.ficha; if (!ficha) continue;
         const cerca = !!eye && Math.hypot(eye.x - p.x, eye.y - p.y) < 170, gesto: Gesto = { freno: c.freno, direccional: detenido || (c.parada - c.u < 25 && c.speed > 1) ? 1 : 0, luces: noche ? 1 : 0.3, rodado: c.rodado, timon: 0 };
-        const alto = (atras: number) => { const q = punto(Math.max(0, c.u - atras), cerca); return { ...q, z: t.height(q.x, q.y) + 0.07 }; }, tramos = porLaVia(ficha.tramos.map((s) => s.largo), alto);
-        tramos.forEach((s, k) => { const nx = Math.cos(s.rumbo) * 0.9, ny = -Math.sin(s.rumbo) * 0.9, ladeo = MOTOS.has(c.modelo) ? 0 : Math.atan2(t.height(s.x + nx, s.y + ny) - t.height(s.x - nx, s.y - ny), 1.8); postura(this.base, s.x, s.y, s.z, s.rumbo, s.cabeceo, ladeo); this.flota.tramo(c.modelo, k, this.base, c.traje, gesto); if (k) this.flota.fuelle(c.modelo, this.base, vuelta(s.rumbo - tramos[k - 1].rumbo), tramos[k - 1].cabeceo - s.cabeceo, c.traje.suerte); });
+        const alto = (atras: number) => { const u = Math.max(0, c.u - atras), q = punto(u, cerca); return { ...q, z: (f.bajo?.(way > 0 ? u : L - u) ?? t.height(q.x, q.y)) + 0.07 }; }, tramos = porLaVia(ficha.tramos.map((s) => s.largo), alto);
+        tramos.forEach((s, k) => { const nx = Math.cos(s.rumbo) * 0.9, ny = -Math.sin(s.rumbo) * 0.9, ladeo = MOTOS.has(c.modelo) || f.bajo?.(way > 0 ? c.u : L - c.u) !== undefined ? 0 : Math.atan2(t.height(s.x + nx, s.y + ny) - t.height(s.x - nx, s.y - ny), 1.8); postura(this.base, s.x, s.y, s.z, s.rumbo, s.cabeceo, ladeo); this.flota.tramo(c.modelo, k, this.base, c.traje, gesto); if (k) this.flota.fuelle(c.modelo, this.base, vuelta(s.rumbo - tramos[k - 1].rumbo), tramos[k - 1].cabeceo - s.cabeceo, c.traje.suerte); });
       }
     }
   }

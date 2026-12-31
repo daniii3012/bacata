@@ -4,7 +4,7 @@
 
 Una Bogotá propia para recorrer desde el navegador. No es una copia de la ciudad ni una maqueta de datos abiertos: es una ciudad nueva, compuesta a mano, que un bogotano reconoce apenas la ve.
 
-Se explora a pie, en bici, en moto, en carro, en buseta, en TransMilenio, en cable, en metro, en funicular o en tren. No hay historia ni misiones. La recompensa es encontrar cosas.
+Se explora a pie, en bici, en moto, en carro, en bus zonal, en TransMilenio, en cable, en metro, en funicular o en tren. No hay historia ni misiones. La recompensa es encontrar cosas.
 
 ## Cómo se construye una ciudad así
 

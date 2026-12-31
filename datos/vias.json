@@ -20,7 +20,7 @@
     "https://www.eltiempo.com/archivo/documento/CMS-12739562"
    ]
   ],
-  "estado": "Trazada"
+  "estado": "En obra"
  },
  {
   "id": "veintiseis",
@@ -36,7 +36,7 @@
   "esencia": "Se baja del aeropuerto derecho hacia los cerros y la ciudad se cierra encima",
   "donde": "el-dorado, veintiseis",
   "como": "Va hundida entre taludes de pasto desde la Caracas hasta la Quinta",
-  "estado": "Por construir"
+  "estado": "Construida"
  },
  {
   "id": "septima",
@@ -107,7 +107,7 @@
     "https://catalogo.idpc.gov.co/opac-tmpl/cendoc/apariencia%20cendoc/site/images/descargas/carreradecima.pdf"
    ]
   ],
-  "estado": "Por construir"
+  "estado": "Construida"
  },
  {
   "id": "noventa-y-cuatro",
@@ -150,8 +150,8 @@
   "esencia": "Un clavado corto entre edificios de vidrio antes de llegar al cerro",
   "donde": "cien × quince",
   "como": "La 100 baja y la 15 pasa por encima",
-  "dato": "Por confirmar cuál de las dos va arriba.",
-  "estado": "Por construir"
+  "dato": "Las fuentes consultadas no dicen cuál va abajo; aquí se hundió la 100 por decisión propia.",
+  "estado": "Construida"
  },
  {
   "id": "cien-septima",
@@ -191,7 +191,7 @@
     "https://bogota.gov.co/mi-ciudad/movilidad/fotos-puente-ferroviario-del-metro-bogota-avenida-caracas-calle-26"
    ]
   ],
-  "estado": "Por construir"
+  "estado": "Construida"
  },
  {
   "id": "curvo-sesenta-y-ocho",

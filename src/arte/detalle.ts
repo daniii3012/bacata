@@ -9,7 +9,7 @@ import { traits } from '../mundo/ciudad.ts';
 import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
-import { area, centroid, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
+import { area, centroid, Path, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Traje } from '../vehiculos/flota.ts';
 import { postura } from '../vehiculos/pose.ts';
@@ -37,7 +37,7 @@ function shopSigns() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 /** Murales de prueba dibujados por código; los definitivos los hará quien ilustre. */
-function murals() {
+export function murals() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 1536; const g = c.getContext('2d')!, next = seeded(77), W = 1024, H = 512;
   const sets = [['#e8b04a', '#c4482f', '#23495a', '#f5e6c8', '#3f7d6b'], ['#26304f', '#e46a45', '#f3c65b', '#8fb8a8', '#f6ead2'], ['#d98a7a', '#7a2f45', '#f2d9a6', '#2f6f73', '#1f2a38'], ['#3f7d6b', '#f0c04e', '#b83a2c', '#efe3c8', '#253a44'], ['#7a86b8', '#f2a65a', '#392f5a', '#f7e7ce', '#c9483b'], ['#c9552d', '#f4d58d', '#2b5a57', '#fbf0da', '#5d2a35']];
   sets.forEach((p, i) => {
@@ -174,6 +174,8 @@ export class Detail {
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 1) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size;
       const at = (d: number, out = 0): Frame => { const x = a[0] + dx * d + dy * out, y = a[1] + dy * d - dx * out; return { x, y, z: t.height(x, y) + 0.14, dx, dy }; };
+      // El andén suelto de una ladera solo se viste por el lado de la calzada.
+      if (block.orilla) { const f = at(size / 2, 1.6); if (size < 4 || !this.plan.avenues.some((v) => Math.abs(v.line[0][0] - f.x) < 6000 && new Path(v.line).nearest(f.x, f.y).distance < v.ancho / 2)) return; }
       const n = Math.ceil(size / 3), step = size / n, stones = scene.get('sardinel') ?? scene.set('sardinel', { m: [], c: [] }).get('sardinel')!;
       // En los barrios de teja el andén, los faroles y los cables vienen con la manzana.
       if (!teja) for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step), rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
@@ -196,7 +198,7 @@ export class Detail {
       const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 16) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size, sitio = (d: number, fuera: number): Point => [a[0] + dx * d + dy * fuera, a[1] + dy * d - dx * fuera];
       for (let d = 7; d < size - 7; d += 5.5) {
         const gris = index === this.gris && !out.length; if (!gris && next() > (teja ? 0.12 : 0.34)) continue; const [x, y] = sitio(d, 1.15); if (this.world.at(x, y) !== 1 || this.nearAvenue(...sitio(d, 4))) continue;
-        const dado = next(), modelo = gris ? 'familiar' : dado < 0.2 ? 'moto' : dado < 0.45 ? 'compacto' : dado < 0.66 ? 'sedan' : dado < 0.84 ? 'campero' : dado < 0.93 ? 'amigo' : dado < 0.97 ? 'zapatico' : 'ye', traje = vestir(modelo, next);
+        const dado = next(), modelo = gris ? 'familiar' : dado < 0.22 ? 'moto' : dado < 0.49 ? 'compacto' : dado < 0.72 ? 'sedan' : dado < 0.92 ? 'campero' : dado < 0.965 ? 'zapatico' : dado < 0.998 ? 'ye' : 'amigo', traje = vestir(modelo, next);
         // Casi todos miran con el tránsito; siempre hay uno al revés.
         const moto = modelo === 'moto', con = next() < 0.88 ? -1 : 1, rumbo = Math.atan2(dx * con, dy * con) + (moto ? 0.75 : (next() - 0.5) * 0.045), s = Math.sin(rumbo), c = Math.cos(rumbo), medio = moto ? 1 : 2.1, alto = (e: number, l = 0) => t.height(x + s * e + c * l, y + c * e - s * l) + 0.04;
         const m = postura(new THREE.Matrix4(), x + s * medio, y + c * medio, alto(medio), rumbo, Math.atan2(alto(1.3) - alto(-1.3), 2.6), moto ? -0.13 : Math.atan2(alto(0, 0.8) - alto(0, -0.8), 1.6));

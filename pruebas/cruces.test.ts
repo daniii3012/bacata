@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildCity } from '../herramientas/plano/generar.ts';
-import { cruces, libres, luz, PARE } from '../src/mundo/cruces.ts';
+import { readFileSync } from 'node:fs';
+import { sample } from '../herramientas/plano/terreno.ts';
+import { libres, luz, PARE } from '../src/mundo/cruces.ts';
+import { crucesDe } from '../src/mundo/desniveles.ts';
 import { Path } from '../src/mundo/plano.ts';
 
-const { avenues } = await buildCity(), red = cruces(avenues);
+const { avenues, terrain } = await buildCity(), red = crucesDe({ avenues, terrain: { height: (x, y) => sample(terrain, [x, y]) }, desniveles: JSON.parse(readFileSync(new URL('../datos/desniveles.json', import.meta.url), 'utf8')) });
 
 test('en un cruce nunca pasan dos vías a la vez', () => {
   for (const c of red.lista) for (let t = 0; t < 260; t += 0.7) assert.ok(Array.from({ length: c.turnos }, (_, k) => luz(c, k, t)).filter((l) => l < 2).length <= 1);

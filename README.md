@@ -1,6 +1,6 @@
 # Bogotá
 
-Una Bogotá propia para recorrer desde el navegador: a pie, en bici, en buseta, en TransMilenio, en cable o en metro.
+Una Bogotá propia para recorrer desde el navegador: a pie, en bici, en bus, en TransMilenio, en cable o en metro.
 
 ![El Chorro de Quevedo](docs/capturas/chorro-dia.jpg)
 

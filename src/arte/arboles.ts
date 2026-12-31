@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { air, dress, NOISE } from './aire.ts';
 import { seeded, type Terrain } from '../mundo/plano.ts';
 
-export type Species = 'urapan' | 'eucalipto' | 'cipres' | 'palma' | 'frailejon';
-export type Spot = { x: number; y: number; size: number; kind: Species };
+export type Species = 'urapan' | 'eucalipto' | 'cipres' | 'palma' | 'frailejon' | 'mata';
+/** `z` es para lo que no crece sobre el terreno, como un talud. */
+export type Spot = { x: number; y: number; size: number; kind: Species; z?: number };
 type Mesh = { position: number[]; normal: number[]; uv: number[]; color: number[]; sway: number[] };
 const blank = (): Mesh => ({ position: [], normal: [], uv: [], color: [], sway: [] });
 const build = (m: Mesh) => { const g = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3], ['sway', 1]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(m[k], n)); return g; };
@@ -31,7 +32,7 @@ function card(m: Mesh, at: THREE.Vector3, heart: THREE.Vector3, size: number, q:
   const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector3(x * size, y * size * stretch, 0).applyQuaternion(q).add(at)), t = [[0, 0], [1, 0], [1, 1], [0, 1]];
   for (const i of [0, 1, 2, 0, 2, 3]) { m.position.push(...v[i].toArray()); m.normal.push(...n.toArray()); m.uv.push((t[i][0] + (long ? 1 : 0)) * 0.5, t[i][1]); m.color.push(color.r, color.g, color.b); m.sway.push(0.4 + at.y * 0.05); }
 }
-const PAINT: Record<Species, [string, string, string]> = { urapan: ['#3d6a2c', '#86a83e', '#5b4a38'], eucalipto: ['#4c7160', '#93ab7c', '#9a8d78'], cipres: ['#24482f', '#557a3c', '#4d3d2f'], palma: ['#4f7a3a', '#9dae55', '#a59d8c'], frailejon: ['#8c9a62', '#d3cf98', '#5a4731'] };
+const PAINT: Record<Species, [string, string, string]> = { urapan: ['#3d6a2c', '#86a83e', '#5b4a38'], eucalipto: ['#4c7160', '#93ab7c', '#9a8d78'], cipres: ['#24482f', '#557a3c', '#4d3d2f'], palma: ['#4f7a3a', '#9dae55', '#a59d8c'], frailejon: ['#8c9a62', '#d3cf98', '#5a4731'], mata: ['#2f4f27', '#86994a', '#4d3f2e'] };
 
 /** `rich` = cantidad de tarjetas de hoja; con 0 queda el bulto lejano. */
 function grow(kind: Species, rich: number, seed: number) {
@@ -48,6 +49,7 @@ function grow(kind: Species, rich: number, seed: number) {
   else if (kind === 'eucalipto') { tube(m, [[0, -0.6, 0, 0.36], [0.12, 5, 0.05, 0.24], [0, 10, 0.1, 0.16], [0.18, 14, 0, 0.06]], bark, S); for (const [x, y, z, r] of rich ? [[0.2, 14.2, 0, 1.3], [1.1, 11.9, 0.4, 1.35], [-1, 11, 0.5, 1.3], [0.2, 9.4, -1, 1.25], [0.9, 8, 0.8, 1]] : [[0.1, 13, 0, 1.5], [0.1, 9.8, 0, 1.7]]) { if (rich) tube(m, [[0, y - 2, 0, 0.09], [x * 0.7, y - 0.6, z * 0.7, 0.05]], bark, 4); mass(x, y, z, r, r * 1.15, 12, 0.72, true); } }
   else if (kind === 'cipres') { tube(m, [[0, -0.6, 0, 0.28], [0, 9, 0, 0.05]], bark, S); const tiers = rich ? 7 : 3; for (let i = 0; i < tiers; i++) { const t = i / (tiers - 1); mass(0, 2 + t * 7.4, 0, (1 - t) * 1.75 + 0.35, rich ? 0.9 : 2, 11 - i, 0.68 - t * 0.22); } }
   else if (kind === 'palma') { const h = 13; tube(m, [[0, -0.5, 0, 0.26], [0.1, h * 0.5, 0, 0.2], [0, h, 0, 0.17]], bark, S); const heart = new THREE.Vector3(0, h - 1.4, 0); for (let i = 0; i < (rich ? 20 : 8); i++) { const a = i * 2.4, up = 0.75 - (i % 5) * 0.32; for (let k = 0; k < (rich ? 3 : 1); k++) { const r = rich ? 0.75 + k * 0.95 : 1.4, at = new THREE.Vector3(Math.cos(a) * r, h + up * r * 0.7 - r * r * 0.17, Math.sin(a) * r); q.setFromEuler(e.set(-1.25 + k * 0.28, -a + Math.PI / 2, 0, 'YXZ')); card(m, at, heart, rich ? 0.62 : 0.9, q, dark.clone().lerp(lit, 0.4 + next() * 0.5), true, 1.1); } } }
+  else if (kind === 'mata') for (const [x, y, z, r] of rich ? [[0, 0.5, 0, 0.72], [0.62, 0.34, 0.2, 0.52], [-0.55, 0.36, -0.22, 0.56], [0.08, 0.3, 0.6, 0.46]] : [[0, 0.42, 0, 0.85]]) mass(x, y, z, r, r * 0.72, 11, 0.3);
   else { tube(m, [[0, -0.3, 0, 0.24], [0.02, 1.1, 0, 0.3], [0, 1.9, 0, 0.2]], bark, S); const heart = new THREE.Vector3(0, 1.4, 0); for (let i = 0; i < (rich ? 30 : 9); i++) { const a = i * 2.4, t = i / 30, r = 0.44; q.setFromEuler(e.set(-1.15 + t * 1.1, -a + Math.PI / 2, 0, 'YXZ')); card(m, new THREE.Vector3(Math.cos(a) * r, 2.05 + t * 0.32, Math.sin(a) * r), heart, 0.34, q, dark.clone().lerp(lit, 0.45 + next() * 0.55), true, 1.5); } }
   return build(m);
 }
@@ -81,7 +83,7 @@ export class Trees {
     });
   }
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private up = new THREE.Vector3(0, 1, 0);
-  private pose(s: Spot) { const turn = s.x * 3.1 + s.y * 1.7; this.q.setFromAxisAngle(this.up, turn); const tall = s.size * (0.9 + Math.abs(Math.sin(turn * 7)) * 0.28); return this.m.compose(new THREE.Vector3(s.x, this.terrain.height(s.x, s.y) - 0.1, -s.y), this.q, new THREE.Vector3(s.size, tall, s.size)); }
+  private pose(s: Spot) { const turn = s.x * 3.1 + s.y * 1.7; this.q.setFromAxisAngle(this.up, turn); const tall = s.size * (0.9 + Math.abs(Math.sin(turn * 7)) * 0.28); return this.m.compose(new THREE.Vector3(s.x, (s.z ?? this.terrain.height(s.x, s.y)) - 0.1, -s.y), this.q, new THREE.Vector3(s.size, tall, s.size)); }
   /** Reparte los anillos alrededor de la cámara. Con `active` en falso todo queda en bulto. */
   update(x: number, y: number, active: boolean) {
     if (!active) { if (air.uEye.value.y < 1e8) { air.uEye.value.set(9e9, 9e9, 9e9); for (const r of this.rings) r.mesh.count = 0; this.last.set(9e9, 9e9); } return; }

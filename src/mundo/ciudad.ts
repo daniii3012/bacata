@@ -4,15 +4,19 @@ import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
 import { esDeTeja, vecino } from './colonial.ts';
-import { CEBRA, cruces, libres, LINEA, trozo } from './cruces.ts';
+import { CEBRA, libres, LINEA, trozo } from './cruces.ts';
+import { crucesDe, desniveles } from './desniveles.ts';
 import { area, centroid, inside, Path, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
 import { Trees, type Species, type Spot } from '../arte/arboles.ts';
 import { facadeMaterial, groundMaterial, landMaterial } from '../arte/materia.ts';
 import { GROUND, ROOFS, WALLS } from './tema.ts';
+import { zanjas } from './zanjas.ts';
+import type { Farol } from '../arte/detalle.ts';
 
 const TILE = 640;
-export type Collider = { ring: Ring; top: number };
-export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees; facades: THREE.Material };
+/** `base` es desde qué altura estorba: por debajo se pasa. */
+export type Collider = { ring: Ring; top: number; base?: number };
+export type City = { group: THREE.Group; colliders: Collider[]; water: THREE.Mesh[]; trees: Trees; facades: THREE.Material; faroles: Farol[] };
 
 export async function buildCity(plan: Plan, progress: (share: number, text: string) => void, options: { treeShare: number }): Promise<City> {
   const group = new THREE.Group();
@@ -27,12 +31,13 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   const facades = facadeMaterial();
   group.add(...buildings(plan, facades, colliders));
   progress(0.8, 'Poniendo los lugares en su sitio'); await breathe();
-  group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders));
+  const hundidas = zanjas(plan, facades, colliders);
+  group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders), hundidas.group);
   progress(0.92, 'Sembrando urapanes y eucaliptos'); await breathe();
-  const trees = plant(plan, options.treeShare);
+  const trees = plant(plan, options.treeShare, hundidas.matas);
   group.add(trees.group);
   progress(1, 'Listo');
-  return { group, colliders, water, trees, facades };
+  return { group, colliders, water, trees, facades, faroles: hundidas.faroles };
 }
 
 /** Color del campo según altura, pendiente y zona. */
@@ -82,9 +87,11 @@ function relief(plan: Plan) {
 function ground(plan: Plan) {
   const t = plan.terrain;
   const layers = Array.from({ length: 6 }, () => new Drape(t));
-  const [, streets, avenues, blocks, parks, marks] = layers;
+  const [, streets, avenues, blocks, parks, marks] = layers, zanjones = desniveles(plan);
+  /** Lo que queda a nivel de un pedazo de vía: la parte hundida la dibuja su zanja. */
+  const aNivel = (id: string, tramos: [number, number][]) => { for (const r of zanjones.flatMap((z) => z.tramos)) if (r.via.id === id) tramos = tramos.flatMap(([a, b]): [number, number][] => (b <= r.de || a >= r.a ? [[a, b]] : [[a, r.de], [r.a, b]].filter(([p, q]) => q - p > 0.5) as [number, number][])); return tramos; };
   // Las cuadras de autor traen su propio suelo: aquí queda el hueco.
-  for (const p of plan.perimeters) streets.polygon([p, ...plan.cuadras.map((q) => q.contorno).filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
+  for (const p of plan.perimeters) streets.polygon([p, ...[...plan.cuadras.map((q) => q.contorno), ...zanjones.map((z) => z.hueco(0.2))].filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
   const blockTones = plan.districts.map((d) => tone(d.tipologia === 'ladera' ? '#bfa98a' : d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
   for (const b of plan.blocks) {
     if (b.autor) continue;
@@ -92,24 +99,26 @@ function ground(plan: Plan) {
     // Donde la manzana es jardín, el andén va aparte por todo el borde.
     if (blockTones[b.district] !== tone(GROUND.block)) { const r = b.rings[0], ring = area(r) > 0 ? r : [...r].reverse(); blocks.ribbon([...ring, ring[0]], -2.3, 0, tone(GROUND.block), 0.16); }
   }
-  const red = cruces(plan.avenues);
+  const red = crucesDe(plan);
   for (const a of plan.avenues) {
     const half = a.ancho / 2;
     if (a.tipo === 'sendero') { avenues.ribbon(a.line, -half, half, tone(GROUND.dirt), 0.03); continue; }
     if (a.tipo === 'peatonal') { avenues.ribbon(a.line, -half, half, tone('#c2a184'), 0.03); marks.ribbon(a.line, -1.1, 1.1, tone(a.id === 'eje-ambiental' ? GROUND.water : '#a9583f'), 0.04, a.id === 'eje-ambiental' ? undefined : [5, 5]); continue; }
-    avenues.ribbon(a.line, -half, half, tone(GROUND.avenue), 0.02);
+    if (a.tipo !== 'rural') { const entero = new Path(a.line); for (const [de, hasta] of aNivel(a.id, [[0, entero.length]])) avenues.ribbon(trozo(entero, de, hasta), -half, half, tone(GROUND.avenue), 0.02); } else avenues.ribbon(a.line, -half, half, tone(GROUND.avenue), 0.02);
     if (a.tipo === 'rural') { marks.ribbon(a.line, -0.16, 0.16, tone(GROUND.yellow), 0.04, [6, 8]); for (const s of [-half + 0.7, half - 0.7]) marks.ribbon(a.line, s - 0.1, s + 0.1, tone(GROUND.line), 0.04); continue; }
     const path = new Path(a.line), pasos = red.pasos.get(a.id) ?? [], inicio = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0;
     // El separador y las líneas se cortan en los cruces.
     for (const [desde, hasta] of libres(path, pasos)) {
-      const linea = trozo(path, desde, hasta), corta = trozo(path, Math.min(hasta, desde ? desde + CEBRA + 2 : 0), Math.max(desde, hasta < path.length ? hasta - CEBRA - 2 : hasta));
+      // Dos carriles de TransMilenio por sentido, junto al separador.
+      if (a.tipo === 'troncal') for (const [de, fin] of aNivel(a.id, [[desde, hasta]])) marks.ribbon(trozo(path, de, fin), -7.6, 7.6, tone(GROUND.troncal), 0.03);
+      for (const [de, fin] of aNivel(a.id, [[Math.min(hasta, desde ? desde + CEBRA + 2 : 0), Math.max(desde, hasta < path.length ? hasta - CEBRA - 2 : hasta)]])) {
+      const corta = trozo(path, de, fin);
       if (a.tipo === 'troncal') {
-        // Dos carriles de TransMilenio por sentido, junto al separador.
-        marks.ribbon(linea, -7.6, 7.6, tone(GROUND.troncal), 0.03);
         marks.ribbon(corta, -1.3, 1.3, tone(GROUND.curb), 0.05);
       } else if (a.ancho >= 20) marks.ribbon(corta, -1.2, 1.2, tone(GROUND.park), 0.05);
       else marks.ribbon(corta, -0.14, 0.14, tone(GROUND.yellow), 0.05);
       for (let lane = inicio + 3.3; lane < half - 2.4; lane += 3.3) for (const s of [-lane, lane]) marks.ribbon(corta, s - 0.09, s + 0.09, tone(GROUND.line), 0.05, [3.5, 6]);
+      }
     }
     // Cebra y línea de pare a cada lado del cruce.
     for (const q of pasos) for (const w of [1, -1]) {
@@ -119,7 +128,7 @@ function ground(plan: Plan) {
       marks.ribbon([cruza(pare, w * (inicio && a.tipo !== 'troncal' ? 1.3 : 0.25)), cruza(pare, w * (half - 0.4))], -0.2, 0.2, tone(GROUND.line), 0.055);
     }
   }
-  const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c' };
+  const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c', ladera: GROUND.forest };
   for (const g of plan.greens) {
     if (g.tipo === 'lago') continue;
     (g.tipo === 'asfalto' ? marks : parks).polygon([g.ring], tone(greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
@@ -214,7 +223,7 @@ function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) 
 }
 
 /** Árboles por lugar: urapanes en parques, eucaliptos y pinos en ladera, frailejones en el páramo. */
-function plant(plan: Plan, share: number) {
+function plant(plan: Plan, share: number, matas: Spot[]) {
   const next = seeded(20301), t = plan.terrain;
   const round: number[][] = [], tall: number[][] = [], frail: number[][] = [];
   const lakes = plan.greens.filter((g) => g.tipo === 'lago').map((g) => g.ring);
@@ -231,6 +240,15 @@ function plant(plan: Plan, share: number) {
       if (g.tipo === 'humedal' && !near(g.ring, x, y, 26)) continue;
       if (g.ring.some((p) => { const l = new Path([p, c]); return l.nearest(x, y).distance < 3.4; })) continue;
       (next() < 0.8 ? round : tall).push([x, y, 0.75 + next() * 0.75]);
+    }
+  }
+  // Las laderas de las vías panorámicas: pinos y eucaliptos del lado del cerro; del lado de la ciudad, matas y poco árbol para no tapar la vista.
+  const lomas = seeded(9127);
+  for (const g of plan.greens) {
+    if (g.tipo !== 'ladera') continue; const cerro = g.id.includes('cerro'), xs = g.ring.map((p) => p[0]), ys = g.ring.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    for (let i = 0; i < (w * h / (cerro ? 26 : 15)) * share; i++) {
+      const x = x0 + lomas() * w, y = y0 + lomas() * h, dado = lomas(), talla = lomas(); if (!inside([x, y], g.ring) || near(g.ring, x, y, 1.2) || !clear(x, y)) continue;
+      if (dado < (cerro ? 0.45 : 0.86)) matas.push({ x, y, size: 0.6 + talla * 0.9, kind: 'mata' }); else if (!near(g.ring, x, y, cerro ? 4 : 9)) (cerro && dado < 0.92 ? tall : round).push([x, y, 0.8 + talla * 0.9]);
     }
   }
   // En el campus los edificios están sueltos entre prado y árboles viejos. Lleva su propia semilla para no mover los demás.
@@ -250,7 +268,7 @@ function plant(plan: Plan, share: number) {
   for (const b of plan.blocks) { const r = b.rings[0], xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 60); i <= Math.floor(Math.max(...xs) / 60); i++) for (let j = Math.floor(Math.min(...ys) / 60); j <= Math.floor(Math.max(...ys) / 60); j++) { const k = `${i},${j}`; (casillas.get(k) ?? casillas.set(k, []).get(k)!).push(r); } }
   for (const a of plan.avenues) {
     if (['sendero', 'peatonal'].includes(a.tipo)) continue;
-    const path = new Path(a.line), rural = a.tipo === 'rural', pasos = cruces(plan.avenues).pasos.get(a.id) ?? [];
+    const path = new Path(a.line), rural = a.tipo === 'rural', pasos = crucesDe(plan).pasos.get(a.id) ?? [], zanjones = desniveles(plan);
     for (let d = 9; d < path.length; d += (rural ? 26 : 17) / Math.max(0.35, share)) for (const s of [-1, 1]) {
       if (next() < (rural ? 0.5 : 0.36)) continue;
       const p = path.sample(d + next() * 4), off = rural ? a.ancho / 2 + 3 + next() * 4 : a.ancho / 2 + 1.25;
@@ -259,7 +277,7 @@ function plant(plan: Plan, share: number) {
       if (!rural && (!anden(x, y) || plan.avenues.some((o) => o !== a && Math.abs(o.line[0][0] - x) < 4000 && crosses(o, x, y)))) continue;
       (rural && next() < 0.7 ? tall : round).push([x, y, rural ? 0.8 + next() * 0.6 : 0.55 + next() * 0.4]);
     }
-    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const u = d + next() * 6, p = path.sample(u); if (!pasos.some((q) => u > q.de - 9 && u < q.a + 9) && !plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
+    if (['avenida', 'arteria'].includes(a.tipo) && a.ancho >= 20) for (let d = 20; d < path.length - 12; d += 19 / Math.max(0.35, share)) { if (next() < 0.42) continue; const u = d + next() * 6, p = path.sample(u); if (!pasos.some((q) => u > q.de - 9 && u < q.a + 9) && !zanjones.some((z) => z.ubica(p.x, p.y)) && !plan.avenues.some((o) => o !== a && crosses(o, p.x, p.y))) round.push([p.x, p.y, 0.48 + next() * 0.3]); }
   }
   const [x0, y0, x1, y1] = plan.limits;
   const tries = 52000 * share;
@@ -273,7 +291,7 @@ function plant(plan: Plan, share: number) {
     (next() < 0.55 ? tall : round).push([x, y, 0.9 + next() * 0.9]);
   }
   const pick = (list: number[][], kinds: [Species, number][]): Spot[] => list.map(([x, y, size]) => { let h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; const kind = kinds.find(([, share]) => (h -= share) < 0)?.[0] ?? kinds[0][0]; return { x, y, size, kind }; });
-  return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]])]);
+  return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...matas]);
 }
 const boxes = new WeakMap<object, number[]>();
 function crosses(a: Plan['avenues'][number], x: number, y: number) {

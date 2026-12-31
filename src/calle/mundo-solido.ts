@@ -1,5 +1,6 @@
 // Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
 import type { Collider } from '../mundo/ciudad.ts';
+import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 const CELL = 24, FINE = 2.5;
@@ -17,13 +18,14 @@ export class SolidWorld {
   /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
   techos: { ring: Ring; z: number }[] = [];
   private cells = new Map<number, number[]>();
-  private surface: Uint8Array;
+  private surface: Uint8Array; private hundidas: Desnivel[];
   private columns: number; private rows: number;
   constructor(private plan: Plan, private colliders: Collider[]) {
     colliders.forEach((c, i) => {
       const xs = c.ring.map((p) => p[0]), ys = c.ring.map((p) => p[1]);
       for (let x = Math.floor((Math.min(...xs) - 2) / CELL); x <= Math.floor((Math.max(...xs) + 2) / CELL); x++) for (let y = Math.floor((Math.min(...ys) - 2) / CELL); y <= Math.floor((Math.max(...ys) + 2) / CELL); y++) { const k = x * 8192 + y; (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(i); }
     });
+    this.hundidas = desniveles(plan);
     const [x0, y0, x1, y1] = plan.limits;
     this.columns = Math.ceil((x1 - x0) / FINE); this.rows = Math.ceil((y1 - y0) / FINE);
     this.surface = new Uint8Array(this.columns * this.rows);
@@ -53,7 +55,22 @@ export class SolidWorld {
     }
   }
   /** Cuánto sube el piso sobre el terreno; el suelo fino de las cuadras ya viene exacto. */
-  lift(x: number, y: number) { return this.plan.terrain.parches.some((p) => p.en(x, y) !== undefined) ? 0 : LIFT[this.at(x, y)]; }
+  lift(x: number, y: number, z = Infinity) {
+    for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.3) continue; const p = h.tablero(x, y); return p && z > this.plan.terrain.height(x, y) - 2.6 ? (p.t.pie ? (p.t.propio ? 0.17 : 0.05) : Math.abs(p.lado) > p.t.calzada ? 0.18 : 0.05) : 0.05; }
+    return this.suave(x, y);
+  }
+  /** Altura del piso para quien está a `z`: en un puente hay dos, el tablero y la calzada de abajo. */
+  piso(x: number, y: number, z = Infinity) {
+    const g = this.plan.terrain.height(x, y);
+    for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.02) continue; return z > g - 2.6 && h.tablero(x, y) ? g : h.corte(u, x, y); }
+    return g;
+  }
+  /** Vientre del puente que queda encima de `z`, o infinito a cielo abierto. */
+  techo(x: number, y: number, z: number) {
+    for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 3 || !h.tablero(x, y, 0.3)) continue; const g = this.plan.terrain.height(x, y); if (z < g - 2.6) return g - h.grueso(u); }
+    return Infinity;
+  }
+  private suave(x: number, y: number) { return this.plan.terrain.parches.some((p) => p.en(x, y) !== undefined) ? 0 : LIFT[this.at(x, y)]; }
   at(x: number, y: number) {
     const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
     return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];
@@ -64,8 +81,8 @@ export class SolidWorld {
     for (let pass = 0; pass < 3; pass++) {
       let moved = false;
       for (const i of this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) ?? []) {
-        const { ring, top } = this.colliders[i];
-        if (top < feet + 0.6) continue;
+        const { ring, top, base } = this.colliders[i];
+        if (top < feet + 0.6 || (base !== undefined && feet < base)) continue;
         let best = Infinity, nx = 0, ny = 0, within = false;
         for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
           const [ax, ay] = ring[j], [bx, by] = ring[k], dx = bx - ax, dy = by - ay;
@@ -84,11 +101,11 @@ export class SolidWorld {
   }
   /** Cielo raso sobre un punto, si está bajo techo. */
   raso(x: number, y: number) { return this.techos.find((t) => inside([x, y], t.ring))?.z; }
-  /** Altura del techo sobre un punto, o −∞ si está despejado. */
-  roof(x: number, y: number) {
+  /** Altura del techo sobre un punto, o −∞ si está despejado. Con `z`, no cuenta lo que quede por encima de un paso. */
+  roof(x: number, y: number, z = Infinity) {
     let top = -Infinity;
     for (const i of this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) ?? []) {
-      const { ring, top: t } = this.colliders[i]; if (t <= top) continue;
+      const { ring, top: t, base } = this.colliders[i]; if (t <= top || (base !== undefined && z < base)) continue;
       let within = false;
       for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) if (ring[k][1] > y !== ring[j][1] > y && x < ((ring[j][0] - ring[k][0]) * (y - ring[k][1])) / (ring[j][1] - ring[k][1]) + ring[k][0]) within = !within;
       if (within) top = t;
@@ -97,11 +114,10 @@ export class SolidWorld {
   }
   /** Punto libre más cercano, de preferencia sobre calle. */
   free(x: number, y: number, radius = 2): Point {
-    const t = this.plan.terrain;
     for (const wanted of [STREET, -1]) for (let r = 0; r < 160; r += 3) for (let a = 0; a < 360; a += Math.max(12, 220 / (r + 1))) {
       const px = x + r * Math.cos((a * Math.PI) / 180), py = y + r * Math.sin((a * Math.PI) / 180), s = this.at(px, py);
       if (s === WATER || (wanted >= 0 && s !== wanted && s !== PLAZA)) continue;
-      const q = this.resolve(px, py, radius, t.height(px, py)); if (!q.hit) return [px, py];
+      const q = this.resolve(px, py, radius, this.piso(px, py)); if (!q.hit) return [px, py];
     }
     return [x, y];
   }

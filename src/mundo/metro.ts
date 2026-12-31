@@ -2,6 +2,7 @@
 // Medidas del tren: 134 m, seis vagones, 2,90 m de ancho y 3,90 m de alto (Alcaldía de Bogotá, diciembre de 2026).
 import * as THREE from 'three';
 import type { Collider } from './ciudad.ts';
+import { desniveles } from './desniveles.ts';
 import { beam } from './lugares.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { Path, type Plan, type Point, type Ring } from './plano.ts';
@@ -73,8 +74,15 @@ export function metro(plan: Plan, material: THREE.Material, colliders: Collider[
     }
   }
   // Columnas al centro de la vía, con capitel que se abre. Siguen aunque falte el tablero.
-  for (let pier = 3; pier < v.path.length; pier += SPAN) {
-    const d = clear(plan, v.path, pier), p = at(d), s = tile(d), z0 = t.height(p.x, p.y), station = near(d), done = d < v.built, wide = station ? 7.6 : 2.6, neck = p.z - 2.35 - (station ? 2.6 : 1.9), top = p.z - 2.35;
+  // Sobre una vía hundida no hay dónde apoyar: la luz es larga y la viga se engruesa contra las dos pilas, como en la Caracas con 26.
+  const largas: [number, number][] = []; for (const z of desniveles(plan)) { let de = -1; for (let d = 0; d <= v.path.length; d += 1) { const p = v.path.sample(d), u = z.ubica(p.x, p.y), dentro = !!u && u.h > 0.3; if (dentro && de < 0) de = d; if (!dentro && de >= 0) { largas.push([de - 4.5, d + 4.5]); de = -1; } } }
+  for (const [a, b] of largas) {
+    const s = tile(a), medio = (b - a) / 2, extra = (d: number) => { const u = d < a ? (a - d) / 26 : d > b ? (d - b) / 26 : Math.min(d - a, b - d) / (medio * 0.86); return 2.7 * Math.max(0, 1 - u) ** 2; }, corte = (d: number): number[][] => { const p = at(d), h = -2.3 - extra(d); return ([[-1.9, -2.2], [-1.72, h], [1.72, h], [1.9, -2.2]] as Point[]).map(([o, e]) => [p.x + p.dy * o, p.y - p.dx * o, p.z + e]); };
+    for (let d = a - 26; d < b + 26; d += 2) { const p = corte(d), q = corte(d + 2); for (let k = 1; k < 4; k++) s.quad([p[k - 1], q[k - 1], q[k], p[k]], tone(k === 2 ? M.dark : M.concrete)); }
+  }
+  const pilas = [...Array.from({ length: Math.ceil((v.path.length - 3) / SPAN) }, (_, i) => 3 + i * SPAN).filter((d) => !largas.some(([a, b]) => d > a - 13 && d < b + 13)).map((d) => clear(plan, v.path, d)), ...largas.flat()];
+  for (const d of pilas) {
+    const p = at(d), s = tile(d), z0 = t.height(p.x, p.y), station = near(d), done = d < v.built, wide = station ? 7.6 : 2.6, gorda = largas.some((o) => o.includes(d)) ? 2.7 : 0, neck = p.z - 2.35 - gorda - (station ? 2.6 : 1.9), top = p.z - 2.35 - gorda;
     const ring = (w: number, l: number): Ring => ([[-w, -l], [-w * 0.6, -l * 1.15], [w * 0.6, -l * 1.15], [w, -l], [w, l], [w * 0.6, l * 1.15], [-w * 0.6, l * 1.15], [-w, l]] as Point[]).map(([a, b]) => [p.x + p.dy * a + p.dx * b, p.y - p.dx * a + p.dy * b]);
     const foot = ring(1.15, 0.85);
     s.walls(foot, z0 - 2, neck, tone(M.concrete)); s.walls(ring(1.45, 1.15), z0 - 2, z0 + 0.7, tone(M.dark)); s.cap(ring(1.45, 1.15), z0 + 0.7, tone(M.dark));

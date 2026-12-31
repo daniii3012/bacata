@@ -1,6 +1,7 @@
 // Semáforos: el reloj de los cruces, los postes y las luces prendidas.
 import * as THREE from 'three';
-import { cruces, luz, type Cruces } from '../mundo/cruces.ts';
+import { luz, type Cruces } from '../mundo/cruces.ts';
+import { crucesDe } from '../mundo/desniveles.ts';
 import { Path, type Plan } from '../mundo/plano.ts';
 
 /** `dx, dy` es hacia donde va quien lo mira. */
@@ -12,7 +13,7 @@ export class Semaforos {
   readonly luces: THREE.InstancedMesh;
   private m = new THREE.Matrix4(); private tic = 0;
   constructor(plan: Plan) {
-    this.red = cruces(plan.avenues);
+    this.red = crucesDe(plan);
     for (const a of plan.avenues) for (const p of this.red.pasos.get(a.id) ?? []) {
       const path = new Path(a.line);
       for (const w of [1, -1]) {

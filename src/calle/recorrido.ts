@@ -66,7 +66,7 @@ export class Drive {
   /** Cuánto tren va detrás de la cabina. */
   private largo() { return this.vehicle.id === 'metro' ? 123 : (this.wagons.at(-1)?.back ?? 0); }
   place(x: number, y: number, heading?: number) {
-    this.cola = []; [this.x, this.y] = this.world.free(x, y, this.vehicle.radius + 0.6); this.speed = 0; this.fresh = true;
+    this.cola = []; this.z = Infinity; [this.x, this.y] = this.world.free(x, y, this.vehicle.radius + 0.6); this.speed = 0; this.fresh = true;
     if (heading !== undefined) this.heading = heading; else this.align();
     if (this.vehicle.manejo === 'riel') this.board(this.vehicle.id);
     this.settle();
@@ -110,14 +110,16 @@ export class Drive {
   }
   /** Pendiente que aguanta el vehículo. Sobre un sendero hay escalones y a pie se sube el doble. */
   private climb() { return this.vehicle.climb * (this.vehicle.manejo === 'pie' && this.world.at(this.x, this.y) === STREET ? 2.2 : 1); }
+  /** Piso bajo un punto, al nivel en que se viene andando. */
+  private suelo(x: number, y: number) { return this.world.piso(x, y, this.z); }
   private grade(sign: number) {
-    const t = this.plan.terrain, d = 2.4, h = t.height(this.x + Math.sin(this.heading) * d * sign, this.y + Math.cos(this.heading) * d * sign) - t.height(this.x, this.y);
+    const d = 2.4, h = this.suelo(this.x + Math.sin(this.heading) * d * sign, this.y + Math.cos(this.heading) * d * sign) - this.suelo(this.x, this.y);
     return Math.max(0, 1 - Math.max(0, h / d) / this.climb());
   }
   private steer(dt: number, input: Input) {
     const v = this.vehicle, surface = this.world.at(this.x, this.y), forward = Math.sign(this.speed) || Math.sign(input.throttle) || 1;
     const grip = surface === FIELD ? v.offroad : 1, top = v.top * grip * (0.35 + 0.65 * this.grade(forward));
-    const t = this.plan.terrain, fall = (t.height(this.x - Math.sin(this.heading) * 2, this.y - Math.cos(this.heading) * 2) - t.height(this.x + Math.sin(this.heading) * 2, this.y + Math.cos(this.heading) * 2)) / 4;
+    const fall = (this.suelo(this.x - Math.sin(this.heading) * 2, this.y - Math.cos(this.heading) * 2) - this.suelo(this.x + Math.sin(this.heading) * 2, this.y + Math.cos(this.heading) * 2)) / 4;
     let push = 0;
     if (input.throttle > 0) push = this.speed < -0.3 ? v.brake : v.power * input.throttle * Math.max(0, 1 - Math.max(0, this.speed) / top);
     else if (input.throttle < 0) push = this.speed > 0.3 ? -v.brake * -input.throttle : this.speed > -v.top * 0.25 ? -v.power * 0.7 : 0;
@@ -134,16 +136,16 @@ export class Drive {
     this.advance(dt);
   }
   private advance(dt: number) {
-    const v = this.vehicle, t = this.plan.terrain, total = this.speed * dt, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.8));
+    const v = this.vehicle, total = this.speed * dt, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.8));
     for (let i = 0; i < steps; i++) {
       let nx = this.x + (Math.sin(this.heading) * total) / steps, ny = this.y + (Math.cos(this.heading) * total) / steps;
-      const rise = (t.height(nx, ny) - t.height(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps);
+      const rise = (this.suelo(nx, ny) - this.suelo(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps);
       if (this.world.at(nx, ny) === WATER || rise > this.climb() * 1.25) {
         // Agua o pendiente imposible: intenta resbalar por el borde antes de frenar.
-        const free = [0.7, -0.7, 1.3, -1.3].map((a): Point => [this.x + (Math.sin(this.heading + a) * total * 0.5) / steps, this.y + (Math.cos(this.heading + a) * total * 0.5) / steps]).find((p) => this.world.at(...p) !== WATER && (t.height(...p) - t.height(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps) < v.climb);
+        const free = [0.7, -0.7, 1.3, -1.3].map((a): Point => [this.x + (Math.sin(this.heading + a) * total * 0.5) / steps, this.y + (Math.cos(this.heading + a) * total * 0.5) / steps]).find((p) => this.world.at(...p) !== WATER && (this.suelo(...p) - this.suelo(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps) < v.climb);
         if (!free) { this.speed *= 0.2; return; } [nx, ny] = free; this.speed *= 0.96;
       }
-      const r = this.world.resolve(nx, ny, v.radius, t.height(nx, ny));
+      const r = this.world.resolve(nx, ny, v.radius, this.suelo(nx, ny));
       if (r.hit && v.manejo === 'libre') { const facing = Math.abs(r.hit[0] * Math.sin(this.heading) + r.hit[1] * Math.cos(this.heading)); this.speed *= 1 - facing * 0.5; if (Math.abs(this.speed) > 3) this.speed *= 0.985; }
       this.x = r.x; this.y = r.y;
     }
@@ -157,12 +159,12 @@ export class Drive {
   }
   private settle(dt = 1) {
     const t = this.plan.terrain, v = this.vehicle, half = Math.max(0.6, v.wheelbase / 2), s = Math.sin(this.heading), c = Math.cos(this.heading);
-    const front = t.height(this.x + s * half, this.y + c * half), back = t.height(this.x - s * half, this.y - c * half), left = t.height(this.x - c * v.radius, this.y + s * v.radius), right = t.height(this.x + c * v.radius, this.y - s * v.radius);
+    const front = this.suelo(this.x + s * half, this.y + c * half), back = this.suelo(this.x - s * half, this.y - c * half), left = this.suelo(this.x - c * v.radius, this.y + s * v.radius), right = this.suelo(this.x + c * v.radius, this.y - s * v.radius);
     const k = Math.min(1, dt * 12); this.pitch += (Math.atan2(front - back, half * 2) - this.pitch) * k; this.roll += (Math.atan2(left - right, v.radius * 2) - this.roll) * k;
-    this.step += (this.world.lift(this.x, this.y) - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
+    this.step += (this.world.lift(this.x, this.y, this.z) - this.step) * k; const lift = this.rail ? this.rail.lift : this.step;
     if (this.rail && this.vehicle.id === 'cable') { const n = Math.max(1, Math.round(this.rail.path.length / 130)), step = this.rail.path.length / n, i = Math.min(n - 1, Math.floor(this.rail.at / step)), a = this.rail.path.sample(i * step), b = this.rail.path.sample((i + 1) * step), u = this.rail.at / step - i; this.z = t.height(a.x, a.y) * (1 - u) + t.height(b.x, b.y) * u + lift; this.pitch = this.roll = 0; }
     else if (this.rail?.height) { const h = this.rail.height, d = this.rail.at; this.z = h(d) + lift; this.pitch = Math.atan2(h(d + 8) - h(d - 8), 16); this.roll = 0; }
-    else this.z = Math.max((front + back) / 2, t.height(this.x, this.y)) + lift;
+    else this.z = Math.max((front + back) / 2, this.suelo(this.x, this.y)) + lift;
     for (const w of this.wagons) { const r = this.rail!, h = (d: number) => { const p = r.path.sample(Math.max(0, d)); return (r.height ? r.height(d) : t.height(p.x, p.y)) + r.lift; }, d = r.at - w.back, a = r.path.sample(Math.max(0, d + 5)), b = r.path.sample(Math.max(0, d - 5)); w.node.position.set((a.x + b.x) / 2, h(d), -(a.y + b.y) / 2); w.node.rotation.set(Math.atan2(h(d + 5) - h(d - 5), 10), -Math.atan2(a.x - b.x, a.y - b.y), 0, 'YXZ'); }
     this.group.position.set(this.x, this.z, -this.y);
     this.body.rotation.set(v.manejo === 'pie' ? 0 : this.pitch, 0, v.manejo === 'pie' ? 0 : -this.roll * 0.9 - this.sway, 'YXZ'); this.group.rotation.y = -this.heading;
@@ -183,7 +185,7 @@ export class Drive {
     for (let k = 1; k < m.tramos.length; k++) {
       const f = m.tramos[k], e = Math.max(...f.ruedas.map((r) => r.z)), x = P.x, y = -P.z, eje = (this.cola[k - 1] ??= { x: x - Math.sin(rumbo) * e, y: y - Math.cos(rumbo) * e });
       const dobla = THREE.MathUtils.clamp(vuelta(Math.atan2(x - eje.x, y - eje.y) - rumbo), -0.85, 0.85), mio = rumbo + dobla; eje.x = x - Math.sin(mio) * e; eje.y = y - Math.cos(mio) * e;
-      const sube = Math.atan2(P.y - t.height(eje.x, eje.y) - this.step, e); postura(matriz(k), x, y, P.y, mio, sube); pon(k, k, dobla, alza - sube); q.dobla = dobla; rumbo = mio; alza = sube; P.set(0, 0, f.largo).applyMatrix4(q.tramos[k]);
+      const sube = Math.atan2(P.y - this.suelo(eje.x, eje.y) - this.step, e); postura(matriz(k), x, y, P.y, mio, sube); pon(k, k, dobla, alza - sube); q.dobla = dobla; rumbo = mio; alza = sube; P.set(0, 0, f.largo).applyMatrix4(q.tramos[k]);
     }
   }
   aim(camera: THREE.PerspectiveCamera, dt: number) {
@@ -193,9 +195,11 @@ export class Drive {
     const raso = v.manejo === 'pie' ? this.world.raso(this.x, this.y) : undefined; if (raso !== undefined) reach = Math.min(reach, 3.1);
     const up = Math.min(high + this.lift * far, raso === undefined ? Infinity : raso - this.z - 0.5);
     // Acorta la cámara si un edificio se mete entre ella y el vehículo.
-    if (v.id !== 'cable') for (let d = 0.9; d <= reach; d += 0.3) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py) > this.z + up * (d / reach) + 0.3) { reach = Math.max(raso === undefined ? 1.6 : 0.9, d - Math.max(raso === undefined ? 0.8 : 0.35, far * 0.08 * (raso === undefined ? 1 : 0))); break; } }
+    if (v.id !== 'cable') for (let d = 0.9; d <= reach; d += 0.3) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py, this.z) > this.z + up * (d / reach) + 0.3) { reach = Math.max(raso === undefined ? 1.6 : 0.9, d - Math.max(raso === undefined ? 0.8 : 0.35, far * 0.08 * (raso === undefined ? 1 : 0))); break; } }
     const want = new THREE.Vector3(this.x - Math.sin(a) * reach, 0, -(this.y - Math.cos(a) * reach));
-    want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), t.height(want.x, -want.z) + 0.9); if (raso !== undefined) want.y = Math.min(want.y, raso - 0.3);
+    want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), this.suelo(want.x, -want.z) + 0.9); if (raso !== undefined) want.y = Math.min(want.y, raso - 0.3);
+    // Bajo un puente la cámara se agacha para no meterse en la losa.
+    let vientre = Infinity; for (const k of [-0.4, 0, 0.35, 0.7, 1]) vientre = Math.min(vientre, this.world.techo(this.x - Math.sin(a) * reach * k, this.y - Math.cos(a) * reach * k, this.z)); if (vientre < Infinity) { want.y = Math.min(want.y, vientre - 0.55); target.y = Math.min(target.y, vientre - 0.9); }
     // Pasa por encima de los carros parqueados en vez de atravesarlos.
     if (this.world.obstacles.some(([ox, oy, r]) => r > 0.6 && Math.hypot(ox - want.x, oy + want.z) < 2)) want.y += 0.9;
     // Bajo el techo de una estación el metro se maneja desde la cabina.

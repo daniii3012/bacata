@@ -12,7 +12,7 @@ Moverse por la ciudad es el único requisito del mundo. Todo lo demás es una ex
 | Moto | 90 km/h | Ágil, se cuela | Trancón, loma, curvas |
 | Carro | 97 km/h | Cómodo | Autopistas y Sabana |
 | Taxi | 94 km/h | Corto y terco | Centro y barrios |
-| Buseta | 65 km/h | Pesada, frena tarde | Avenidas |
+| Bus zonal | 65 km/h | Pesada, frena tarde | Avenidas |
 | TransMilenio | 67 km/h | Dieciocho metros que se doblan en las curvas | Troncales |
 | TransMiCable | 25 km/h | Quieto y alto | Ciudad Bolívar |
 | Metro | 79 km/h | Seis vagones a la altura del tercer piso | Caracas y suroccidente |

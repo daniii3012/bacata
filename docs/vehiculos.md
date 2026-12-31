@@ -10,7 +10,7 @@ El puntaje va de 1 a 5: 30 % qué tanto se ve en la calle, 20 % silueta, 20 % id
 |---|---|---|---|---|
 | Taxi zapatico | 4,9 | Amarillo, bajito y se mete por donde no cabe |  | En la calle |
 | Articulado de TransMilenio | 4,8 | Rojo, larguísimo y con carril propio |  | En la calle |
-| Buseta | 4,7 | Tabla en el parabrisas, franjas de colores y «siga que atrás hay puesto» | Los buses tradicionales salieron de servicio el 31 de diciembre de 2021. Aquí siguen vivos. | En la calle |
+| Buseta | 4,7 | Tabla en el parabrisas, franjas de colores y «siga que atrás hay puesto» | Los buses tradicionales salieron de servicio el 31 de diciembre de 2021. Aquí queda alguna, y verla es un hallazgo. | Rareza |
 | TransMiCable | 4,7 | Cabinas rojas sobre los tejados |  | En la calle |
 | Metro de la Línea 1 | 4,5 | Seis vagones en pruebas sobre el viaducto |  | En la calle |
 | Biarticulado | 4,4 | Dos fuelles que se doblan en cada curva |  | En la calle |
@@ -31,7 +31,7 @@ El puntaje va de 1 a 5: 30 % qué tanto se ve en la calle, 20 % silueta, 20 % id
 
 | Vehículo | Puntaje | Por qué está | Lo que dicen los datos | Estado |
 |---|---|---|---|---|
-| Amigo fiel | 4,7 | Palanca en el tablero y cuarenta años de paseos |  | En la calle |
+| Amigo fiel | 4,7 | Palanca en el tablero y cuarenta años de paseos |  | Rareza |
 | Campero | 4,2 | Alto para el hueco y para el puente festivo |  | En la calle |
 | Compacto de cinco puertas | 3,7 | El primer carro de media ciudad |  | En la calle |
 | Sedán | 3,5 | Baúl grande, siempre lleno de mercado |  | En la calle |

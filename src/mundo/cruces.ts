@@ -11,7 +11,8 @@ export const PARE = 5.8, LINEA = 5.1, CEBRA = 2.5;
 const VERDE = 13, AMARILLO = 2.6, DESPEJE = 2.6;
 
 const hechos = new WeakMap<Avenue[], Cruces>();
-export function cruces(avenidas: Avenue[]): Cruces {
+/** `hondas` son los pedazos hundidos de cada vía: ahí se cruza por puente y no hay turno. */
+export function cruces(avenidas: Avenue[], hondas: { via: string; de: number; a: number }[] = []): Cruces {
   const ya = hechos.get(avenidas); if (ya) return ya;
   const vias = avenidas.filter((a) => !['rural', 'sendero', 'peatonal'].includes(a.tipo)), caminos = new Map(vias.map((a) => [a.id, new Path(a.line)]));
   type Toque = { x: number; y: number; ramas: { id: string; d: number; medio: number }[] };
@@ -21,7 +22,12 @@ export function cruces(avenidas: Avenue[]): Cruces {
       const [p, q, r, s] = [a.line[k - 1], a.line[k], b.line[l - 1], b.line[l]], d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]); if (Math.abs(d) < 1e-6) continue;
       const u = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d, v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d; if (u < 0 || u > 1 || v < 0 || v > 1) continue;
       const m = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.hypot(s[0] - r[0], s[1] - r[1]), seno = Math.max(0.35, Math.abs(d) / (m * n)), coseno = Math.sqrt(1 - Math.min(1, seno * seno)), medio = (propia: number, otra: number) => (otra / 2 + (propia / 2) * coseno) / seno;
-      toques.push({ x: p[0] + (q[0] - p[0]) * u, y: p[1] + (q[1] - p[1]) * u, ramas: [{ id: a.id, d: caminos.get(a.id)!.at[k - 1] + m * u, medio: medio(a.ancho, b.ancho) }, { id: b.id, d: caminos.get(b.id)!.at[l - 1] + n * v, medio: medio(b.ancho, a.ancho) }] });
+      const ramas = [{ id: a.id, d: caminos.get(a.id)!.at[k - 1] + m * u, medio: medio(a.ancho, b.ancho) }, { id: b.id, d: caminos.get(b.id)!.at[l - 1] + n * v, medio: medio(b.ancho, a.ancho) }];
+      if (ramas.some((r) => hondas.some((h) => h.via === r.id && r.d >= h.de && r.d <= h.a))) continue;
+      // Si una empieza donde la otra acaba y siguen derecho, es la misma calle con otro nombre.
+      const punta = ramas.every((r) => { const l = caminos.get(r.id)!.length; return r.d < 1 || r.d > l - 1; }), fuera = (o: number) => { const r = ramas[o], c = caminos.get(r.id)!, s = c.sample(r.d), w = r.d < 1 ? 1 : -1; return [s.dx * w, s.dy * w]; };
+      if (punta) { const [f, g] = [fuera(0), fuera(1)]; if (f[0] * g[0] + f[1] * g[1] < -0.5) continue; }
+      toques.push({ x: p[0] + (q[0] - p[0]) * u, y: p[1] + (q[1] - p[1]) * u, ramas });
     }
   }));
   // Los toques muy cercanos son un mismo cruce: si no, alguien quedaría parado en la mitad del vecino.
