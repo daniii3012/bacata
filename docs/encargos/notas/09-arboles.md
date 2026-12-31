@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Árboles de calle. Faltan el cerro, la sabana y las matas.
+**Última entrega:** B · Árboles del cerro y la sabana. Queda la vegetación baja.
 
 **Dudas:** ninguna pendiente.
+
+## B · Árboles del cerro y la sabana
+
+La muestra reúne pino, palma de cera y sauce. El pino conserva la rama seca y deja ver el pie. El ciprés cierra hasta el piso. El segundo eucalipto tiene el eje desplazado, la acacia abre pisos de flor pálida y el sauce se deshace en ramillas de dos tramos. La palma de cera lleva anillos y hojas arqueadas con foliolos a los dos lados. La yuca nace de tres pies. La vista corta toma el andén desde abajo. El conjunto y la lámina de siluetas incluyen la copa de la palma entera.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](09-arboles/b-conjunto.jpg) | ![Detalle](09-arboles/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](09-arboles/b-dia.jpg) | ![Montaje provisional de noche](09-arboles/b-noche.jpg) |
+
+[Frente y versión sencilla](09-arboles/b-frente.jpg) · [Giro de 45°](09-arboles/b-giro.jpg) · [Contraluz](09-arboles/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `flo_eucalipto_2` | — | 2.571 | 484 |
+| `flo_pino` | — | 2.309 | 300 |
+| `flo_cipres` | — | 2.175 | 216 |
+| `flo_sauce` | — | 3.159 | 532 |
+| `flo_acacia` | — | 2.906 | 484 |
+| `flo_palma_cera` | — | 3.674 | 252 |
+| `flo_palma_yuca` | — | 2.280 | 174 |
+
+[Archivo del juego](../../../public/arte/piezas/flora.glb) · [Fuente](../../../piezas/flora/flora.blend) · [Muestra](../../../piezas/flora/muestra.py). En esta subida el archivo del juego reúne 16 piezas y pesa 3.490.096 bytes.
 
 ## A · Árboles de calle
 

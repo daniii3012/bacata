@@ -18,6 +18,10 @@ if tag=='a':
     t.vista=(0,4.383,22.5,12,23.16,2.82)
     t.noche=(0,4.355,22,7,22,1.72)
     t.ojo=(.364,2.671,10.28,-21,8.45,1.628)
+if tag=='b':
+    names=['pino','palma_cera','sauce']
+    t.vista=(0,8.58,31.77,-5,30.64,3.548)
+    t.ojo=(0,7.726,29.114,11,27.383,1.811)
 for i,name in enumerate(names):
     t.poner(name,(i-1)*6.47,0,.036,12*i)
 t.ver(tag)

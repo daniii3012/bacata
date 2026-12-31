@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from obra import bake,piece
 from ramas import tree
+from cerro import conifer,palm
 
 ASH=('#395142','#57835a','#a5be60')
 GUM=('#264744','#4b7262','#859c65')
@@ -21,9 +22,20 @@ TREES={
                'yellow',('#fff098','#ffc32a','#f5ad17')),
     'falso_pimiento':(6,3.24,('#354936','#657745','#a3ae5a'),GREY,'pepper'),
     'cerezo':(5,1.76,('#45643f','#779754','#bec66a'),('#724937','#513324','#997d64'),'cherry'),
+    'eucalipto_2':(20,4.327,GUM,PALE,'gum2'),
+    'pino':(16,3.56,('#132f2d','#204738','#598954'),GREY,'pine'),
+    'cipres':(14,1.48,('#173c38','#2c514b','#6c925c'),GREY,'cypress'),
+    'sauce':(9,4.436,('#375b43','#729855','#a3b45d'),GREY,'willow'),
+    'acacia':(10,4.5,('#324b42','#436d57','#95aa67'),GREY,'layers',('#e1d690','#e9dd77')),
+    'palma_cera':(18,2.526,('#1e4738','#387157','#70ac71'),('#dfded3','#b5a991','#b4a896'),'wax'),
+    'palma_yuca':(4,1.228,('#486d44','#759858','#adba68'),('#847366','#806045','#916e59'),'yucca'),
 }
 
-parts=[piece('flo_'+key,lambda p,a=a:tree(p,*a),pared=False,piso=False,alcance=.83)
+def build(p,a):
+    fn=conifer if a[4:5] in [('pine',),('cypress',)] else palm if a[4:5] in [('wax',),('yucca',)] else tree
+    fn(p,*a)
+
+parts=[piece('flo_'+key,lambda p,a=a:build(p,a),pared=False,piso=False,alcance=.83)
        for key,a in TREES.items()]
 if __name__=='__main__':
     bake('flora',parts,lambda n:(10000,600) if n[4:] in TREES else (2500,200),pitch=(13,22))

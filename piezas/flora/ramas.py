@@ -165,18 +165,25 @@ def tree(p,h,w,pal,wood,form='round',bloom=None):
             center.z=h*(.529+.357*t)
         if form=='gum2':
             center.x+=w*(.54*t-.159)
+        if form=='willow':
+            center.z=h*(.634+.268*t)
+        if form=='layers':
+            center.z=h*(.511+.193*(j//3))
+            width*=1.163
         q=trunk((.468 if tall else .31)+t*.486)
         knee=q.lerp(center,.503)+vec(a+.91,w*.066,-.025*h)
         p.tubo(M,[q,knee,center],[h*.0116,h*.007,h*.0028],7,color=wood[0])
         if not b.far:
             p.tubo(M,[knee,knee.lerp(center,.683)+vec(a+1.5,.169*w),
                      center+vec(a+1.489,.29*w,.023*h)],[.005*h,.003*h,.001*h],5,color=wood[2])
-        amount = (18 if tall else 23) if normal else {'pepper':10,'yellow':15,'rubber':21}.get(form,17)
+        amount = (18 if tall else 23) if normal else {'pepper':10,'willow':9,'layers':13,'yellow':15,'rubber':21}.get(form,17)
         narrow = {'pepper':.17,'fan':.222,'rubber':.398}.get(form,.169 if tall else .274)
-        b.mass(center,(width,width*.899,h*(.068 if tall else .116)),pal,
+        b.mass(center,(width,width*.899,h*(.068 if tall or form=="layers" else .116)),pal,
                amount,narrow,.373 if tall else .044,bloom,.664)
         if form=='pepper':
             curtain(b,center,width,pal,1.36,True)
+        if form=="willow":
+            curtain(b,center,width,pal,4.263)
     b.finish()
     fit(p,h)
 
@@ -191,7 +198,12 @@ def curtain(b,center,width,pal,fall,berries=False):
         if b.far:
             b.add([center,top+vec(a+1.57,width*.23),end,top-vec(a+1.57,width*.19)],n,pal[1])
         else:
-            b.twig(top,end,center,pal,.08,.146,count=7)
+            if berries:
+                b.twig(top,end,center,pal,.08,.146,count=7)
+            else:
+                mid=top.lerp(end,.467)+vec(a,.247)
+                for u,v in [(top,mid),(mid,end)]:
+                    b.twig(u,v,center,pal,.037,.131,count=5)
             if berries and k%2:
                 for i in range(6):
                     start=top.lerp(end,.64+.028*i)
