@@ -1,0 +1,35 @@
+"""Láminas por lugar. blender -b -P piezas/hitos/muestra.py -- muestra catedral"""
+from pathlib import Path
+import sys, json
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from montar import Prueba
+import montaje
+
+args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['muestra','catedral']
+tag = args[0]
+name = tag if tag != 'muestra' else 'catedral'
+# Ancho de lámina, cota de encuadre, distancia, eje de la puerta, salida, detalle y cota de la plaza.
+views = {
+    'muestra':(25,6.83,36,-5,0,15.61,0),
+    'catedral':(107,26,133,-5,0,13.6,0),
+}
+width,mid,dist,x,f,detail,z = views[tag]
+rows = list(getattr(montaje,name)())
+if tag=='muestra':
+    rows = rows[:1]
+t = Prueba(name, '06-hitos', rows[0][0][:4])
+data = (Path(__file__).resolve().parents[2]/'public/arte/piezas'/(name+'.glb')).read_bytes()
+doc = json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
+counts = {m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}
+near,far = [sum(counts[row[0]+suffix] for row in rows) for suffix in ('_a','_b')]
+assert far<60000 and all(n <= (8000 if k.endswith('_a') else 1200) for k,n in counts.items())
+t.coste = [len(rows),near,far]
+for key,u,v,h,angle in rows:
+    t.poner(key[4:],u,h,v,angle,pintura='#403728',cal='#fffaf0')
+cx = x if tag=='muestra' else 0
+t.suelo = (z,0)
+t.gente = [(x+1.025,z,f+2.156,32)]
+t.vista = (cx,mid,width,27,dist,mid*.94)
+t.ojo = (x,z+detail*.228,detail,13,detail*.98+f,z+1.72)
+t.noche = (cx,mid,width*1.19,5,dist,mid*.267)
+t.ver(tag)
