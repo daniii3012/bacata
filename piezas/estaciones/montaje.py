@@ -46,3 +46,9 @@ def metro():
         yield 'est_metro_cabo',48*s,0,0,90*s
         for k in (-1,1):
             yield 'est_metro_escalera',56.4*s,6.6*k,-3.08,0 if s<0 else 180
+
+
+def cable():
+    yield 'est_cable_techo',0,0,0,0
+    yield 'est_cable_rueda',0,-1,5.968,0
+    yield 'est_cable_pilona',0,54,0,0

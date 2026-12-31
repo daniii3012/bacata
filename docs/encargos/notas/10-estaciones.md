@@ -1,8 +1,30 @@
 **Estado:** para revisar
 
-**Última entrega:** C · Estación elevada de metro. Falta el cable.
+**Última entrega:** D · Terminal de cable. Quedan para revisar las 23 piezas de estaciones y los cuatro replanteos.
 
 **Dudas:** ninguna pendiente.
+
+## D · Terminal de cable
+
+La cáscara de 35 × 28 m apoya sobre ocho patas con el piso en 0. La boca recibe las cabinas por la salida local positiva. El origen de la rueda está en el eje de giro, a 5,968 m en el [montaje](../../../piezas/estaciones/montaje.py). Su diámetro exterior es 5 m y el canal queda entre los dos labios de la llanta. La pilona llega a 22 m con ocho rodillos, escalera y baliza. La distancia de la pilona es de prueba. Cable, cabinas y recorrido quedan a cargo de Dirección.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](10-estaciones/d-conjunto.jpg) | ![Detalle](10-estaciones/d-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](10-estaciones/d-dia.jpg) | ![Montaje provisional de noche](10-estaciones/d-noche.jpg) |
+
+[Frente y versión sencilla](10-estaciones/d-frente.jpg) · [Giro de 45°](10-estaciones/d-giro.jpg) · [Contraluz](10-estaciones/d-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `est_cable_techo` | — | 7.426 | 610 |
+| `est_cable_rueda` | — | 3.776 | 466 |
+| `est_cable_pilona` | — | 2.920 | 380 |
+
+[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.108.420 bytes.
 
 ## C · Estación elevada de metro
 

@@ -41,6 +41,14 @@ if tag=='c':
     t.ojo=(-42.51,2.347,14.631,-72,19.861,3.091)
     t.noche=(-44,2.146,24.228,-77,24,2.774)
     t.gente=[(x,1.12,f,31) for x,f in [(-47,6),(-41,7.361),(-39.43,6.61),(-34.221,-6.71)]]
+if tag=='d':
+    t.cajas.clear()
+    t.pintura='#ba3822'
+    rows=list(montaje.cable())
+    t.vista=(0,8.683,89,65,124,27.52)
+    t.ojo=(0,5.342,11.721,13,11.133,2.33)
+    t.noche=(0,4.84,42.351,21,41.033,2.47)
+    t.gente=[(x,0,f,37) for x,f in [(-2,8),(-4,5),(6,11),(1.418,4.23)]]
 data=(Path(__file__).resolve().parents[2]/'public/arte/piezas/estaciones.glb').read_bytes()
 doc=json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
 counts={m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}

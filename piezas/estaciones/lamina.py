@@ -86,7 +86,7 @@ def dibujar(t, etapa):
         obj.rotation_euler.z = radians(angle)
     m.block(0, t.suelo[0]-.075, 650, .14, material('laja', '#aea09a'), 320, 644)
     for label, (x, z, span, az, dist, altura) in [('conjunto', t.vista), ('detalle', t.ojo)]:
-        m.camera(1160, 725, span, (x, 0, z), az, altura-z, dist)
+        m.camera(1160, 725, span, (x, -19 if etapa=='d' and label=='conjunto' else 0, z), az, altura-z, dist)
         foto(label)
     if '--' not in sys.argv:
         return
