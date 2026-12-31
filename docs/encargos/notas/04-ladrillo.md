@@ -1,8 +1,35 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Ventanas, balcón de tubo, jardinera, celosía y losa. Quedan el primer piso y la cubierta.
+**Última entrega:** B · Portería, garaje y rejas del conjunto. Falta la cubierta y su torre de escaleras.
 
 **Dudas:** ninguna pendiente.
+
+## B · Portería, garaje y rejas del conjunto
+
+El mostrador, el libro, la silla y la lámpara quedan delante del vidrio de fondo. Dejar 1,52 m libres detrás de la portería. La rampa del garaje baja hacia la calle y necesita rebaje en el andén. El espejo sale de la jamba derecha y tiene casquete convexo de 40 lados.
+
+El acceso de conjunto se prueba aparte, a la derecha del edificio. El origen de la caseta está en medio de su cara de atención. El cuerpo ocupa 2,4 × 2,4 m y la talanquera se extiende a la derecha hasta x = 4,55 m. El portón de 3,60 m reúne la hoja de peatones y el paso de carros.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](04-ladrillo/b-conjunto.jpg) | ![Detalle](04-ladrillo/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](04-ladrillo/b-dia.jpg) | ![Montaje provisional de noche](04-ladrillo/b-noche.jpg) |
+
+[Frente y versión sencilla](04-ladrillo/b-frente.jpg) · [Giro de 45°](04-ladrillo/b-giro.jpg) · [Contraluz](04-ladrillo/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `lad_porteria` | 3,6 × 2,6 | 2.722 | 526 |
+| `lad_garaje` | 5 × 2,3 | 3.968 | 854 |
+| `lad_muro_bajo` | — | 2.744 | 144 |
+| `lad_reja` | — | 1.276 | 216 |
+| `lad_reja_portal` | — | 2.068 | 408 |
+| `lad_caseta` | — | 4.306 | 984 |
+
+[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 16 piezas y pesa 2.344.456 bytes.
 
 ## A · Ventanas, balcón de tubo, jardinera, celosía y losa
 

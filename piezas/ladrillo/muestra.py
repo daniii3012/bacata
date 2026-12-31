@@ -6,13 +6,17 @@ from montar import Prueba
 
 t = Prueba('ladrillo', '04-ladrillo', 'lad_')
 t.gente = [(-1.85, 0, 1.569, 76)]
-t.anden(18, 2.6)
+t.anden(28, 2.6)
 t.arbol(-7, 0, 2.11, 1.55)
-t.vista = (-.7, 7.85, 31.5, 19, 33, 3.42)
-t.ojo = (3.63, 6.39, 10, 35, 8.32, 3.1)
-t.noche = (.113, 6.5, 18, 9, 11.6, 2.01)
+t.vista = (2.1, 7.72, 31.5, 18, 36, 3.42)
+t.ojo = (-.481, 1.61, 10.9, 13, 7.35, 1.68)
+t.noche = (-1.381, 1.529, 5.762, -8, 4.47, 1.683)
 t.pintura = '#39464d'
 c, pon = t.caja, t.poner
+pon('muro_bajo', -4.979, 0, 1.281)
+pon('caseta', 7.421, 0)
+pon('reja', 13.921, 0)
+pon('reja_portal', 10.621, 0, -.458)
 for i in range(5):
     z = 3*i
     holes = []
@@ -22,8 +26,8 @@ for i in range(5):
         pon(n, x, z+a)
 
     if i == 0:
-        put('ventanal', -3.185, .061, 3, 2.2)
-        put('ventana', 2.731, .89, 1.8, 1.5)
+        put('porteria', -1.611, 0, 3.6, 2.6)
+        put('garaje', 3.123, 0, 5, 2.3)
     else:
         if i in (2, 4):
             for u in (-4.5, -1.5):
