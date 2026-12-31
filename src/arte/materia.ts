@@ -69,7 +69,7 @@ export const facadeMaterial = () => paint(new THREE.MeshLambertMaterial({ vertex
   }`);
 
 export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: layer > 0, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer * 6 }), ['', ''], '', `
-  { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; float lum = dot(base, vec3(.33)); bool pasto = base.g > base.r * 1.04 && base.g > base.b * 1.3; bool gris = !pasto && base.r < base.b * 1.25 && lum < .24;
+  { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; float lum = dot(base, vec3(.33)); bool pasto = base.g > base.r * 1.04 && base.g > base.b * 1.3; bool gris = !pasto && base.r < base.b * 1.25 && lum < .24, tierra = !pasto && base.r > base.b * 2.7 && base.r < base.g * 1.9;
     float A = grano(g * .011).r, B = grano(g * .083).g, C = grano(g * .61).b; vec3 c = base;
     if (gris) {
       // Asfalto: remiendos, grietas, grano y espejos de agua.
@@ -78,12 +78,26 @@ export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMate
       vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 1., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); brillo += cielo(reflect(-V, n)) * f * (agua * .85 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
     } else if (pasto) {
       float a = grano(g * .19).g, b = grano(g * 1.3).b; c = mix(c * vec3(.62, .74, .5), c * vec3(1.22, 1.12, .82), smoothstep(.25, .75, A * .5 + a * .5)); c *= .74 + .5 * b; c = mix(c, vec3(.3, .22, .13), smoothstep(.7, .82, B) * .34); relieve = vec3(a - .5, 0., B - .5) * .7;
+    } else if (tierra) {
+      // Tierra suelta: terrones, piedra menuda y matas que vuelven.
+      float D = grano(g * 2.3).b, seca = grano(g * .045 + .4).g; c *= mix(.62, 1.24, A * .5 + seca * .5) * (.74 + .5 * C); c = mix(c, vec3(.34, .31, .26) * (.6 + .7 * D), smoothstep(.74, .84, grano(g * 1.4).b) * .5); c = mix(c, vec3(.17, .21, .06) * (.6 + .8 * C), smoothstep(.58, .74, B * .6 + seca * .45) * .75); relieve = vec3(C - .5, 0., B - .5) * .8;
     } else {
       // Loseta de andén, girada con la trama de la ciudad.
       vec2 r = vec2(g.x * .955 + g.y * .296, g.y * .955 - g.x * .296) / .4, q = fract(r); float lod = smoothstep(.1, .55, max(fwidth(r.x), fwidth(r.y))); float j = (1. - step(.035, q.x) * step(.035, q.y)) * (1. - lod); c *= mix(.86 + .24 * azar(floor(r)), .97, lod) * (1. - .42 * j); c *= .74 + .46 * A; c *= .88 + .24 * B; c = mix(c, c * .55, smoothstep(.72, .9, grano(g * .047).b * .4 + B * .6) * .6);
       float moja = smoothstep(.62, .7, A) * uWet; brillo += cielo(reflect(-V, vec3(0., 1., 0.))) * moja * (.03 + .5 * pow(1. - max(V.y, 0.), 5.)); c *= 1. - moja * .35;
     }
     diffuseColor.rgb = c; }`);
+
+/** Tierra pisada: huellas de llanta, lomo de pasto, piedra suelta y charcos. En el color vienen los metros al eje y el medio ancho. */
+export const dirtMaterial = () => paint(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -26 }), ['', ''], '', `
+  { float l = abs(diffuseColor.r), w = diffuseColor.g; vec2 g = vWorld.xz; vec3 V = normalize(cameraPosition - vWorld); float A = grano(g * .023).r, B = grano(g * .17).g, C = grano(g * .9).b, D = grano(g * 2.7).b;
+    float orilla = l + (B - .5) * 1.5 + (C - .5) * .5; if (orilla > w + .3) discard;
+    vec3 c = mix(vec3(.17, .108, .058), vec3(.4, .285, .165), clamp(A * .75 + B * .55 - .12, 0., 1.)); c *= .8 + .34 * C;
+    float carro = step(1.55, w), surco = abs(l - .78 - (B - .5) * .16), huella = smoothstep(.34, .08, surco) * carro; c *= 1. - .34 * huella; c *= 1. + .16 * smoothstep(.16, .02, abs(surco - .36)) * carro;
+    float piedra = smoothstep(.72, .82, grano(g * 1.63).b) * (1. - huella); c = mix(c, vec3(.36, .33, .28) * (.55 + .8 * D), piedra * .6);
+    float lomo = smoothstep(.36, .1, l + (B - .5) * .6) * smoothstep(.4, .54, grano(g * .071).r) * carro, borde = smoothstep(w - .75, w + .1, orilla), verde = max(lomo * .8, borde) * smoothstep(.2, .55, C * .6 + D * .5); c = mix(c, mix(vec3(.12, .17, .045), vec3(.27, .31, .09), C), verde * .9);
+    float agua = smoothstep(.6, .66, grano(g * .041 + .27).r * .75 + uWet * .1) * smoothstep(.42, .12, surco) * carro; c = mix(c, vec3(.085, .062, .042), agua * .75); vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .04, 1., 0.)); brillo += cielo(reflect(-V, n)) * agua * (.07 + .7 * pow(1. - max(dot(V, n), 0.), 4.));
+    relieve = vec3(C - .5 + (l - .78) * huella * 1.4, 0., B - .5) * .8 * (1. - agua); diffuseColor.rgb = c; }`);
 
 export const landMaterial = () => paint(new THREE.MeshLambertMaterial({ vertexColors: true }), ['', ''], '', `
   { vec3 base = diffuseColor.rgb; vec2 g = vWorld.xz; vec3 N = frente(); float steep = 1. - N.y, A = grano(g * .0041).r, B = grano(g * .031).g, C = grano(g * .24).g, D = grano(g * 1.1).b;

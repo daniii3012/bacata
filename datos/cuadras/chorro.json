@@ -2,7 +2,7 @@
  "id": "chorro",
  "nombre": "Chorro de Quevedo",
  "barrio": "candelaria",
- "origen": [305, -60],
+ "origen": [409, -80],
  "giro": 20,
  "nota": "Coordenadas locales: u hacia el oriente de la trama, v hacia el norte. Todo en metros.",
  "region": [

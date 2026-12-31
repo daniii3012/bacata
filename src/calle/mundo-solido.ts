@@ -33,10 +33,12 @@ export class SolidWorld {
     for (const f of plan.floors) this.paint(f.rings[0], STREET);
     for (const b of plan.blocks) this.paint(b.rings[0], BLOCK);
     for (const r of plan.rivers) if (r.ancho > 6) this.stroke(r.line, r.ancho - 1, WATER);
-    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : FIELD, WATER);
+    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : g.tipo === 'ciclorruta' ? BLOCK : FIELD, WATER);
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER);
     for (const p of plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = p.planta[0] / 2 + (p.despeje ?? 3), h = p.planta[1] / 2 + (p.despeje ?? 3); this.paint(([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(([x, y]): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), PLAZA); }
     for (const q of plan.cuadras) this.paint(q.contorno, STREET);
+    for (const l of plan.orla.lotes) if (l.tipo !== 'pasto') this.paint(l.ring, STREET);
+    for (const c of plan.orla.caminos) this.stroke(c.line, c.ancho + 1, STREET);
     for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
   }
   private paint(ring: Ring, value: number, keep = -1) {

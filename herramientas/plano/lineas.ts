@@ -38,11 +38,15 @@ export function follow(points: Ring, roads: Road[], radius: number): Ring {
 
 /** Avenidas que cortan un tramo del eje. La propia avenida corre paralela y no cuenta. */
 export function crossings(track: Ring, middle: number, half: number, roads: Road[]) {
-  const [from, to] = [track[middle - half], track[middle + half]];
+  const from = track[middle - half], to = track[middle + half], ventana = track.slice(middle - half, middle + half + 1), xs = ventana.map((p) => p[0]), ys = ventana.map((p) => p[1]);
+  const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   return roads.filter((r) => {
-    if (['sendero', 'peatonal'].includes(r.tipo) || (distanceToLine(from, r.line) < 2.5 && distanceToLine(to, r.line) < 2.5)) return false;
-    for (let k = -half; k <= half; k++) if (distanceToLine(track[middle + k], r.line) < r.ancho / 2 + 3) return true;
-    return false;
+    if (['sendero', 'peatonal'].includes(r.tipo)) return false;
+    // Solo cuentan los tramos que pasan cerca: medir contra la vía entera costaba la mitad del plano.
+    const cerca = r.ancho / 2 + 3, tramos: Ring[] = [];
+    for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i]; if (Math.max(a[0], b[0]) > x0 - cerca && Math.min(a[0], b[0]) < x1 + cerca && Math.max(a[1], b[1]) > y0 - cerca && Math.min(a[1], b[1]) < y1 + cerca) tramos.push([a, b]); }
+    if (!tramos.length) return false; const lejos = (p: Point) => Math.min(...tramos.map((t) => distanceToLine(p, t)));
+    return !(lejos(from) < 2.5 && lejos(to) < 2.5) && ventana.some((p) => lejos(p) < cerca);
   });
 }
 

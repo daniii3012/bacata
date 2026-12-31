@@ -4,7 +4,7 @@ Una Bogotá propia para recorrer desde el navegador: a pie, en bici, en bus, en 
 
 ![El Chorro de Quevedo](docs/capturas/chorro-dia.jpg)
 
-No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al oriente, 168 lugares, 83 barrios y suficiente ladrillo, neblina y cables para que un bogotano la reconozca apenas la ve.
+No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al oriente, 228 lugares, 83 barrios y suficiente ladrillo, neblina y cables para que un bogotano la reconozca apenas la ve.
 
 | | |
 |---|---|
@@ -57,7 +57,7 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | [Visión](docs/vision.md) | Qué es y qué no es |
 | [Análisis de la ciudad](docs/analisis-de-la-ciudad.md) | Cómo se eligió lo que entra |
 | [Plano maestro](docs/plano-maestro.md) | Tamaño, composición, límites y metro |
-| [Lugares](docs/lugares.md) | Los 168, por distrito |
+| [Lugares](docs/lugares.md) | Los 228, por distrito |
 | [Transporte y exploración](docs/transporte-y-exploracion.md) | Qué se puede hacer y dónde |
 | [Vehículos](docs/vehiculos.md) | Cuáles entran, por qué y cómo se hacen |
 | [Vías y cruces](docs/vias.md) | Los pasos que se reconocen sin letrero |

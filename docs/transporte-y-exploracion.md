@@ -55,7 +55,7 @@ Se puede reconsiderar cuando las cubiertas de todos los distritos estén termina
 
 Ya funciona:
 
-- **Álbum:** al llegar a un lugar queda marcado como visitado. Son 168.
+- **Álbum:** al llegar a un lugar queda marcado como visitado. Son 228.
 
 Propuesto, en orden:
 

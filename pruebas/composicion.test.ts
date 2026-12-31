@@ -21,4 +21,5 @@ test('las vistas diseñadas siguen abiertas', () => {
 test('un bogotano reconoce la orientación', () => {
   for (const rule of r.reglas) assert.ok(rule.cumple, rule.regla);
 });
+test('la ciudad nunca termina de golpe', () => assert.ok((r.cortes[0]?.largo ?? 0) < 130, `${Math.round(r.cortes[0]?.largo)} m sin nada desde ${r.cortes[0]?.de.map(Math.round)}`));
 test('cada barrio tiene edificios', () => assert.deepEqual(r.vacios, []));

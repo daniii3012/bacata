@@ -82,7 +82,7 @@ async function start() {
   // Etiquetas ------------------------------------------------------------------
   const up = (p: Point, lift = 0) => new THREE.Vector3(p[0], t.height(...p) + lift, -p[1]);
   const labels: Label[] = [
-    ...plan.zones.map((z): Label => { const s = plan.districts.filter((d) => d.distrito === z.id).flatMap((d) => d.semillas), c: Point = z.id === 'cerros' ? [1010, 720] : z.id === 'sabana' ? [-2580, 520] : z.id === 'paramo' ? [-330, -1790] : [s.reduce((a, p) => a + p[0], 0) / s.length, s.reduce((a, p) => a + p[1], 0) / s.length]; return { id: `z:${z.id}`, text: z.nombre, kind: 'distrito', color: z.color, at: up(c, 60), weight: 100, near: 2300, far: 99999 }; }),
+    ...plan.zones.map((z): Label => { const s = plan.districts.filter((d) => d.distrito === z.id).flatMap((d) => d.semillas), c: Point = z.id === 'cerros' ? [1353, 965] : z.id === 'sabana' ? [-3457, 697] : z.id === 'paramo' ? [-442, -2399] : [s.reduce((a, p) => a + p[0], 0) / s.length, s.reduce((a, p) => a + p[1], 0) / s.length]; return { id: `z:${z.id}`, text: z.nombre, kind: 'distrito', color: z.color, at: up(c, 60), weight: 100, near: 2300, far: 99999 }; }),
     ...plan.districts.map((d): Label => ({ id: `b:${d.id}`, text: d.nombre, kind: 'barrio', at: up(d.semillas[0], 26), weight: 20, near: 350, far: 2900 })),
     ...plan.places.map((p): Label => ({ id: p.id, text: p.nombre, kind: 'lugar', level: p.nivel, color: p.nivel === 'A' ? '#a9472c' : p.nivel === 'B' ? '#c67a3c' : '#7e8a86', at: up(p.pos, (p.alto ?? 4) + 8), weight: p.nivel === 'A' ? 60 + p.puntaje : p.nivel === 'B' ? 30 + p.puntaje : 10 + p.puntaje, near: 0, far: p.nivel === 'A' ? (p.puntaje >= 4.6 ? 99999 : 4600) : p.nivel === 'B' ? 2700 : 1500 })),
     ...plan.lines.flatMap((l) => l.paradas.map((s): Label => ({ id: `t:${l.id}:${s.nombre}`, text: s.nombre, kind: 'parada', color: l.color, at: up(s.pos, 14), weight: s.tipo === 'portal' ? 80 : 50, near: 0, far: s.tipo === 'portal' ? 99999 : 3600 }))),
@@ -91,14 +91,14 @@ async function start() {
   const names = new Labels($('etiquetas'), labels, (l) => (l.kind === 'mirador' ? lookFrom(plan.views.find((v) => `v:${v.id}` === l.id)!) : select(plan.places.find((p) => p.id === l.id)!)));
 
   // Cámara del mapa --------------------------------------------------------------
-  const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 8200, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
+  const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 11000, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
   type Shot = { target: THREE.Vector3; distance: number; polar: number; azimuth: number };
   const read = (): Shot => ({ target: controls.target.clone(), distance: controls.getDistance(), polar: controls.getPolarAngle(), azimuth: controls.getAzimuthalAngle() });
   const pose = (s: Shot) => { controls.target.copy(s.target); camera.position.setFromSphericalCoords(s.distance, s.polar, s.azimuth).add(s.target); camera.lookAt(s.target); };
   let flight: { from: Shot; to: Shot; at: number; time: number } | undefined;
   const fly = (to: Partial<Shot>, time = 1.5) => { const from = read(), next = { ...from, ...to }; next.azimuth = from.azimuth + Math.atan2(Math.sin(next.azimuth - from.azimuth), Math.cos(next.azimuth - from.azimuth)); if (calm) { pose(next); dirty = 3; return; } flight = { from, to: next, at: 0, time }; };
   // De entrada se mira de occidente a oriente: la ciudad contra los cerros.
-  const home: Shot = { target: new THREE.Vector3(-420, 20, -330), distance: innerWidth < innerHeight ? 7600 : 5400, polar: 0.96, azimuth: -1.12 };
+  const home: Shot = { target: new THREE.Vector3(-563, 27, -442), distance: innerWidth < innerHeight ? 10200 : 7250, polar: 0.96, azimuth: -1.12 };
   controls.addEventListener('start', () => (flight = undefined)); controls.addEventListener('change', () => (dirty = 3));
 
   const card = $('ficha'), panels = ['cabecera', 'distritos', 'ficha', 'entrar', 'controles'].map((id) => $(id));
@@ -179,7 +179,7 @@ async function start() {
   let lastDistrict = -2, tick = 0;
   const report = () => {
     const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = s.avenue;
-    if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 600 ? 'Los Cerros' : drive.y < -1500 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
+    if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 804 ? 'Los Cerros' : drive.y < -2010 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
     for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); notice(p.nombre, p.esencia); break; }
     minimap.draw(drive.x, drive.y, drive.heading, drive.speed, album);
   };

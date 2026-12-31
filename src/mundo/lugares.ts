@@ -11,38 +11,43 @@ const C = { stone: '#dccfae', white: '#f3efe4', brick: '#b5573a', dark: '#5f5a55
 /** Muros con ventanas de los lugares: el detalle cercano les pone marcos y cornisas. */
 export const placeWalls: { ring: Ring; base: number; from: number; height: number; kind: Facade; seed: number; color: string }[] = [];
 class Kit {
-  private c: number; private s: number;
-  constructor(readonly solid: Solid, readonly place: Place, readonly z: number, private colliders: Collider[]) { const a = (place.giro * Math.PI) / 180; this.c = Math.cos(a); this.s = Math.sin(a); }
+  private c: number; private s: number; private e: number;
+  private hondo: number;
+  constructor(readonly solid: Solid, readonly place: Place, readonly z: number, private colliders: Collider[], hondo = 3) { this.hondo = hondo; const a = (place.giro * Math.PI) / 180; this.e = place.escala ?? 1; this.c = Math.cos(a) * this.e; this.s = Math.sin(a) * this.e; }
+  /** Altura del modelo llevada a la del mundo. */
+  private up(z: number) { return this.z + z * this.e; }
   at([x, y]: Point): Point { return [this.place.pos[0] + x * this.c + y * this.s, this.place.pos[1] - x * this.s + y * this.c]; }
   prism(ring: Ring, z0: number, h: number, color: string, facade: Facade = 0, roof?: string) {
-    const world = ring.map((p) => this.at(p)), base = this.z + z0;
-    this.solid.walls(world, z0 === 0 ? base - 3 : base, base + h, tone(color), facade, 0.31, this.z, z0 + h, color !== C.brick && color !== '#b0532f');
-    if (h > 2.5) placeWalls.push({ ring: world, base: this.z, from: z0, height: z0 + h, kind: facade, seed: 0.31, color });
-    this.solid.cap(world, base + h, tone(roof ?? color, roof ? 1 : 0.9));
-    if (z0 < 2 && h > 1) this.colliders.push({ ring: world, top: base + h });
+    const world = ring.map((p) => this.at(p)), base = this.up(z0), top = this.up(z0 + h);
+    this.solid.walls(world, z0 === 0 ? base - this.hondo : base, top, tone(color), facade, 0.31, this.z, top - this.z, color !== C.brick && color !== '#b0532f');
+    if (h > 2.5) placeWalls.push({ ring: world, base: this.z, from: base - this.z, height: top - this.z, kind: facade, seed: 0.31, color });
+    this.solid.cap(world, top, tone(roof ?? color, roof ? 1 : 0.9));
+    if (z0 < 2 && h > 1) this.colliders.push({ ring: world, top });
     return this;
   }
+  /** Cara suelta en medidas del modelo: x, y, altura. */
+  cara(points: [number, number, number][], color: string, luz = 1) { this.solid.quad(points.map(([x, y, z]) => [...this.at([x, y]), this.up(z)]), tone(color, luz)); return this; }
   /** Estorba pero no se dibuja: lo pinta otro. */
-  bulto(ring: Ring, h: number) { this.colliders.push({ ring: ring.map((p) => this.at(p)), top: this.z + h }); return this; }
+  bulto(ring: Ring, h: number) { this.colliders.push({ ring: ring.map((p) => this.at(p)), top: this.up(h) }); return this; }
   box(x: number, y: number, w: number, d: number, h: number, color: string, z0 = 0, facade: Facade = 0, roof?: string) { return this.prism(rect(x, y, w, d), z0, h, color, facade, roof); }
   cylinder(x: number, y: number, r: number, h: number, color: string, z0 = 0, facade: Facade = 0, sides = 14, ry = r) { return this.prism(circle(x, y, r, sides, ry), z0, h, color, facade); }
   /** Cuerpo que se cierra hacia arriba: agujas, cúpulas, pirámides. */
   taper(ring: Ring, z0: number, steps: [number, number][], color: string) {
     const c: Point = [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
-    const layer = (k: number, h: number) => ring.map((p) => [...this.at([c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]), this.z + z0 + h]);
+    const layer = (k: number, h: number) => ring.map((p) => [...this.at([c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]), this.up(z0 + h)]);
     let last = layer(1, 0);
     for (const [k, h] of steps) { const next = layer(k, h); for (let i = 0; i < ring.length; i++) { const j = (i + 1) % ring.length; this.solid.quad(k < 0.02 ? [last[i], last[j], next[i]] : [last[i], last[j], next[j], next[i]], tone(color)); } last = next; }
     return this;
   }
   dome(x: number, y: number, r: number, z0: number, color: string, flat = 1, sides = 14) { return this.taper(circle(x, y, r, sides), z0, [0.25, 0.5, 0.72, 0.88, 0.97, 1].map((k) => [Math.max(0.01, Math.sqrt(1 - k * k)), r * k * flat]), color); }
   cone(x: number, y: number, r: number, h: number, z0: number, color: string, sides = 8) { return this.taper(circle(x, y, r, sides), z0, [[0.01, h]], color); }
-  gable(x: number, y: number, w: number, d: number, z0: number, pitch: number, color: string, gable = 0.95) { this.solid.hip(rect(x, y, w, d).map((p) => this.at(p)), this.z + z0, pitch, tone(color), gable); return this; }
+  gable(x: number, y: number, w: number, d: number, z0: number, pitch: number, color: string, gable = 0.95) { this.solid.hip(rect(x, y, w, d).map((p) => this.at(p)), this.up(z0), pitch, tone(color), gable); return this; }
   arch(x: number, y: number, w: number, d: number, h: number, color: string, alongX = true, z0 = 0) {
     // Bóveda de cañón.
     const n = 8;
     for (let i = 0; i < n; i++) {
       const [a, b] = [i, i + 1].map((k) => { const t = Math.PI * (1 - k / n); return [Math.cos(t) * (alongX ? w : d) / 2, Math.sin(t) * h]; });
-      const p = (u: number, v: number, z: number) => [...this.at(alongX ? [x + u, y + v] : [x + v, y + u]), this.z + z0 + z];
+      const p = (u: number, v: number, z: number) => [...this.at(alongX ? [x + u, y + v] : [x + v, y + u]), this.up(z0 + z)];
       const half = (alongX ? d : w) / 2;
       this.solid.quad([p(a[0], -half, a[1]), p(b[0], -half, b[1]), p(b[0], half, b[1]), p(a[0], half, a[1])], tone(color, 0.86 + 0.14 * Math.sin((Math.PI * i) / n)));
       for (const s of [-half, half]) this.solid.quad([p(a[0], s, 0), p(b[0], s, 0), p(b[0], s, b[1]), p(a[0], s, a[1])], tone(color, 0.8));
@@ -52,7 +57,7 @@ class Kit {
   row(count: number, step: number, draw: (offset: number, i: number) => void) { for (let i = 0; i < count; i++) draw((i - (count - 1) / 2) * step, i); return this; }
   /** Vano con arco sobre una cara: `face` 0 sur, 1 oriente, 2 norte, 3 occidente; `u` corre a lo largo de la cara y `out` es su distancia al centro. */
   opening(face: 0 | 1 | 2 | 3, u: number, out: number, z0: number, w: number, h: number, frame: string, color = '#231f1d', round = true) {
-    const turn = (p: number, d: number): Point => ([[p, -d], [d, p], [-p, d], [-d, -p]] as Point[])[face], at = (p: number, z: number, d: number) => [...this.at(turn(u + p, out + d)), this.z + z0 + z], r = w / 2, spring = round ? h - r : h, n = 8;
+    const turn = (p: number, d: number): Point => ([[p, -d], [d, p], [-p, d], [-d, -p]] as Point[])[face], at = (p: number, z: number, d: number) => [...this.at(turn(u + p, out + d)), this.up(z0 + z)], r = w / 2, spring = round ? h - r : h, n = 8;
     const outline = (k: number): [number, number][] => [[-r - k, 0], ...(round ? Array.from({ length: n + 1 }, (_, i): [number, number] => { const a = Math.PI * (1 - i / n); return [Math.cos(a) * (r + k), spring + Math.sin(a) * (r + k)]; }) : [[-r - k, spring + k], [r + k, spring + k]] as [number, number][]), [r + k, 0]];
     const inner = outline(0), outer = outline(Math.min(0.45, w * 0.16)), dark = tone(color), pale = tone(frame, 1.08);
     for (let i = 1; i + 1 < inner.length; i++) this.solid.quad([at(...inner[0], 0.05), at(...inner[i + 1], 0.05), at(...inner[i], 0.05)], dark);
@@ -62,8 +67,8 @@ class Kit {
   /** Columna con basa y capitel. */
   column(x: number, y: number, r: number, h: number, color: string, z0 = 0) { return this.box(x, y, r * 2.9, r * 2.9, r * 0.7, color, z0).cylinder(x, y, r, h - r * 1.6, color, z0 + r * 0.7, 0, 18).box(x, y, r * 2.8, r * 2.8, r * 0.9, color, z0 + h - r * 0.9); }
   beam(a: [number, number, number], b: [number, number, number], r: number, color: string) {
-    const p = [...this.at([a[0], a[1]]), this.z + a[2]], q = [...this.at([b[0], b[1]]), this.z + b[2]];
-    beam(this.solid, p, q, r, color); return this;
+    const p = [...this.at([a[0], a[1]]), this.up(a[2])], q = [...this.at([b[0], b[1]]), this.up(b[2])];
+    beam(this.solid, p, q, r * this.e, color); return this;
   }
 }
 const rect = (x: number, y: number, w: number, d: number): Ring => [[x - w / 2, y - d / 2], [x + w / 2, y - d / 2], [x + w / 2, y + d / 2], [x - w / 2, y + d / 2]];
@@ -155,7 +160,7 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   lourdes: (k, w, d, h) => { church(k, w, d, h, '#cfae7d', '#6e6a68', 1, 2.2); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) k.box(s * w * 0.42, d * (i / 5 - 0.3), 1.6, 1.2, h * 0.36, '#cfae7d').cone(s * w * 0.42, d * (i / 5 - 0.3), 1, 3, h * 0.36, '#cfae7d', 4); },
   'veinte-julio': (k, w, d, h) => { k.box(0, 0, w * 0.7, d * 0.9, h * 0.5, C.white, 0, 1).gable(0, 0, w * 0.74, d * 0.94, h * 0.5, 0.35, '#c7bfae').box(-w * 0.42, -d * 0.36, 5, 5, h, C.white).cone(-w * 0.42, -d * 0.36, 4, 4, h, C.teja, 4).box(0, -d * 0.46, w * 0.7, 1, h * 0.62, C.white); },
   'u-nacional': (k, w, d) => { for (const [x, y, a, b, h] of [[-w * 0.36, 0, 22, d, 14], [-w * 0.05, d * 0.26, 40, 16, 11], [w * 0.36, -d * 0.1, 24, d * 0.7, 16], [-w * 0.02, -d * 0.36, 34, 9, 8]] as const) k.box(x, y, a, b, h, C.white, 0, 2); k.box(w * 0.08, -2, 26, 14, 0.3, '#d9cbb0'); },
-  'el-campin': (k, w, d, h) => { stadium(k, w, d, h, '#a9b0b2'); for (const x of [-1, 1]) for (const y of [-1, 1]) k.beam([x * w * 0.46, y * d * 0.46, 0], [x * w * 0.42, y * d * 0.42, h + 12], 0.7, C.steel).box(x * w * 0.42, y * d * 0.42, 6, 2, 3, C.white, h + 11); },
+  'el-campin': (k, w, d, h) => { stadium(k, w, d, h, '#cdc6b8'); for (const x of [-1, 1]) for (const y of [-1, 1]) k.beam([x * w * 0.46, y * d * 0.46, 0], [x * w * 0.42, y * d * 0.42, h + 12], 0.7, C.steel).box(x * w * 0.42, y * d * 0.42, 6, 2, 3, C.white, h + 11); },
   'estadio-techo': (k, w, d, h) => { for (const s of [-1, 1]) k.box(0, s * d * 0.42, w * 0.8, 5, h * 0.6, C.concrete).box(0, s * d * 0.46, w * 0.82, 7, 0.8, C.red, h); k.box(0, 0, w * 0.8, d * 0.6, 0.3, '#6fa152'); },
   'movistar-arena': (k, w, d, h) => { k.cylinder(0, 0, w * 0.48, h * 0.5, '#6b7780', 0, 3, 20, d * 0.48).taper(circle(0, 0, w * 0.5, 20, d * 0.5), h * 0.5, [[0.8, h * 0.28], [0.45, h * 0.44], [0.01, h * 0.5]], '#c9ced0'); },
   'virgilio-barco': (k, w, _d, h) => { k.prism(wedge(0, 0, w * 0.32, w * 0.46, 0.4, 4.9, 16), 0, h * 0.62, C.brick, 2, '#c08a68').prism(wedge(4, 2, w * 0.14, w * 0.28, -1.5, 2.6, 12), 0, h * 0.86, C.brick, 2, '#c08a68').cylinder(2, 0, w * 0.12, h, C.brick, 0, 0, 16).prism(wedge(0, 0, w * 0.48, w * 0.5, 3.4, 6.6, 14), 0, 2.4, C.brick); },
@@ -184,6 +189,8 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   cuan: (k, w, d, h) => { for (const [x, y, a, b, z] of [[-w * 0.3, 0, 10, d * 0.9, h], [w * 0.02, d * 0.26, 9, d * 0.44, h * 0.8], [w * 0.3, -d * 0.06, 10, d * 0.84, h]] as const) { for (let i = -2; i <= 2; i++) k.box(x, y + (i * b) / 5, 1, 1, 3.4, C.concrete); k.box(x, y, a, b, z - 3.4, C.paper, 3.4, 2); } },
   'peaje-andes': (k, w, d, h) => { k.box(0, 0, w, d, 1, C.white, h - 1).row(6, w / 6, (x) => k.box(x, 0, 1.4, d * 0.7, h - 1, C.yellow)); },
   invernaderos: () => {},
+  'obelisco-martires': (k) => { k.box(0, 0, 9, 9, 0.6, C.stone).box(0, 0, 6.4, 6.4, 0.6, C.stone, 0.6).box(0, 0, 3.6, 3.6, 3.4, C.stone, 1.2).box(0, 0, 4.2, 4.2, 0.4, C.white, 4.6).taper(rect(0, 0, 2.3, 2.3), 5, [[0.62, 11.6], [0.01, 13.2]], C.stone); for (const [x, y] of [[-4, -4], [4, -4], [4, 4], [-4, 4]]) k.box(x, y, 0.8, 0.8, 1.3, C.stone, 0.6); },
+  'parque-kennedy-cayetano': (k, w, d, h) => { k.cylinder(0, 0, w * 0.48, h * 0.44, '#d9d3c5', 0, 2, 28).cylinder(0, 0, w * 0.5, 1.2, C.white, h * 0.44, 0, 28).dome(0, 0, w * 0.49, h * 0.5, '#ece8dd', 0.46, 28); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; k.box(Math.cos(a) * w * 0.5, Math.sin(a) * w * 0.5, 1.5, 1.5, h * 0.5, '#c5502f'); } },
   'mirador-aviones': (k) => { ['#c5362c', '#4f86b8', '#e7b73a', '#efeadb', '#5d8a55'].forEach((c, i) => k.box((i - 2) * 4, 0, 1.9, 4.2, 0.9, c, 0.4).box((i - 2) * 4, -0.2, 1.7, 2.2, 0.7, '#38424a', 1.3)); },
   autoconstruida: (k, w, d, h) => { k.box(0, 0, w * 0.8, d * 0.8, h * 0.34, C.brick, 0, 5).box(2, 1, w * 0.7, d * 0.7, h * 0.3, '#e3a24f', h * 0.34, 1).box(-1, -1, w * 0.6, d * 0.6, h * 0.3, '#6fa7a0', h * 0.64, 1); },
   'templete-periodistas': (k, _w, _d, h) => { k.cylinder(0, 0, 5, 0.9, C.stone, 0, 0, 12); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.cylinder(Math.cos(a) * 3.8, Math.sin(a) * 3.8, 0.4, h * 0.55, C.stone, 0.9, 0, 6); } k.cylinder(0, 0, 4.6, 0.9, C.stone, h * 0.6, 0, 12).dome(0, 0, 4, h * 0.66, C.stone, 0.8, 12); },
@@ -195,22 +202,74 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   humedal: (k) => { for (let i = 0; i < 16; i++) k.box((i - 8) * 6, Math.sin(i * 0.7) * 6, 6.6, 1.8, 0.3, C.wood, 0.7); deck(k); },
   'mirador-suba': (k, _w, _d, h) => { for (const x of [-4, 4]) for (const y of [-4, 4]) k.beam([x, y, 0], [x * 0.7, y * 0.7, h], 0.4, C.wood); k.box(0, 0, 9, 9, 0.6, C.wood, h - 1).gable(0, 0, 9, 9, h + 2.4, 0.5, C.teja, 0); },
 };
-const stadium = (k: Kit, w: number, d: number, h: number, color: string) => { for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, b = ((i + 1) / 28) * Math.PI * 2; const arc = (r0: number, r1: number) => wedge(0, 0, r0, r1, a, b, 1).map(([x, y]): Point => [x * w * 0.5, y * d * 0.5]); k.prism(arc(0.86, 0.98), 0, h, color, 1).prism(arc(0.74, 0.86), 0, h * 0.62, ['#c5362c', '#4f86b8', '#e7b73a', '#c5362c'][Math.floor(i / 7)]).prism(arc(0.62, 0.74), 0, h * 0.3, C.paper); } k.prism(circle(0, 0, w * 0.31, 20, d * 0.31), 0, 0.4, '#6fa152'); };
+/** Estadio: graderías escalonadas en dos anillos, costillas de concreto por fuera con los pasillos a la vista, y cancha a su medida real. */
+const stadium = (k: Kit, w: number, d: number, h: number, color: string, silla = ['#b8392f', '#3f6fa3', '#d9a62f', '#3f6fa3'], techo = true) => {
+  const m = 1 / (k.place.escala ?? 1), N = 48, dentro: Point = [Math.min(50 * m, w * 0.33), Math.min(73 * m, d * 0.36)], fuera: Point = [w * 0.47, d * 0.47], paso = (Math.PI * 2) / N, medio = h * 0.36;
+  const p = (t: number, i: number, z: number): [number, number, number] => { const a = (i - 0.5) * paso; return [(dentro[0] + (fuera[0] - dentro[0]) * t) * Math.cos(a), (dentro[1] + (fuera[1] - dentro[1]) * t) * Math.sin(a), z]; };
+  const banda = (t0: number, t1: number, z0: number, z1: number, i: number, tinta: string, luz = 1) => k.cara([p(t0, i, z0), p(t1, i, z1), p(t1, i + 1, z1), p(t0, i + 1, z0)], tinta, luz);
+  for (let i = 0; i < N; i++) {
+    const puerta = i % 12 === 0, tribuna = silla[Math.floor(((i + 6) % N) / 12)], v = (n: number) => 0.86 + (((i * 7 + n * 13) % 11) / 11) * 0.26;
+    // Anillo bajo, abierto en cuatro bocas; el alto pasa por encima.
+    if (!puerta) { for (let g = 0; g < 9; g++) { const t0 = (g / 9) * 0.44, t1 = ((g + 1) / 9) * 0.44, z0 = 1.2 * m + (medio * 0.86 * g) / 9, z1 = z0 + (medio * 0.86) / 9; banda(t0, t0, g ? z0 - (medio * 0.86) / 9 : 0, z0, i, '#a9a397', 0.85); banda(t0, t1, z0, z0, i, i % 4 === 2 ? '#bdb6a8' : tribuna, v(g)); void z1; } k.bulto([p(0, i, 0), p(1, i, 0), p(1, i + 1, 0), p(0, i + 1, 0)].map(([x, y]): Point => [x, y]), h * 0.9); }
+    else { for (const e of [i, i + 1]) { const cara = [p(0, e, 0), p(1, e, 0), p(1, e, medio), p(0.44, e, medio), p(0, e, 1.2 * m)] as [number, number, number][]; k.cara(cara, '#8f897d').cara([...cara].reverse(), '#8f897d'); } k.cara([p(0.44, i, medio), p(0.44, i + 1, medio), p(1, i + 1, medio), p(1, i, medio)], '#6d685f'); }
+    for (let g = 0; g < 11; g++) { const t0 = 0.48 + (g / 11) * 0.46, t1 = 0.48 + ((g + 1) / 11) * 0.46, z0 = medio + ((h * 0.94 - medio) * (g + 1)) / 12, antes = medio + ((h * 0.94 - medio) * g) / 12; banda(t0, t0, g ? antes : medio * 0.8, z0, i, '#b3ad9f', 0.85); banda(t0, t1, z0, z0, i, i % 4 === 2 ? '#bdb6a8' : tribuna, v(g + 5)); }
+    // Antepecho y tres pasillos por fuera: losa, baranda y la sombra del fondo.
+    banda(0.94, 0.94, h * 0.88, h, i, color); banda(0.94, 1, h, h, i, color, 1.05); if (!puerta) {
+      const muro = (z0: number, z1: number, tinta: string, r = 0.86, u0 = 0, u1 = 1, luz = 1) => k.cara([p(r, i + u0, z0), p(r, i + u1, z0), p(r, i + u1, z1), p(r, i + u0, z1)], tinta, luz);
+      muro(0, 2.3 * m, tribuna, 0.86, 0, 1, 0.92); muro(2.3 * m, medio, '#b9b1a1'); muro(medio, h * 0.9, '#7d766b', 0.86, 0, 1, i % 3 ? 1 : 1.2);
+      if (i % 3 === 1) { muro(0, 2.7 * m, '#3d4347', 0.865, 0.3, 0.7); muro(2.7 * m, 3.3 * m, '#efeadb', 0.866, 0.26, 0.74); } else if (i % 3 === 2) muro(1.1 * m, 2 * m, '#2f3336', 0.865, 0.34, 0.66);
+    }
+    for (const z of [medio, h * 0.66, h * 0.93]) { k.cara([p(1.01, i + 1, z - 0.7 * m), p(1.01, i, z - 0.7 * m), p(1.01, i, z + 1.05 * m), p(1.01, i + 1, z + 1.05 * m)].reverse() as [number, number, number][], color, 1.06); banda(0.86, 1.01, z, z, i, '#8f897d'); k.cara([p(0.86, i, z - 0.7 * m), p(0.86, i + 1, z - 0.7 * m), p(1.01, i + 1, z - 0.7 * m), p(1.01, i, z - 0.7 * m)], '#5a554e'); }
+    // Costillas inclinadas que se abren hacia arriba.
+    const [bx, by] = p(1.02, i, 0), [cx, cy] = p(1.09, i, 0); k.beam([bx, by, -1], [cx, cy, h * 1.03], 0.75 * m, color); if (!puerta && i % 6 === 3) k.cara([p(1, i, 0), p(1, i + 1, 0), p(0.88, i + 1, medio), p(0.88, i, medio)], '#99938a');
+    // Techo volado sobre oriental y occidental.
+    const lado = Math.abs(Math.cos(i * paso)); if (techo && lado > 0.62) { const z = h + 5 * m, q = [p(0.42, i, z + 1.4 * m), p(1.07, i, z - 1.2 * m), p(1.07, i + 1, z - 1.2 * m), p(0.42, i + 1, z + 1.4 * m)] as [number, number, number][]; k.cara(q, '#e6e3da').cara([...q].reverse(), '#b9b5aa'); const [x0, y0] = p(0.99, i, 0), [x1, y1] = p(0.55, i, 0); k.beam([x0, y0, h * 0.95], [x0, y0, z - m], 0.45 * m, C.steel).beam([x0, y0, z + 3 * m], [x1, y1, z + 1.2 * m], 0.28 * m, C.steel); }
+  }
+  // Cancha con franjas de poda, cal, arcos y vallas.
+  k.prism(circle(0, 0, dentro[0], 40, dentro[1]), -2, 2.12, '#5a7d3c'); const L = Math.min(105 * m, dentro[1] * 1.44), A = L * 0.648; for (let i = 0; i < 12; i++) k.prism(rect(0, ((i + 0.5) / 12 - 0.5) * L, A, L / 12), 0.12, 0.04, i % 2 ? '#6c9a44' : '#7dab50');
+  const cal = (x: number, y: number, a: number, b: number) => k.prism(rect(x, y, Math.max(a, 0.16 * m), Math.max(b, 0.16 * m)), 0.16, 0.025, '#f4f1e6'); for (const s of [-1, 1]) { cal((s * A) / 2, 0, 0, L); cal(0, (s * L) / 2, A, 0); const f = (v: number) => (s * L) / 2 - s * v * m; for (const [a, b] of [[40.3, 16.5], [18.3, 5.5]]) { cal(0, f(b), a * m, 0); for (const e of [-1, 1]) cal((e * a * m) / 2, f(b / 2), 0, b * m); } for (const e of [-1, 1]) k.beam([e * 3.66 * m, (s * L) / 2, 0.1], [e * 3.66 * m, (s * L) / 2, 2.44 * m], 0.08, C.white); k.beam([-3.66 * m, (s * L) / 2, 2.44 * m], [3.66 * m, (s * L) / 2, 2.44 * m], 0.08, C.white); }
+  cal(0, 0, A, 0); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = 9.15 * m; cal(Math.cos(a) * r, Math.sin(a) * r, 0.9 * m, 0.9 * m * 0.3); }
+};
+/** Coliseo de barrio con todo adentro: caja de concreto, franja de vidrio, bandas de colores y cubierta en diente. */
+const cefe = (k: Kit, w: number, d: number, h: number) => {
+  const tintas = k.place.id === 'cometas' ? ['#d9512c', '#e7b73a', '#3f86a8', '#5d8a55', '#b0427a'] : ['#2f7f8c', '#e6e0d0', '#e08a35', '#2f5f86', '#8fb34a'], n = Math.round(w / 5);
+  k.box(0, d * 0.05, w * 0.94, d * 0.86, h * 0.3, '#c5beb0', 0, 5).box(0, d * 0.05, w, d * 0.9, h * 0.44, '#d8d2c4', h * 0.3); k.row(n, w / n, (x, i) => k.box(x, -d * 0.41, (w / n) * 0.72, 0.8, h * 0.44, tintas[(i * 3 + (i >> 2)) % 5], h * 0.3));
+  k.row(4, d * 0.21, (y) => k.gable(0, y + d * 0.05, w * 0.96, d * 0.2, h * 0.74, 0.34, '#9aa3a5', 0.95)); k.box(-w * 0.3, -d * 0.44, w * 0.2, d * 0.1, h * 0.28, C.glass, 0, 3).box(-w * 0.3, -d * 0.49, w * 0.26, d * 0.12, 0.6, C.white, h * 0.28).box(w * 0.36, -d * 0.3, w * 0.16, d * 0.24, h, tintas[0], 0, 1);
+};
 const track = (k: Kit, w: number, d: number) => { for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, b = ((i + 1) / 24) * Math.PI * 2; for (const [r0, r1, h] of [[0.7, 0.8, 0.6], [0.8, 0.9, 1.8], [0.9, 1, 3.4]]) k.prism(wedge(0, 0, r0, r1, a, b, 1).map(([x, y]): Point => [x * w * 0.5, y * d * 0.5]), 0, h, '#c79a68'); } k.prism(circle(0, 0, w * 0.35, 20, d * 0.35), 0, 0.3, '#6fa152'); };
 const station = (k: Kit, w: number, d: number, h: number) => { k.box(0, 0, w * 0.7, d * 0.6, h * 0.6, C.brick, 0, 1).gable(0, 0, w * 0.74, d * 0.8, h * 0.6, 0.6, C.teja, 0.3).box(0, d * 0.42, w, 3, 0.8, C.stone).box(w * 0.2, 0, 3.4, 3.4, h * 1.1, C.brick); };
 const coaster = (k: Kit, x: number, y: number, rx: number, ry: number, h: number, color: string) => { const p = (i: number): [number, number, number] => { const a = (i / 40) * Math.PI * 2; return [x + Math.cos(a) * rx, y + Math.sin(a * 2) * ry * 0.5 + Math.sin(a) * ry * 0.5, 3 + h * (0.5 + 0.5 * Math.sin(a * 3 + 0.6)) * (0.5 + 0.5 * Math.cos(a))]; }; for (let i = 0; i < 40; i++) { k.beam(p(i), p(i + 1), 0.45, color); if (i % 3 === 0) { const q = p(i); k.beam([q[0], q[1], 0], q, 0.2, C.white); } } };
 const plane = (k: Kit, x: number, y: number, s: number) => { const c = C.white; k.beam([x - 16 * s, y, 4.4 * s], [x + 14 * s, y, 4.4 * s], 2 * s, c).beam([x - 2 * s, y, 3.8 * s], [x + 5 * s, y - 16 * s, 4.6 * s], 0.9 * s, c).beam([x - 2 * s, y, 3.8 * s], [x + 5 * s, y + 16 * s, 4.6 * s], 0.9 * s, c).beam([x + 11 * s, y, 6 * s], [x + 15 * s, y, 11 * s], 0.9 * s, C.red).beam([x + 12 * s, y - 5 * s, 6 * s], [x + 12 * s, y + 5 * s, 6 * s], 0.5 * s, c); for (const e of [-1, 1]) k.beam([x - 2 * s, y + e * 6 * s, 3 * s], [x + 2 * s, y + e * 6 * s, 3 * s], 1.1 * s, C.steel); };
 const helicopter = (k: Kit, x: number, y: number) => { k.taper(circle(x, y, 1.7, 8, 3), 1.6, [[1.05, 1], [0.7, 2.2], [0.01, 2.6]], C.yellow).beam([x, y + 2, 3], [x, y + 9, 3.6], 0.35, C.yellow).beam([x - 6, y, 4.6], [x + 6, y, 4.6], 0.14, C.dark).beam([x, y - 6, 4.6], [x, y + 6, 4.6], 0.14, C.dark).beam([x - 1.5, y - 2.4, 1], [x - 1.5, y + 2.6, 1], 0.12, C.dark).beam([x + 1.5, y - 2.4, 1], [x + 1.5, y + 2.6, 1], 0.12, C.dark); };
 
+/** Centro comercial bogotano: cajas de ladrillo a distintas alturas, pilastras, vitrinas, claraboya larga, portón de vidrio y máquinas en la terraza. La entrada mira a la avenida. */
+const mall = (k: Kit, w: number, d: number, h: number) => {
+  const suerte = [...k.place.id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7), muro = ['#a9573c', '#c8b799', '#b5673f', '#8f4f3b', '#d3cbbb'][suerte % 5], otro = ['#d8cfbd', '#a9573c', '#6e7f88', '#c9b48c', '#9a5a41'][(suerte >> 3) % 5], lado = suerte & 1 ? 1 : -1, bajo = h * 0.6;
+  k.box(0, d * 0.06, w, d * 0.88, bajo, muro, 0, 0).box(lado * w * 0.3, d * 0.2, w * 0.36, d * 0.54, h * 0.4, otro, bajo, 0).box(-lado * w * 0.33, -d * 0.12, w * 0.3, d * 0.44, h * 0.18, muro, bajo, 0);
+  // Frente de vitrinas bajo una marquesina, con pilastras cada siete metros.
+  k.box(0, -d * 0.4, w * 0.96, d * 0.08, 4.6, C.paper, 0, 5).box(0, -d * 0.415, w * 0.98, d * 0.1, 0.5, C.concrete, 4.6); const n = Math.max(4, Math.round(w / 7)); k.row(n, (w * 0.96) / n, (x, i) => { if (Math.abs(x) > w * 0.11) k.box(x, -d * 0.385, 1.1, 1.4, bajo + (i % 3 ? 0.6 : 1.5), otro); });
+  k.box(0, -d * 0.4, w * 0.17, d * 0.17, h * 0.86, C.glass, 0, 3).box(0, -d * 0.47, w * 0.23, d * 0.1, 0.7, C.white, 5.4).box(-w * 0.1, -d * 0.505, 0.6, 0.6, 5.4, C.steel).box(w * 0.1, -d * 0.505, 0.6, 0.6, 5.4, C.steel);
+  // Claraboya sobre el pasillo y todo lo que nadie mira en la terraza.
+  k.arch(0, d * 0.08, w * 0.94, d * 0.12, h * 0.16, '#9fb7bd', false, bajo); for (let i = 0; i < 9; i++) { const x = (((suerte >> i) % 17) / 17 - 0.5) * w * 0.84, y = d * (0.24 + ((suerte >> (i + 4)) % 9) * 0.022); if (lado * x < w * 0.08) k.box(x, y, 3.4, 2.4, 1.9, C.steel, bajo, 0, '#5f676b'); }
+  k.box(lado * w * 0.3, d * 0.2, w * 0.38, d * 0.56, 0.7, C.concrete, h).box(0, d * 0.06, w + 0.8, d * 0.88 + 0.8, 0.6, C.concrete, bajo - 0.5);
+  // Rampa de parqueadero por un costado.
+  k.box(-lado * w * 0.42, d * 0.42, w * 0.13, d * 0.16, h * 0.34, C.concrete, bajo, 2);
+};
+/** Edificio público: placa de concreto sobre columnas, aletas de sombra, escalinata y torre de escaleras. */
+const civic = (k: Kit, w: number, d: number, h: number) => {
+  const alto = h > 24, cuerpo = alto ? h * 0.24 : h * 0.62; k.box(0, 0, w, d, cuerpo, '#c9c1b0', 0, 2).box(0, -d * 0.44, w * 1.02, d * 0.16, 0.7, C.concrete, cuerpo); const n = Math.max(4, Math.round(w / 5)); k.row(n, (w * 0.94) / n, (x) => k.box(x, -d * 0.49, 0.7, 1.4, cuerpo, C.white));
+  if (alto) { k.box(w * 0.08, d * 0.1, w * 0.66, d * 0.42, h - cuerpo, '#b9694b', cuerpo, 2); k.row(n, (w * 0.62) / n, (x) => k.box(x + w * 0.08, -d * 0.12, 0.5, 1, h - cuerpo, C.paper, cuerpo)); }
+  k.box(-w * 0.36, d * 0.1, w * 0.12, d * 0.3, alto ? h * 0.98 : h, C.brick, 0, 1).box(0, -d * 0.56, w * 0.4, d * 0.1, 0.5, C.stone).box(0, -d * 0.6, w * 0.44, d * 0.1, 0.25, C.stone); for (const x of [-w * 0.3, -w * 0.27, -w * 0.24]) k.box(x, -d * 0.62, 0.16, 0.16, 9, C.white);
+};
 const BY_KIND: Record<string, (k: Kit, w: number, d: number, h: number) => void> = {
   religioso: (k, w, d, h) => church(k, w, d, h, { 'iglesia-nieves': '#d8b98c', 'iglesia-san-francisco': '#cdb893', porciuncula: '#b7b3aa', 'santa-teresita': '#aeaaa2' }[k.place.id] ?? C.white, k.place.id === 'porciuncula' ? C.dark : C.teja, k.place.id === 'porciuncula' ? 2 : 1, 1.2),
   mercado: (k, w, d, h) => market(k, w, d, h, '#d9a25c'), torre: (k, w, d, h) => tower(k, w, d, h, k.place.id === 'gobernacion' ? '#c2b9a5' : '#8099a5', k.place.id === 'gobernacion' ? 2 : 3),
-  transporte: portal, comercio: (k, w, d, h) => { k.box(0, 0, w, d, h * 0.86, C.brick, 0, 5).box(0, 0, w * 0.6, d * 0.5, h * 0.2, C.glass, h * 0.84, 3); },
+  transporte: portal, comercio: mall, gobierno: civic,
   universidad: (k, w, d, h) => { k.box(-w * 0.26, 0, w * 0.4, d * 0.9, h * 0.7, C.brick, 0, 2).box(w * 0.24, d * 0.2, w * 0.44, d * 0.46, h, '#a9583f', 0, 2).box(w * 0.26, -d * 0.28, w * 0.36, d * 0.3, h * 0.5, C.brick, 0, 2); },
   museo: (k, w, d, h) => { k.box(0, 0, w * 0.86, d * 0.86, h * 0.66, C.white, 0, 1).gable(0, 0, w * 0.94, d * 0.94, h * 0.66, 0.4, C.teja, 0.1); },
   cultura: (k, w, d, h) => { const modern = ['cinemateca', 'mambo', 'el-tintal', 'julio-mario', 'biblioteca-tunal', 'gabriel-garcia', 'centro-memoria'].includes(k.place.id); if (modern) k.box(0, 0, w, d, h * 0.62, k.place.id === 'mambo' || k.place.id === 'gabriel-garcia' ? C.brick : C.concrete, 0, 2).box(-w * 0.12, d * 0.06, w * 0.6, d * 0.6, h * 0.38, k.place.id === 'gabriel-garcia' ? C.brick : '#c9c2b4', h * 0.62, 2); else k.box(0, 0, w * 0.96, d * 0.96, h * 0.8, C.stone, 0, 1).gable(0, 0, w, d, h * 0.8, 0.3, C.teja, 0.1); },
   patrimonio: (k, w, d, h) => { for (const [x, y, a, b] of [[0, -d * 0.36, w, d * 0.24], [0, d * 0.36, w, d * 0.24], [-w * 0.38, 0, w * 0.22, d * 0.5], [w * 0.38, 0, w * 0.22, d * 0.5]] as const) k.box(x, y, a, b, h * 0.6, C.white, 0, 1).gable(x, y, a + 1, b + 1, h * 0.6, 0.6, C.teja); },
-  arte: (k, w, d, h) => { k.box(0, 0, w, d, h, '#8d8b86', 0, 2, '#4d4c4a'); }, deporte: (k, w, d, h) => stadium(k, w, d, h, C.concrete),
+  arte: (k, w, d, h) => { k.box(0, 0, w, d, h, '#8d8b86', 0, 2, '#4d4c4a'); }, deporte: (k, w, d, h) => (k.place.id === 'estadio-olaya' ? HEROES['estadio-techo'](k, w, d, h) : k.place.id === 'country-club' ? BY_KIND.patrimonio(k, w, d, h) : cefe(k, w, d, h)),
 };
 
 /** Bolívar de pie en su plaza, de bronce. */
@@ -227,11 +286,12 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     let solid = zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
-    const [w, d] = place.planta ?? [8, 8];
+    const e = place.escala ?? 1, [w, d] = (place.planta ?? [8 * e, 8 * e]).map((v) => v / e);
     const probe = new Kit(solid, place, 0, []);
-    const z = Math.max(...[[0, 0], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map((p) => t.height(...probe.at(p as Point)))) + (place.categoria === 'cerro' ? 0 : 0.16);
-    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : z, colliders);
-    (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ?? 6);
+    // En los predios grandes el terreno puede subir por la mitad: se mira cada quince metros.
+    const nx = Math.max(2, Math.ceil((w * e) / 15)), ny = Math.max(2, Math.ceil((d * e) / 15)), pisos = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => t.height(...probe.at([((i % (nx + 1)) / nx - 0.5) * w, (Math.floor(i / (nx + 1)) / ny - 0.5) * d]))), orden = [...pisos].sort((p, q) => p - q), z = (Math.min(w, d) * e >= 45 && orden[Math.floor(orden.length * 0.85)] - orden[0] < 2.5 ? orden[Math.floor(orden.length * 0.85)] : orden[orden.length - 1]) + (place.categoria === 'cerro' ? 0 : 0.16);
+    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : z, colliders, Math.max(3, z - orden[0] + 1));
+    (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6);
   }
   const extra = new Solid();
   greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
@@ -276,10 +336,10 @@ export const cableRoutes = (plan: Plan): { line: Ring; pylon: number; color: str
 
 function waterfall(plan: Plan, group: THREE.Group) {
   const river = plan.rivers.find((r) => r.id === 'rio-bogota')!, t = plan.terrain;
-  const lip = river.line.reduce((best, p) => (Math.abs(p[1] + 2075) < Math.abs(best[1] + 2075) ? p : best));
+  const lip = river.line.reduce((best, p) => (Math.abs(p[1] + 2780) < Math.abs(best[1] + 2780) ? p : best));
   const top = t.height(lip[0], lip[1] + 14) + 1, bottom = t.height(lip[0], lip[1] - 60);
   const fall = new THREE.Mesh(new THREE.PlaneGeometry(26, top - bottom, 6, 14), new THREE.MeshPhongMaterial({ color: '#dfeef0', transparent: true, opacity: 0.86, side: THREE.DoubleSide, emissive: '#5a7c86', emissiveIntensity: 0.25 }));
-  const p = fall.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.pow(1 - (p.getY(i) / (top - bottom) + 0.5), 0.55) * 16 + Math.sin(i * 3.1) * 0.7);
+  const p = fall.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.pow(Math.max(0, 0.5 - p.getY(i) / (top - bottom)), 0.55) * 16 + Math.sin(i * 3.1) * 0.7);
   fall.geometry.computeVertexNormals(); fall.position.set(lip[0], (top + bottom) / 2, -lip[1] - 2); fall.name = 'cascada'; group.add(fall);
   const mist = new THREE.Mesh(new THREE.IcosahedronGeometry(26, 1), new THREE.MeshBasicMaterial({ color: '#eef4f2', transparent: true, opacity: 0.32, depthWrite: false })); mist.scale.y = 0.45; mist.position.set(lip[0], bottom + 6, -lip[1] + 22); group.add(mist);
 }

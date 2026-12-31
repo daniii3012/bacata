@@ -14,6 +14,7 @@ export class Minimap {
     for (const p of plan.perimeters) shape([p], '#f7f3e8');
     for (const b of plan.blocks) shape(b.rings, '#d3cab6');
     for (const v of plan.greens) if (v.tipo !== 'lago') shape([v.ring], v.tipo === 'plaza' ? '#cdb089' : v.tipo === 'asfalto' ? '#8b8d90' : '#9dbb74');
+    for (const c of plan.orla.caminos) stroke(c.line, 7, '#c7a878'); for (const l of plan.orla.lotes) shape([l.ring], l.tipo === 'huerta' ? '#8fae62' : l.tipo === 'pasto' ? '#a9c07c' : '#c9b48c');
     for (const r of plan.rivers) stroke(r.line, r.ancho, '#6da3b8');
     for (const v of plan.greens) if (v.tipo === 'lago') shape([v.ring], '#6da3b8');
     for (const a of plan.avenues) stroke(a.line, Math.max(9, a.ancho * 0.72), a.tipo === 'troncal' ? '#e0a08d' : a.tipo === 'sendero' ? '#c7a878' : '#fffaf0');

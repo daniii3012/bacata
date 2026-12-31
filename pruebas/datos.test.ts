@@ -30,13 +30,13 @@ test('cada lugar tiene nivel, puntaje y esencia', () => {
   }
 });
 test('las estaciones caen sobre su avenida', () => {
-  const near = ([x, y]: number[], line: number[][]) => Math.min(...line.map(([a, b]) => Math.hypot(a - x, b - y)));
+  const near = ([x, y]: number[], line: number[][]) => Math.min(...line.slice(1).map(([bx, by], i) => { const [ax, ay] = line[i], dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(ax + dx * k - x, ay + dy * k - y); }));
   for (const l of lines) for (const stop of l.paradas) {
     const [name, at] = stop.split('|');
     const point = at.split(',').map(Number);
     const track = l.trazado ?? l.ejes.flatMap((id: string) => {
       const points = avenues.find((a: any) => a.id === id).nodos.map((n: any) => (typeof n === 'string' ? nodes[n] : n));
-      return points.flatMap((p: number[], i: number) => (i ? Array.from({ length: 20 }, (_, k) => [points[i - 1][0] + ((p[0] - points[i - 1][0]) * (k + 1)) / 20, points[i - 1][1] + ((p[1] - points[i - 1][1]) * (k + 1)) / 20]) : [p]));
+      return points;
     });
     assert.ok(near(point, track) < 26, `${l.nombre}: ${name} queda a ${Math.round(near(point, track))} m`);
   }

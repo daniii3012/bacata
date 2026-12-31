@@ -46,6 +46,7 @@ function slice(poly: number[], a: number, b: number, origin: number, next: (piec
 }
 
 /** Parte polígonos por las mismas líneas de la malla del terreno para que calquen su relieve. */
+type Tinte = [number, number, number] | ((x: number, y: number) => [number, number, number]);
 export class Drape {
   private position = new Numbers(1 << 16);
   private color = new Numbers(1 << 16);
@@ -79,12 +80,20 @@ export class Drape {
       for (const [p, q] of pieces) this.convex([...at(p, from), ...at(p, to), ...at(q, to), ...at(q, from)], color, lift);
     }
   }
-  private convex(poly: number[], color: [number, number, number], lift: number) { const { x0, y0, step } = this.terrain; enCeldas(poly, x0, y0, step, (c) => this.emit(c, color, lift)); }
-  private emit(piece: number[], color: [number, number, number], lift: number) {
+  /** Camino de tierra: en el color viajan los metros al eje y el medio ancho, para que el material dibuje huellas y orillas. */
+  huella(line: Ring, ancho: number, lift = 0) {
+    const w = ancho / 2 + 0.9, normales = line.map((_, i): Point => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], s = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / s, -(b[0] - a[0]) / s]; });
+    for (let i = 1; i < line.length; i++) {
+      const [a, b, n, m] = [line[i - 1], line[i], normales[i - 1], normales[i]], dx = b[0] - a[0], dy = b[1] - a[1], s = Math.hypot(dx, dy) || 1;
+      this.convex([a[0] - n[0] * w, a[1] - n[1] * w, a[0] + n[0] * w, a[1] + n[1] * w, b[0] + m[0] * w, b[1] + m[1] * w, b[0] - m[0] * w, b[1] - m[1] * w], (x, y) => [((x - a[0]) * dy - (y - a[1]) * dx) / s, ancho / 2, 0], lift);
+    }
+  }
+  private convex(poly: number[], color: Tinte, lift: number) { const { x0, y0, step } = this.terrain; enCeldas(poly, x0, y0, step, (c) => this.emit(c, color, lift)); }
+  private emit(piece: number[], color: Tinte, lift: number) {
     let sum = 0;
     for (let i = 0, j = piece.length - 2; i < piece.length; j = i, i += 2) sum += piece[j] * piece[i + 1] - piece[i] * piece[j + 1];
     if (Math.abs(sum) < 1e-3) return;
-    const put = (i: number) => { this.position.push(piece[i], this.terrain.height(piece[i], piece[i + 1]) + lift, -piece[i + 1]); this.color.push(...color); };
+    const put = (i: number) => { this.position.push(piece[i], this.terrain.height(piece[i], piece[i + 1]) + lift, -piece[i + 1]); this.color.push(...(typeof color === 'function' ? color(piece[i], piece[i + 1]) : color)); };
     for (let i = 2; i + 2 < piece.length; i += 2) { put(0); put(sum > 0 ? i : i + 2); put(sum > 0 ? i + 2 : i); }
   }
   geometry() {

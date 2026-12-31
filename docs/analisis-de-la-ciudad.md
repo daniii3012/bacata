@@ -23,7 +23,7 @@ Cada candidato recibe cinco notas de 1 a 5:
 | Exploración | 20 % | ¿Dan ganas de meterse, subir o rodearlo? |
 | Contraste | 10 % | ¿Rompe con lo que tiene al lado? |
 
-Salieron **168 lugares**: 40 principales, 90 singulares y 38 de barrio. La lista completa está en [lugares.md](lugares.md).
+Salieron **228 lugares**: 40 principales, 150 singulares y 38 de barrio. La lista completa está en [lugares.md](lugares.md).
 
 ## Qué se fundió
 

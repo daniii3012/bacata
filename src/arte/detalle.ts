@@ -176,6 +176,8 @@ export class Detail {
       const at = (d: number, out = 0): Frame => { const x = a[0] + dx * d + dy * out, y = a[1] + dy * d - dx * out; return { x, y, z: t.height(x, y) + 0.14, dx, dy }; };
       // El andén suelto de una ladera solo se viste por el lado de la calzada.
       if (block.orilla) { const f = at(size / 2, 1.6); if (size < 4 || !this.plan.avenues.some((v) => Math.abs(v.line[0][0] - f.x) < 6000 && new Path(v.line).nearest(f.x, f.y).distance < v.ancho / 2)) return; }
+      // Junto a una franja verde no hay sardinel ni postes: los pone la franja, contra la calzada.
+      else if ([0.3, 0.5, 0.7].every((k) => { const f = at(size * k, 1.4); return this.world.at(f.x, f.y) === 3 || this.world.at(f.x, f.y) === 0; }) && this.nearAvenue(at(size / 2).x, at(size / 2).y)) return;
       const n = Math.ceil(size / 3), step = size / n, stones = scene.get('sardinel') ?? scene.set('sardinel', { m: [], c: [] }).get('sardinel')!;
       // En los barrios de teja el andén, los faroles y los cables vienen con la manzana.
       if (!teja) for (let k = 0; k < n; k++) { const p = at(k * step), q = at((k + 1) * step), rise = q.z - p.z, len = Math.hypot(step, rise), ux = (dx * step) / len, uy = rise / len, uz = (-dy * step) / len; stones.m.push(-dy, 0, -dx, 0, -ux * uy, Math.hypot(ux, uz), -uz * uy, 0, ux * len, uy * len, uz * len, 0, (p.x + q.x) / 2, (p.z + q.z) / 2 - 0.13, -(p.y + q.y) / 2, 1); const g = 0.82 + ((k * 7) % 5) * 0.06; stones.c.push(g, g, g); }
@@ -215,7 +217,7 @@ export class Detail {
   dibujar(flota: Flota) { for (const p of this.visibles) p.tramos.forEach((m, n) => { flota.tramo(p.modelo, n, m, p.traje); if (n) flota.fuelle(p.modelo, m, p.dobla ?? 0, 0, p.traje.suerte); }); }
   private roads?: Map<string, { a: Point; b: Point; reach: number }[]>;
   private nearAvenue(x: number, y: number) {
-    if (!this.roads) { this.roads = new Map(); for (const v of this.plan.avenues) for (let i = 1; i < v.line.length; i++) { const a = v.line[i - 1], b = v.line[i], r = v.ancho / 2 + 5, s = { a, b, reach: v.ancho / 2 + 3 }; for (let cx = Math.floor((Math.min(a[0], b[0]) - r) / 60); cx <= Math.floor((Math.max(a[0], b[0]) + r) / 60); cx++) for (let cy = Math.floor((Math.min(a[1], b[1]) - r) / 60); cy <= Math.floor((Math.max(a[1], b[1]) + r) / 60); cy++) { const k = `${cx},${cy}`; (this.roads.get(k) ?? this.roads.set(k, []).get(k)!).push(s); } } }
+    if (!this.roads) { this.roads = new Map(); for (const v of this.plan.avenues) for (let i = 1; i < v.line.length; i++) { const a = v.line[i - 1], b = v.line[i], r = v.ancho / 2 + (v.jardin ?? 0) + 5, s = { a, b, reach: v.ancho / 2 + (v.jardin ?? 0) + 3 }; for (let cx = Math.floor((Math.min(a[0], b[0]) - r) / 60); cx <= Math.floor((Math.max(a[0], b[0]) + r) / 60); cx++) for (let cy = Math.floor((Math.min(a[1], b[1]) - r) / 60); cy <= Math.floor((Math.max(a[1], b[1]) + r) / 60); cy++) { const k = `${cx},${cy}`; (this.roads.get(k) ?? this.roads.set(k, []).get(k)!).push(s); } } }
     return (this.roads.get(`${Math.floor(x / 60)},${Math.floor(y / 60)}`) ?? []).some(({ a, b, reach }) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < reach; });
   }
 

@@ -1,5 +1,5 @@
 // Relieve comprimido: sabana casi plana que cae al occidente, piedemonte, cerros y ríos.
-import { distanceToLine, noise, type Point, type Ring } from './geometria.ts';
+import { distanceToLine, inside, noise, type Point, type Ring } from './geometria.ts';
 
 export type Relief = {
   limites: [number, number, number, number];
@@ -34,20 +34,21 @@ function side(line: [number, number, number][], x: number, y: number) {
 function ridgeHeight(relief: Relief, x: number, y: number) {
   let height = 0;
   for (const { ancho, espalda, anchoEspalda, puntos } of relief.cumbres) {
-    const { behind, past } = side(puntos, x, y), last = puntos.length - 1;
+    const { behind, past } = side(puntos, x, y), last = puntos.length - 1; let andado = (puntos[0][0] + puntos[0][1] * 3) * 0.6;
     // Más allá de la punta de la cuerda el altiplano no se corta: se va perdiendo ladera abajo.
     const table = espalda === undefined || behind <= 0 ? 0 : past ? soft(behind / (past * 1.1 + Math.min(60, past * 1.5))) : 1;
     for (let i = 1; i <= last; i++) {
       const [ax, ay, az] = puntos[i - 1], [bx, by, bz] = puntos[i];
       const dx = bx - ax, dy = by - ay;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))), tramo = Math.hypot(dx, dy), desde = andado; andado += tramo;
       const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
       // Las cañadas bajan perpendiculares a la cuerda: varían a lo largo y se abren ladera abajo.
-      const along = (ax + ay * 3) * 0.013 + (t * Math.hypot(dx, dy)) / 46;
-      const reach = (ancho + ((anchoEspalda ?? ancho) - ancho) * table) * (1 + 0.16 * noise(along, 0.5, 7));
+      // Cuchillas anchas, de unos 100 m, con quebradas más finas encima: un cerro de verdad no se pliega como un acordeón.
+      const along = (desde + t * tramo) / 100;
+      const reach = (ancho + ((anchoEspalda ?? ancho) - ancho) * table) * (1 + 0.16 * noise(along * 0.8, 0.5, 7));
       const k = Math.max(0, 1 - d / reach);
       if (k === 0) continue;
-      const gully = 0.17 * noise(along * 1.9, d / 260, 3) * Math.sin(Math.PI * k);
+      const gully = (0.15 * noise(along, d / 350, 3) + 0.035 * noise(along * 2.6, d / 180, 11)) * Math.sin(Math.PI * k);
       const eased = t * t * (3 - 2 * t);
       const top = az + (bz - az) * eased, floor = (espalda ?? 0) * table;
       height = Math.max(height, floor + (top - floor) * Math.max(0, Math.pow(k, 1.42) + gully * k));
@@ -104,16 +105,16 @@ function profiles(grid: Grid, roads: { line: Ring; width: number; grade: number 
   return levels;
 }
 
-export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[]): Grid {
+export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[], predios: Ring[] = []): Grid {
   const [x0, y0, x1, y1] = relief.limites;
   const step = relief.paso;
   const columns = Math.round((x1 - x0) / step) + 1, rows = Math.round((y1 - y0) / step) + 1;
   const heights = new Float32Array(columns * rows);
   for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
     const x = x0 + column * step, y = y0 + row * step;
-    // La Candelaria sube unos 24 m entre la Séptima y la Circunvalar.
-    const slope = Math.max(0, (x + 60 - y * 0.24) / 330);
-    const base = 16 + x * 0.011 + 21 * Math.pow(Math.min(1.25, slope), 1.7) * Math.exp(-Math.pow((y - 60) / 520, 2));
+    // La Candelaria sube unos 32 m entre la Séptima y la Circunvalar.
+    const slope = Math.max(0, (x + 80 - y * 0.24) / 442);
+    const base = 16 + x * 0.011 + 28 * Math.pow(Math.min(1.25, slope), 1.7) * Math.exp(-Math.pow((y - 80) / 697, 2));
     heights[row * columns + column] = base + ridgeHeight(relief, x, y) + noise(x / 90, y / 90, 5) * 0.5 - chasm(relief, [x, y]);
   }
   const grid = { x0, y0, step, columns, rows, heights };
@@ -148,6 +149,14 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
   for (let i = 0; i < heights.length; i++) if (weight[i]) {
     const k = weight[i] * weight[i] * (3 - 2 * weight[i]);
     heights[i] += (sum[i] / total[i] - heights[i]) * k;
+  }
+  // Los predios grandes se explanan: nadie construye un estadio sobre un terreno torcido. Las laderas de verdad se respetan.
+  for (const predio of predios) {
+    const xs = predio.map((p) => p[0]), ys = predio.map((p) => p[1]), borde = 30, c0 = Math.max(0, Math.floor((Math.min(...xs) - borde - x0) / step)), c1 = Math.min(columns - 1, Math.ceil((Math.max(...xs) + borde - x0) / step)), r0 = Math.max(0, Math.floor((Math.min(...ys) - borde - y0) / step)), r1 = Math.min(rows - 1, Math.ceil((Math.max(...ys) + borde - y0) / step));
+    const celdas: [number, number][] = []; let suma = 0, n = 0, alto = -Infinity, bajo = Infinity;
+    for (let row = r0; row <= r1; row++) for (let column = c0; column <= c1; column++) { const p: Point = [x0 + column * step, y0 + row * step], i = row * columns + column, d = inside(p, predio) ? 0 : distanceToLine(p, [...predio, predio[0]]); if (d > borde) continue; celdas.push([i, d]); if (d < 6) { suma += heights[i]; n++; alto = Math.max(alto, heights[i]); bajo = Math.min(bajo, heights[i]); } }
+    if (!n || alto - bajo > 6) continue; const nivel = suma / n;
+    for (const [i, d] of celdas) { const k = 1 - soft((d - 11) / (borde - 11)); heights[i] += (nivel - heights[i]) * k * (d < 1 ? 1 : 1 - weight[i]); }
   }
   // Los ríos excavan su cauce.
   for (const { eje, ancho } of water) {

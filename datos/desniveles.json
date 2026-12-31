@@ -6,12 +6,12 @@
     "entrada": 84,
     "salida": 92,
     "tramos": [
-      { "via": "veintiseis", "de": 34 },
-      { "via": "el-dorado", "de": 0, "a": 484 }
+      { "via": "veintiseis", "de": 46 },
+      { "via": "el-dorado", "de": 0, "a": 649 }
     ],
     "puentes": [
-      { "nombre": "Puente peatonal de la Tercera", "via": "veintiseis", "d": 137, "ancho": 5.4, "pie": true },
-      { "nombre": "Puente peatonal de la Quinta", "via": "veintiseis", "d": 221, "ancho": 5.4, "pie": true }
+      { "nombre": "Puente peatonal de la Tercera", "via": "veintiseis", "d": 184, "ancho": 5.4, "pie": true },
+      { "nombre": "Puente peatonal de la Quinta", "via": "veintiseis", "d": 296, "ancho": 5.4, "pie": true }
     ]
   },
   {
@@ -20,6 +20,6 @@
     "fondo": 5.9,
     "entrada": 64,
     "salida": 62,
-    "tramos": [{ "via": "cien", "de": 536, "a": 703 }]
+    "tramos": [{ "via": "cien", "de": 718, "a": 942 }]
   }
 ]

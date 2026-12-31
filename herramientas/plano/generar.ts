@@ -5,12 +5,13 @@ import { area, box, centroid, clean, difference, distanceToLine, halfPlane, insi
 import { follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
+import { orla } from './orla.ts';
 import { Path, type Ladera } from '../../src/mundo/plano.ts';
 
 const ROOT = new URL('../../', import.meta.url);
 const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`datos/${name}.json`, ROOT), 'utf8'));
 
-export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; nodos: (string | Point)[]; papel: string; laderas?: Ladera[] };
+export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; /** Franja verde con ciclorruta a cada lado de la calzada. */ jardin?: number; nodos: (string | Point)[]; papel: string; laderas?: Ladera[] };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
 export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; anden?: number; patio?: boolean; avenida?: number };
 export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; esencia: string };
@@ -32,9 +33,11 @@ export async function buildCity() {
 
   const roads = avenues.map((a) => ({ ...a, line: smooth(a.nodos.map((n) => (typeof n === 'string' ? nodes[n] : n))) }));
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers);
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia).map((p) => rectangle(p.pos, p.planta!, p.giro)));
 
   const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
+  // Lo que la vía le quita a las manzanas: calzada más franja verde.
+  const reserva = union(roads.flatMap((r) => ribbon(r.line, r.ancho + 2 * (r.jardin ?? 0), true)));
   const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));
   const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
   const parks = greens.filter((g) => !['lago', 'asfalto', 'cultivo'].includes(g.tipo)).map((g) => g.poligono);
@@ -51,7 +54,7 @@ export async function buildCity() {
   const urban = [relief.perimetro, ...(relief.pueblos ?? []).map((p) => p.contorno)];
 
   // 1. Las avenidas y el agua parten el perímetro en sectores.
-  const faces = shapes(difference(urban, [...asphalt, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
+  const faces = shapes(difference(urban, [...reserva, ...banks])).filter((s) => Math.abs(area(s.outer)) > 700);
 
   // 2. Cada sector se reparte entre los barrios que tienen semilla dentro.
   const blocks: { shape: Shape; district: number; autor?: number }[] = [];
@@ -134,7 +137,7 @@ export async function buildCity() {
   const keepOut = [...parcels, ...parks];
   // Plazas que deben quedar abiertas hasta la fachada de los edificios que las rodean.
   const open = places.filter((p) => p.planta && p.despeje).map((p) => rectangle(p.pos, [p.planta![0] + 2 * p.despeje!, p.planta![1] + 2 * p.despeje!], p.giro));
-  const curbs = roads.filter((r) => r.tipo !== 'peatonal').flatMap((r) => r.line.slice(1).map((b, i) => ({ a: r.line[i], b, reach: r.ancho / 2 + 26 })));
+  const curbs = roads.filter((r) => r.tipo !== 'peatonal').flatMap((r) => r.line.slice(1).map((b, i) => ({ a: r.line[i], b, reach: r.ancho / 2 + (r.jardin ?? 0) + 26 })));
   const nearAvenue = (p: Point) => curbs.some(({ a, b, reach }) => Math.abs(p[0] - (a[0] + b[0]) / 2) < reach + 14 && Math.abs(p[1] - (a[1] + b[1]) / 2) < reach + 14 && distanceToLine(p, [a, b]) < reach);
 
   blocks.forEach(({ shape, district }, number) => {
@@ -248,6 +251,34 @@ export async function buildCity() {
     shapes(verde).filter((s) => Math.abs(area(s.outer)) > 40).forEach((s, i) => monte.push({ id: `ladera-${via.id}-${l.de}-${w > 0 ? 'cerro' : 'ciudad'}-${i}`, nombre: via.nombre, tipo: 'ladera', poligono: clean(s.outer) }));
   } }
 
+  // 4b'. Franja verde de las avenidas: sardinel, ciclorruta por un costado y jardín arbolado, con boca en cada calle que llega.
+  const casilla = new Map<string, Ring[]>(), pon = (r: Ring) => { const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); for (let i = Math.floor(Math.min(...xs) / 60); i <= Math.floor(Math.max(...xs) / 60); i++) for (let j = Math.floor(Math.min(...ys) / 60); j <= Math.floor(Math.max(...ys) / 60); j++) { const k = `${i},${j}`; (casilla.get(k) ?? casilla.set(k, []).get(k)!).push(r); } };
+  for (const b of blocks) pon(b.shape.outer); for (const r of [...parcels, ...parks]) pon(r); const lleno = (p: Point) => (casilla.get(`${Math.floor(p[0] / 60)},${Math.floor(p[1] / 60)}`) ?? []).some((r) => inside(p, r));
+  // Tramos de vía por celdas, para no medir contra toda la ciudad.
+  const tramosVia = new Map<string, { via: string; a: Point; b: Point; medio: number }[]>();
+  for (const o of roads) if (o.tipo !== 'sendero') for (let i = 1; i < o.line.length; i++) { const a = o.line[i - 1], b = o.line[i], m = o.ancho / 2 + 10; for (let x = Math.floor((Math.min(a[0], b[0]) - m) / 60); x <= Math.floor((Math.max(a[0], b[0]) + m) / 60); x++) for (let y = Math.floor((Math.min(a[1], b[1]) - m) / 60); y <= Math.floor((Math.max(a[1], b[1]) + m) / 60); y++) { const k = `${x},${y}`; (tramosVia.get(k) ?? tramosVia.set(k, []).get(k)!).push({ via: o.id, a, b, medio: o.ancho / 2 }); } }
+  // Orillas de río por franjas de 20 m: para saber si un punto cae dentro solo importan los bordes que cruzan su altura.
+  const orillaRio = banks.filter((r) => area(r) > 0).map((r) => { const filas = new Map<number, [Point, Point][]>(); r.forEach((p, i) => { const q = r[(i + r.length - 1) % r.length]; for (let k = Math.floor(Math.min(p[1], q[1]) / 20); k <= Math.floor(Math.max(p[1], q[1]) / 20); k++) (filas.get(k) ?? filas.set(k, []).get(k)!).push([p, q]); }); return filas; });
+  const enRio = ([x, y]: Point) => orillaRio.some((filas) => { let hit = false; for (const [p, q] of filas.get(Math.floor(y / 20)) ?? []) if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) hit = !hit; return hit; });
+  for (const via of roads) { if (!via.jardin) continue;
+    const path = new Path(via.line), medio = via.ancho / 2, J = via.jardin, cerca = (p: Point, m: number) => (tramosVia.get(`${Math.floor(p[0] / 60)},${Math.floor(p[1] / 60)}`) ?? []).some((o) => o.via !== via.id && distanceToLine(p, [o.a, o.b]) < o.medio + m);
+    for (const w of [1, -1]) {
+      const at = (d: number, lado: number): Point => { const s = path.sample(d); return [s.x + s.dy * w * (medio + lado), s.y - s.dx * w * (medio + lado)]; }, pasa = (d: number) => lleno(at(d, J + 2)) && inside(at(d, J), relief.perimetro) && !cerca(at(d, 0), 0.6) && !cerca(at(d, J), 0.6) && !enRio(at(d, J / 2));
+      const tramos: [number, number][] = []; let de = -1; for (let d = 0; d <= path.length + 2; d += 2) { const si = d <= path.length && pasa(d); if (si && de < 0) de = d; if (!si && de >= 0) { if (tramos.length && de - tramos.at(-1)![1] < 5) tramos.at(-1)![1] = d - 2; else tramos.push([de, d - 2]); de = -1; } }
+      const franja = (a: number, b: number, l0: number, l1: number): Ring => { const n = Math.max(1, Math.ceil((b - a) / 9)), ds = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), r = [...ds.map((d) => at(d, l0)), ...ds.reverse().map((d) => at(d, l1))]; return area(r) < 0 ? r.reverse() : r; };
+      const sale = (r: Ring, m: number) => { const [x, y] = r[0], junto = parcels.filter((q) => Math.hypot(q[0][0] - x, q[0][1] - y) < 420); return junto.length && intersection([r], junto).length ? shapes(difference([r], offset(junto, m))).map((s) => s.outer).filter((q) => Math.abs(area(q)) > 14) : [r]; };
+      for (const [a, b] of tramos) { if (b - a < 8) continue;
+        const n = Math.max(1, Math.round((b - a) / 64)); for (let i = 0; i < n; i++) for (const r of sale(franja(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, 0, J), -3)) { const c = centroid(r), barrio = districts.reduce((m, o, q) => { const e = Math.min(...o.semillas.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))); return e < m[1] ? [q, e] : m; }, [0, Infinity]), orilla = { shape: { outer: r, holes: [] }, district: barrio[0] }; orillas.add(orilla); blocks.push(orilla); }
+        const cicla = w > 0 && J >= 6; if (cicla) for (const r of sale(franja(a, b, 1.5, 3.8), -1)) monte.push({ id: `cicla-${via.id}-${Math.round(a)}`, nombre: 'Ciclorruta', tipo: 'ciclorruta', poligono: r });
+        let c = a + 5; while (c < b - 12) { let e = c; while (e < b - 5 && !cerca(at(e, 0), 9)) e += 4; e = Math.min(e, b - 5); if (e - c > 9) for (const r of sale(franja(c, e, cicla ? 4.4 : 1.5, J - 0.2), 1)) monte.push({ id: `jardin-${via.id}-${w}-${Math.round(c)}`, nombre: via.nombre, tipo: 'jardin', poligono: r }); c = e + 4; }
+      }
+    }
+  }
+
+  // 4c. Orla: la ciudad no se corta, se va deshaciendo en caminos, casas sueltas y lotes.
+  const borde = orla({ urbano: urban, calles: streets, manzanas: blocks, tipologias: districts.map((d) => d.tipologia), vias: roads, rios: rivers, vedado: [...greens.map((g) => g.poligono), ...parcels], terreno: terrain });
+  buildings.push(...borde.casas);
+
   // 5. Cuadras de autor: donde hay una, sus manzanas y casas toman el lugar de lo generado.
   const cuadras = (await leerCuadras(ROOT)).map((q) => ({ ...q, parche: parche(q, terrain) }));
   cuadras.forEach((q, n) => {
@@ -271,7 +302,7 @@ export async function buildCity() {
     return shapes(difference(zone, [...blocks.map((b) => b.shape.outer), ...asphalt, ...banks, ...parks, ...plazas, ...hoods])).filter((s) => Math.abs(area(s.outer)) > 40).map((shape) => ({ district: index, shape }));
   });
 
-  return { pisos, cuadras, nodes, avenues: roads, districts, typologies, places, orillas, greens: [...greens, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
+  return { pisos, cuadras, nodes, avenues: roads, districts, typologies, places, orillas, orla: borde, greens: [...greens, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -285,7 +316,7 @@ async function write(city: City) {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
     pueblos: (city.relief.pueblos ?? []).map((p) => dm(p.contorno)),
-    avenidas: city.avenues.map(({ id, nombre, tipo, ancho, line, laderas }) => ({ id, nombre, tipo, ancho, laderas, eje: dm(line) })),
+    avenidas: city.avenues.map(({ id, nombre, tipo, ancho, jardin, line, laderas }) => ({ id, nombre, tipo, ancho, jardin, laderas, eje: dm(line) })),
     barrios: city.districts,
     manzanas: city.blocks.map((b) => ({ b: b.district, p: dm(b.shape.outer), h: b.shape.holes.map(dm), ...(city.orillas.has(b) ? { o: 1 } : {}) })),
     // Las manzanas y casas de autor van al final de cada lista, en orden.
@@ -293,6 +324,7 @@ async function write(city: City) {
     deAutor: { manzanas: city.blocks.filter((b) => b.autor !== undefined).length, edificios: city.buildings.filter((b) => b.autor).map((b) => b.autor) },
     pisos: city.pisos.map(({ shape, district }) => ({ b: district, p: dm(shape.outer), h: shape.holes.map(dm) })),
     bolsillos: city.pockets.map(dm),
+    orla: { caminos: city.orla.caminos.map((c) => ({ w: +c.ancho.toFixed(1), p: dm(c.line) })), lotes: city.orla.lotes.map((l) => ({ t: l.tipo, p: dm(l.ring) })) },
     cubiertas: roofs,
     // [barrio, altura en dm, cubierta, tono, base en dm, ...contorno en dm]
     edificios: city.buildings.map((b) => [b.district, Math.round(b.height * 10), roofs.indexOf(b.roof), b.tint, Math.round(b.base * 10), ...dm(b.ring)]),

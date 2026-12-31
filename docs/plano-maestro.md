@@ -14,27 +14,33 @@ La primera versión se sentía pequeña. Antes de agrandarla se midió qué pasa
 | ×1,8 | 8,85 km² | 4,09 km | 5,5 min | 13,6 min | 10,1 |
 | ×2,2 | 12,55 km² | 4,87 km | 6,5 min | 16,2 min | 7,1 |
 
-Más grande no es mejor si se vacía. Se eligió ×1,95, se sumaron los bordes y se agregaron lugares hasta llegar a 168, para mantener unos 16 por kilómetro cuadrado.
+Más grande no es mejor si se vacía. La segunda versión fue ×1,95: 10,53 km² y 168 lugares.
 
-**Resultado: 10,53 km² urbanos, unas tres veces la primera versión**, dentro de un mapa de 5,56 × 6,32 km que incluye cerros, valle, páramo y Sabana.
+La tercera, y la definitiva, creció otro tercio hacia cada lado por una razón distinta: los lugares grandes no cabían. Un estadio, un centro comercial o un aeropuerto encogidos se ven de juguete aunque estén bien modelados. Con más terreno, los principales quedan cerca de su medida real, las avenidas tienen su franja verde y su ciclorruta, y el aeropuerto está orientado como el de verdad.
+
+| Escala | Área urbana | Espina | En carro a 45 km/h | En bici a 18 km/h | Lugares por km² |
+|---|---|---|---|---|---|
+| ×2,61 (actual) | 18,98 km² | 5,88 km | 7,8 min | 19,6 min | 12,0 |
+
+**Resultado: 18,98 km² urbanos y 228 lugares**, dentro de un mapa de 8,02 × 8,47 km que incluye cerros, valle, páramo y Sabana. Hay menos lugares por kilómetro, pero son más grandes: desde una avenida, el más cercano queda a 139 m en la mediana, menos que los 165 m de antes.
 
 Como comparación, [una estimación hecha por aficionados](https://www.tweaktown.com/news/113726/a-new-fan-video-shows-gta-6s-vice-city-is-nearly-twice-the-size-of-gta-5s-los-santos/index.html) le da cerca de 16,6 km² a la Vice City de GTA VI y 9,1 km² a Los Santos.
 
 ### Frente a la Bogotá real
 
-La ciudad real tiene [37.972 hectáreas de suelo urbano](https://www.eltiempo.com/bogota/cuantas-localidades-tiene-bogota-y-como-se-dividen-726469), unos 380 km². Esta tiene 10,53 km², es decir, **unas 36 veces menos superficie**.
+La ciudad real tiene [37.972 hectáreas de suelo urbano](https://www.eltiempo.com/bogota/cuantas-localidades-tiene-bogota-y-como-se-dividen-726469), unos 380 km². Esta tiene 18,98 km², es decir, **el 5 %: unas 20 veces menos superficie**.
 
 No está encogida por igual. Se comparó la distancia real con la del mapa entre 130 lugares:
 
 | Desde la Plaza de Bolívar hasta | Real | Mapa | Reducción |
 |---|---|---|---|
-| Museo del Oro | 0,6 km | 0,27 km | 2 veces |
-| Monserrate | 2,4 km | 0,94 km | 2,5 veces |
-| Lourdes | 5,9 km | 1,44 km | 4 veces |
-| Usaquén | 11,8 km | 2,50 km | 5 veces |
-| Portal Américas | 11,2 km | 1,74 km | 6 veces |
-| Portal Norte | 18,3 km | 2,79 km | 6,5 veces |
-| Usme Pueblo | 15,1 km | 1,71 km | 9 veces |
+| Museo del Oro | 0,6 km | 0,37 km | 1,6 veces |
+| Monserrate | 2,4 km | 1,26 km | 2 veces |
+| Lourdes | 5,9 km | 1,93 km | 3 veces |
+| Usaquén | 11,8 km | 3,35 km | 3,5 veces |
+| Portal Américas | 11,2 km | 2,34 km | 5 veces |
+| Portal Norte | 18,3 km | 3,74 km | 5 veces |
+| Usme Pueblo | 15,1 km | 2,30 km | 6,5 veces |
 
 Las distancias reales son en línea recta. El Centro casi conserva su medida porque ahí cada cuadra tiene algo; las zonas repetidas son las que más se comprimen.
 
@@ -46,11 +52,17 @@ Las distancias reales son en línea recta. El Centro casi conserva su medida por
 - **Dos espinas:** la Caracas con la Autopista Norte de sur a norte, y El Dorado de los cerros al aeropuerto.
 - **El agua ordena.** Ríos y humedales separan distritos y obligan a cruzar por puentes.
 
-En cifras: 13 distritos, 83 barrios, 3.040 manzanas, 22.448 edificios, 61 vías y 48 estaciones.
+En cifras: 13 distritos, 83 barrios, 4.830 manzanas, 40.252 edificios, 61 vías y 48 estaciones.
 
 ## Los límites
 
-Ninguna salida termina en un muro invisible. Cada borde tiene una razón para devolverse.
+Ninguna salida termina en un muro invisible. Cada borde tiene una razón para devolverse, y ningún barrio se corta en línea recta:
+
+- **En lo llano**, las calles siguen como caminos de tierra entre casas sueltas, huertas, potreros cercados y canchas de barro. Más allá, la Sabana se parte en potreros con hileras de eucalipto y sauces en las orillas.
+- **En la ladera**, el bosque arranca en la última casa y se aclara loma arriba.
+- **En el horizonte**, el relieve sigue casi 8 km más allá de donde se puede llegar.
+
+Las salidas:
 
 | Salida | Qué se encuentra | Qué la cierra |
 |---|---|---|
@@ -63,7 +75,7 @@ Ninguna salida termina en un muro invisible. Cada borde tiene una razón para de
 
 - **Soacha entra** en una parte pequeña, porque la Autopista Sur sin Soacha no se entiende.
 - **La Sabana entra como una franja**, sin volverse un mapa rural: potreros, invernaderos, ríos y una vía que la rodea completa.
-- **El aeropuerto está completo por fuera:** terminal, torre de control, pista, hangares y el mirador donde la gente va a ver aviones.
+- **El aeropuerto está completo por fuera:** terminal, torre de control, hangares, dos pistas y el mirador donde la gente va a ver aviones. Las pistas van [casi de oriente a occidente](https://es.wikipedia.org/wiki/Aeropuerto_Internacional_El_Dorado), como las reales.
 
 Las reglas físicas son suaves: una ladera muy empinada no deja subir, el río solo se cruza por puentes y la neblina cubre lo que está más lejos.
 

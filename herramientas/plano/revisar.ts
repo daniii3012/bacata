@@ -2,7 +2,7 @@
 // Uso: node herramientas/plano/revisar.ts
 import { readFile } from 'node:fs/promises';
 import { buildCity, type City } from './generar.ts';
-import { area, inside, intersection, rectangle, ribbonsNear, type Point, type Ring } from './geometria.ts';
+import { area, centroid, distanceToLine, inside, intersection, rectangle, ribbonsNear, type Point, type Ring } from './geometria.ts';
 import { sample } from './terreno.ts';
 
 const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`../../datos/${name}.json`, import.meta.url), 'utf8'));
@@ -11,6 +11,21 @@ export type Vista = { id: string; nombre: string; desde: Point; hacia: string; s
 type Rule = { regla: string; a: string; b: string; eje: 'x' | 'y'; signo: 1 | -1; maximo?: number };
 
 const parcel = (p: City['places'][number]) => rectangle(p.pos, p.planta!, p.giro);
+
+/** Tramos llanos del borde donde la ciudad termina de golpe: a 60 m de la última cuadra no hay ni camino, ni lote, ni río, ni parque. */
+export function cortes(city: City) {
+  const { relief, terrain } = city, contornos = [relief.perimetro, ...(relief.pueblos ?? []).map((p) => p.contorno)], lejos = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]), cortes: { de: Point; a: Point; largo: number }[] = [];
+  const lotes = city.orla.lotes.map((l) => centroid(l.ring)), casas = city.orla.casas.map((c) => centroid(c.ring));
+  const hay = (p: Point) => contornos.some((r) => inside(p, r)) || city.rivers.some((r) => distanceToLine(p, r.eje) < r.ancho / 2 + 70) || city.greens.some((g) => inside(p, g.poligono)) || city.avenues.some((a) => a.tipo !== 'sendero' && distanceToLine(p, a.line) < 75) || lotes.some((c) => lejos(c, p) < 58) || casas.some((c) => lejos(c, p) < 58) || city.orla.caminos.some((c) => distanceToLine(p, c.line) < 58);
+  for (const contorno of contornos) { const ring = area(contorno) < 0 ? [...contorno].reverse() : contorno; let previo: Point | undefined;
+    ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], largo = lejos(a, b), n = Math.max(1, Math.round(largo / 40)), fuera: Point = [(b[1] - a[1]) / largo, (a[0] - b[0]) / largo]; for (let k = 0; k < n; k++) {
+      const p: Point = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], q: Point = [p[0] + fuera[0] * 60, p[1] + fuera[1] * 60];
+      // En la ladera no hace falta: ahí el remate es el bosque.
+      if (Math.abs(sample(terrain, q) - sample(terrain, p)) / 60 > 0.13 || hay(q)) { previo = undefined; continue; }
+      if (previo) { cortes.at(-1)!.a = p; cortes.at(-1)!.largo += lejos(previo, p); } else cortes.push({ de: p, a: p, largo: 0 }); previo = p;
+    } }); }
+  return cortes.sort((a, b) => b.largo - a.largo);
+}
 
 export function overlaps(city: City) {
   const found: string[] = [];
@@ -124,6 +139,7 @@ export async function report(city: City) {
       const gap = (a[axis] - b[axis]) * r.signo;
       return { regla: r.regla, cumple: gap > 0 && (!r.maximo || gap <= r.maximo) };
     }),
+    cortes: cortes(city),
     vacios: city.districts.filter((_, i) => !city.buildings.some((b) => b.district === i)).map((d) => d.id),
   };
 }
@@ -135,6 +151,7 @@ if (process.argv[1]?.endsWith('revisar.ts')) {
   console.log(`Hito más cercano desde una avenida: mediana ${Math.round(r.ritmo.median)} m, p95 ${Math.round(r.ritmo.p95)} m, máximo ${Math.round(r.ritmo.max)} m`);
   console.log('Solapes:', r.solapes.length ? '\n  ' + r.solapes.join('\n  ') : 'ninguno');
   console.log('Aislados:', r.aislados.join(', ') || 'ninguno', '· barrios sin edificios:', r.vacios.join(', ') || 'ninguno');
+  console.log('Borde: tramo llano más largo sin nada afuera,', Math.round(r.cortes[0]?.largo ?? 0), 'm', r.cortes[0]?.de.map(Math.round) ?? '');
   console.log('Vistas:'); for (const v of r.vistas) console.log(`  ${v.share >= 0.3 ? 'sí' : 'NO'} ${v.share.toFixed(2)} ${v.nombre} · límite: ${v.blocker}`);
   console.log('Reglas incumplidas:', r.reglas.filter((x) => !x.cumple).map((x) => x.regla).join('; ') || 'ninguna');
 }
