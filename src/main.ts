@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { Cabins } from './calle/cabinas.ts';
 import { Minimap } from './calle/minimapa.ts';
-import { FIELD, SolidWorld, STREET } from './calle/mundo-solido.ts';
+import { FIELD, PLAZA, SolidWorld, STREET } from './calle/mundo-solido.ts';
 import { Drive, within, type Input } from './calle/recorrido.ts';
 import { Semaforos } from './calle/semaforos.ts';
 import { Traffic } from './calle/transito.ts';
@@ -17,6 +17,7 @@ import { loadPlan, Path, type Place, type Point } from './mundo/plano.ts';
 import { THEMES, type Theme } from './mundo/tema.ts';
 import { air, dress, grain, skyDome } from './arte/aire.ts';
 import { Grass } from './arte/arboles.ts';
+import { alSendero } from './mundo/verdes.ts';
 import { Detail, type Parqueado } from './arte/detalle.ts';
 import { cargarGente, Crowd, type Quieto } from './arte/gente.ts';
 import { Lens } from './arte/lente.ts';
@@ -54,12 +55,13 @@ async function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 20, 26000);
   const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
   scene.add(city.group);
+  city.trees.retratar(renderer);
   const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
   const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { ...ALCANCES, ...ALCANCES_INGLESA, ...ALCANCES_LADRILLO, ...ALCANCES_COMERCIO, ...ALCANCES_SANTAMARIA, tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 }, ...Object.fromEntries(['rep_ventana_fronton', 'rep_ventana_recta', 'rep_ventana_arco', 'rep_puerta_balcon', 'rep_zocalo', 'rep_vitrina', 'rep_persiana', 'rep_portada'].map((n) => [n, { cerca: 20, lejos: 85 }])), ...Object.fromEntries(['rep_balcon', 'rep_balcon_tramo', 'rep_balcon_cabo'].map((n) => [n, { cerca: 20, lejos: 110 }])), rep_imposta: { cerca: 16, lejos: 80 }, rep_almohadillado: { cerca: 16, lejos: 85 }, ...Object.fromEntries(['rep_mansarda', 'rep_buhardilla', 'rep_cupulin', 'rep_atico', 'rep_fronton'].map((n) => [n, { cerca: 28, lejos: 170 }])), rep_cornisa: { cerca: 24, lejos: 130 }, rep_cornisa_esquina: { cerca: 24, lejos: 130 }, cam_aula: { cerca: 34, lejos: 340 }, cam_aula_persiana: { cerca: 34, lejos: 340 }, cam_vidriera: { cerca: 26, lejos: 160 }, cam_columna: { cerca: 26, lejos: 260 }, cam_pasarela: { cerca: 26, lejos: 260 }, cam_reja: { cerca: 22, lejos: 170 }, cam_farol: { cerca: 22, lejos: 200 }, mac_ventanal: { cerca: 30, lejos: 340 }, mac_puerta: { cerca: 30, lejos: 340 }, mac_mata: { cerca: 16, lejos: 130 }, mac_roja: { cerca: 16, lejos: 130 }, mac_cuelga: { cerca: 16, lejos: 130 }, mac_tanque: { cerca: 22, lejos: 300 }, mac_aire: { cerca: 22, lejos: 200 }, /* Lo que se mira desde el otro lado de la plaza. */ ...Object.fromEntries([...kit.formas.keys()].filter((n) => n.startsWith('cen_')).map((n) => [n, { cerca: n.endsWith('columna') ? 46 : 32, lejos: 420 }])) }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto, city.casco);
   const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas, reparto)); const loma = laderas(plan), ladera = circunvalar(plan, kit, pinta, reparto), emblema = emblemas(plan, kit, pinta, reparto), nacional = campus(plan, kit, pinta, reparto, laminas), sede = macarena(plan, kit, pinta, reparto, laminas), toros = santamaria(plan, kit, pinta, reparto); scene.add(emblema.grupo, nacional.grupo, sede.grupo, toros.grupo, reparto.grupo, manzanas.grupo, ladera.grupo, ...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()), ...nacional.choques, ...sede.choques);
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), semaforos = new Semaforos(plan), traffic = new Traffic(plan, flota, semaforos, mobile ? 0.45 : 1);
   manzanas.conocer(world, (x, y) => detail.callejera(x, y)); world.fijos = [...barrios.flatMap((b) => b.fijos()), ...ladera.fijos, ...nacional.fijos, ...sede.fijos]; world.techos = [...barrios.flatMap((b) => b.techos()), ...toros.techos];
-  const grass = new Grass({ height: (x, y) => loma.suelo(x, y) ?? t.height(x, y) }, (x, y) => world.at(x, y) === FIELD && [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].every(([a, b]) => world.at(x + a, y + b) === FIELD) && !loma.mirador(x, y) && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
+  const vereda = alSendero(plan), grass = new Grass({ height: (x, y) => loma.suelo(x, y) ?? t.height(x, y) }, (x, y) => { const v = vereda(x, y); if (v < 0.06) return false; const prado = (a: number, b: number) => { const s = world.at(a, b); return s === FIELD || (s === PLAZA && v < 3.4); }; return prado(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => prado(x + a, y + b)) && !loma.mirador(x, y) && t.slope(x, y) < 0.8; }, mobile ? 16 : 30); scene.add(grass.mesh);
   const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = [...barrios.flatMap((b) => b.gente()), ...ladera.gente, ...nacional.gente, ...sede.gente, ...toros.gente]; for (const b of barrios) crowd.rondar(b.rutas(world)); crowd.rondar(nacional.rutas, 47); crowd.rondar(sede.rutas, 16); const detail = new Detail(plan, world, [...barrios.flatMap((b) => b.faroles()), ...city.faroles, ...ladera.faroles, ...emblema.faroles, ...nacional.faroles, ...sede.faroles, ...toros.faroles], semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
   const ambiente = new Ambiente(barrios.flatMap((b) => b.focos()));
   drive.group.visible = false; drive.convoy.visible = false;
@@ -267,7 +269,7 @@ async function start() {
   // El mundo pintado se prepara por detrás mientras se mira el mapa.
   if (!pintado) setTimeout(() => void renderer.compileAsync(scene, camera), 400);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, flota, traffic, semaforos, ride, subir, detail, ambiente, barrios, manzanas, reparto, carta, bruma, minimap, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { trees: city.trees, crowd, flota, traffic, semaforos, ride, subir, detail, ambiente, barrios, manzanas, reparto, carta, bruma, minimap, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 const abrir = location.hash.startsWith('#vitrina') ? () => import('./vehiculos/vitrina.ts').then((v) => v.vitrina($<HTMLCanvasElement>('escena'))) : start;
 abrir().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

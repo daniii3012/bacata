@@ -77,7 +77,7 @@ export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMate
       float grieta = smoothstep(.13, .02, grano(g * .017).a) * smoothstep(.42, .6, B); c *= 1. - .48 * grieta; c *= .86 + .28 * C; float agua = smoothstep(.7 - uWet * .26, .76 - uWet * .26, grano(g * .0135 + .31).g * .6 + A * .4) * smoothstep(0., .1, uWet);
       vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 1., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); vec3 espejo = cielo(reflect(-V, n)); espejo = mix(vec3(dot(espejo, vec3(.3, .55, .15))), espejo, .45); brillo += espejo * f * (agua * .7 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
     } else if (pasto) {
-      float a = grano(g * .19).g, b = grano(g * 1.3).b; c = mix(c * vec3(.62, .74, .5), c * vec3(1.22, 1.12, .82), smoothstep(.25, .75, A * .5 + a * .5)); c *= .74 + .5 * b; c = mix(c, vec3(.3, .22, .13), smoothstep(.7, .82, B) * .34); relieve = vec3(a - .5, 0., B - .5) * .7;
+      float a = grano(g * .19).g, b = grano(g * 1.3).b; c = mix(c * vec3(.62, .74, .5), c * vec3(1.22, 1.12, .82), smoothstep(.25, .75, A * .5 + a * .5)); c *= .74 + .5 * b; c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, .84) * mix(vec3(.78, .86, .9), vec3(1.1, 1., .86), smoothstep(.35, .65, grano(g * .017 + .3).g)); c = mix(c, vec3(.3, .22, .13), smoothstep(.66, .8, B) * .42); relieve = vec3(a - .5, 0., B - .5) * .7;
     } else if (tierra) {
       // Tierra suelta: terrones, piedra menuda y matas que vuelven.
       float D = grano(g * 2.3).b, seca = grano(g * .045 + .4).g; c *= mix(.62, 1.24, A * .5 + seca * .5) * (.74 + .5 * C); c = mix(c, vec3(.34, .31, .26) * (.6 + .7 * D), smoothstep(.74, .84, grano(g * 1.4).b) * .5); c = mix(c, vec3(.17, .21, .06) * (.6 + .8 * C), smoothstep(.58, .74, B * .6 + seca * .45) * .75); relieve = vec3(C - .5, 0., B - .5) * .8;
@@ -102,7 +102,18 @@ export const dirtMaterial = () => paint(new THREE.MeshLambertMaterial({ vertexCo
 export const landMaterial = () => paint(new THREE.MeshLambertMaterial({ vertexColors: true }), ['', ''], '', `
   { vec3 base = diffuseColor.rgb; vec2 g = vWorld.xz; vec3 N = frente(); float steep = 1. - N.y, A = grano(g * .0041).r, B = grano(g * .031).g, C = grano(g * .24).g, D = grano(g * 1.1).b;
     vec3 c = base * mix(vec3(.66, .76, .6), vec3(1.14, 1.08, .88), smoothstep(.28, .72, A * .6 + B * .4)); c *= .72 + .34 * C + .24 * D;
-    // Copas apretadas del monte: bultos que atrapan luz.
-    float monte = smoothstep(.075, .035, base.g) + smoothstep(.16, .34, steep) * step(base.r, base.g); monte = clamp(monte, 0., 1.); float copa = grano(g * .052).a; monte *= smoothstep(45., 190., distance(vWorld, cameraPosition)); c = mix(c, c * mix(.42, 1.25, smoothstep(.05, .75, copa)), monte * .85);
-    float roca = smoothstep(.5, .72, steep + (B - .5) * .34) * .75; float veta = grano(vec2(g.x * .02 + g.y * .02, vWorld.y * .06)).g; c = mix(c, vec3(.2, .18, .145) * (.6 + .9 * veta), roca * .8);
-    relieve = vec3(C - .5, 0., B - .5) * .9 + vec3(copa - .5, 0., grano(g * .052 + .02).a - .5) * monte * 1.1; diffuseColor.rgb = c; }`);
+    // Monte visto de lejos: copas de seis metros, cada una con su lado al sol, su sombra al pie y su propio verde.
+    float monte = smoothstep(.0, .11, .235 - base.r + (A - .5) * .16 + (B - .5) * .1) * step(base.r, base.g * 1.02) * smoothstep(70., 200., distance(vWorld, cameraPosition));
+    vec2 k = g * .0118, haciaSol = normalize(uSun.xz + 1e-4) * .017; float copa = grano(k).a, otra = grano(k * 2.3 + .37).a, talla = max(copa, otra * .72), luz = clamp(.42 + (talla - max(grano(k + haciaSol).a, grano((k + haciaSol) * 2.3 + .37).a * .72)) * .85, 0., 1.);
+    vec3 hoja = mix(vec3(.038, .068, .026), vec3(.135, .175, .06), luz) * mix(.35, 1.15, smoothstep(.02, .5, talla)); hoja *= mix(vec3(.72, .92, .95), vec3(1.25, 1.06, .72), grano(k * .43).g); hoja = mix(hoja, hoja.ggr * vec3(.9, .82, 1.), smoothstep(.62, .7, grano(k * .8 + .6).g) * .3); c = mix(c, hoja, monte * .94);
+    float roca = smoothstep(.5, .72, steep + (B - .5) * .34) * .75 * (1. - monte * .55); float veta = grano(vec2(g.x * .02 + g.y * .02, vWorld.y * .06)).g; c = mix(c, vec3(.2, .18, .145) * (.6 + .9 * veta), roca * .8);
+    relieve = vec3(C - .5, 0., B - .5) * .9 * (1. - monte * .7); diffuseColor.rgb = c; }`);
+
+/** Agua quieta o de río: fondo oscuro, ondas menudas y el cielo con sus nubes reflejado según el ángulo. `empuje` la saca del suelo. */
+export const waterMaterial = (empuje: number) => paint(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -empuje, polygonOffsetUnits: -empuje * 6 }), ['', ''], '', `
+  { vec3 base = diffuseColor.rgb, V = normalize(cameraPosition - vWorld); vec2 g = vWorld.xz; float lejos = length(cameraPosition - vWorld), t = uTime * .02;
+    vec2 onda = vec2(grano(g * .021 + vec2(t, t * .6)).g + grano(g * .083 - vec2(t * 1.7, t)).g * .5, grano(g * .021 + vec2(-t, t * .8) + .4).g + grano(g * .083 + vec2(t, -t * 1.9) + .7).g * .5) - .75;
+    vec3 n = normalize(vec3(onda.x, 1. / mix(.34, .05, smoothstep(10., 260., lejos)), onda.y)), R = reflect(-V, n); R.y = max(R.y, .015); float espejo = .035 + .965 * pow(1. - max(dot(V, n), 0.), 5.);
+    vec3 techo = cielo(R); float nube = smoothstep(.47, .6, nubes(R.xz / (R.y + .13) * 1.25)) * smoothstep(.015, .16, R.y); techo = mix(techo, mix(uHaze, vec3(1.), .25) * (1. - uNight * .8), nube * .6);
+    // El fondo se adivina a ratos: lama verdosa y manchas de lenteja de agua en lo quieto.
+    float lama = grano(g * .009).r; vec3 fondo = base * mix(vec3(.2, .26, .2), vec3(.38, .42, .3), lama); diffuseColor.rgb = fondo * (1. - espejo); brillo += techo * min(espejo * 1.15, .92); }`);

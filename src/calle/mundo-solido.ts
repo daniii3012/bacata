@@ -1,4 +1,5 @@
 // Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
+import { espejos, senderos } from '../mundo/verdes.ts';
 import type { Collider } from '../mundo/ciudad.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, OJOS, PASEOS, PLAZAS, recintoDe } from '../mundo/campus.ts';
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
@@ -37,7 +38,8 @@ export class SolidWorld {
     for (const b of plan.blocks) this.paint(b.rings[0], BLOCK);
     for (const r of plan.rivers) if (r.ancho > 6) this.stroke(r.line, r.ancho - 1, WATER);
     for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo !== 'pista' && g.tipo !== 'cultivo') this.paint(g.ring, g.tipo === 'asfalto' ? STREET : g.tipo === 'plaza' ? PLAZA : g.tipo === 'ciclorruta' ? BLOCK : FIELD, WATER);
-    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER);
+    for (const v of senderos(plan)) this.stroke(v.linea, v.medio * 2 + 0.4, PLAZA);
+    for (const g of plan.greens) if (g.tipo === 'lago') this.paint(g.ring, WATER); else if (g.tipo === 'humedal') for (const l of espejos(g.ring)) this.paint(l, WATER);
     for (const p of plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = p.planta[0] / 2 + (p.despeje ?? 3), h = p.planta[1] / 2 + (p.despeje ?? 3); this.paint(([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(([x, y]): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), PLAZA); }
     for (const q of plan.cuadras) this.paint(q.contorno, STREET);
     for (const l of plan.orla.lotes) if (l.tipo !== 'pasto') this.paint(l.ring, STREET);

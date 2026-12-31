@@ -67,8 +67,8 @@ export class Laderas {
   en(v: Ladero, x: number, y: number) { const n = v.path.nearest(x, y); if (n.distance > 34 || n.where <= 0 || n.where >= v.path.length) return undefined; const s = v.path.sample(n.where); return { d: n.where, l: (x - s.x) * s.dy - (y - s.y) * s.dx < 0 ? -n.distance : n.distance }; }
   /** Dónde queda una mata o un árbol: sobre el relleno, en su sitio, o en ninguna parte si ahí va el muro o el mirador. */
   siembra<T extends { x: number; y: number; z?: number; kind: string }>(s: T): T | undefined {
-    if (!this.celdas.has(celda(s.x, s.y))) return s;
-    for (const v of this.vias) { const q = this.en(v, s.x, s.y); if (!q) continue; if (q.l < 0) { if (v.miradores.some((m) => Math.abs(q.d - m.d) < m.medio + 2 && -q.l < ANDEN + m.vuelo + 1.5)) return undefined; if (s.kind !== 'mata' && v.miradores.some((m) => Math.abs(q.d - m.d) < m.medio + 26 && -q.l < 34)) return undefined; continue; } if (corteEn(v, q.d) && q.l < CARA + LOMO + (s.kind === 'mata' ? 0.5 : 1.6)) return undefined; }
+    const baja = ['mata', 'flores', 'junco'].includes(s.kind); if (!this.celdas.has(celda(s.x, s.y))) return s;
+    for (const v of this.vias) { const q = this.en(v, s.x, s.y); if (!q) continue; if (q.l < 0) { if (v.miradores.some((m) => Math.abs(q.d - m.d) < m.medio + 2 && -q.l < ANDEN + m.vuelo + 1.5)) return undefined; if (!baja && v.miradores.some((m) => Math.abs(q.d - m.d) < m.medio + 26 && -q.l < 34)) return undefined; continue; } if (corteEn(v, q.d) && q.l < CARA + LOMO + (baja ? 0.5 : 1.6)) return undefined; }
     const z = this.suelo(s.x, s.y); return z === undefined ? s : { ...s, z };
   }
   choques(): Collider[] {
