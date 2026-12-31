@@ -166,7 +166,7 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 | Parte | Frente | Contenido |
 |---|---|---|
-| 1 | Piezas | Lo que falta de la familia republicana. Ya están la ventana con frontón, el balcón de hierro y la cornisa |
+| 1 | Piezas | Completa: vanos, balcones, primer piso, pilastras, áticos, mansardas, cupulines y marquesinas ya están en la calle |
 | 2 | Lugares | Catedral, Santuario del Carmen y Egipto. Ya están el Liévano, el Capitolio y el Colón |
 | 3 | Plano | Mobiliario y vida de la Séptima peatonal. Las reglas de las manzanas ya están |
 | 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |

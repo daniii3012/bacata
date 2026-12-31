@@ -28,6 +28,30 @@ def shaft(p):
     sweep(p, [[(x, f, z) for x, f in profile] for z in (0, 1)], HONEY, (1, 4, n-6, n-3), smooth=49)
 
 
+def acanthus(p, x, z, root, reach, height, drift, width, color):
+    """Dos lóbulos y una punta que cuelga. El relieve sigue la vuelta de la hoja."""
+    # Altura, vuelo y semiancho a lo largo del nervio.
+    curve = [(0, 0, .26), (.22, .075, .55), (.41, .136, .86), (.47, .16, .88),
+             (.505, .175, .56), (.65, .245, .99), (.715, .303, 1), (.75, .343, .59),
+             (.877, .481, .83), (.963, .591, .864), (1, .709, .731), (.996, .82, .64),
+             (.951, .925, .59), (.879, .982, .47), (.82, 1, .26), (.794, .985, .109)]
+    # Corte transversal con un nervio grueso, dos acanaladuras y el dorso.
+    rib = [(-1, 0), (-.72, .37), (-.44, .12), (-.24, .24), (-.085, .79),
+           (.085, .79), (.24, .24), (.44, .12), (.72, .37), (1, 0), (.6, -.46),
+           (0, -.65), (-.6, -.46)]
+    if p.sencilla:
+        curve = [curve[i] for i in (0, 3, 6, 9, 11, 13, 15)]
+        rib = [(-1, 0), (0, .68), (1, 0), (0, -.61)]
+    rings = []
+    for i, (h, f, w) in enumerate(curve):
+        a, b = curve[max(0, i-1)], curve[min(len(curve)-1, i+1)]
+        df, dh = (b[1]-a[1])*reach, (b[0]-a[0])*height
+        depth = (.006+.014*w)/(df*df+dh*dh)**.5
+        rings.append([(x+drift*(h*.65+f*.35)+u*w*width,
+                       root+reach*f+t*depth*dh, z+h*height-t*depth*df) for u, t in rib])
+    sweep(p, rings, color, () if p.sencilla else (4,), smooth=51)
+
+
 def capital(p):
     course(p, 0, .574, [(-.012, 0), (.201, 0), (.224, .016), (.224, .039), (.202, .055),
            (.172, .082), (.158, .169), (.172, .237), (.224, .341), (.242, .398),
@@ -44,18 +68,11 @@ def capital(p):
                 r = .086-.0031*i
                 curl.append((center+s*r*cos(a), .269, .365+r*sin(a)))
             p.tubo(STONE, curl, .012, 5, color=HONEY)
-    for i in range(-3, 4):
-        x, z = .058*i, .045
-        dx, h = i*.025, .295-.026*abs(i)
-        leaf(p, x, .191, z, dx, h, .055, .083)
-        if not p.sencilla:
-            for s in SIDES:
-                for k in range(2):
-                    leaf(p, x+dx*(.2+.26*k), .212+k*.018, z+h*(.19+.25*k),
-                         s*.048+dx*.3, h*.34, .019, .05, HONEY)
-            p.tubo(STONE, [(x+dx*t, f, z+h*t) for t, f in
-                    ((.03, .198), (.51, .26), (.79, .276), (.93, .292), (.91, .323))],
-                   [.009, .011, .014, .022, .015], 5, color=LIGHT)
+    # Corona alta detrás de la baja. Cada hoja asoma por el hueco entre dos de delante.
+    for i in (-2, -1, 0, 1, 2):
+        acanthus(p, i*.086, .084, .157, .153, .309-.057*abs(i), .02*i, .06, HONEY)
+    for i in (-1.5, -.5, .5, 1.5):
+        acanthus(p, i*.112, .038, .201, .136, .18-.014*abs(i), .009*i, .064, LIGHT)
     course(p, .413, .60, [(-.017, 0), (.216, 0), (.252, .022), (.261, .054), (.296, .067),
            (.296, .112), (.281, .127), (-.017, .127)], LIGHT, (1, 3, 5), .21)
 

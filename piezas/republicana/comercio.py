@@ -168,8 +168,9 @@ def portal(p):
         xx = s*.524
         p.torno(IRON, (xx, -.073, 1.876), [(.13, 0), (.13, .023), (.091, .042),
                 (.071, .04), (.042, .082)], 12, cabeceo=90, color='#b79b79')
-        p.tubo('liso', [(xx+.091*cos(i*pi/12), .007, 1.78+.113*sin(i*pi/12)) for i in range(24)],
-               .017, 5, cerrado=True, color=BRASS)
+        n = 24 if p.sencilla else 48
+        p.tubo('liso', [(xx+.091*cos(i*2*pi/n), .007, 1.78+.113*sin(i*2*pi/n)) for i in range(n)],
+               .017, 5 if p.sencilla else 8, cerrado=True, color=BRASS)
         p.torno('liso', (xx, -.067, 1.648), [(.043, 0), (.038, .045), (.023, .059)], 8,
                 cabeceo=90, color=BRASS, fino=True)
         if not p.sencilla:

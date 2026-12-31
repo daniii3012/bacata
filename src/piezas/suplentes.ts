@@ -21,7 +21,7 @@ export const REMATE: Perfil = [[0, 0], [0.07, 0.03], [0.07, 0.3], [0.16, 0.36], 
 export function corrida(m: Masa, k: Marco, perfil: readonly (readonly [number, number, Color?])[], z: number, x0: number | ((f: number) => number), x1: number | ((f: number) => number), mat: Material, c: Color, { tapas = true, suerte = 0.2, canto = 0.35 } = {}) {
   const A = typeof x0 === 'number' ? () => x0 : x0, B = typeof x1 === 'number' ? () => x1 : x1, sale = Math.max(...perfil.map((p) => p[0])) || 1, tono = (f: number, baja: boolean) => (baja ? 0.42 : 0.62) + (baja ? 0.25 : 0.38) * (f / sale);
   for (let i = 1; i < perfil.length; i++) {
-    const [f, h] = perfil[i - 1], [g, j, pinta] = perfil[i], baja = j - h < Math.abs(g - f) * 0.4 && g > f, t = pinta ?? c, l = Math.hypot(g - f, j - h) || 1, normal: P3 = [(k.uy * (j - h)) / l, (f - g) / l, (k.ux * (j - h)) / l];
+    const [f, h] = perfil[i - 1], [g, j, pinta] = perfil[i], baja = j - h < Math.abs(g - f) * 0.4 && g > f, t: Color = !pinta ? c : mat === 'canteria' ? [pinta[0] * c[0], pinta[1] * c[1], pinta[2] * c[2]] : pinta, l = Math.hypot(g - f, j - h) || 1, normal: P3 = [(k.uy * (j - h)) / l, (f - g) / l, (k.ux * (j - h)) / l];
     m.cara([k.p(A(f), z + h, f), k.p(B(f), z + h, f), k.p(B(g), z + j, g), k.p(A(g), z + j, g)], mat, t, { ao: [tono(f, baja), tono(f, baja), tono(g, baja), tono(g, baja)], suerte, canto: baja ? 0 : canto, normal });
     if (!tapas || j - h < 1e-4) continue; const o = { ao: 0.8, suerte, normal: [k.ux, 0, -k.uy] as P3 }, u = { ...o, normal: [-k.ux, 0, k.uy] as P3 };
     m.cara([k.p(B(f), z + h, f), k.p(B(f), z + h, 0), k.p(B(g), z + j, 0), k.p(B(g), z + j, g)], mat, t, o).cara([k.p(A(f), z + h, 0), k.p(A(f), z + h, f), k.p(A(g), z + j, g), k.p(A(g), z + j, 0)], mat, t, u);

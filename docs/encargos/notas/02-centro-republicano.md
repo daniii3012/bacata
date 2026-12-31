@@ -1,8 +1,20 @@
 **Estado:** para revisar
 
-**Última entrega:** D, con 18 tramos propios del Liévano, el Capitolio y el Teatro Colón. Están completas las entregas A a D y los ajustes de B. A ya está en la ciudad. Queda la integración de los tres lugares por Dirección.
+**Última entrega:** retoques del capitel y las aldabas tras la aprobación de B, C y D.
 
 **Dudas:** ninguna pendiente.
+
+## Acanto y aldabas
+
+El [capitel](02-centro-republicano/c-pilastra-capitel.jpg) tiene cinco hojas altas y cuatro bajas. Las puntas se vuelven hacia la calle y bajan sobre el nervio de cada hoja. El nivel sencillo conserva las dos filas. En la [portada](02-centro-republicano/b-portada.jpg) pasé cada argolla de 24 a 48 tramos y la sección del aro de cinco a ocho lados. La sencilla queda igual.
+
+Revisé [el primer piso de la Séptima](02-centro-republicano/rep-septima.jpg) en `#calle=92,159,-159&en=pie&hora=dia`. Para ver las dos piezas juntas probé la pilastra completa a cada lado de la portada en un montaje temporal en el Chorro.
+
+| Con sol lateral | Con los faroles encendidos |
+| --- | --- |
+| ![Acanto y argollas](02-centro-republicano/rep-dia.jpg) | ![Acceso de noche](02-centro-republicano/rep-noche.jpg) |
+
+El archivo actualizado mide 4.305.496 bytes. Comparé las 56 mallas con el archivo aprobado. Cambiaron las dos del capitel y la completa de la portada. Las otras 53 conservan sus datos.
 
 ## Entrega D · Palacio Liévano, Capitolio Nacional y Teatro Colón
 
@@ -145,7 +157,7 @@ Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a
 | --- | --- | ---: | ---: |
 | [`rep_pilastra_base`](02-centro-republicano/c-pilastra-base.jpg) | Ancho de 0,60 m. Alto de 0,46 m desde la imposta | 96 | 64 |
 | [`rep_pilastra_fuste`](02-centro-republicano/c-pilastra-fuste.jpg) | Tramo vertical de 1 × 0,60 m con estrías | 172 | 52 |
-| [`rep_pilastra_capitel`](02-centro-republicano/c-pilastra-capitel.jpg) | Ancho de 0,60 m. Alto de 0,54 m | 1.678 | 316 |
+| `rep_pilastra_capitel` | Ancho de 0,60 m. Alto de 0,54 m | 4.504 | 672 |
 | [`rep_balaustrada`](02-centro-republicano/c-balaustrada.jpg) | Tramo de 1,50 × 0,90 m. Cinco balaustres a 30 cm entre ejes | 1.856 | 406 |
 | [`rep_atico`](02-centro-republicano/c-atico.jpg) | Ancho de 3 m. Cima de la cornisa a 1,18 m y del dado a 1,313 m | 836 | 486 |
 | [`rep_fronton`](02-centro-republicano/c-fronton.jpg) | Tramo de 3 m y 1,12 m de alto. En la prueba arranca a 1,299 m sobre el ático | 1.018 | 410 |
@@ -185,7 +197,7 @@ Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a
 | --- | --- | ---: | ---: |
 | [`rep_vitrina`](02-centro-republicano/b-vitrina.jpg) | Vano de 2,40 × 2,80 m. Entrada a la derecha y cajón arriba | 3.262 | 522 |
 | [`rep_persiana`](02-centro-republicano/b-persiana.jpg) | Mismo vano de 2,40 × 2,80 m. Cortina cerrada | 2.204 | 544 |
-| [`rep_portada`](02-centro-republicano/b-portada.jpg) | Vano de 2,20 × 3,20 m. La cartela queda por debajo de la imposta a 3,88 m | 6.150 | 1.426 |
+| `rep_portada` | Vano de 2,20 × 3,20 m. La cartela queda por debajo de la imposta a 3,88 m | 7.206 | 1.426 |
 | [`rep_almohadillado`](02-centro-republicano/b-almohadillado.jpg) | Tramo de 1,50 × 1,75 m. Cuatro hiladas trabadas | 612 | 212 |
 | [`rep_marquesina`](02-centro-republicano/b-marquesina.jpg) | Ancho de 3 m. Arranque de las tornapuntas a 2,39 m en la muestra | 2.884 | 556 |
 | [`rep_farol`](02-centro-republicano/b-farol.jpg) | Punta inferior a 1,99 m. El foco queda a 54,4 cm del muro | 1.020 | 170 |

@@ -15,7 +15,7 @@ export type Lado = { a: Point; b: Point; largo: number; clase: 'calle' | 'patio'
 /** `clasico` lleva frontones y balcones, `banco` pilastras de piedra y `moderno` aletas que suben derecho. */
 export type Estilo = 'clasico' | 'banco' | 'moderno';
 export type Muro = 'panete' | 'ladrillo' | 'piedra';
-export type Edificio = { id: string; anillo: Ring; piso: number; pisos: number; alto: number; estilo: Estilo; muro: Muro; color: string; madera: string; zocalo: string; alta: string; remate: 'cornisa' | 'moldura'; corona?: 'balaustrada' | 'atico'; copas: boolean; lados: Lado[]; principal: number; semilla: number };
+export type Edificio = { id: string; anillo: Ring; piso: number; pisos: number; alto: number; estilo: Estilo; muro: Muro; color: string; madera: string; zocalo: string; alta: string; remate: 'cornisa' | 'moldura'; corona?: 'balaustrada' | 'atico' | 'mansarda'; copas: boolean; /** Cupulín en la esquina que sigue a este lado. */ cupulin?: number; marquesina: boolean; reloj: boolean; lados: Lado[]; principal: number; semilla: number };
 
 const PANETES = ['#e2d2ac', '#d9b98a', '#e8dcc0', '#cfa27e', '#c9c3b0', '#dcc7a6', '#b9b7a6', '#d6a98f', '#a9b39f', '#e4c98d'], LADRILLOS = ['#f4eadd', '#e6d9ca', '#fff3e2', '#dccdbb'], PIEDRAS = ['#efe2c8', '#e2dac8', '#f3dfb8', '#d5d0c4'], MADERAS = ['#5b3a26', '#2f4a40', '#6a2f24', '#2d3f56', '#ded3b8', '#3a3531', '#75603f'], TOLDOS = ['#9c3427', '#2b5f4c', '#c08a30', '#294f78', '#6d3a4c'];
 const NEGOCIOS = 30;
@@ -60,6 +60,10 @@ export function edificiosDe(m: Manzana, edificios: { ring: Ring; height: number;
         poner(j === 1 ? noble : j === pisos - 1 && pisos > 2 ? alta : 'rep_ventana_recta', x, z + ARRANQUE, j);
       });
     });
-    return [{ id, anillo, piso, pisos, alto, estilo, muro, color, madera: uno(MADERAS), zocalo: uno(['#e8dec8', '#dcd4c4', '#ecdcba', '#cfc8ba']), alta, remate: estilo === 'moderno' ? 'moldura' : 'cornisa', corona: estilo === 'moderno' ? undefined : azar() < 0.42 ? 'balaustrada' : azar() < 0.5 ? 'atico' : undefined, copas: estilo === 'clasico' && azar() < 0.6, lados, principal, semilla }];
+    // Remates altos: la mansarda va entre medianeras y el cupulín solo en una esquina recta.
+    const alla = dado(`remate ${m.barrio} ${id} ${e.tint}`), aCalle = lados.flatMap((l, j) => (l.clase === 'calle' ? [j] : [])), recta = (j: number) => { const a = lados[j], b = lados[(j + 1) % lados.length], cruz = ((a.b[0] - a.a[0]) * (b.b[1] - b.a[1]) - (a.b[1] - a.a[1]) * (b.b[0] - b.a[0])) / (a.largo * b.largo), punto = ((a.b[0] - a.a[0]) * (b.b[0] - b.a[0]) + (a.b[1] - a.a[1]) * (b.b[1] - b.a[1])) / (a.largo * b.largo); return cruz > 0 && Math.abs(punto) < 0.07 && b.clase === 'calle' && a.largo > 7 && b.largo > 7; };
+    const sorteo = azar(), segundo = sorteo < 0.42 ? 1 : azar(), copas = estilo === 'clasico' && azar() < 0.6, corrida = estilo === 'clasico' && pisos > 2 && aCalle.length === 1 && lados[aCalle[0]].largo > 8 && alla() < 0.55, esquina = estilo !== 'moderno' && pisos > 2 && alla() < 0.6 ? aCalle.find(recta) : undefined;
+    const corona = estilo === 'moderno' ? undefined : corrida ? 'mansarda' as const : sorteo < 0.42 ? 'balaustrada' as const : segundo < 0.5 || (estilo === 'banco' && alla() < 0.6) ? 'atico' as const : undefined;
+    return [{ id, anillo, piso, pisos, alto, estilo, muro, color, madera: uno(MADERAS), zocalo: uno(['#e8dec8', '#dcd4c4', '#ecdcba', '#cfc8ba']), alta, remate: estilo === 'moderno' ? 'moldura' : 'cornisa', corona, copas: copas && corona !== 'mansarda', cupulin: esquina, marquesina: estilo !== 'clasico' && alla() < 0.6, reloj: estilo === 'banco' && alla() < 0.4, lados, principal, semilla }];
   });
 }
