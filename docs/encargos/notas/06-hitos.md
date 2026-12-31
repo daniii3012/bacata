@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** Corrección 3 · Torres del Parque. Sigue el Carmen.
+**Última entrega:** Corrección 4 · Santuario del Carmen. Sigue el Palacio de Justicia.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 4 · Santuario del Carmen
+
+Los haces de tres columnas apoyan en plintos individuales. Una imposta común entre 5,243 y 5,432 m recibe la rosca y los dos pies del gablete. Las dovelas se encuentran bajo la clave sin caras duplicadas. Las franjas llevan juntas alternadas de 1 cm en los seis primeros metros. Cerré los hastiales y los remates inclinados de los laterales también en la sencilla.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-carmen-conjunto.jpg) | ![Detalle](06-hitos/ajuste-carmen-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-carmen-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-carmen-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-carmen-izquierda.jpg) · [Derecha](06-hitos/ajuste-carmen-derecha.jpg) · [Fondo](06-hitos/ajuste-carmen-fondo.jpg)
+
+[Frente](06-hitos/ajuste-carmen-frente.jpg) · [Tres cuartos](06-hitos/ajuste-carmen-giro.jpg) · [Costado y espalda](06-hitos/ajuste-carmen-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-carmen-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 35 apoyos. El montaje suma 139.284 triángulos de cerca y 17.292 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `car_portal` | — | 7.900 | 1.060 |
+| `car_roseton` | — | 5.516 | 704 |
+| `car_costado` | — | 4.681 | 519 |
+| `car_aguja` | — | 244 | 84 |
+| `car_campanas` | — | 7.312 | 832 |
+| `car_pinaculo` | — | 412 | 140 |
+| `car_nave` | — | 1.576 | 808 |
+| `car_testero` | — | 6.282 | 654 |
+
+[Archivo del juego](../../../public/arte/piezas/carmen.glb) · [Fuente](../../../piezas/hitos/carmen.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.994.116 bytes.
 
 ## Corrección 3 · Torres del Parque
 
