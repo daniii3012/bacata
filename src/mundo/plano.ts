@@ -14,7 +14,7 @@ export type Ladera = { de: number; a: number; cerro: number; ciudad: number };
 export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; jardin?: number; line: Ring; laderas?: Ladera[] };
 export type Line = { id: string; nombre: string; color: string; modo?: string; estado?: string; sinConstruir?: number; ejes?: string[]; trazado?: Ring; paradas: { nombre: string; pos: Point; tipo?: string }[] };
 export type Station = { linea: string; nombre: string; pos: Point; giro: number; tipo: 'bus' | 'metro'; acceso?: { pos: Point; giro: number } };
-export type Building = { district: number; height: number; roof: string; tint: number; base: number; ring: Ring; autor?: [number, number]; /** Lo más hondo del terreno bajo la casa, cuando su piso va más arriba. */ pie?: number; /** Patio con muro de las casas de barrio: a qué lado da y cuánto se mete. */ patio?: { lado: number; hondo: number }; /** Dice si un lado va en obra gris, sin pintar. */ culatas?: (desde: Point) => boolean };
+export type Building = { district: number; height: number; roof: string; tint: number; base: number; ring: Ring; autor?: [number, number]; /** Qué tan parados van los extremos del techo inglés: 0 a cuatro aguas, 1 a dos. */ culata?: number; /** Lo más hondo del terreno bajo la casa, cuando su piso va más arriba. */ pie?: number; /** Patio con muro de las casas de barrio: a qué lado da y cuánto se mete. */ patio?: { lado: number; hondo: number }; /** Dice si un lado va en obra gris, sin pintar. */ culatas?: (desde: Point) => boolean };
 export type View = { id: string; nombre: string; desde: Point; hacia: string; sobre?: string };
 
 export type Plan = {

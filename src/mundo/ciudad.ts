@@ -222,7 +222,7 @@ function ground(plan: Plan) {
 export function raise(solid: Solid, b: Building, type: string, muro?: [number, number, number], liso?: boolean) {
   const { next, wall: suerte, roof, kind, seed, plaster: suyo } = traits(b, type), plaster = liso ?? suyo, foot = (b.pie ?? b.base) - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
   const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
-  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster, b.culatas); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
+  if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster, b.culatas); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? b.culata ?? 0.8 : 0.2); return; }
   if (b.roof === 'escalonada' && b.height > 14) {
     const cut = top - 3.1;
     solid.walls(b.ring, foot, cut, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, cut - 0.05, roof);

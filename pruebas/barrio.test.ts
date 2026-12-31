@@ -3,17 +3,18 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { buildCity } from '../herramientas/plano/generar.ts';
 import { sample } from '../herramientas/plano/terreno.ts';
-import { casasDeBarrio, contornoPatio, vecindario, type Casa } from '../src/mundo/barrio.ts';
+import { casasDeBarrio, contornoPatio, en, esDeBarrio, vecindario, type Casa } from '../src/mundo/barrio.ts';
+import { quintas, SALE } from '../src/mundo/inglesa.ts';
 import { Casco, Solid } from '../src/mundo/malla.ts';
 import { inside, type Building, type Plan, type Point } from '../src/mundo/plano.ts';
 
 const city = await buildCity(), numero = (d: unknown) => (typeof d === 'number' ? d : (city.districts as unknown[]).indexOf(d));
 const plan = { districts: city.districts, terrain: { height: (x: number, y: number) => sample(city.terrain, [x, y]) }, blocks: city.blocks.map((b: any) => ({ district: numero(b.district), rings: [b.shape.outer], autor: b.autor })), buildings: city.buildings.map((b: any) => ({ ...b, district: numero(b.district), tint: b.tint / 255 })) } as unknown as Plan;
 const suelo = (x: number, y: number) => plan.terrain.height(x, y) + 0.15, v = vecindario(plan), casas: [Casa, Building][] = [];
-for (const m of v.manzanas) { const de = m.edificios.map((i) => plan.buildings[i]); [...casasDeBarrio(m, plan.buildings, suelo)].forEach((c, i) => casas.push([c, de[i]])); }
+for (const m of v.manzanas) if (esDeBarrio(m.tipologia)) { const de = m.edificios.map((i) => plan.buildings[i]); [...casasDeBarrio(m, plan.buildings, suelo)].forEach((c, i) => casas.push([c, de[i]])); }
 
 test('todas las casas de barrio tienen ficha y casi todas puerta a la calle', () => {
-  assert.equal(casas.length, v.casas.size); assert.ok(casas.length > 25000, `${casas.length} casas`);
+  assert.equal(casas.length, v.manzanas.filter((m) => esDeBarrio(m.tipologia)).reduce((n, m) => n + m.edificios.length, 0)); assert.ok(casas.length > 25000, `${casas.length} casas`);
   const sin = casas.filter(([c]) => !c.plantas.find((p) => !p.nivel)!.lados[c.principal].vanos.some((q) => q.pieza.includes('puerta'))); assert.ok(sin.length < 10, `${sin.length} casas sin puerta`);
 });
 test('los vanos caben en su muro y no se pisan', () => {
@@ -29,10 +30,19 @@ test('la casa se asienta en su calle: ni hundida ni en zancos', () => {
   assert.ok(saltos[Math.floor(saltos.length * 0.95)] < 1.1, `p95 ${saltos[Math.floor(saltos.length * 0.95)].toFixed(2)} m`);
 });
 test('los patios quedan dentro de la manzana y no se meten en otra casa', () => {
-  let patios = 0; for (const m of v.manzanas) { const de = m.edificios.map((i) => plan.buildings[i]); for (const b of de) { const r = contornoPatio(b); if (!r) continue; patios++; const c: Point = [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2]; assert.ok(inside(c, m.ring), 'patio fuera de la manzana'); assert.ok(!de.some((o) => o !== b && inside(c, o.ring)), 'patio dentro de otra casa'); } }
+  let patios = 0; for (const m of v.manzanas) if (esDeBarrio(m.tipologia)) { const de = m.edificios.map((i) => plan.buildings[i]); for (const b of de) { const r = contornoPatio(b); if (!r) continue; patios++; const c: Point = [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2]; assert.ok(inside(c, m.ring), 'patio fuera de la manzana'); assert.ok(!de.some((o) => o !== b && inside(c, o.ring)), 'patio dentro de otra casa'); } }
   assert.ok(patios > 2000, `${patios} patios`);
 });
 test('el casco lejano se apaga por casa y vuelve igual', () => {
   const s = new Solid(), c = new Casco(), g = new THREE.BufferGeometry(); g.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8]); Object.defineProperty(s, 'indices', { value: 6 }); c.anotar(7, s, 3); c.enlazar(s, g);
   const i = () => [...g.getIndex()!.array]; c.ver([7], false); assert.deepEqual(i(), [0, 1, 2, 3, 3, 3, 6, 7, 8]); c.ver([7], false); c.ver([7], true); assert.deepEqual(i(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+});
+test('las casas inglesas tienen puerta, sus vanos caben y ningún hastial queda dentro del techo', () => {
+  let n = 0; for (const m of v.manzanas) if (m.tipologia === 'inglesa') for (const q of quintas(m, plan.buildings, suelo)) {
+    n++; const F = q.plantas[0].lados[q.principal]; assert.ok(F.vanos.some((o) => o.pieza === 'ing_puerta'), `${q.id} sin puerta`);
+    for (const p of [...q.plantas, ...q.alas.flatMap((a) => a.plantas)]) for (const l of p.lados) { const o = [...l.vanos].sort((a, b) => a.x - b.x); o.forEach((h, i) => { assert.ok(h.x - h.ancho / 2 > -0.01 && h.x + h.ancho / 2 < l.largo + 0.01 && h.z + h.alto < p.z1, `${q.id}: ${h.pieza} se sale`); if (i) assert.ok(h.x - h.ancho / 2 > o[i - 1].x + o[i - 1].ancho / 2, `${q.id}: ${h.pieza} pisa`); }); }
+    for (const a of q.alas) assert.ok(q.techo.faldon(q.principal, en(F.a, F.b, a.x, SALE - 0.1)) < 0.9, `${q.id}: el techo tapa el hastial`);
+    for (const c of q.cosas) assert.ok([c.x, c.z, c.f, ...(c.escala ?? [])].every(Number.isFinite), `${q.id}: ${c.pieza}`);
+  }
+  assert.ok(n > 1800, `${n} casas`);
 });

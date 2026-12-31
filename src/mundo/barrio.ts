@@ -1,4 +1,5 @@
 // Casas de barrio: asienta cada casa a nivel de su calle y decide pisos, vanos, materiales y terraza. No dibuja nada.
+import { cubierta } from './cubierta.ts';
 import { agrupar, limpiar, type Manzana } from './colonial.ts';
 import { alBorde, dado, dentro, type Point, type Ring } from './lote.ts';
 import type { Building, Plan } from './plano.ts';
@@ -13,7 +14,7 @@ export const HUECOS: Record<string, [number, number, number]> = { bar_ventana: [
 const ANTEPECHO = 0.93;
 
 export type Color = [number, number, number];
-export type Muro = { mat: 'panete' | 'ladrillo' | 'bloque' | 'enchape'; tinte: Color | string };
+export type Muro = { mat: 'panete' | 'ladrillo' | 'bloque' | 'enchape' | 'estuco' | 'concreto'; tinte: Color | string };
 export type Vano = { x: number; z: number; ancho: number; alto: number; hondo: number; pieza: string; reja?: string };
 export type Lado = { a: Point; b: Point; largo: number; clase: 'calle' | 'patio' | 'medianera'; vanos: Vano[] };
 /** Un piso de la casa: el de la calle es el 0 y los negativos asoman por la parte baja de la loma. */
@@ -23,9 +24,9 @@ export type Cosa = { pieza: string; nivel: number; lado: number; x: number; z: n
 export type Remate = 'antepecho' | 'calado' | 'varillas' | 'lamina' | 'teja';
 export type Casa = { id: string; tipo: Tipo; piso: number; h: number; pisos: number; alto: number; vuelo: number; plantas: Planta[]; principal: number; pintura: string; culata: Muro; remate: Remate; cosas: Cosa[]; /** Cuarto de la escalera en la terraza: centro y medio lado. */ cuarto?: { p: Point; r: number }; aviso?: { x: number; z: number; n: number }; tienda?: { x: number; z: number }; /** Muros del patio: lado, fondo, pie y altura sobre el piso de la casa. */ patio?: { lado: number; hondo: number; z0: number; z1: number; /** Cotas del suelo en una malla de tres por tres paños. */ suelo: number[][] }; semilla: number };
 
-const largo = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+export const largo = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 /** Punto a `x` metros de `a` hacia `b` y `f` metros hacia afuera. */
-const en = (a: Point, b: Point, x: number, f: number): Point => { const l = largo(a, b), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; return [a[0] + ux * x + uy * f, a[1] + uy * x - ux * f]; };
+export const en = (a: Point, b: Point, x: number, f: number): Point => { const l = largo(a, b), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; return [a[0] + ux * x + uy * f, a[1] + uy * x - ux * f]; };
 /** Corre cada lado de un contorno hacia afuera la distancia que le toque, con las esquinas otra vez cerradas. */
 export function desplazar(r: Ring, d: number[]): Ring {
   const n = r.map((a, i) => { const b = r[(i + 1) % r.length], l = largo(a, b); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
@@ -33,10 +34,10 @@ export function desplazar(r: Ring, d: number[]): Ring {
 }
 
 /** Lado por donde se entra y altura del piso: el de la calle más plana, sin enterrar la casa ni dejarla volando. */
-export function asiento(anillo: Ring, manzana: Ring, suelo: (x: number, y: number) => number): { calles: number[]; principal: number; piso: number; pareja: boolean } {
+export function asiento(anillo: Ring, manzana: Ring, suelo: (x: number, y: number) => number, salto = 3.4): { calles: number[]; principal: number; piso: number; pareja: boolean } {
   let mejor = { principal: 0, piso: 0, nota: Infinity, pareja: true }; const calles: number[] = [];
   const mide = (i: number, castigo: number) => { const a = anillo[i], b = anillo[(i + 1) % anillo.length], l = largo(a, b), z = [0.05, 0.28, 0.5, 0.72, 0.95].map((k) => suelo(...en(a, b, k * l, 0.45))), bajo = Math.min(...z), alto = Math.max(...z), nota = (alto - bajo) * 1.5 - Math.min(l, 9) * 0.12 + (l < 3.2 ? 3 : 0) + castigo; if (nota < mejor.nota) mejor = { principal: i, nota, piso: Math.max(bajo, alto - 0.9) + 0.04, pareja: alto - bajo < 0.3 }; };
-  anillo.forEach((a, i) => { const b = anillo[(i + 1) % anillo.length], l = largo(a, b); if (l > 1.2 && !dentro(en(a, b, l / 2, 3.4), manzana)) { calles.push(i); mide(i, 0); } });
+  anillo.forEach((a, i) => { const b = anillo[(i + 1) % anillo.length], l = largo(a, b); if (l > 1.2 && !dentro(en(a, b, l / 2, salto), manzana)) { calles.push(i); mide(i, 0); } });
   if (!calles.length) anillo.forEach((_, i) => mide(i, 0)); return { calles, principal: mejor.principal, piso: mejor.piso, pareja: mejor.pareja };
 }
 
@@ -44,12 +45,18 @@ export type Vecindario = { manzanas: Manzana[]; casas: Set<number> };
 const hechos = new WeakMap<Plan, Vecindario>(), ALZA = 0.14;
 /** Entrada con escalón: la llevan algunas casas de calle plana. */
 const conEscalon = (b: { tint: number }, pareja: boolean) => pareja && b.tint > 0.74;
+/** Hasta dónde hay que asomarse desde el muro para ver la calle: andén más antejardín de cada tipo de casa que se levanta de cerca. */
+export const SALTO: Record<string, number> = { popular: 3.4, ladera: 3.4, casa: 3.4, inglesa: 5.7, ladrillo: 5.2, 'ladrillo-ladera': 7.2 };
+/** Qué da a la calle, qué pega contra el vecino y qué queda hacia el patio. */
+export const clasesDe = (anillo: Ring, otros: Ring[], calles: number[]): Lado['clase'][] => anillo.map((a, i) => { const c = anillo[(i + 1) % anillo.length], l = largo(a, c); let pared = 0; for (let s = 0; s < 7; s++) if (otros.some((r) => dentro(en(a, c, ((s + 0.5) / 7) * l, 0.6), r))) pared++; return pared > 3 ? 'medianera' : calles.includes(i) ? 'calle' : 'patio'; });
+/** Si el techo mira de punta a la calle y hay ancho para un ala, ese extremo se recuesta hasta que el hastial se vea. */
+const culataDe = (r: Ring, i: number) => { const a = r[i], c = r[(i + 1) % r.length], l = largo(a, c); return [0.8, 0.5, 0.25, 0].find((k) => { const t = cubierta(r, 0.85, k); return t.faldon(i, en(a, c, l / 2, -1)) - t.faldon(i, en(a, c, l / 2, 0)) < (l < 6.4 ? 7 : 1.3); }) ?? 0; };
 /** Manzanas de barrio del plano. La primera vez que se piden, asientan sus casas a nivel de la calle. */
 export function vecindario(plan: Plan): Vecindario {
   const ya = hechos.get(plan); if (ya) return ya; const D = plan.districts, t = plan.terrain, suelo = (x: number, y: number) => t.height(x, y) + ALZA, casas = new Set<number>();
-  const manzanas = agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), plan.buildings.map((b) => ({ ...b, barrio: D[b.district].id })), esDeBarrio).filter((m) => m.edificios.length);
-  for (const m of manzanas) for (const i of m.edificios) { const b = plan.buildings[i], r = limpiar(b.ring), s = asiento(r, m.ring, suelo); casas.add(i); b.pie = Math.min(...r.flatMap((p, k) => { const q = r[(k + 1) % r.length]; return [t.height(...p), t.height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)]; }), s.piso); b.base = s.piso + (conEscalon(b, s.pareja) ? 0.3 : 0); const calles = s.calles.map((k) => r[k]); b.culatas = (p) => !calles.some((c) => c[0] === p[0] && c[1] === p[1]); }
-  for (const m of manzanas) repartirPatios(m, plan.buildings, suelo);
+  const manzanas = agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), plan.buildings.map((b) => ({ ...b, barrio: D[b.district].id })), (k) => k in SALTO).filter((m) => m.edificios.length);
+  for (const m of manzanas) for (const i of m.edificios) { const b = plan.buildings[i], r = limpiar(b.ring), s = asiento(r, m.ring, suelo, SALTO[m.tipologia]), barrio = esDeBarrio(m.tipologia); casas.add(i); if (m.tipologia === 'inglesa') { b.height = Math.min(b.height, 9.3); b.culata = culataDe(r, s.principal); } b.pie = Math.min(...r.flatMap((p, k) => { const q = r[(k + 1) % r.length]; return [t.height(...p), t.height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)]; }), s.piso); b.base = s.piso + (barrio && conEscalon(b, s.pareja) ? 0.3 : 0); if (!barrio) continue; const calles = s.calles.map((k) => r[k]); b.culatas = (p) => !calles.some((c) => c[0] === p[0] && c[1] === p[1]); }
+  for (const m of manzanas) if (esDeBarrio(m.tipologia)) repartirPatios(m, plan.buildings, suelo);
   const v = { manzanas, casas }; hechos.set(plan, v); return v;
 }
 /** Esquinas del patio de una casa, empezando por el muro de la casa. */
@@ -82,7 +89,7 @@ const alLadrillo = (c: Color): Color => { const base = [0.381, 0.115, 0.06], r =
 export function casaDe(id: string, b: Building, tipo: Tipo, m: Manzana, otros: Ring[], suelo: (x: number, y: number) => number): Casa | undefined {
   const anillo = limpiar(b.ring); if (anillo.length < 3) return undefined; const k = MEZCLA[tipo], rasgos = traits(b, tipo), azar = dado(`barrio ${id} ${b.tint}`), uno = <T,>(l: readonly T[]) => l[Math.floor(azar() * l.length)], semilla = azar();
   const { calles, principal, pareja } = asiento(anillo, m.ring, suelo), piso = b.base, pisos = Math.max(1, Math.round(b.height / 2.8)), h = b.height / pisos, escalon = conEscalon(b, pareja), n = anillo.length;
-  const clases = anillo.map((a, i): Lado['clase'] => { const c = anillo[(i + 1) % n], l = largo(a, c); let pared = 0; for (let s = 0; s < 7; s++) if (otros.some((r) => dentro(en(a, c, ((s + 0.5) / 7) * l, 0.6), r))) pared++; return pared > 3 ? 'medianera' : calles.includes(i) ? 'calle' : 'patio'; }), esquina = clases.filter((c, i) => c === 'calle' && largo(anillo[i], anillo[(i + 1) % n]) > 3).length > 1;
+  const clases = clasesDe(anillo, otros, calles), esquina = clases.filter((c, i) => c === 'calle' && largo(anillo[i], anillo[(i + 1) % n]) > 3).length > 1;
   const vuelo = pisos > 1 && azar() < k.vuelo ? 0.45 + azar() * 0.17 : 0, abajo = desplazar(anillo, clases.map((c) => (c === 'medianera' ? -0.015 : 0))), arriba = vuelo ? desplazar(anillo, clases.map((c) => (c === 'medianera' ? -0.015 : c === 'calle' ? vuelo : 0))) : abajo;
   const lados = (r: Ring): Lado[] => r.map((a, i) => { const c = r[(i + 1) % n]; return { a, b: c, largo: largo(a, c), clase: clases[i], vanos: [] }; }), altura = (l: Lado, x: number) => suelo(...en(l.a, l.b, x, 0.4)) - piso;
   /** Lo más bajo y lo más alto que queda la calle frente a un hueco. */
