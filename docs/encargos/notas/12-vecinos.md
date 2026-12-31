@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Siete vecinos en la calle. Sigue la segunda fila.
+**Última entrega:** B · Ocho vecinos más. Faltan los animales y los objetos sueltos.
 
 **Dudas:** ninguna pendiente.
+
+## B · Ocho vecinos más
+
+La segunda fila tiene proporciones distintas de cara, pecho, hombros y caída de la ropa. La bolsa se mueve con la mano de la abuela. El bebé duerme en el cargador sujeto al torso y los audífonos acompañan las trenzas al girar la cabeza. La camiseta del hincha acepta rojo o azul en el tinte de arriba. Las botas del campesino se levantan sobre el pantalón. Reservé más caras de lejos para la melena del roquero y la de la ejecutiva.
+
+| Fila de frente | Fila de espaldas |
+| --- | --- |
+| ![Conjunto](12-vecinos/b-conjunto.jpg) | ![Detalle](12-vecinos/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](12-vecinos/b-dia.jpg) | ![Montaje provisional de noche](12-vecinos/b-noche.jpg) |
+
+[Tres niveles de arriba abajo](12-vecinos/b-frente.jpg) · [Giro de 45°](12-vecinos/b-giro.jpg) · [Contraluz](12-vecinos/b-silueta.jpg).
+
+Primeros planos con luz lateral · [Reciclador](12-vecinos/b-reciclador.jpg) · [Abuela](12-vecinos/b-abuela.jpg) · [Rapera](12-vecinos/b-rapera.jpg) · [Roquero](12-vecinos/b-roquero.jpg) · [Hincha](12-vecinos/b-hincha.jpg) · [Deportista](12-vecinos/b-deportista.jpg) · [Madre](12-vecinos/b-madre.jpg) · [Campesino](12-vecinos/b-campesino.jpg)
+
+| Pieza | Alto en m | Cerca | Media | Lejos |
+| --- | ---: | ---: | ---: | ---: |
+| `vec_reciclador` | 1,734 | 8.356 | 1.560 | 548 |
+| `vec_abuela` | 1,717 | 8.296 | 1.510 | 488 |
+| `vec_rapera` | 1,748 | 8.340 | 1.530 | 660 |
+| `vec_roquero` | 1,74 | 8.332 | 1.552 | 554 |
+| `vec_hincha` | 1,729 | 8.350 | 1.560 | 526 |
+| `vec_deportista` | 1,741 | 8.352 | 1.558 | 526 |
+| `vec_madre` | 1,734 | 8.350 | 1.532 | 610 |
+| `vec_campesino` | 1,739 | 8.354 | 1.556 | 622 |
+
+[Archivo del juego](../../../public/arte/piezas/vecinos.glb) · [Fuente](../../../piezas/vecinos/vecinos.blend) · [Muestra](../../../piezas/vecinos/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 3.935.740 bytes.
 
 ## A · Siete vecinos en la calle
 

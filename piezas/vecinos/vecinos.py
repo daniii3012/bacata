@@ -16,6 +16,10 @@ def cocer(p,lod):
     umbral,objetivo={'a':(0,8380),'b':(109,1530),'c':(200,477)}[lod]
     p.partes=[f for f in todo if f[4]>=umbral]
     k=objetivo/sum(f[4] for f in p.partes)
+    if lod=='c' and p.nombre in ('ejecutiva','roquero'):
+        # Conservar la caída del pelo, que se lee aun desde la otra acera.
+        p.partes=[(ob,pr,h,c,2220 if pr==g.PELO and n==950 else n,m,fn)
+                  for ob,pr,h,c,n,m,fn in p.partes]
     xyz,norm,uv,c0,c1,bones,ind=p.cocer(min(k,1))
     p.partes=todo
     xyz=perfil(p,xyz)

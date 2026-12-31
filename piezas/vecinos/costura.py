@@ -295,3 +295,166 @@ def domiciliario(p):
 
 
 GENTE.extend([colegial,obrero,ejecutiva,domiciliario])
+
+def reciclador(p):
+    retrato(p,False,'calvo',.54,1.088,(.947,-.036,.009,.002,.15,.006,.887,.033),.73)
+    piernas(p,.994,True)
+    gorra(p,EXTRA)
+    chaqueta(p,1.04,mangas=1.214,borde=.962,arruga=1.33)
+    g.capota(p,EXTRA)
+    for s in S:
+        def guante(q):
+            a=(.251*s,.027,.952)
+            b=(.269*s,.034,.829)
+            return junta(cono(q,a,b,.047,.041),elipse(q,(.265*s,.041,.837),(.032,.047,.096)),.017)
+        forma(p,guante,(s*.257,.036,.873),(.065,.074,.136),'#c69b67',FIJO,brazo,.006,385)
+        cordon(p,[(s*.252,.048,.883),(s*.242,.082,.827)],.019,'#775133',FIJO,brazo)
+        cordon(p,[(s*.106,.082,1.379),(s*.114,.115,1.217),(s*.154,.082,.999)],.027,'#d5c395',EXTRA)
+    caja_redonda(p,(0,-.142,1.139),(.156,.031,.159),'#a3ad95',ARRIBA,n=312)
+    caja_redonda(p,(0,.15,1.051),(.121,.034,.073),'#9ea49c',ARRIBA,n=255)
+
+
+def abuela(p):
+    retrato(p,True,'mono',1.34,1.114,(.996,.067,-.004,.001,-.236,.01,.827,.069))
+    g.manos(p,.81)
+    falda_lana(p)
+    chaqueta(p,1.159,True,1.055,arruga=1.28)
+    for s in S:
+        cordon(p,[(s*.058,.046,1.458),(s*.081,.139,1.318),(s*.029,.151,1.163)],.016,
+               '#d5b8a5',ARRIBA,n=151)
+        for i in range(5):
+            x=s*(.026+.029*i)
+            cordon(p,[(x,.151-.011*i,.885),(x,.139-.011*i,1.04)],.005,'#efd2c0',ARRIBA,n=66)
+    for z in (1.148,1.054,.956):
+        ovalo(p,(0,.142,z),(.012,.011,.012),'#cc9b5f',n=71,v=.003)
+    bolsa_mano(p)
+
+
+def rapera(p):
+    retrato(p,True,'rizado',0,1.143,(1.06,-.053,.002,.004,-.13,-.008,.874,.019))
+    g.manos(p,.91)
+    piernas(p,1.069,False,True)
+    chaqueta(p,1.238,True,1.407,arruga=1.354,n=2630)
+    g.capota(p,ARRIBA)
+    for s in S:
+        for j in range(3):
+            linea=[(s*(.07+j*.012+.009*np.sin(k*1.9)),.009+.041*j+.003*np.cos(k*2.5),1.664-.027*k)
+                   for k in range(12+j)]
+            cordon(p,linea,.0146,W,PELO,cabeza,291)
+            ovalo(p,linea[-1],(.014,.013,.021),'#bd9e4d',FIJO,cabeza,68)
+        ovalo(p,(s*.105,-.005,1.623),(.043,.053,.064),INK,FIJO,cabeza,277)
+        ovalo(p,(s*.135,-.005,1.623),(.021,.036,.046),W,EXTRA,cabeza,185)
+    cordon(p,[(-.112,0,1.64),(-.101,-.01,1.73),(-.053,0,1.786),(.032,0,1.791),
+              (.099,0,1.743),(.111,0,1.637)],.014,INK,FIJO,cabeza,333)
+
+
+def roquero(p):
+    retrato(p,False,'largo',.29,1.153,(.979,-.043,.01,-.001,.25,.009,.923,.024),.83)
+    def barba(q):
+        t=q.copy()
+        t[...,0]=np.abs(t[...,0])
+        return hilo(t,[(.054,.017,1.59),(.049,.052,1.55),(.026,.067,1.522),(0,.067,1.517)],
+                    [.012,.019,.026,.03])+.0018*np.sin(t[...,0]*187)
+    forma(p,barba,(0,.049,1.553),(.083,.072,.086),W,PELO,cabeza,.005,692,LISO)
+    g.bigote(p)
+    g.manos(p,.95)
+    piernas(p,.867,True)
+    chaqueta(p,1.065,mangas=1.067,arruga=.68)
+    for s in S:
+        cordon(p,[(s*.07,.076,1.426),(s*.113,.121,1.307),(-.018,.14,1.115)],
+               .022,'#949bad',ARRIBA)
+        for j in (0,1,2):
+            ovalo(p,(s*.133,.071+j*.004,1.361-.019*j),(.007,.008,.007),'#ababa9',n=63,v=.003)
+        caja_redonda(p,(s*.107,.028,.154),(.05,.043,.02),INK,h=pierna)
+    cordon(p,[(-.08,.119,.925),(-.062,.124,1.057),(.012,.148,1.251)],.006,'#b3a59b')
+
+
+def manga_corta(p,ancho,puño):
+    chaqueta(p,ancho,mangas=1.01,borde=puño,arruga=.88)
+    for s in S:
+        def antebrazo(q):
+            return hilo(q,[(.246*s,.017,puño+.009),(.25*s,.021,1.075),(.26*s,.028,.893)],[.038,.042,.027])
+        forma(p,antebrazo,(s*.246,.019,1.055),(.063,.069,.185),W,PIEL,brazo,.007,343)
+    g.manos(p,.868)
+
+
+def hincha(p):
+    retrato(p,False,'corto',.349,.98,(1.077,.071,.004,.0036,.045,-.003,.853,-.009),.455)
+    piernas(p,1.077,False,True)
+    manga_corta(p,1.228,1.19)
+    for s in S:
+        cordon(p,[(s*.065,.004,1.465),(s*.054,.097,1.412),(0,.133,1.357)],.009,CREAM)
+        cordon(p,[(s*.19,-.028,1.434),(s*.228,-.024,1.363),(s*.258,-.014,1.285)],.011,CREAM,FIJO,brazo)
+        ovalo(p,(.251*s,.018,1.206),(.056,.057,.024),CREAM,FIJO,brazo)
+
+
+def deportista(p):
+    retrato(p,True,'mono',.105,.972,(1.012,-.067,.007,-.002,.168,.001,.914,.016))
+    piernas(p,.799,False,True)
+    g.manos(p,.782)
+    chaqueta(p,.946,True,.917,arruga=.513,k=EXTRA)
+    for s in S:
+        cordon(p,[(s*.084,-.042,1.433),(s*.09,.084,1.385),(s*.075,.135,1.269),
+                  (s*.103,.093,1.057)],.014,W,ARRIBA)
+        cordon(p,[(s*.15,.008,.839),(s*.15,.013,.51),(s*.141,-.009,.193)],.009,W,ARRIBA,pierna)
+        ovalo(p,(s*.257,.018,.94),(.048,.044,.039),W,ARRIBA,brazo)
+    caja_redonda(p,(0,.117,1.002),(.147,.046,.059),INK,n=231)
+    cordon(p,[(-.078,.064,1.684),(0,.092,1.69),(.078,.064,1.684)],.015,W,ARRIBA,cabeza)
+
+
+def madre(p):
+    retrato(p,True,'rizado',.28,1.23,(1.068,-.026,-.001,.0037,-.079,-.009,.83,-.01))
+    g.manos(p,.833)
+    piernas(p)
+    chaqueta(p,1.065,True,1.06)
+    ovalo(p,(0,.202,1.129),(.145,.094,.198),W,EXTRA,tronco,454)
+    for s in S:
+        cordon(p,[(s*.098,-.118,1.273),(s*.131,.006,1.435),(s*.124,.152,1.276),
+                  (s*.092,.251,1.144)],.03,'#c6c2b3',EXTRA,n=275)
+        cordon(p,[(s*.1,.19,1.093),(s*.164,.163,1.112),(s*.172,.121,1.005)],.042,
+               '#dfb691',FIJO,n=233)
+        ovalo(p,(s*.171,.147,.999),(.039,.06,.039),CREAM)
+    ovalo(p,(.012,.188,1.339),(.079,.079,.087),W,PIEL,tronco,462)
+    ovalo(p,(.017,.179,1.397),(.091,.087,.061),'#dca775',n=293)
+    ovalo(p,(.032,.178,1.458),(.024,.026,.027),CREAM)
+    ovalo(p,(.012,.259,1.336),(.013,.016,.011),'#ffb39a',PIEL,n=82,v=.004)
+    for s in S:
+        x=.012+s*.029
+        cordon(p,[(x-.01,.259,1.353),(x,.263,1.35),(x+.01,.257,1.353)],.003,INK,n=66)
+
+
+def campesino(p):
+    retrato(p,False,'calvo',1.094,1.137,(1.02,.023,.004,-.0026,-.18,.009,.845,.046),.31)
+    g.bigote(p)
+    g.sombrero(p)
+    g.manos(p)
+    piernas(p,1.015,True)
+    chaqueta(p,1.007,mangas=.971,n=1550)
+    def ruana(q):
+        x,y,z=(q[...,j] for j in range(3))
+        a=np.arctan2(x,y)
+        d=torre(q,[(.746,.364,.209,0),(.99,.328,.205,0),(1.242,.302,.195,0),
+                   (1.38,.252,.136,0),(1.465,.147,.091,0),(1.487,.062,.071,0)])
+        d+=.014*paso(1.467,.895,z)*np.sin(a*10+z*5.4)
+        borde=.795+.239*np.abs(np.sin(a))**3
+        return np.maximum(np.maximum(d,-d-.025),borde-z)
+    def orla(q,t):
+        a=np.arctan2(q[:,0],q[:,1])
+        z=q[:,2]-.239*np.abs(np.sin(a))**3
+        return t*np.where((np.abs(z-.871)<.022)|(np.abs(z-.929)<.011),.271,1)[:,None]
+    def lana(q):
+        return g.clase(2),np.clip(q[:,0]/.179,-1,1),.31*paso(.128,.33,np.abs(q[:,0])),0
+    for j in range(2):
+        borde=[]
+        for a in np.linspace(-1.21,1.21,17):
+            z=.859+.064*j+.228*abs(np.sin(a))**3
+            d=.011*np.sin(10*a+z*5.4)
+            borde.append(((.355-.1*(z-.79)-1.47*d)*np.sin(a),(.212-d)*np.cos(a),z))
+        cordon(p,borde,.011 if j==0 else .006,'#d0b38b',FIJO,lana,206)
+    forma(p,ruana,(0,0,1.137),(.404,.262,.381),W,EXTRA,lana,.011,2460,TELA,orla)
+    for s in S:
+        cordon(p,[(.101*s,-.014,.105),(.097*s,-.012,.281)],.07,'#29312a',FIJO,pierna,256)
+        ovalo(p,(.097*s,-.014,.312),(.075,.074,.022),'#535338',FIJO,pierna)
+
+
+GENTE.extend([reciclador,abuela,rapera,roquero,hincha,deportista,madre,campesino])
