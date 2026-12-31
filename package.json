@@ -18,6 +18,7 @@
     "build": "npm run plano && tsc --noEmit && vite build",
     "preview": "vite preview",
     "tipos": "tsc --noEmit",
+    "entrega": "node herramientas/entrega.ts",
     "test": "node --test \"pruebas/*.test.ts\""
   },
   "dependencies": {

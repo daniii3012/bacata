@@ -123,6 +123,8 @@ A esa guía se le suma el encargo:
 
 ## Cómo se entrega y se revisa
 
+Los encargos abiertos, con sus reglas y la forma de comunicarse, están en [encargos](encargos/LEEME.md).
+
 1. Dirección abre un encargo con el lugar, las referencias, el contrato y la prueba que debe pasar.
 2. Quien lo toma trabaja en una rama propia y solo toca sus carpetas.
 3. La entrega incluye capturas dentro del mundo, no solo de la pieza aislada.

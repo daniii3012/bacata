@@ -64,6 +64,7 @@ El sonido empieza con el primer clic y se apaga arriba a la derecha.
 | [Dirección de arte](docs/direccion-de-arte.md) | Cómo se tiene que ver |
 | [Construcción del mundo](docs/construccion-del-mundo.md) | Lo que sigue y en qué orden |
 | [Producción](docs/produccion.md) | Frentes, hitos y contratos |
+| [Encargos](docs/encargos/LEEME.md) | Trabajo abierto para avanzar en paralelo |
 | [Arquitectura](docs/arquitectura.md) | Cómo está hecho |
 
 ## Comandos
