@@ -15,6 +15,11 @@ t.ojo=(-28.166,2.112,9.18,-47,8.447,2.32)
 t.noche=(-9,2.132,51.281,14,32.167,1.762)
 t.anden(75,1.83,-.019)
 rows=list(montaje.bus(tag=='muestra'))
+if tag=='a':
+    t.vista=(0,2.39,91,11,107,7.234)
+    t.ojo=(-31.336,2.254,14.124,-38,11.737,2.689)
+    t.noche=(0,2.383,92,6,77,3.934)
+    t.gente=[(-29.63,.95,.455,8),(-18.62,.95,.921,61),(8.321,.95,.891,-21),(29.418,.95,.529,7)]
 data=(Path(__file__).resolve().parents[2]/'public/arte/piezas/estaciones.glb').read_bytes()
 doc=json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
 counts={m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}

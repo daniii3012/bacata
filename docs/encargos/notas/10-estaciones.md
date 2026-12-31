@@ -1,8 +1,33 @@
 **Estado:** para revisar
 
-**Última entrega:** Muestra · Dos vagones, puertas y torniquetes. Siguen los cierres y accesos del bus.
+**Última entrega:** A · Estación de bus completa. Siguen el portal, el metro y el cable.
 
 **Dudas:** ninguna pendiente.
+
+## A · Estación de bus completa
+
+El [montaje](../../../piezas/estaciones/montaje.py) ocupa 86 m de extremo a extremo con los accesos. Cada `est_rampa` sube 23,75 cm hacia X positivo y encaja con las otras tres. La pasarela va de −3 a 3 m, a la cota 0,95 m del piso de lámina. Los dos vagones suman 51 instancias con accesos y cierres, 12.072 triángulos en sencillas. Cuatro pasajeros en la prueba. La taquilla abre una ventanilla central para que se vean el mostrador, las monedas y la persona en sombra. El tótem queda liso para el nombre.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](10-estaciones/a-conjunto.jpg) | ![Detalle](10-estaciones/a-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](10-estaciones/a-dia.jpg) | ![Montaje provisional de noche](10-estaciones/a-noche.jpg) |
+
+[Frente y versión sencilla](10-estaciones/a-frente.jpg) · [Giro de 45°](10-estaciones/a-giro.jpg) · [Contraluz](10-estaciones/a-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `est_vagon_vidrio` | — | 1.968 | 368 |
+| `est_vagon_cabo` | — | 696 | 192 |
+| `est_taquilla` | — | 2.242 | 494 |
+| `est_puente_vagon` | — | 912 | 156 |
+| `est_rampa` | — | 1.024 | 132 |
+| `est_totem` | — | 632 | 72 |
+
+[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 941.748 bytes.
 
 ## Muestra · Dos vagones, puertas y torniquetes
 
