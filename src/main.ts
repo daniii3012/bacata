@@ -9,6 +9,7 @@ import { Traffic } from './calle/transito.ts';
 import { VEHICLES } from './calle/vehiculos.ts';
 import { Carta } from './mapa/carta.ts';
 import { Labels, type Label } from './mapa/etiquetas.ts';
+import { Niebla } from './mapa/niebla.ts';
 import { buildCity } from './mundo/ciudad.ts';
 import { laderas } from './mundo/laderas.ts';
 import { cableRoutes, funicularTrack } from './mundo/lugares.ts';
@@ -50,7 +51,7 @@ async function start() {
   const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
   const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 }, ...Object.fromEntries(['rep_ventana_fronton', 'rep_ventana_recta', 'rep_ventana_arco', 'rep_puerta_balcon', 'rep_zocalo', 'rep_vitrina', 'rep_persiana', 'rep_portada'].map((n) => [n, { cerca: 20, lejos: 85 }])), ...Object.fromEntries(['rep_balcon', 'rep_balcon_tramo', 'rep_balcon_cabo'].map((n) => [n, { cerca: 20, lejos: 110 }])), rep_imposta: { cerca: 16, lejos: 80 }, rep_almohadillado: { cerca: 16, lejos: 85 }, ...Object.fromEntries(['rep_mansarda', 'rep_buhardilla', 'rep_cupulin', 'rep_atico', 'rep_fronton'].map((n) => [n, { cerca: 28, lejos: 170 }])), rep_cornisa: { cerca: 24, lejos: 130 }, rep_cornisa_esquina: { cerca: 24, lejos: 130 }, cam_aula: { cerca: 34, lejos: 340 }, cam_aula_persiana: { cerca: 34, lejos: 340 }, cam_vidriera: { cerca: 26, lejos: 160 }, cam_columna: { cerca: 26, lejos: 260 }, cam_pasarela: { cerca: 26, lejos: 260 }, cam_reja: { cerca: 22, lejos: 170 }, cam_farol: { cerca: 22, lejos: 200 }, /* Lo que se mira desde el otro lado de la plaza. */ ...Object.fromEntries([...kit.formas.keys()].filter((n) => n.startsWith('cen_')).map((n) => [n, { cerca: n.endsWith('columna') ? 46 : 32, lejos: 420 }])) }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto);
   const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas, reparto)); const loma = laderas(plan), ladera = circunvalar(plan, kit, pinta, reparto), emblema = emblemas(plan, kit, pinta, reparto), nacional = campus(plan, kit, pinta, reparto, laminas); scene.add(emblema.grupo, nacional.grupo, reparto.grupo, manzanas.grupo, ladera.grupo, ...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()), ...nacional.choques);
-  const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), semaforos = new Semaforos(plan), traffic = new Traffic(plan, flota, semaforos, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
+  const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), semaforos = new Semaforos(plan), traffic = new Traffic(plan, flota, semaforos, mobile ? 0.45 : 1);
   manzanas.conocer(world); world.fijos = [...barrios.flatMap((b) => b.fijos()), ...ladera.fijos, ...nacional.fijos]; world.techos = barrios.flatMap((b) => b.techos());
   const grass = new Grass({ height: (x, y) => loma.suelo(x, y) ?? t.height(x, y) }, (x, y) => world.at(x, y) === FIELD && [[1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]].every(([a, b]) => world.at(x + a, y + b) === FIELD) && !loma.mirador(x, y) && t.slope(x, y) < 0.8, mobile ? 16 : 30); scene.add(grass.mesh);
   const crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y) => world.lift(x, y)), vecinos: Quieto[] = [...barrios.flatMap((b) => b.gente()), ...ladera.gente, ...nacional.gente]; for (const b of barrios) crowd.rondar(b.rutas(world)); crowd.rondar(nacional.rutas, 47); const detail = new Detail(plan, world, [...barrios.flatMap((b) => b.faroles()), ...city.faroles, ...ladera.faroles, ...emblema.faroles, ...nacional.faroles], semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
@@ -62,7 +63,11 @@ async function start() {
   for (const c of CATALOGO) void flota.cargar(c.modelo).then(() => (dirty = 3));
   const cabins = new Cabins(plan); scene.add(drive.group, drive.convoy, flota.grupo, cabins.group);
   // El mapa es otra hoja: el mundo pintado solo se dibuja cuando se recorre. `vista=mundo` lo muestra desde arriba para revisarlo.
-  const carta = new Carta(plan, city.group), pintado = new URLSearchParams(location.hash.slice(1)).get('vista') === 'mundo';
+  const album = new Set<string>(JSON.parse(localStorage.getItem('album') ?? '[]')), bruma = new Niebla(plan.limits, plan.perimeters), carta = new Carta(plan, city.group, bruma), minimap = new Minimap(plan, carta, $<HTMLCanvasElement>('minimapa')), pintado = new URLSearchParams(location.hash.slice(1)).get('vista') === 'mundo';
+  // Niebla de exploración: quien ya tenía lugares visitados los encuentra despejados.
+  if (!bruma.retomar(localStorage.getItem('niebla-mapa'))) for (const p of plan.places) if (album.has(p.id)) bruma.destapar(...p.pos, 210);
+  let velada = localStorage.getItem('niebla') !== 'no' && !pintado, velo = velada ? 1 : 0; carta.velar(velo);
+  const conocido = (p: Point) => !velada || bruma.sabe(...p) > 0;
   const zoneOf = new Map(plan.zones.map((z) => [z.id, z]));
 
   // Luz y cielo -------------------------------------------------------------
@@ -81,7 +86,7 @@ async function start() {
   let dirty = 3;
 
   // Transporte dibujado sobre el mapa ----------------------------------------
-  const network = new THREE.Group(); network.visible = false; (pintado ? scene : carta.hoja).add(network);
+  const network = new THREE.Group(); network.visible = false; network.name = 'transporte'; (pintado ? scene : carta.hoja).add(network);
   const paths = new Map(plan.avenues.map((a) => [a.id, a.line]));
   const draw = (line: Point[], color: string, lift: number) => { const path = new Path(line), points: THREE.Vector3[] = []; for (let d = 0; d <= path.length + 20; d += 20) { const p = path.sample(d); points.push(new THREE.Vector3(p.x, t.height(p.x, p.y) + lift, -p.y)); } const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(8, points.length), 7, 6), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.94 })); mesh.renderOrder = 20; network.add(mesh); };
   for (const l of plan.lines) for (const line of l.trazado ? [l.trazado] : (l.ejes ?? []).map((id) => paths.get(id)!)) draw(line, l.color, l.modo ? 24 : 12);
@@ -91,12 +96,12 @@ async function start() {
   const up = (p: Point, lift = 0) => new THREE.Vector3(p[0], t.height(...p) + lift, -p[1]);
   const labels: Label[] = [
     ...plan.zones.map((z): Label => { const s = plan.districts.filter((d) => d.distrito === z.id).flatMap((d) => d.semillas), c: Point = z.id === 'cerros' ? [1353, 965] : z.id === 'sabana' ? [-3457, 697] : z.id === 'paramo' ? [-442, -2399] : [s.reduce((a, p) => a + p[0], 0) / s.length, s.reduce((a, p) => a + p[1], 0) / s.length]; return { id: `z:${z.id}`, text: z.nombre, kind: 'distrito', color: z.color, at: up(c, 60), weight: 100, near: 2300, far: 99999 }; }),
-    ...plan.districts.map((d): Label => ({ id: `b:${d.id}`, text: d.nombre, kind: 'barrio', at: up(d.semillas[0], 26), weight: 20, near: 350, far: 2900 })),
-    ...plan.places.map((p): Label => ({ id: p.id, text: p.nombre, kind: 'lugar', level: p.nivel, color: p.nivel === 'A' ? '#a9472c' : p.nivel === 'B' ? '#c67a3c' : '#7e8a86', at: up(p.pos, (p.alto ?? 4) + 8), weight: p.nivel === 'A' ? 60 + p.puntaje : p.nivel === 'B' ? 30 + p.puntaje : 10 + p.puntaje, near: 0, far: p.nivel === 'A' ? (p.puntaje >= 4.6 ? 99999 : 4600) : p.nivel === 'B' ? 2700 : 1500 })),
+    ...plan.districts.map((d): Label => ({ id: `b:${d.id}`, text: d.nombre, kind: 'barrio', at: up(d.semillas[0], 26), weight: 20, near: 350, far: 2900, sabe: () => d.semillas.some((p) => conocido(p)) })),
+    ...plan.places.map((p): Label => ({ id: p.id, text: p.nombre, kind: 'lugar', level: p.nivel, color: p.nivel === 'A' ? '#a9472c' : p.nivel === 'B' ? '#c67a3c' : '#7e8a86', at: up(p.pos, (p.alto ?? 4) + 8), weight: p.nivel === 'A' ? 60 + p.puntaje : p.nivel === 'B' ? 30 + p.puntaje : 10 + p.puntaje, near: 0, far: p.nivel === 'A' ? (p.puntaje >= 4.6 ? 99999 : 4600) : p.nivel === 'B' ? 2700 : 1500, sabe: () => album.has(p.id) || conocido(p.pos) })),
     ...plan.lines.flatMap((l) => l.paradas.map((s): Label => ({ id: `t:${l.id}:${s.nombre}`, text: s.nombre, kind: 'parada', color: l.color, at: up(s.pos, 14), weight: s.tipo === 'portal' ? 80 : 50, near: 0, far: s.tipo === 'portal' ? 99999 : 3600 }))),
-    ...plan.views.map((v): Label => ({ id: `v:${v.id}`, text: v.nombre, kind: 'mirador', at: up(v.desde, 12), weight: 70, near: 0, far: 99999 })),
+    ...plan.views.map((v): Label => ({ id: `v:${v.id}`, text: v.nombre, kind: 'mirador', at: up(v.desde, 12), weight: 70, near: 0, far: 99999, sabe: () => conocido(v.desde) })),
   ];
-  const names = new Labels($('etiquetas'), labels, (l) => (l.kind === 'mirador' ? lookFrom(plan.views.find((v) => `v:${v.id}` === l.id)!) : select(plan.places.find((p) => p.id === l.id)!)));
+  const names = new Labels($('etiquetas'), labels, (l) => (l.kind === 'mirador' ? lookFrom(plan.views.find((v) => `v:${v.id}` === l.id)!) : select(plan.places.find((p) => p.id === l.id)!, true, !!l.velado)));
 
   // Cámara del mapa --------------------------------------------------------------
   const controls = new MapControls(camera, canvas); Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 90, maxDistance: 13000, maxPolarAngle: 1.38, zoomToCursor: true, screenSpacePanning: false, rotateSpeed: 0.6, zoomSpeed: 1.1 });
@@ -112,10 +117,10 @@ async function start() {
   const card = $('ficha'), panels = ['cabecera', 'distritos', 'ficha', 'entrar', 'controles'].map((id) => $(id));
   let chosen: Place | undefined;
   const districtOf = (p: Point) => { let best = Infinity, found = plan.districts[0]; for (const b of plan.blocks) { const q = b.rings[0][0], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; found = plan.districts[b.district]; } } return best < 260 ? found : undefined; };
-  function select(place: Place, move = true) {
-    chosen = place; names.selected = place.id; const d = districtOf(place.pos), z = d ? zoneOf.get(d.distrito)! : undefined;
+  function select(place: Place, move = true, acertijo = false) {
+    chosen = place; names.selected = acertijo ? '' : place.id; const d = districtOf(place.pos), z = d ? zoneOf.get(d.distrito)! : undefined;
     card.innerHTML = `<button type="button" class="cerrar" aria-label="Cerrar">×</button><h2></h2><p class="donde"></p><p class="esencia"></p><p class="visita">${album.has(place.id) ? 'Ya lo visitaste' : 'Te falta visitarlo'}</p><button type="button" class="principal">Empezar aquí</button>`;
-    card.querySelector('h2')!.textContent = place.nombre; card.querySelector('.donde')!.textContent = d && z ? `${d.nombre} · ${z.nombre}` : 'Fuera de la ciudad'; card.querySelector('.esencia')!.textContent = `${place.esencia}.`;
+    card.querySelector('h2')!.textContent = acertijo ? 'Por descubrir' : place.nombre; card.querySelector('.donde')!.textContent = d && z ? `${d.nombre} · ${z.nombre}` : 'Fuera de la ciudad'; card.querySelector('.esencia')!.textContent = `${place.esencia}.`;
     card.querySelector<HTMLElement>('.cerrar')!.onclick = close; card.querySelector<HTMLElement>('.principal')!.onclick = () => enter(place.pos);
     card.hidden = false; if (move) fly({ target: up(place.pos, (place.alto ?? 6) * 0.4), distance: Math.max(230, (place.alto ?? 10) * 4.2, Math.max(...(place.planta ?? [30, 30])) * 3.4), polar: 1.02 }); dirty = 3;
   }
@@ -129,6 +134,9 @@ async function start() {
   }
   for (const [id, k] of Object.entries(THEMES)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.hora = id; b.textContent = k.nombre; b.onclick = () => light(id as Theme); $('horas').append(b); }
   for (const b of $('capas').querySelectorAll('button')) b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const kind = { lugares: 'lugar', transporte: 'parada', miradores: 'mirador' }[b.dataset.capa!]!; if (on) names.layers.add(kind); else names.layers.delete(kind); if (b.dataset.capa === 'transporte') network.visible = on; dirty = 3; };
+  // La niebla se puede quitar para mirar la ciudad completa, y vuelve donde iba.
+  const velar = (on: boolean) => { velada = on; $('niebla').setAttribute('aria-pressed', String(on)); try { localStorage.setItem('niebla', on ? 'si' : 'no'); } catch { /* sin memoria no pasa nada */ } dirty = 3; };
+  $('niebla').setAttribute('aria-pressed', String(velada)); $('niebla').onclick = () => velar(!velada);
   // 2D y 3D: la misma hoja, aplanada y vista desde arriba con el norte arriba, o levantada y mirando a los cerros.
   let plana = false, hojaDe = 1, hojaA = 1, hojaEn = 1;
   const suelo = (p: THREE.Vector3) => t.height(p.x, -p.z);
@@ -154,16 +162,23 @@ async function start() {
   search.onkeydown = (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length); paint(); } else if (e.key === 'Enter') pick(cursor); else if (e.key === 'Escape') { found = []; paint(); search.blur(); } }; search.onblur = () => { found = []; paint(); };
 
   // Recorrer -------------------------------------------------------------------------
-  const album = new Set<string>(JSON.parse(localStorage.getItem('album') ?? '[]'));
-  const tally = () => ($('album-cuenta').textContent = `${album.size} de ${plan.places.length} lugares visitados`);
+  const cifra = (n: number) => (n < 0.1 ? (n * 100).toFixed(1).replace('.', ',') : String(Math.round(n * 100)));
+  const tally = () => { const n = bruma.parte(), parte = n < 0.0005 ? 'Una ciudad por descubrir' : `${cifra(n)} % de la ciudad recorrido`; $('album-cuenta').textContent = `${album.size} de ${plan.places.length} lugares visitados`; $('album-parte').textContent = $('avance').textContent = parte; };
+  let anotada = bruma.version, desde = 0; const altos = new Set<string>(JSON.parse(localStorage.getItem('altos') ?? '[]')), ALTOS = [...plan.views.map((v) => ({ id: v.id, pos: v.desde })), ...plan.places.filter((p) => ['cerro', 'mirador'].includes(p.categoria) || /^mirador|^colpatria$/.test(p.id)).map((p) => ({ id: p.id, pos: p.pos }))];
+  /** Lo que se va conociendo al andar: un poco más de lejos en vehículo, y el horizonte entero desde los altos. */
+  const explorar = () => {
+    bruma.destapar(drive.x, drive.y, drive.vehicle.manejo === 'pie' ? 92 : drive.vehicle.id === 'cable' ? 210 : 124);
+    for (const a of ALTOS) if (!altos.has(a.id) && Math.hypot(a.pos[0] - drive.x, a.pos[1] - drive.y) < 46) { altos.add(a.id); const n = bruma.otear(drive.x, drive.y, drive.z + 3.2, (x, y) => t.height(x, y)); if (n > 150) notice('Se abrió la vista', 'Lo que alcanzas a ver desde aquí ya está dibujado en tu mapa.', 5200); }
+    if (bruma.version !== anotada && performance.now() - desde > 2500) { anotada = bruma.version; desde = performance.now(); tally(); try { localStorage.setItem('niebla-mapa', bruma.guardar()); localStorage.setItem('altos', JSON.stringify([...altos])); } catch { /* sin memoria no pasa nada */ } }
+  };
   let hide = 0; const notice = (title: string, text: string, time = 4200) => { $('aviso').innerHTML = '<b></b><span></span>'; $('aviso').querySelector('b')!.textContent = title; $('aviso').querySelector('span')!.textContent = text; $('aviso').classList.add('visible'); clearTimeout(hide); hide = window.setTimeout(() => $('aviso').classList.remove('visible'), time); };
   const keys = new Set<string>(); const stick = { x: 0, y: 0 }; const drag = { x: 0, y: 0 };
   const ride = (id: string, traje?: Traje) => { drive.choose(id, traje); clothe(drive.group); clothe(drive.convoy); for (const b of $('medios').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === id)); const v = drive.vehicle; $('teclas').textContent = v.manejo === 'pie' ? 'Muévete con WASD o las flechas. Shift para correr. Arrastra para mirar. F para subirte a lo que esté parqueado.' : v.manejo === 'riel' ? 'W avanza y S retrocede. Arrastra para mirar.' : 'W acelera, S frena, A y D giran. Espacio es el freno de mano y F, bajarse.'; $('teclas').classList.remove('fuera'); window.setTimeout(() => $('teclas').classList.add('fuera'), 9000); canvas.focus(); };
   VEHICLES.filter((v) => !v.oculto).forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = v.id; b.title = v.frase; const k = document.createElement('kbd'); k.textContent = i < 10 ? String((i + 1) % 10) : ''; if (i < 10) b.append(k); b.append(v.nombre); b.onclick = () => ride(v.id); $('medios').append(b); });
   const setMode = (next: Mode) => { mode = next; document.body.dataset.modo = next; const map = next === 'mapa'; controls.enabled = map; $('hud').hidden = map; $('medios').hidden = $('tablero').hidden = $('minimapa').hidden = next !== 'recorrer'; $('palanca').hidden = next !== 'recorrer'; drive.group.visible = drive.convoy.visible = next === 'recorrer'; camera.near = map ? 20 : 0.35; camera.far = map ? 26000 : 14000; camera.fov = map ? 34 : 60; camera.updateProjectionMatrix(); haze(); const reach = next === 'recorrer' ? 120 : 1; sun.castShadow = next === 'recorrer'; Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 1400 }); sun.shadow.camera.updateProjectionMatrix(); dirty = 3; };
   let before: Shot = home;
-  function enter(at: Point, heading?: number) { if (mode === 'mapa') before = read(); setMode('recorrer'); if (!$('medios').querySelector('[aria-pressed="true"]')) ride('pie'); else ride(drive.vehicle.manejo === 'riel' ? 'pie' : drive.vehicle.id); drive.place(at[0], at[1], heading); tally(); lastDistrict = -2; }
-  function leave() { const s = mode === 'recorrer' ? { ...before, target: new THREE.Vector3(drive.x, drive.z, -drive.y), distance: 900 } : before; setMode('mapa'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); pose({ ...s, distance: Math.min(s.distance, 420) }); fly(s, 1.2); }
+  function enter(at: Point, heading?: number) { if (mode === 'mapa') before = read(); setMode('recorrer'); minimap.medir(); if (!$('medios').querySelector('[aria-pressed="true"]')) ride('pie'); else ride(drive.vehicle.manejo === 'riel' ? 'pie' : drive.vehicle.id); drive.place(at[0], at[1], heading); tally(); lastDistrict = -2; }
+  function leave() { tally(); const s = mode === 'recorrer' ? { ...before, target: new THREE.Vector3(drive.x, drive.z, -drive.y), distance: 900 } : before; setMode('mapa'); if (location.hash) history.replaceState(null, '', location.pathname + location.search); pose({ ...s, distance: Math.min(s.distance, 420) }); fly(s, 1.2); }
   // Sobrevuelo guiado: sale del helipuerto y muestra la ciudad de una vez.
   let flightTime = 0; const over = new THREE.CatmullRomCurve3(([['helipuerto', 90], ['simon-bolivar', 190], ['el-campin', 170], ['colpatria', 230], ['monserrate', 210], ['santuario-carmen', 260], ['veinte-julio', 200], ['transmicable', 230], ['banderas', 220], ['salitre-magico', 190], ['mirador-suba', 210], ['usaquen', 230], ['mirador-calera', 190], ['embalse-san-rafael', 210], ['la-calera', 260]] as [string, number][]).map(([id, h]) => { const p = plan.places.find((o) => o.id === id)!.pos; return new THREE.Vector3(p[0], t.height(...p) + h, -p[1]); }));
   function tour() { before = read(); flightTime = 0; setMode('sobrevuelo'); notice('Sobrevuelo', 'Dos minutos por encima de la ciudad. Abre el mapa cuando quieras bajar.', 6000); }
@@ -196,11 +211,11 @@ async function start() {
   const report = () => {
     const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = detail.calles.donde(s.district, drive.x, drive.y) ?? s.avenue;
     if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 804 ? 'Los Cerros' : drive.y < -2010 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
-    for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); notice(p.nombre, p.esencia); break; }
-    minimap.draw(drive.x, drive.y, drive.heading, drive.speed, album);
+    for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); bruma.destapar(...p.pos, 190); notice(p.nombre, p.esencia); break; }
+    explorar();
   };
 
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lens.size(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = 3; }; addEventListener('resize', resize); resize();
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); lens.size(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); minimap.medir(); dirty = 3; }; addEventListener('resize', resize); resize();
   light('dia'); pose(home); setMode('mapa'); tally();
   const query = new URLSearchParams(location.hash.slice(1));
   let guardada: string | null = null; try { guardada = localStorage.getItem('mapa'); } catch { /* igual */ }
@@ -221,6 +236,7 @@ async function start() {
       if (flight) { flight.at = Math.min(1, flight.at + dt / flight.time); const u = flight.at, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = flight.from, b = flight.to; pose({ target: a.target.clone().lerp(b.target, e), distance: a.distance * Math.pow(b.distance / a.distance, e), polar: a.polar + (b.polar - a.polar) * e, azimuth: a.azimuth + (b.azimuth - a.azimuth) * e }); if (u === 1) flight = undefined; dirty = 3; }
       else { controls.update(); const c = controls.target, [x0, y0, x1, y1] = plan.limits; c.x = THREE.MathUtils.clamp(c.x, x0, x1); c.z = THREE.MathUtils.clamp(c.z, -y1, -y0); }
       if (hojaEn < 1) { hojaEn = Math.min(1, hojaEn + dt / 1.1); const u = hojaEn; carta.aplanar(hojaDe + (hojaA - hojaDe) * u * u * (3 - 2 * u)); dirty = 3; }
+      if (velo !== (velada ? 1 : 0)) { velo = calm ? (velada ? 1 : 0) : THREE.MathUtils.clamp(velo + (velada ? dt : -dt) / 0.7, 0, 1); dirty = 3; } carta.velar(velo);
       const floor = t.height(camera.position.x, -camera.position.z) * carta.alto + 26; if (camera.position.y < floor) camera.position.y = floor;
       const far = controls.getDistance(); camera.near = Math.max(2, far * 0.02); camera.updateProjectionMatrix();
       if (pintado) rodar(far < 3600 ? () => traffic.update(dt) : undefined);
@@ -239,13 +255,13 @@ async function start() {
     ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer' }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
     for (const b of barrios) if (mode === 'recorrer') b.actualizar(drive.x, drive.y, 0); else if (mode === 'mapa') b.actualizar(controls.target.x, -controls.target.z, controls.getDistance()); else b.actualizar(camera.position.x, -camera.position.z, 500);
     { const mapa = mode === 'mapa', x = mapa ? controls.target.x : mode === 'recorrer' ? drive.x : camera.position.x, y = mapa ? -controls.target.z : mode === 'recorrer' ? drive.y : -camera.position.z; if (manzanas.actualizar(x, y, mode === 'recorrer' || (mapa && controls.getDistance() < 380))) { world.vivos = manzanas.fijos; detail.vivos = manzanas.faroles; } reparto.actualizar(x, -y, camera); }
-    cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); requestAnimationFrame(frame);
+    cabins.update(dt); dome.position.copy(camera.position); lens.render(scene, camera); if (mode === 'recorrer') minimap.pintar(renderer, dt, drive, drive.vehicle.manejo !== 'pie', album, theme === 'noche'); requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   // El mundo pintado se prepara por detrás mientras se mira el mapa.
   if (!pintado) setTimeout(() => void renderer.compileAsync(scene, camera), 400);
   const loading = $('carga'); requestAnimationFrame(() => loading.classList.add('fuera')); setTimeout(() => loading.remove(), 900);
-  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, flota, traffic, semaforos, ride, subir, detail, ambiente, barrios, manzanas, reparto, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
+  if (import.meta.env.DEV) Object.assign(window, { bogota: { crowd, flota, traffic, semaforos, ride, subir, detail, ambiente, barrios, manzanas, reparto, carta, bruma, minimap, pinta, air, lens, plan, drive, renderer, camera, scene, world, controls, pose, up, setMode, keys } });
 }
 const abrir = location.hash.startsWith('#vitrina') ? () => import('./vehiculos/vitrina.ts').then((v) => v.vitrina($<HTMLCanvasElement>('escena'))) : start;
 abrir().catch((error: unknown) => { console.error(error); $('carga-texto').textContent = error instanceof Error ? error.message : 'No se pudo abrir el mapa.'; });

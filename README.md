@@ -12,7 +12,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![Una calle de La Candelaria](docs/capturas/candelaria-calle.jpg) | ![Tejados y patios del centro](docs/capturas/candelaria-tejados.jpg) |
 | ![La subida de Egipto de noche](docs/capturas/egipto-noche.jpg) | ![Una calle de Usaquén](docs/capturas/usaquen-calle.jpg) |
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
-| ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la avenida de la Hortúa](docs/capturas/metro.jpg) |
+| ![El mapa: a color lo recorrido y en boceto lo visto desde un mirador](docs/capturas/mapa.jpg) | ![Se abre la vista desde un mirador de la Circunvalar](docs/capturas/mirador-niebla.jpg) |
+| ![El mural y la plaza de noche](docs/capturas/campus-noche.jpg) | ![Metro sobre la avenida de la Hortúa](docs/capturas/metro.jpg) |
 | ![La Séptima en Chapinero](docs/capturas/septima-dia.jpg) | ![La 80 de noche](docs/capturas/ochenta-noche.jpg) |
 | ![La Jiménez en el Centro](docs/capturas/jimenez-dia.jpg) | ![La Séptima peatonal de noche](docs/capturas/septima-peatonal-noche.jpg) |
 | ![La Catedral desde la Plaza de Bolívar](docs/capturas/plaza-atardecer.jpg) | ![El sol entrando al Chorro](docs/capturas/chorro-atardecer.jpg) |
@@ -57,6 +58,12 @@ La primera vez tarda unos segundos en generar la ciudad.
 | M o Esc | Abrir el mapa |
 
 El sonido empieza con el primer clic y se apaga arriba a la derecha.
+
+## El mapa se descubre
+
+Al empezar, la niebla de la Sabana tapa la ciudad. Lo que recorres queda a color, y desde los miradores, los cerros y la torre Colpatria se dibuja en boceto todo lo que alcanzas a ver. Los lugares grandes que faltan se asoman con un signo de pregunta. El avance se guarda en el navegador, y el botón **Niebla** muestra la ciudad completa cuando la quieras ver.
+
+El minimapa pone los nombres de lo que tienes cerca. A pie es plano; en un vehículo se inclina, levanta los edificios y muestra más calle por delante.
 
 ## Documentos
 

@@ -1,7 +1,7 @@
 // Nombres sobre el mapa: aparecen por importancia y se apartan cuando chocan.
 import * as THREE from 'three';
 
-export type Label = { id: string; text: string; kind: 'distrito' | 'barrio' | 'lugar' | 'parada' | 'mirador'; level?: string; color?: string; at: THREE.Vector3; weight: number; near: number; far: number; node?: HTMLElement; width?: number; shown?: boolean };
+export type Label = { id: string; text: string; kind: 'distrito' | 'barrio' | 'lugar' | 'parada' | 'mirador'; level?: string; color?: string; at: THREE.Vector3; weight: number; near: number; far: number; node?: HTMLElement; width?: number; shown?: boolean; /** Si ya se conoce. Lo desconocido se calla, o se asoma como un signo de pregunta. */ sabe?: () => boolean; velado?: boolean };
 
 export class Labels {
   layers = new Set(['distrito', 'barrio', 'lugar']);
@@ -14,8 +14,8 @@ export class Labels {
     const taken = panels.filter((p) => p.offsetParent !== null || getComputedStyle(p).display !== 'none').map((p): [number, number, number, number] => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter((r) => r[2] > r[0]);
     let count = 0;
     for (const label of this.list) {
-      const chosen = label.id === this.selected;
-      let show = chosen || (this.layers.has(label.kind) && distance >= label.near && distance <= label.far && count < 90);
+      const chosen = label.id === this.selected, velado = !(label.sabe?.() ?? true); if (velado !== !!label.velado) { label.velado = velado; label.width = undefined; if (label.node) this.rotular(label); }
+      let show = (chosen || !velado || label.level === 'A' || label.kind === 'mirador') && (chosen || (this.layers.has(label.kind) && distance >= label.near && distance <= label.far && count < 90));
       if (show) {
         this.v.copy(label.at); this.v.y *= alto; this.v.project(camera);
         const x = (this.v.x * 0.5 + 0.5) * width, y = (-this.v.y * 0.5 + 0.5) * height;
@@ -34,10 +34,11 @@ export class Labels {
   }
   private make(label: Label) {
     const node = document.createElement(label.kind === 'lugar' || label.kind === 'mirador' ? 'button' : 'div');
-    node.className = `etiqueta ${label.kind === 'parada' || label.kind === 'mirador' ? `lugar ${label.kind}` : label.kind} ${label.level ?? ''}`; node.textContent = label.text;
+    
     if (label.color) node.style.setProperty('--color', label.color);
     if (node instanceof HTMLButtonElement) { node.type = 'button'; node.tabIndex = -1; node.addEventListener('click', () => this.open(label)); }
-    this.root.append(node); label.node = node; label.shown = true; return node;
+    label.node = node; this.rotular(label); this.root.append(node); label.shown = true; return node;
   }
+  private rotular(label: Label) { const node = label.node!; node.className = `etiqueta ${label.kind === 'parada' || label.kind === 'mirador' ? `lugar ${label.kind}` : label.kind} ${label.level ?? ''} ${label.velado ? 'velado' : ''}`; node.textContent = label.velado ? '' : label.text; node.title = label.velado ? 'Por descubrir' : ''; }
   remeasure() { for (const l of this.list) l.width = undefined; }
 }

@@ -13,10 +13,12 @@
 <canvas id="escena" tabindex="0" aria-label="Mapa en tres dimensiones de la ciudad"></canvas>
 <div id="etiquetas" aria-hidden="true"></div>
 
-<section id="carga" role="status"><h1>Bogotá</h1><p id="carga-texto">Abriendo el plano</p><progress id="carga-barra" max="1" value="0"></progress></section>
+<section id="carga" role="status"><h1>Bogotá</h1>
+  <p id="carga-texto">Abriendo el plano</p><progress id="carga-barra" max="1" value="0"></progress></section>
 
 <header id="cabecera">
   <h1>Bogotá</h1>
+  <p id="avance"></p>
   <label class="buscar"><span class="oculto">Buscar un lugar o barrio</span><input id="buscar" type="search" placeholder="Buscar un lugar o barrio" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="resultados"></label>
   <ul id="resultados" role="listbox" hidden></ul>
 </header>
@@ -34,6 +36,7 @@
   <div class="grupo" id="horas" role="group" aria-label="Hora del día"></div>
   <div class="grupo" id="camara" role="group" aria-label="Cámara">
     <button type="button" id="norte">Toda la ciudad</button>
+    <button type="button" id="niebla" aria-pressed="true" title="Tapa lo que todavía no conoces">Niebla</button>
   </div>
   <div class="grupo" id="dimension" role="group" aria-label="Vista del mapa">
     <button type="button" data-vista="2d" aria-pressed="false">2D</button>
@@ -47,8 +50,8 @@
   <div id="tablero"><output id="velocidad">0</output><span>km/h</span><small id="recorrido"></small></div>
   <button type="button" id="subir" hidden><kbd>F</kbd><span></span></button>
   <div id="medios" role="group" aria-label="Medio de transporte"></div>
-  <canvas id="minimapa" width="360" height="360" aria-hidden="true"></canvas>
-  <div id="album"><span id="album-cuenta"></span></div>
+  <canvas id="minimapa" aria-hidden="true"></canvas>
+  <div id="album"><span id="album-cuenta"></span><span id="album-parte"></span></div>
   <p id="aviso" role="status"></p>
   <button type="button" id="volver">Abrir el mapa</button>
   <button type="button" id="sonido" aria-pressed="true">Sonido</button>

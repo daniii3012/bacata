@@ -28,6 +28,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
+| `src/mapa/` | La hoja del mapa, sus nombres y la niebla de lo no explorado |
 | `src/sonido/` | Ambiente sintetizado |
 | `src/mapa/` | El mapa del menú, en 2D y 3D, y sus etiquetas |
 | `pruebas/` | Lo que no se puede romper |
