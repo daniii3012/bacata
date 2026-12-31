@@ -1,8 +1,41 @@
 **Estado:** para revisar
 
-**Última entrega:** 6 · Palacio de Justicia. Queda la Basílica de Lourdes.
+**Última entrega:** 7 · Basílica de Lourdes. Los siete hitos quedan para revisar. Son 61 piezas en siete archivos con sus fuentes y replanteos.
 
 **Dudas:** ninguna pendiente.
+
+## 7 · Basílica de Lourdes
+
+La rosca apuntada de 48 pasos y las tres columnillas de cada lado enmarcan la puerta. El rosetón tiene dieciocho radios de cerca y seis de lejos. Los cuatro pináculos del campanario se separan de la aguja. El ábside tiene sus propias lancetas y un segundo ojo de piedra.
+
+Propongo luz marfil a 0,25 m dirigida por los haces de columnillas, una luz tenue desde 11,45 m al rosetón y blanco cálido por dentro de la torre a 24 m. Dejar la aguja oscura contra el cielo.
+
+Comprobé los siete replanteos con `python3 piezas/hitos/montaje.py` y los nombres de las 122 mallas. Todos usan la totalidad de sus tramos y quedan por debajo de 60.000 triángulos en sencillas. El mayor es La Santamaría con 48.812. Las vistas de juego son pruebas aisladas, pendientes de montaje en sus sitios por Dirección.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/lourdes-conjunto.jpg) | ![Detalle](06-hitos/lourdes-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/lourdes-dia.jpg) | ![Montaje provisional de noche](06-hitos/lourdes-noche.jpg) |
+
+[Frente](06-hitos/lourdes-frente.jpg) · [Tres cuartos](06-hitos/lourdes-giro.jpg) · [Costado y espalda](06-hitos/lourdes-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/lourdes-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 54 apoyos. El montaje suma 77.405 triángulos de cerca y 12.945 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `lou_puerta` | — | 5.408 | 736 |
+| `lou_ojiva` | — | 3.382 | 514 |
+| `lou_roseton` | — | 6.288 | 452 |
+| `lou_aguja` | — | 420 | 146 |
+| `lou_torre` | — | 6.932 | 348 |
+| `lou_nave` | — | 968 | 264 |
+| `lou_capilla` | — | 1.682 | 306 |
+| `lou_estribo` | — | 364 | 108 |
+| `lou_pinaculo` | — | 636 | 134 |
+| `lou_abside` | — | 4.037 | 763 |
+
+[Archivo del juego](../../../public/arte/piezas/lourdes.glb) · [Fuente](../../../piezas/hitos/lourdes.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.576.072 bytes.
 
 ## 6 · Palacio de Justicia
 
@@ -228,3 +261,7 @@ Tres abanicos con centros en (−37, −34), (0, −79) y (37, −35), dentro de
 ## Ritmo · Palacio de Justicia
 
 Quince tramos de 8,60 m en los 129 m de frente. Tres a cada lado y nueve de galería con diez pilares en los ejes de junta. Fachadas laterales de ocho tramos de 7,75 m. Ascenso de 1,20 m, dintel del pórtico a 20,40 m, cornisa hasta 24 m y dos planos de cobre hasta la lucerna de 32 m. Diez piezas entre pilar, galería, puerta, ala, costado, fondo, cornisa, cubierta, lucerna y escalones.
+
+## Ritmo · Basílica de Lourdes
+
+Frente de 32 m en tres paños de 10, 12 y 10 m. Portadas hasta la imposta de 11 m. En el eje central, rosetón a 16,30 m, campanario desde 23 m y aguja desde 33 m hasta la cruz a 48 m. En cada costado hay ocho tramos de 7,375 m y nueve ejes de contrafuerte. La nave alta llega a 24 m. Diez tramos distintos contando puerta, ojiva lateral, rosetón, aguja, torre, nave, capilla, estribo, pináculo y ábside.

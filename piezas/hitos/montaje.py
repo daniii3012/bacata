@@ -139,5 +139,26 @@ def justicia():
     yield 'jus_lucerna',0,-23,28.8,0
 
 
+@lugar('lourdes')
+def lourdes():
+    yield 'lou_nave',0,0,0,0
+    yield 'lou_puerta',0,.488,0,0
+    yield 'lou_roseton',0,.256,11,0
+    yield 'lou_torre',0,-4.201,23,0
+    yield 'lou_aguja',0,-4.201,33,0
+    yield 'lou_abside',0,-59,0,180
+    for s in (-1,1):
+        for k in (-1,1):
+            yield 'lou_pinaculo',s*4.317,-4.201+k*4.317,32.661,0
+        yield 'lou_ojiva',11*s,0,0,0
+        yield 'lou_ojiva',11*s,-59,0,180
+        for x,z in [(5.653,22.728),(8.267,16.327),(15.194,16.173)]:
+            yield 'lou_pinaculo',s*x,.362,z,0
+        for j in range(8):
+            yield 'lou_capilla',s*16,-7.375*(j+.5),0,s*90
+        for j in range(9):
+            yield 'lou_estribo',s*16,-7.375*j,0,s*90
+
+
 if __name__ == '__main__':
     print(json.dumps({k:list(fn()) for k,fn in SITES.items()}))
