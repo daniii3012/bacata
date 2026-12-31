@@ -6,6 +6,7 @@ import { OPENINGS } from './materia.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import { merge } from '../calle/transito.ts';
 import { traits } from '../mundo/rasgos.ts';
+import { ambulantes } from '../mundo/ambulantes.ts';
 import { vecindario } from '../mundo/barrio.ts';
 import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
@@ -118,7 +119,6 @@ const PIECES: Record<string, () => THREE.Group> = {
   semaforo: () => one((s) => { s.tube([[0, 0, 0], [0, 5.3, 0], [0, 5.6, 0.7], [0, 5.65, 3.6]], 0.075, ['#d8a520', PAINT], 8); for (const z of [2, 3.5]) { s.box(0.3, 0.95, 0.24, ['#d8a520', PAINT], [-0.05, 5.15, z]); (['#4a1512', '#4d3a12', '#143a22'] as const).forEach((c, i) => s.add(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 12).rotateZ(Math.PI / 2), [c, MATTE], [0.12, 5.43 - i * 0.28, z]).add(new THREE.CylinderGeometry(0.125, 0.125, 0.16, 12, 1, true, Math.PI * 0.5, Math.PI).rotateZ(-Math.PI / 2), ['#1d1f20', MATTE], [0.19, 5.43 - i * 0.28, z])); } s.box(0.26, 0.8, 0.26, ['#d8a520', PAINT], [0, 2.7, 0]); }),
   paradero: () => one((s) => { s.box(0.08, 2.9, 0.08, ['#2d6aa3', PAINT], [0, 1.45, 0]).box(0.62, 0.86, 0.05, ['#2566a0', PAINT], [0, 2.6, 0]).box(0.5, 0.2, 0.06, ['#f0efe8', PAINT], [0, 2.84, 0]).box(0.5, 0.42, 0.06, ['#e8b52d', PAINT], [0, 2.44, 0]); for (const x of [-1.3, 1.3]) s.box(0.07, 2.4, 0.07, ['#565c60', METAL], [x + 2.4, 1.2, -0.5]); s.box(3.1, 0.07, 1.3, ['#5a6165', PAINT], [2.4, 2.42, -0.15]).box(2.5, 1.5, 0.03, ['#8fa6ad', GLASS], [2.4, 1.35, -0.52]).box(2, 0.06, 0.34, ['#8c9194', METAL], [2.4, 0.48, -0.3]); }),
   placa: () => one((s) => { s.add(new THREE.CylinderGeometry(0.029, 0.029, 3.06, 12), ['#7d8385', METAL], [0, 1.53, 0]).add(new THREE.SphereGeometry(0.036, 12, 8), ['#7d8385', METAL], [0, 3.07, 0]).add(new THREE.CylinderGeometry(0.085, 0.1, 0.05, 14), ['#8d8a82', MATTE], [0, 0.025, 0]); for (const y of [2.62, 2.78, 2.86, 3.02]) s.add(new THREE.CylinderGeometry(0.036, 0.036, 0.022, 12), ['#5c6163', METAL], [0, y, 0]); }),
-  carrito: () => one((s) => { s.box(1.25, 0.62, 0.68, ['#b8bdbe', METAL], [0, 0.72, 0]).box(1.35, 0.05, 0.78, ['#d9dcda', METAL], [0, 1.05, 0]).box(1.2, 0.3, 0.02, [white, PAINT], [0, 0.74, 0.35]); for (const x of [-0.45, 0.45]) s.add(new THREE.TorusGeometry(0.2, 0.035, 6, 14).rotateY(Math.PI / 2), ['#1f2123', MATTE], [x, 0.23, 0.3]); const n = 10; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 2.55, 0, Math.cos(a) * 1.15, 2.16, Math.sin(a) * 1.15, Math.cos(b) * 1.15, 2.16, Math.sin(b) * 1.15], 3)); g.computeVertexNormals(); const N = g.attributes.normal; if (N.getY(0) < 0) for (let k = 0; k < 9; k++) (N.array as Float32Array)[k] *= -1; s.add(g, [i % 2 ? '#f0e6cf' : white, MATTE]); } s.box(0.035, 1.5, 0.035, ['#cfd2d1', METAL], [0, 1.8, 0]); for (let i = 0; i < 9; i++) s.ball(0.085, 0.085, 0.085, [['#d9812b', '#c33f2d', '#e6bd3a', '#7f9c3a'][i % 4], PAINT], [-0.48 + (i % 5) * 0.23, 1.14, i < 5 ? 0.2 : -0.05]); for (const x of [0.3, 0.46]) s.add(new THREE.CylinderGeometry(0.06, 0.07, 0.34, 9), [x > 0.4 ? '#2f5f86' : '#a23a2c', PAINT], [x, 1.24, -0.2]); }),
   matera: () => one((s) => { s.box(1.5, 0.5, 0.6, ['#b7afa0', MATTE], [0, 0.25, 0]); for (let i = 0; i < 12; i++) s.ball(0.19, 0.16, 0.17, [['#4f7a3a', '#6a9244', '#3e6431'][i % 3], MATTE], [-0.6 + (i % 6) * 0.24, 0.6 + (i % 3) * 0.05, i < 6 ? 0.12 : -0.12]); for (let i = 0; i < 9; i++) s.ball(0.045, 0.045, 0.045, [i % 2 ? '#d8452f' : '#e9bd3c', PAINT], [-0.6 + i * 0.15, 0.78, (i % 3) * 0.1 - 0.1]); }),
 };
 function one(make: (s: Shell) => unknown) { const s = new Shell(), g = new THREE.Group(); make(s); g.add(s.mesh()); return g; }
@@ -203,7 +203,7 @@ export class Detail {
   }
 
   private kerb(index: number): Chunk {
-    const lamps: [number, number, number][] = [], scene: Scene = new Map(), solid: [number, number, number][] = [], people: Stand[] = [], block = this.plan.blocks[index], type = this.plan.districts[block.district].tipologia, t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 131 + 7), teja = esDeTeja(type), wired = ['popular', 'casa', 'ladera', 'comercio', 'bodega', 'pueblo'].includes(type), busy = ['comercio', 'republicano', 'torres', 'colonial', 'popular'].includes(type);
+    const lamps: [number, number, number][] = [], scene: Scene = new Map(), solid: [number, number, number][] = [], people: Stand[] = [], block = this.plan.blocks[index], type = this.plan.districts[block.district].tipologia, t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 131 + 7), teja = esDeTeja(type), wired = ['popular', 'casa', 'ladera', 'comercio', 'bodega', 'pueblo'].includes(type), busy = ['comercio', 'republicano', 'torres', 'colonial', 'popular'].includes(type), puestos = ambulantes(this.plan, index, this.callejera);
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 1) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size;
       const at = (d: number, out = 0): Frame => { const x = a[0] + dx * d + dy * out, y = a[1] + dy * d - dx * out; return { x, y, z: t.height(x, y) + 0.14, dx, dy }; };
@@ -219,20 +219,19 @@ export class Detail {
         const count = Math.max(1, Math.round(size / 27)), gap = size / count, name = wired && !wide ? 'poste' : 'farol';
         for (let k = 0; k < count; k++) { const d = (k + 0.5) * gap; if (!post(name, d, 0.2)) continue; if (name !== 'poste') continue; if (next() < 0.18) post('transformador', d, 0); if (k + 1 < count) { const f = at(d, -0.45), g = at(d + gap, -0.45), b = scene.get('cables') ?? scene.set('cables', { m: [], c: [] }).get('cables')!; b.m.push(-dy, 0, -dx, 0, 0, 1, 0, 0, dx * gap, g.z - f.z, -dy * gap, 0, f.x, f.z, -f.y, 1); b.c.push(1, 1, 1); } }
         if (busy) for (let d = 3; d < size - 3; d += 1.9) if ((d < 9 || d > size - 9) && next() < 0.94) post('bolardo', d, 0.13);
-        if (next() < 0.55) post('caneca', 7 + next() * (size - 14), 0.25); if (next() < 0.3) post('banca', 6 + next() * (size - 12), 0.5); if (post('placa', 1.2, 0.08)) this.rotular(scene, block.district, ring, i, at(1.2, -0.45));
+        const libre = (d: number, w: number) => !puestos.some((s) => s.lado === i && !s.calzada && Math.abs(s.d - d) < s.ancho + w); { const d = 7 + next() * (size - 14); if (next() < 0.55 && libre(d, 0.5)) post('caneca', d, 0.25); } { const d = 6 + next() * (size - 12); if (next() < 0.3 && libre(d, 1.1)) post('banca', d, 0.5); } if (post('placa', 1.2, 0.08)) this.rotular(scene, block.district, ring, i, at(1.2, -0.45));
         if (wide && size > 34 && next() < 0.4) { post('paradero', size * 0.3, 0.1); const f = at(size * 0.3 + 2.4, -1.1); people.push({ x: f.x, y: f.y, turn: Math.atan2(dy, -dx) }); }
-        if (busy && next() < 0.5) { const d = 9 + next() * (size - 18), f = at(d, -0.95); this.put(scene, 'carrito', f, [0, 0, 0], [1, 1, 1], TOLDOS[Math.floor(next() * TOLDOS.length)], undefined, Math.PI); solid.push([f.x, f.y, 0.7]); const v = at(d + 0.2, -0.15); people.push({ x: v.x, y: v.y, turn: Math.atan2(-dy, dx) }); }
       }
     });
     return { scene, solid, people, lamps };
   }
   /** Carros parqueados contra el andén de una manzana, solo en calles de barrio. */
   private aparcar(index: number): Parqueado[] {
-    const out: Parqueado[] = [], block = this.plan.blocks[index], t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 197 + 41), teja = esDeTeja(this.plan.districts[block.district].tipologia);
+    const out: Parqueado[] = [], block = this.plan.blocks[index], t = this.plan.terrain, raw = block.rings[0], ring: Ring = area(raw) > 0 ? raw : [...raw].reverse(), next = seeded(index * 197 + 41), puestos = ambulantes(this.plan, index, this.callejera), teja = esDeTeja(this.plan.districts[block.district].tipologia);
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length], size = Math.hypot(b[0] - a[0], b[1] - a[1]); if (size < 16) return; const dx = (b[0] - a[0]) / size, dy = (b[1] - a[1]) / size, sitio = (d: number, fuera: number): Point => [a[0] + dx * d + dy * fuera, a[1] + dy * d - dx * fuera];
       for (let d = 7; d < size - 7; d += 5.5) {
-        const gris = index === this.gris && !out.length; if (!gris && next() > (teja ? 0.12 : 0.34)) continue; const [x, y] = sitio(d, 1.15); if (this.world.at(x, y) !== 1 || this.nearAvenue(...sitio(d, 4))) continue;
+        const gris = index === this.gris && !out.length; if (!gris && next() > (teja ? 0.12 : 0.34)) continue; const [x, y] = sitio(d, 1.15); if (puestos.some((s) => s.calzada && s.lado === i && s.d - d > -2 - s.ancho && s.d - d < 5.4 + s.ancho)) continue; if (this.world.at(x, y) !== 1 || this.nearAvenue(...sitio(d, 4))) continue;
         const dado = next(), modelo = gris ? 'familiar' : dado < 0.22 ? 'moto' : dado < 0.49 ? 'compacto' : dado < 0.72 ? 'sedan' : dado < 0.92 ? 'campero' : dado < 0.965 ? 'zapatico' : dado < 0.998 ? 'ye' : 'amigo', traje = vestir(modelo, next);
         // Casi todos miran con el tránsito; siempre hay uno al revés.
         const moto = modelo === 'moto', con = next() < 0.88 ? -1 : 1, rumbo = Math.atan2(dx * con, dy * con) + (moto ? 0.75 : (next() - 0.5) * 0.045), s = Math.sin(rumbo), c = Math.cos(rumbo), medio = moto ? 1 : 2.1, alto = (e: number, l = 0) => t.height(x + s * e + c * l, y + c * e - s * l) + 0.04;
@@ -260,6 +259,8 @@ export class Detail {
     // Las esquinas ochavadas traen un lado corto entre las dos calles: se salta.
     for (let k = 1, camino = 0; k < n && camino < 14; k++) { const l = lado(i - k); if (l.size > 12 && Math.abs(l.dx * este.dx + l.dy * este.dy) < 0.8) { poner(l, l.size - Math.min(14, l.size / 2), 2.94, -1); break; } camino += l.size; }
   }
+  /** Calzada de barrio, lejos de las vías por donde pasa el tránsito. */
+  callejera = (x: number, y: number) => this.world.at(x, y) === 1 && !this.nearAvenue(x, y);
   private nearAvenue(x: number, y: number) {
     if (!this.roads) { this.roads = new Map(); for (const v of this.plan.avenues) for (let i = 1; i < v.line.length; i++) { const a = v.line[i - 1], b = v.line[i], r = v.ancho / 2 + (v.jardin ?? 0) + 5, s = { a, b, reach: v.ancho / 2 + (v.jardin ?? 0) + 3 }; for (let cx = Math.floor((Math.min(a[0], b[0]) - r) / 60); cx <= Math.floor((Math.max(a[0], b[0]) + r) / 60); cx++) for (let cy = Math.floor((Math.min(a[1], b[1]) - r) / 60); cy <= Math.floor((Math.max(a[1], b[1]) + r) / 60); cy++) { const k = `${cx},${cy}`; (this.roads.get(k) ?? this.roads.set(k, []).get(k)!).push(s); } } }
     return (this.roads.get(`${Math.floor(x / 60)},${Math.floor(y / 60)}`) ?? []).some(({ a, b, reach }) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < reach; });

@@ -134,8 +134,8 @@ export class Crowd {
     for (const q of [...new Set(VAN), 'cuentero', 'viajera'] as Quien[]) this.papeles.set(q, new Papel(q, this.group));
     const next = seeded(90), busy: Record<string, number> = { torres: 2.2, comercio: 2.4, colonial: 1.6, republicano: 1.8, popular: 1.5, ladera: 1.3 }, propia = (p: Point) => plan.cuadras.some((q) => inside(p, q.contorno));
     for (const b of plan.blocks) {
-      const ring = b.rings[0], c = centroid(ring), teja = esDeTeja(plan.districts[b.district].tipologia); if (propia(c)) continue; const loop: Ring = [...ring, ring[0]].map(([x, y]) => { const d = Math.hypot(c[0] - x, c[1] - y) || 1, k = Math.min(teja ? 0.8 : 1.5, d * 0.2) / d; return [x + (c[0] - x) * k, y + (c[1] - y) * k]; }), path = new Path(loop), n = Math.floor((path.length / 46) * amount * (busy[plan.districts[b.district].tipologia] ?? 1) * (0.5 + next()));
-      for (let i = 0; i < n; i++) this.pasear(path, c, next, (next() - 0.5) * (teja ? 0.5 : 1.1));
+      const ring = b.rings[0], c = centroid(ring), teja = esDeTeja(plan.districts[b.district].tipologia), tienda = plan.districts[b.district].tipologia === 'comercio'; if (propia(c)) continue; const loop: Ring = [...ring, ring[0]].map(([x, y]) => { const d = Math.hypot(c[0] - x, c[1] - y) || 1, k = Math.min(teja ? 0.8 : tienda ? 1.38 : 1.5, d * 0.2) / d; return [x + (c[0] - x) * k, y + (c[1] - y) * k]; }), path = new Path(loop), n = Math.floor((path.length / 46) * amount * (busy[plan.districts[b.district].tipologia] ?? 1) * (0.5 + next()));
+      for (let i = 0; i < n; i++) this.pasear(path, c, next, (next() - 0.5) * (teja || tienda ? 0.5 : 1.1));
     }
     this.strolls((line, n) => { const c = centroid(line); if (propia(c)) return; const path = new Path(line); for (let i = 0; i < n; i++) this.pasear(path, c, next); });
   }

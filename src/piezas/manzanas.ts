@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
 import { CONVERSA, DE_PIE, type Quien, type Quieto } from '../arte/gente.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
+import { ambulantes } from '../mundo/ambulantes.ts';
 import { casasDeBarrio, esDeBarrio, vecindario } from '../mundo/barrio.ts';
 import { raise } from '../mundo/ciudad.ts';
 import { agrupar, ANDEN, casasDe, casona, CASONAS, encoger, esDeTeja, vecino, type Manzana } from '../mundo/colonial.ts';
 import { alBorde, dado, dentro, type Casa, type Point, type Ring } from '../mundo/lote.ts';
+import { negocios } from '../mundo/comercio.ts';
 import { quintas } from '../mundo/inglesa.ts';
 import { ladrillos } from '../mundo/ladrillo.ts';
 import { Solid, tone, type Casco } from '../mundo/malla.ts';
@@ -21,6 +23,7 @@ import { PLACAS, type Lamina } from './pintadas.ts';
 import type { Material, Pintura } from './pintura.ts';
 import { levantarLadrillo } from './ladrillera.ts';
 import { levantarQuinta } from './quinta.ts';
+import { levantarNegocio, montarPuestos } from './tendero.ts';
 import { levantarBarrio } from './vecindad.ts';
 
 const CERCA = 105, LEJOS = 165, ALZA = 0.15, CALZADA = 0.03;
@@ -49,6 +52,8 @@ export class Manzanas {
       const lejos = new THREE.Mesh(s.empty ? new THREE.BufferGeometry() : s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; if (obras.length) this.grupo.add(lejos); return { m, casas: [], edificios: obras, lejos, gente: [] };
     }));
     for (const m of vecindario(plan).manzanas) this.vivas.push({ m, casas: [], barrio: true, gente: [] });
+    // Entre las torres solo se montan los vendedores: los edificios siguen siendo los de la ciudad.
+    for (const m of agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), [], (k) => k === 'torres')) this.vivas.push({ m, casas: [], barrio: true, gente: [] });
     // Los lugares sueltos del barrio llevan el mismo andén, y los que son casonas se levantan igual que las casas.
     plan.places.forEach((l, i) => {
       if (!l.planta || l.categoria === 'plaza' || plan.cuadras.some((q) => dentro(l.pos, q.contorno))) return; const barrio = D[vecino(l.pos, plan.blocks).district]; if (!esDeTeja(barrio.tipologia)) return;
@@ -60,8 +65,8 @@ export class Manzanas {
     // Calles de piedra: van siempre, porque de lejos pesan casi nada.
     for (const [i, d] of D.entries()) { const suyos = plan.floors.filter((f) => f.district === i); if (!suyos.length) continue; const masa = new Masa(), a = d.giro * (Math.PI / 180), c = Math.cos(a), n = Math.sin(a), traza = TRAZA[d.id] ?? TRAZA.candelaria; for (const f of suyos) tender({ masa, suelo: (x, y) => t.height(x, y) }, f.rings, 'empedrado', color(traza.calle), { paso: t.step, u0: t.x0, v0: t.y0, alza: CALZADA, suerte: 0.3, uv: ([x, y]) => [x * c - y * n, x * n + y * c] }); const m = masa.malla(pinta.suelo); m.castShadow = false; m.name = `calles ${d.id}`; this.grupo.add(m); }
   }
-  /** Para saber qué hay al otro lado de la calle. */
-  conocer(mundo: SolidWorld) { this.mundo = mundo; }
+  /** Para saber qué hay al otro lado de la calle y dónde se puede parar una zorra. */
+  conocer(mundo: SolidWorld, calle: (x: number, y: number) => boolean) { this.mundo = mundo; this.deBarrioLaCalle = calle; } private deBarrioLaCalle = (_x: number, _y: number) => false;
 
   /** Levanta y suelta manzanas alrededor de un punto. Trabaja unos milisegundos por cuadro. */
   actualizar(x: number, y: number, activo: boolean, ms = 4) {
@@ -84,7 +89,7 @@ export class Manzanas {
 
   /** Cada tipo de casa con su manera de construirse. */
   private *deBarrio(m: Manzana, o: Taller): Generator<Generator<void>> {
-    const B = this.plan.buildings; if (esDeBarrio(m.tipologia)) for (const c of casasDeBarrio(m, B, o.suelo)) yield levantarBarrio(o, c); else if (m.tipologia.startsWith('ladrillo')) for (const q of ladrillos(m, B, o.suelo)) yield levantarLadrillo(o, q); else for (const q of quintas(m, B, o.suelo)) yield levantarQuinta(o, q);
+    const B = this.plan.buildings; if (esDeBarrio(m.tipologia)) for (const c of casasDeBarrio(m, B, o.suelo)) yield levantarBarrio(o, c); else if (m.tipologia === 'comercio') for (const q of negocios(m, B, o.suelo)) yield levantarNegocio(o, q); else if (m.tipologia.startsWith('ladrillo')) for (const q of ladrillos(m, B, o.suelo)) yield levantarLadrillo(o, q); else for (const q of quintas(m, B, o.suelo)) yield levantarQuinta(o, q);
   }
   private *levantar(v: Viva): Generator<void> {
     const { m, casas } = v, t = this.plan.terrain, suelo = (x: number, y: number) => t.height(x, y) + ALZA, o: Taller = { casas, masa: new Masa(), reparto: new Tanda(this.kit), suelo, fijos: [], faroles: [], laminas: this.laminas, gente: [] }, piso = new Masa();
@@ -93,6 +98,7 @@ export class Manzanas {
     for (const c of casas) { levantar(c, { id: `m${m.id}` }, suelo, o.masa, o.reparto); yield; fachada(o, c); yield; if (o.masa.tamano > 9000) { cierra(); yield; } if (o.reparto.copias > 5000) { tandas.push(o.reparto); o.reparto = new Tanda(this.kit); } }
     for (const e of v.edificios ?? []) { yield* levantarEdificio(o, e); if (o.masa.tamano > 9000) { cierra(); yield; } }
     if (v.barrio) for (const obra of this.deBarrio(m, o)) { yield* obra; if (o.masa.tamano > 9000) { cierra(); yield; } if (o.reparto.copias > 5000) { tandas.push(o.reparto); o.reparto = new Tanda(this.kit); } }
+    if ((v.edificios || v.barrio) && m.id < this.plan.blocks.length) { montarPuestos(o, ambulantes(this.plan, m.id, this.deBarrioLaCalle)); yield; }
     if (!v.edificios && !v.barrio) { /* Bajo un atrio el andén sigue el terreno y queda tapado. */ this.andenes(v, { masa: piso, suelo: (x, y) => (v.atrio ? t.crudo(x, y) : t.height(x, y)) }); yield; if (!v.atrio) this.solares(m, o); yield; this.calle(m, o); yield; }
     cierra(); yield; if (!piso.vacia) { const bajo = piso.malla(this.pinta.suelo); bajo.castShadow = false; cerca.add(bajo); } tandas.push(o.reparto); o.reparto = new Tanda(this.kit); yield;
     const lotes: [string, Lista][] = []; for (const [i, q] of tandas.entries()) { lotes.push([`m${m.id}-${i}`, this.piezas.preparar(q)]); yield; }

@@ -46,7 +46,7 @@ const hechos = new WeakMap<Plan, Vecindario>(), ALZA = 0.14;
 /** Entrada con escalón: la llevan algunas casas de calle plana. */
 const conEscalon = (b: { tint: number }, pareja: boolean) => pareja && b.tint > 0.74;
 /** Hasta dónde hay que asomarse desde el muro para ver la calle: andén más antejardín de cada tipo de casa que se levanta de cerca. */
-export const SALTO: Record<string, number> = { popular: 3.4, ladera: 3.4, casa: 3.4, inglesa: 5.7, ladrillo: 5.2, 'ladrillo-ladera': 7.2 };
+export const SALTO: Record<string, number> = { popular: 3.4, ladera: 3.4, casa: 3.4, inglesa: 5.7, ladrillo: 5.2, 'ladrillo-ladera': 7.2, comercio: 3.4 };
 /** Qué da a la calle, qué pega contra el vecino y qué queda hacia el patio. */
 export const clasesDe = (anillo: Ring, otros: Ring[], calles: number[]): Lado['clase'][] => anillo.map((a, i) => { const c = anillo[(i + 1) % anillo.length], l = largo(a, c); let pared = 0; for (let s = 0; s < 7; s++) if (otros.some((r) => dentro(en(a, c, ((s + 0.5) / 7) * l, 0.6), r))) pared++; return pared > 3 ? 'medianera' : calles.includes(i) ? 'calle' : 'patio'; });
 /** Si el techo mira de punta a la calle y hay ancho para un ala, ese extremo se recuesta hasta que el hastial se vea. */

@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { buildCity } from '../herramientas/plano/generar.ts';
 import { sample } from '../herramientas/plano/terreno.ts';
 import { casasDeBarrio, contornoPatio, en, esDeBarrio, vecindario, type Casa } from '../src/mundo/barrio.ts';
+import { ambulantes } from '../src/mundo/ambulantes.ts';
+import { negocios } from '../src/mundo/comercio.ts';
 import { quintas, SALE } from '../src/mundo/inglesa.ts';
 import { ladrillos } from '../src/mundo/ladrillo.ts';
 import { alBorde } from '../src/mundo/lote.ts';
@@ -56,4 +58,16 @@ test('los edificios de ladrillo tienen portería a nivel, vanos que caben y últ
     if (q.atico) for (const p of q.atico.anillo) assert.ok(inside(p, q.plantas[0].anillo) || alBorde(p, q.plantas[0].anillo).d < 0.06, `${q.id}: el último piso se sale`);
   }
   assert.ok(n > 1200, `${n} edificios`); assert.ok(lejos < 6, `${lejos} porterías lejos del andén`);
+});
+test('el comercio llena de locales el primer piso y sus vanos caben', () => {
+  let n = 0, locales = 0, vacios = 0; for (const m of v.manzanas) if (m.tipologia === 'comercio') for (const q of negocios(m, plan.buildings, suelo)) {
+    n++; locales += q.locales.length; if (!q.locales.length) vacios++;
+    for (const p of q.plantas) for (const l of p.lados) { const o = [...l.vanos].sort((a, b) => a.x - b.x); o.forEach((h, i) => { assert.ok(h.x - h.ancho / 2 > -0.01 && h.x + h.ancho / 2 < l.largo + 0.01 && h.z + h.alto < p.z1 + 0.01, `${q.id}: ${h.pieza} se sale`); if (i) assert.ok(h.x - h.ancho / 2 > o[i - 1].x + o[i - 1].ancho / 2 - 0.01, `${q.id}: ${h.pieza} pisa`); }); }
+    for (const c of q.cosas) assert.ok([c.x, c.z, c.f, ...(c.escala ?? [])].every(Number.isFinite), `${q.id}: ${c.pieza}`);
+  }
+  assert.ok(n > 2300, `${n} edificios`); assert.ok(locales > n * 4, `${locales} locales`); assert.ok(vacios < 12, `${vacios} sin locales`);
+});
+test('los vendedores no se enciman y dejan libre la calzada cuando no se puede parar', () => {
+  let n = 0; plan.blocks.forEach((b, i) => { const l = ambulantes(plan, i, () => false); n += l.length; for (const [k, s] of l.entries()) { assert.ok(!s.calzada && inside(s.p, b.rings[0]), `${s.pieza} fuera del andén en ${i}`); for (const o of l.slice(k + 1)) if (o.lado === s.lado) assert.ok(Math.abs(o.d - s.d) > (o.ancho + s.ancho) * 0.9, `${s.pieza} y ${o.pieza} encimados en ${i}`); } });
+  assert.ok(n > 3000, `${n} puestos`);
 });
