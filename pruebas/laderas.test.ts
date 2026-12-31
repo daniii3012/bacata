@@ -5,7 +5,7 @@ import { sample } from '../herramientas/plano/terreno.ts';
 import { ANDEN, CARA, corteEn, lado, laderas, LOMO } from '../src/mundo/laderas.ts';
 import { inside, Path, type Point } from '../src/mundo/plano.ts';
 
-const city = await buildCity(), t = { height: (x: number, y: number) => sample(city.terrain, [x, y]) };
+const city = await buildCity(), t = { height: (x: number, y: number) => sample(city.terrain, [x, y]), crudo: (x: number, y: number) => sample(city.terrain, [x, y]) };
 const mapa = { avenues: city.avenues, terrain: t, blocks: city.blocks.map((b) => ({ rings: [b.shape.outer], orilla: city.orillas.has(b) })), places: city.places, greens: city.greens.map((g) => ({ ...g, ring: g.poligono })) } as unknown as Parameters<typeof laderas>[0];
 const loma = laderas(mapa), [v] = loma.vias;
 

@@ -35,6 +35,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La camioneta eléctrica parqueada en una calle de Cedritos](docs/capturas/electrica-dia.jpg) | ![La misma, con la línea de luz encendida al caer la tarde](docs/capturas/electrica-atardecer.jpg) |
 | ![Monserrate: la iglesia, las dos estaciones y la vía del funicular](docs/capturas/monserrate-cima.jpg) | ![La ciudad de noche desde el mirador de Monserrate](docs/capturas/ciudad-desde-monserrate-noche.jpg) |
 | ![El santuario al atardecer](docs/capturas/monserrate-atardecer.jpg) | ![El funicular llegando a la cima](docs/capturas/funicular.jpg) |
+| ![La estación de Monserrate, sobre la Circunvalar](docs/capturas/estacion-monserrate-dia.jpg) | ![La misma terraza al caer la tarde](docs/capturas/estacion-monserrate-atardecer.jpg) |
+| ![El funicular en su andén, con la sala al fondo](docs/capturas/estacion-monserrate-anden.jpg) | ![La taquilla encendida de noche](docs/capturas/estacion-monserrate-noche.jpg) |
 | ![La Quinta de Bolívar: el camino de piedra que sube a la casa](docs/capturas/quinta-camino.jpg) | ![El patio, el aljibe y el comedor al atardecer](docs/capturas/quinta-patio.jpg) |
 | ![El centro desde el jardín de la Quinta](docs/capturas/quinta-ciudad.jpg) | ![La portada y la fuente de noche](docs/capturas/quinta-noche.jpg) |
 | ![La Santamaría desde el aire](docs/capturas/santamaria-aerea.jpg) | ![Copla de noche en la arena](docs/capturas/santamaria-copla.jpg) |

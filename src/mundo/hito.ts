@@ -16,7 +16,7 @@ export type Hito = {
   /** Círculo que lo encierra, para descartar rápido. */ centro: Point; radio: number;
   /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. `crudo` da el terreno contado desde la misma cota. */
   pisos: { loma?: number; en(x: number, f: number, crudo: Crudo): number | undefined }[];
-  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[];
+  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[]; /** Donde el bosque del cerro no siembra nada. */ claros?: Ring[];
   /** Macizos que se ven cuando las piezas ya no se dibujan: van metidos detrás de ellas. */ macizos?: Prisma[];
   /** El barrio le pone su andén alrededor. */ anden?: boolean; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
 };

@@ -213,7 +213,13 @@ Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la
 
 ## Monserrate, terminado
 
-La cima se camina completa: el sendero llega a la escalera de piedra con el viacrucis, de ahí a la plaza, por la escalinata al pórtico y por la nave hasta el altar. Hay corredor de puestos, mirador con catalejos y dos estaciones. El funicular sube por su propia vía, con viaducto donde la montaña se abre, y el teleférico cuelga de tres torres. Las medidas viven en `src/mundo/monserrate.ts`, el montaje en `src/piezas/monserrate.ts` y las piezas en `piezas/hitos/monserrate.py`. Falta la estación de abajo, que sigue siendo un volumen sencillo.
+La cima se camina completa: el sendero llega a la escalera de piedra con el viacrucis, de ahí a la plaza, por la escalinata al pórtico y por la nave hasta el altar. Hay corredor de puestos, mirador con catalejos y dos estaciones. El funicular sube por su propia vía, con viaducto donde la montaña se abre, y el teleférico cuelga de tres torres. Las medidas viven en `src/mundo/monserrate.ts`, el montaje en `src/piezas/monserrate.ts` y las piezas en `piezas/hitos/monserrate.py`. Abajo, sobre la Circunvalar, está la estación de donde salen las dos vías.
+
+## La estación de Monserrate, terminada
+
+La casona blanca de donde se sube al cerro, sobre la Circunvalar. Desde el andén se llega a la terraza por la escalera de ladrillo o por la rampa de la punta norte; ahí están los puestos, el tablero de los caminos, las bancas y la cruz de los peregrinos. Por los arcos se entra al corredor de la taquilla, y de ahí a la sala, donde quedan la polea vieja y los torniquetes. Al fondo, el andén del funicular sube peldaño a peldaño al lado del vagón. Por la escalera de adentro se llega al café del balcón y a la estación del teleférico, que está girada para mirar derecho a la cima. Las dos vías arrancan de verdad en su andén: el riel sale de su foso y el cable, de su rueda.
+
+El conjunto sigue la idea del edificio real (arcadas, balcones verdes con banderas, el tramo de ladrillo, el tercer piso retirado y la espadaña), pero la planta, las medidas y el interior son una versión propia. El lote se corrió unos metros y se aplanó a una altura fija (`cota` en `datos/lugares.json`) para que la terraza quede a ras de la calle por el norte y con muro de piedra hacia el sur. Las medidas viven en `src/mundo/estacion-baja.ts`, el montaje en `src/piezas/estacion-baja.ts`, las piezas en `piezas/hitos/funicular.py` y la prueba que la camina en `pruebas/estacion-baja.test.ts`.
 
 ## La Quinta de Bolívar, terminada
 
@@ -250,7 +256,7 @@ Con esto quedan rehechos todos los hitos del encargo 6; lo que se corrigió est�
 | Parte | Frente | Contenido |
 |---|---|---|
 | 1 | Piezas | Completa: vanos, balcones, primer piso, pilastras, áticos, mansardas, cupulines y marquesinas ya están en la calle |
-| 2 | Lugares | Santuario del Carmen y Egipto. Ya están la Catedral, el Liévano, el Capitolio y el Colón |
+| 2 | Lugares | Egipto. Ya están la Catedral, el Santuario del Carmen, el Liévano, el Capitolio y el Colón |
 | 3 | Plano | Mobiliario y vida de la Séptima peatonal. Las reglas de las manzanas ya están |
 | 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |
 | 5 | Sonido | Voces para tres pregones |

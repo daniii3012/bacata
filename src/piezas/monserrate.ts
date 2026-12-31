@@ -9,7 +9,7 @@ import type { Taller } from './cuadra.ts';
 import { color, Marco, Masa, Tanda, type Color, type Kit, type Reparto } from './kit.ts';
 import { cuerda } from './lugar.ts';
 import type { Material, Pintura } from './pintura.ts';
-import { cilindro, losa, plano, type P3 } from './trazos.ts';
+import { cilindro, losa, plano, recortar, type P3 } from './trazos.ts';
 
 const CAL = color('#f6f1e6'), LAJA = color('#d3c5ab'), PIEDRA = color('#b9ab90'), CANTO = color('#cdbfa3'), CREMA = color('#e9dcc0'), HIERRO = color('#3b3f42'), RIEL = color('#7d7a76'), CONCRETO = color('#c9c2b4'), VINO = color('#8e2a24');
 /** Reflectores: cuánta luz de noche le llega a cada pieza. */
@@ -35,9 +35,7 @@ export function monserrate(plan: Plan, kit: Kit, pinta: Pintura, reparto: Repart
 
   // Pisos de laja: losas grandes a escuadra con la iglesia, cortadas por el borde de cada plaza.
   const enCasa = (x: number, f: number) => x > CASA.x + 0.4 && x < CASA.x + CASA.ancho - 0.4 && f > CASA.f - CASA.fondo + 0.4 && f < CASA.f - 0.4, enTemplo = (x: number, f: number) => x > -14 && x < 9.6 && f < -0.3 && f > -44, LADO = 1.55;
-  const cortar = (p: Ring, r: Ring) => { // Sutherland–Hodgman contra cada borde de la losa.
-    let s = p; for (let i = 0; i < 4 && s.length; i++) { const a = r[i], b = r[(i + 1) % 4], D = (o: Point) => (b[0] - a[0]) * (o[1] - a[1]) - (b[1] - a[1]) * (o[0] - a[0]), o: Ring = []; s.forEach((c, j) => { const e = s[(j + s.length - 1) % s.length], dc = D(c), de = D(e); if (dc >= 0 !== de >= 0) { const u = de / (de - dc); o.push([e[0] + (c[0] - e[0]) * u, e[1] + (c[1] - e[1]) * u]); } if (dc >= 0) o.push(c); }); s = o; } return s; };
-  const embaldosar = (r: Ring, h: number, salta: (x: number, f: number) => boolean) => { const xs = r.map((p) => p[0]), fs = r.map((p) => p[1]); let i = 0; for (let x = Math.min(...xs); x < Math.max(...xs); x += LADO * 2) for (let f = Math.min(...fs); f < Math.max(...fs); f += LADO * 2) { i++; if (salta(x + LADO, f + LADO)) continue; const c = cortar(r, [[x, f], [x + LADO * 2, f], [x + LADO * 2, f + LADO * 2], [x, f + LADO * 2]]); if (c.length < 3) continue; const p = [...c].reverse(); pisos.cara(p.map(([a, b]) => V(a, h, b)), 'laja', LAJA, { normal: [0, 1, 0], uv: p.map(([a, b]) => [a, b]), suerte: (i * 0.37) % 1, canto: 0.08, ao: p.map(([a, b]) => (Math.abs(a) < 11 && b < 0.4 && b > -57 ? 0.72 : 1)) }); } };
+  const embaldosar = (r: Ring, h: number, salta: (x: number, f: number) => boolean) => { const xs = r.map((p) => p[0]), fs = r.map((p) => p[1]); let i = 0; for (let x = Math.min(...xs); x < Math.max(...xs); x += LADO * 2) for (let f = Math.min(...fs); f < Math.max(...fs); f += LADO * 2) { i++; if (salta(x + LADO, f + LADO)) continue; const c = recortar(r, [[x, f], [x + LADO * 2, f], [x + LADO * 2, f + LADO * 2], [x, f + LADO * 2]]); if (c.length < 3) continue; const p = [...c].reverse(); pisos.cara(p.map(([a, b]) => V(a, h, b)), 'laja', LAJA, { normal: [0, 1, 0], uv: p.map(([a, b]) => [a, b]), suerte: (i * 0.37) % 1, canto: 0.08, ao: p.map(([a, b]) => (Math.abs(a) < 11 && b < 0.4 && b > -57 ? 0.72 : 1)) }); } };
   embaldosar(EXPLANADA, PLAZA, (x, f) => Math.abs(x) < 9 && f < 5.4 && f > 0); embaldosar(TERRAZA.map(([x, f]): Point => [x, Math.min(0, f)]), PLAZA, enTemplo); embaldosar(PATIO, PLAZA, enCasa);
 
   // Pretiles de cal con su remate, montados sobre muros de contención de piedra que bajan hasta la ladera.

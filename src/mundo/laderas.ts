@@ -2,6 +2,7 @@
 // de la ciudad, un antepecho con baranda y, en las crestas, miradores volados.
 // Es solo cuentas, sin dibujo: lo usan el suelo, la siembra, quien camina y las pruebas.
 import type { Collider } from './ciudad.ts';
+import { libreDeHitos } from './hitos.ts';
 import { enPredio } from './macarena.ts';
 import { inside, Path, type Avenue, type Plan, type Point, type Ring } from './plano.ts';
 
@@ -33,9 +34,9 @@ export class Laderas {
   }
   private trazar(via: Avenue): Ladero {
     const { terrain: t } = this.mapa, path = new Path(via.line), alto = (d: number, l: number) => t.height(...lado(path, d, l)), n = Math.floor(path.length / PASO);
-    const caja = cajaDe(via.line, 40), toca = (r: Ring) => { const c = cajaDe(r, 0); return c[0] < caja[2] && c[1] < caja[3] && c[2] > caja[0] && c[3] > caja[1]; }, cerca = { manzanas: this.mapa.blocks.filter((b) => !b.orilla && toca(b.rings[0])).map((b) => ({ r: b.rings[0], caja: cajaDe(b.rings[0], 0) })), lugares: this.mapa.places.filter((p) => p.planta && toca([p.pos])), verdes: this.mapa.greens.filter((g) => g.tipo === 'ladera' && g.id.startsWith(`ladera-${via.id}-`)).map((g) => g.ring) };
+    const enHitos = libreDeHitos(this.mapa as Plan), caja = cajaDe(via.line, 40), toca = (r: Ring) => { const c = cajaDe(r, 0); return c[0] < caja[2] && c[1] < caja[3] && c[2] > caja[0] && c[3] > caja[1]; }, cerca = { manzanas: this.mapa.blocks.filter((b) => !b.orilla && toca(b.rings[0])).map((b) => ({ r: b.rings[0], caja: cajaDe(b.rings[0], 0) })), lugares: this.mapa.places.filter((p) => p.planta && toca([p.pos])), verdes: this.mapa.greens.filter((g) => g.tipo === 'ladera' && g.id.startsWith(`ladera-${via.id}-`)).map((g) => g.ring) };
     const eje = this.mapa.avenues.filter((a) => a !== via && toca(a.line)).map((a) => ({ path: new Path(a.line), m: a.ancho / 2 + 2.5, caja: cajaDe(a.line, a.ancho) })), en = ([x, y]: Point, c: number[]) => x > c[0] && y > c[1] && x < c[2] && y < c[3];
-    const libre = (d: number, l: number) => { const p = lado(path, d, l); return !(l > 0 && enPredio(...p)) && cerca.verdes.some((r) => inside(p, r)) && !cerca.manzanas.some((m) => en(p, m.caja) && inside(p, m.r)) && !eje.some((a) => en(p, a.caja) && a.path.nearest(...p).distance < a.m) && !cerca.lugares.some((q) => Math.hypot(q.pos[0] - p[0], q.pos[1] - p[1]) < Math.hypot(...q.planta!) / 2 + 1.5); };
+    const libre = (d: number, l: number) => { const p = lado(path, d, l); return !(l > 0 && enPredio(...p)) && cerca.verdes.some((r) => inside(p, r)) && !cerca.manzanas.some((m) => en(p, m.caja) && inside(p, m.r)) && !eje.some((a) => en(p, a.caja) && a.path.nearest(...p).distance < a.m) && !cerca.lugares.some((q) => Math.hypot(q.pos[0] - p[0], q.pos[1] - p[1]) < Math.hypot(...q.planta!) / 2 + 1.5) && enHitos(...p); };
     const miradores = balcones(via.id, path).map((m): Mirador => ({ ...m, via, path, z: Math.max(alto(m.d, 0), alto(m.d, -ANDEN)) + 0.17, anillo: [...m.filo, ...Array.from({ length: 15 }, (_, i): Point => lado(path, m.d + m.medio - (i * m.medio) / 7, -(ANDEN - 0.24)))] }));
     // Muro: lo que sube la tierra junto al andén, parejo de un corte al otro y sin escalones en las puntas.
     const crudo = Array.from({ length: n + 1 }, (_, i) => { const d = i * PASO; return [9.5, 12, 14.5].every((l) => libre(d, l)) ? Math.max(0, Math.min(MAXIMO, (alto(d, 16) - alto(d, CARA)) * 0.75 + 0.25)) : -1; });

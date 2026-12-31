@@ -145,7 +145,7 @@ function repartir({ step, columns, rows, heights: h }: Grid, tope: Float32Array,
   }
 }
 
-export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[], predios: Ring[] = [], terrazas: Ring[] = [], /** Terrazas que se hacen aunque la loma sea suave, a la altura del punto por donde se entra. */ parejas: { predio: Ring; entra: Point }[] = []): Grid {
+export function buildTerrain(relief: Relief, roads: { line: Ring; width: number; grade: number }[], water: { eje: Ring; ancho: number }[], predios: Ring[] = [], terrazas: Ring[] = [], /** Terrazas que se hacen aunque la loma sea suave, a la altura del punto por donde se entra. */ parejas: { predio: Ring; entra?: Point; /** Altura fija del piso, cuando la calle no sirve de guía. */ cota?: number }[] = []): Grid {
   const [x0, y0, x1, y1] = relief.limites;
   const step = relief.paso;
   const columns = Math.round((x1 - x0) / step) + 1, rows = Math.round((y1 - y0) / step) + 1;
@@ -201,7 +201,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
   }
   // En ladera el edificio se apoya en una terraza a la altura de la calle por donde se entra. Los conjuntos grandes conservan algo de pendiente.
   const vial = weight.slice();
-  for (const { predio, entra } of [...terrazas.map((predio) => ({ predio, entra: undefined })), ...parejas]) {
+  for (const { predio, entra, cota } of [...terrazas.map((predio): (typeof parejas)[number] => ({ predio })), ...parejas]) {
     const xs = predio.map((p) => p[0]), ys = predio.map((p) => p[1]), lado = Math.min(Math.hypot(xs[1] - xs[0], ys[1] - ys[0]), Math.hypot(xs[2] - xs[1], ys[2] - ys[1])), lejos = 80;
     const c0 = Math.max(0, Math.floor((Math.min(...xs) - lejos - x0) / step)), c1 = Math.min(columns - 1, Math.ceil((Math.max(...xs) + lejos - x0) / step)), r0 = Math.max(0, Math.floor((Math.min(...ys) - lejos - y0) / step)), r1 = Math.min(rows - 1, Math.ceil((Math.max(...ys) + lejos - y0) / step));
     const celdas: [number, number][] = []; let suma = 0, n = 0, alto = -Infinity, bajo = Infinity, calle = 0, peso = 0;
@@ -210,7 +210,7 @@ export function buildTerrain(relief: Relief, roads: { line: Ring; width: number;
       if (d < 6) { suma += heights[i]; n++; alto = Math.max(alto, heights[i]); bajo = Math.min(bajo, heights[i]); }
       if (d < 45 && vial[i] > 0.85) { const w = Math.exp(-d / 9); calle += heights[i] * w; peso += w; }
     }
-    if (!n || alto - bajo <= (entra ? 0.4 : 8.5)) continue; const medio = suma / n, entrada = peso ? calle / peso : medio, nivel = entra ? sample(grid, entra) : entrada + Math.max(-3, Math.min(3, medio - entrada)), resto = lado > 60 ? 0.2 : 0, borde = 11 + Math.max(24, Math.min(68, (alto - bajo) * 1.2));
+    if (!n || (cota === undefined && alto - bajo <= (entra ? 0.4 : 8.5))) continue; const medio = suma / n, entrada = peso ? calle / peso : medio, nivel = cota ?? (entra ? sample(grid, entra) : entrada + Math.max(-3, Math.min(3, medio - entrada))), resto = lado > 60 ? 0.2 : 0, borde = 11 + Math.max(24, Math.min(68, (alto - bajo) * 1.2));
     for (const [i, d] of celdas) { const k = 1 - soft((d - 8) / (borde - 8)); heights[i] += (nivel + (heights[i] - medio) * resto - heights[i]) * k * (d < 1 ? 1 : d < 10 ? 1 - soft((vial[i] - 0.85) * 10) : 1 - weight[i]); weight[i] = Math.max(weight[i], k); }
   }
   repartir(grid, tope, weight);

@@ -928,10 +928,10 @@ def alta(p):
             box(p, I, -.62, f+.7+s*.75, .21, .42, .06, .42, '#2e3236', .008)
 
 
-def tele(p):
-    """Estación alta del teleférico, asomada sobre la ladera. Origen en la esquina de arriba, a nivel del andén."""
+def tele(p, hondo=16, baja=False):
+    """Estación del teleférico, asomada sobre la ladera. Origen en la esquina de adentro, a nivel del andén. La de abajo se entra por el fondo."""
     L, A, alto = 13, 10, 6.6
-    base = '#b7a27e'
+    base, cal, tono, suelo = '#b7a27e', 'estuco' if baja else U_, '#35654a' if baja else VINO, K if baja else 'piedra'
     for lado in (0, 1):
         if lado:
             p.mover(-L, A, 0)
@@ -939,35 +939,38 @@ def tele(p):
         else:
             p.mover(0, 0, 0, giro=180)
             u = lambda q: q
-        v = [(u(q), .9, 1.5, 3.4, True) for q in ((5.0, 7.6, 10.2) if lado else (2.4, 5.0, 7.6, 10.2))]
-        puerta = [(u(1.75), 0, 1.9, 2.7)] if lado else []
-        tapia(p, U_, 0, L, -.5, alto, .4, v+puerta)
-        tapia(p, K, 0, L, -16, -.5, .5, f=.14, c=base)
+        abre = lado and not baja
+        v = [(u(q), .9, 1.5, 3.4, True) for q in ((5.0, 7.6, 10.2) if abre else (2.4, 5.0, 7.6, 10.2))]
+        puerta = [(u(1.75), 0, 1.9, 2.7)] if abre else []
+        tapia(p, cal, 0, L, -.5, alto, .4, v+puerta)
+        tapia(p, K, 0, L, -hondo, -.5, .5, f=.14, c=base)
         cornisa(p, 0, L, -.6, .3, .24, HUESO, K, .1)
-        cornisa(p, 0, L, alto-.4, .4, .34, CAL, U_, 0, (1, 1))
+        cornisa(p, 0, L, alto-.4, .4, .34, CAL, cal, 0, (1, 1))
         for x, z, w, h, _ in v:
-            ventana(p, x, z, w, h, True, 0, .2, 2, 4, c=VINO)
+            ventana(p, x, z, w, h, True, 0, .2, 2, 4, c=tono)
         for q in (.25, 3.7, 6.3, 8.9, 11.6, L-.25):
-            if not (lado and q == 3.7):
-                box(p, U_, u(q), .07, 3.0, .42, .18, 7, CAL, .02)
-            box(p, K, u(q), .25, -8, .7, .5, 15.4, base, .03)
-        if lado:
+            if not (abre and q == 3.7):
+                box(p, cal, u(q), .07, 3.0, .42, .18, 7, CAL, .02)
+            box(p, K, u(q), .25, -hondo/2, .7, .5, hondo-.6, base, .03)
+        if abre:
             marco(p, *puerta[0], False, ARENISCA, K, 0, .2, .08)
             faldon(p, (u(1.75)-1.5, 1.2, 2.95), (u(1.75)+1.5, 1.2, 2.95), (u(1.75)+1.5, 0, 3.6), (u(1.75)-1.5, 0, 3.6))
             for s in S:
                 strip(p, M, u(1.75)+s*1.25, 2.4, u(1.75)+s*1.25, 3.0, .5, .1, 1.0, VINO)
         p.mover()
     p.mover(0, A, 0, giro=90)
-    tapia(p, U_, 0, A, -2, alto, .4, [(q, 3.6, 1.0, 1.8, True) for q in (2, 5, 8)])
+    tapia(p, cal, 0, A, -2, alto, .4, [(q, 3.6, 1.0, 1.8, True) for q in (2, 5, 8)]+([(5, 0, 2.6, 2.7)] if baja else []))
+    if baja:
+        marco(p, 5, 0, 2.6, 2.7, False, ARENISCA, K, 0, .2, .08)
     for q in (2, 5, 8):
-        ventana(p, q, 3.6, 1.0, 1.8, True, 0, .2, 2, 2, c=VINO)
+        ventana(p, q, 3.6, 1.0, 1.8, True, 0, .2, 2, 2, c=tono)
     p.mover()
     # Boca de las cabinas: dos claros altos entre pilares.
     p.mover(-L, 0, 0, giro=-90)
     boca = [(2.75, -.5, 3.7, 6.1, True), (7.25, -.5, 3.7, 6.1, True)]
-    tapia(p, U_, 0, A, -.5, alto, .5, boca)
-    tapia(p, K, 0, A, -18, -.5, .6, f=.14, c=base)
-    cornisa(p, 0, A, alto-.4, .4, .34, CAL, U_, 0, (1, 1))
+    tapia(p, cal, 0, A, -.5, alto, .5, boca)
+    tapia(p, K, 0, A, -hondo-2, -.5, .6, f=.14, c=base)
+    cornisa(p, 0, A, alto-.4, .4, .34, CAL, cal, 0, (1, 1))
     cornisa(p, 0, A, -.95, .4, .3, HUESO, K, .1, (1, 1))
     for q in boca:
         marco(p, *q, ARENISCA, K, 0, .26, .1)
@@ -985,11 +988,11 @@ def tele(p):
             caballete(p, (q, f, z0+.08), (q+s*k, m, z1+.05))
     # Andén con las dos entradas de las cabinas.
     laja = '#cbbda2'
-    box(p, 'piedra', -2.6, A/2, -.25, 4.4, A-.8, .5, laja, .01)
+    box(p, suelo, -2.6, A/2, -.25, 4.4, A-.8, .5, laja, .01)
     for f, w in ((.85, .9), (5, 1.6), (9.15, .9)):
-        box(p, 'piedra', -8.8, f, -.25, 8.0, w, .5, laja, .01)
+        box(p, suelo, -8.8, f, -.25, 8.0, w, .5, laja, .01)
     for f in (1.3, 4.2, 5.8, 8.7):
-        baranda_recta(p, (-12.4, f, 0), (-6.8, f, 0))
+        baranda_recta(p, (-12.4, f, 0), (-6.8, f, 0), *([tono] if baja else []))
         if not p.sencilla:
             box(p, 'liso', -8.6, f, .004, 7.4, .08, .01, '#d9a62b', 0)
     # Rueda de la que se devuelve el cable.

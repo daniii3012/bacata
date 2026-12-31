@@ -61,21 +61,25 @@ def tapia(p, m, x0, x1, z0, z1, g, vanos=(), c=CAL, f=0., n=14):
                 if not lleno(i+di, j+dj):
                     caras.append((v(*p0, 0), v(*p1, 0), v(*p1, 1), v(*p0, 1)))
     if caras:
-        p.malla(m, pts, caras, color=c, suave=30)
+        p.malla(m, pts, caras, color=c, suave=30, corrido=False)
     for x, z, w, h, *arco in vanos:
         if arco and arco[0]:
             r, y, k = w/2, z+h-w/2, 4 if p.sencilla else n//2
             for s in S:
-                p.placa(m, (x, f-g, y), [(s*r*cos(pi*i/2/k), r*sin(pi*i/2/k)) for i in range(k+1)]+[(s*r, r)], g, bisel=0, color=c)
+                # Las enjutas van en las mismas medidas del muro: la mancha del pañete pasa de largo.
+                q = [(x+s*r*cos(pi*i/2/k), y+r*sin(pi*i/2/k)) for i in range(k+1)]+[(x+s*r, y+r)]
+                e = len(q)
+                p.malla(m, [(u, f-d, v) for d in (0, g) for u, v in q], [tuple(range(e)), tuple(range(2*e-1, e-1, -1))]+[(i, (i+1) % e, e+(i+1) % e, e+i) for i in range(e)], color=c, suave=30, corrido=False)
 
 
 def marco(p, x, z, w, h, arco=False, c=HUESO, m=K, f=0., ancho=.16, sale=.07, entra=.05, n=14):
     """Jambas y rosca de una sola moldura."""
     if p.sencilla:
         n = 6
-        perfil = [(0, -entra), (0, sale), (ancho, sale), (ancho, -entra)]
+        perfil = [(-.008, -entra), (-.008, sale), (ancho, sale), (ancho, -entra)]
     else:
-        perfil = [(0, -entra), (0, sale*.7), (ancho*.18, sale), (ancho*.62, sale), (ancho*.72, sale*.55), (ancho*.9, sale*.55), (ancho, sale*.3), (ancho, -entra)]
+        # Un pelo por dentro del hueco, para que no titile contra el canto del muro.
+        perfil = [(-.008, -entra), (-.008, sale*.7), (ancho*.18, sale), (ancho*.62, sale), (ancho*.72, sale*.55), (ancho*.9, sale*.55), (ancho, sale*.3), (ancho, -entra)]
     bordes = [contorno(x, z, w, h, arco, t, n) for t, _ in perfil]
     sweep(p, [[(b[j][0], f+d, b[j][1]) for b, (_, d) in zip(bordes, perfil)] for j in range(len(bordes[0]))], c, (), m)
 
@@ -92,7 +96,7 @@ def lienzo(p, m, x, z, w, h, arco, f, c, n=14):
         me.uv_layers[0].data[i].uv = ((q.x-x)/w+.5, (q.z-z)/h)
 
 
-def ventana(p, x, z, w, h, arco=False, f=0., hondo=.26, hojas=2, filas=2, c=VINO, cm=HUESO, ancho=.14, sale=.06, repisa=True, vidrio='#ffffff', n=14):
+def ventana(p, x, z, w, h, arco=False, f=0., hondo=.26, hojas=2, filas=2, c=VINO, cm=HUESO, ancho=.14, sale=.06, repisa=True, vidrio='#ffffff', n=14, m=M):
     """Vidriera metida en el muro, con su marco, su cruceta y su repisa."""
     lienzo(p, V, x, z, w, h, arco, f-hondo+.02, vidrio, n)
     if ancho:
@@ -100,18 +104,18 @@ def ventana(p, x, z, w, h, arco=False, f=0., hondo=.26, hojas=2, filas=2, c=VINO
     e, y = .055, f-hondo+.045
     if p.sencilla:
         # De lejos bastan el hueco oscuro y el parteluz.
-        box(p, M, x, y, z+h/2, .07, .05, h-.04, c, 0)
+        box(p, m, x, y, z+h/2, .07, .05, h-.04, c, 0)
         return
     marco_m = [(-e, -.03), (-e, .03), (.01, .03), (.01, -.03)]
     bordes = [contorno(x, z, w, h, arco, t, 6 if p.sencilla else n) for t, _ in marco_m]
-    sweep(p, [[(b[j][0], y+d, b[j][1]) for b, (_, d) in zip(bordes, marco_m)] for j in range(len(bordes[0]))], c, (), M)
+    sweep(p, [[(b[j][0], y+d, b[j][1]) for b, (_, d) in zip(bordes, marco_m)] for j in range(len(bordes[0]))], c, (), m)
     alto = h-(w/2 if arco else 0)
-    box(p, M, x, y, z+e/2, w, .06, e, c, 0)
+    box(p, m, x, y, z+e/2, w, .06, e, c, 0)
     for i in range(1, hojas):
         u = x-w/2+w*i/hojas
-        box(p, M, u, y, z+h/2-(0 if arco else 0), .045, .05, h-.02 if not arco or abs(u-x) < .01 else alto, c, 0)
+        box(p, m, u, y, z+h/2-(0 if arco else 0), .045, .05, h-.02 if not arco or abs(u-x) < .01 else alto, c, 0)
     for j in range(1, filas+1 if arco else filas):
-        box(p, M, x, y, z+alto*j/filas, w, .045, .04, c, 0)
+        box(p, m, x, y, z+alto*j/filas, w, .045, .04, c, 0)
     if repisa:
         box(p, K, x, f+.05-hondo/2+.04, z-.05, w+2*ancho+.08, hondo+.16, .1, cm, .014)
 

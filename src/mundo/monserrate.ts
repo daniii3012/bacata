@@ -1,4 +1,6 @@
 // La cima de Monserrate: dónde queda la iglesia, qué se pisa, qué estorba y por dónde llegan el sendero, el funicular y el teleférico. No dibuja nada.
+import { ALTO, CABLE, ESTACION, RUEDA, VIA } from './estacion-baja.ts';
+import { situar } from './hito.ts';
 import { inside, Path, type Plan, type Point, type Ring } from './plano.ts';
 
 export const ID = 'monserrate';
@@ -104,29 +106,29 @@ export const topes = (c: Cima): Tope[] => topesLocales().map((t) => ({ ring: t.r
 /** Donde no se siembra nada: lo construido y las vías. */
 export function libreEnCima(plan: Plan) {
   const c = cima(plan); if (!c) return () => true; const via = funicular(plan), tele = teleferico(plan);
-  return (x: number, y: number, m = 1.5) => { if (x < 690 || x > 1260 || y < 230 || y > 560) return true; if (via.path.nearest(x, y).distance < 3.2 + m || tele.path.nearest(x, y).distance < 3.4 + m) return false; const [u, f] = c.local([x, y]); if (u < -72 || u > 48 || f < -64 || f > 48) return true; if (u > -43 && u < -28 && f > -44 && f < 3) return false; for (const [a, b] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) if (pisoEn(u + a, f + b) !== undefined) return false; return !(Math.abs(u) < 11 + m && f > -56 - m && f < 0); };
+  return (x: number, y: number, m = 1.5) => { if (x < 670 || x > 1260 || y < 220 || y > 560) return true; if (via.path.nearest(x, y).distance < 3.2 + m || tele.path.nearest(x, y).distance < 3.4 + m) return false; const [u, f] = c.local([x, y]); if (u < -72 || u > 48 || f < -64 || f > 48) return true; if (u > -43 && u < -28 && f > -44 && f < 3) return false; for (const [a, b] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) if (pisoEn(u + a, f + b) !== undefined) return false; return !(Math.abs(u) < 11 + m && f > -56 - m && f < 0); };
 }
 
 export type Via = { path: Path; altura(d: number): number };
-const lugar = (plan: Plan, id: string) => plan.places.find((p) => p.id === id)!.pos, vias = new WeakMap<object, { f?: Via; t?: Aire }>(), hechas = (plan: Plan) => vias.get(plan) ?? vias.set(plan, {}).get(plan)!;
+const vias = new WeakMap<object, { f?: Via; t?: Aire }>(), hechas = (plan: Plan) => vias.get(plan) ?? vias.set(plan, {}).get(plan)!;
 /** Riel del funicular: sigue la ladera suavizada y entra derecho a la estación de arriba. `altura` es el lomo del riel. */
 export function funicular(plan: Plan): Via {
-  const h = hechas(plan); if (h.f) return h.f; const c = cima(plan)!, a = lugar(plan, 'funicular'), A = ALTA, fin = c.punto(A.x - A.baja - 0.3, A.f + A.via), entra = c.punto(A.x - A.largo - 40, A.f + A.via), sale: Point = [a[0] + 14, a[1] + 8];
+  const h = hechas(plan); if (h.f) return h.f; const c = cima(plan)!, A = ALTA, fin = c.punto(A.x - A.baja - 0.3, A.f + A.via), entra = c.punto(A.x - A.largo - 40, A.f + A.via), b = situar(plan, ESTACION)!, sale = b.punto(...VIA.en);
   // Una curva suave: sale de la estación baja y se acomoda al eje de la alta.
-  const n = 60, L = Math.hypot(entra[0] - sale[0], entra[1] - sale[1]), d0: Point = [Math.sin(1.2375), Math.cos(1.2375)], d1 = c.U, line: Ring = Array.from({ length: n + 1 }, (_, i): Point => { const t = i / n, p: Point = [sale[0] + (d0[0] * L) / 3, sale[1] + (d0[1] * L) / 3], q: Point = [entra[0] - (d1[0] * L) / 3, entra[1] - (d1[1] * L) / 3], s = 1 - t, k = [s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t]; return [k[0] * sale[0] + k[1] * p[0] + k[2] * q[0] + k[3] * entra[0], k[0] * sale[1] + k[1] * p[1] + k[2] * q[1] + k[3] * entra[1]]; }); line.push(fin);
+  const n = 60, L = Math.hypot(entra[0] - sale[0], entra[1] - sale[1]), d0: Point = [-b.F[0], -b.F[1]], d1 = c.U, line: Ring = Array.from({ length: n + 1 }, (_, i): Point => { const t = i / n, p: Point = [sale[0] + (d0[0] * L) / 3, sale[1] + (d0[1] * L) / 3], q: Point = [entra[0] - (d1[0] * L) / 3, entra[1] - (d1[1] * L) / 3], s = 1 - t, k = [s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t]; return [k[0] * sale[0] + k[1] * p[0] + k[2] * q[0] + k[3] * entra[0], k[0] * sale[1] + k[1] * p[1] + k[2] * q[1] + k[3] * entra[1]]; }); line.push(fin);
   const path = new Path(line), E = 3, m = Math.ceil(path.length / E), suelo = Array.from({ length: m + 1 }, (_, i) => { const p = path.sample(i * E); return Math.max(...[-1.7, 0, 1.7].map((s) => plan.terrain.crudo(p.x + p.dy * s, p.y - p.dx * s))) + 0.45; });
-  const dentro = (d: number) => c.z + A.z - 1 - 0.44 * Math.max(0, path.length - d - 0.3), z = [...suelo]; for (let i = 0; i <= m; i++) if (path.length - i * E < A.largo) z[i] = dentro(i * E);
-  for (let v = 0; v < 260; v++) for (let i = 1; i < m; i++) if (path.length - i * E >= A.largo) z[i] = Math.max(suelo[i], z[i] * 0.4 + (z[i - 1] + z[i + 1]) * 0.3);
+  const dentro = (d: number) => c.z + A.z - 1 - 0.44 * Math.max(0, path.length - d - 0.3), z = [...suelo], libre = (i: number) => path.length - i * E >= A.largo && i * E > VIA.hasta; for (let i = 0; i <= m; i++) if (!libre(i)) z[i] = i * E > VIA.hasta ? dentro(i * E) : b.z + VIA.riel(i * E);
+  for (let v = 0; v < 260; v++) for (let i = 1; i < m; i++) if (libre(i)) z[i] = Math.max(suelo[i], z[i] * 0.4 + (z[i - 1] + z[i + 1]) * 0.3);
   // Ningún tramo más parado que un funicular de verdad: donde la ladera pega un brinco, el viaducto empieza antes.
   for (let i = m - 1; i >= 0; i--) z[i] = Math.max(z[i], z[i + 1] - 0.88 * E);
-  for (let v = 0; v < 30; v++) for (let i = 1; i < m; i++) if (path.length - i * E >= A.largo) z[i] = Math.max(suelo[i], z[i] * 0.4 + (z[i - 1] + z[i + 1]) * 0.3);
+  for (let v = 0; v < 30; v++) for (let i = 1; i < m; i++) if (libre(i)) z[i] = Math.max(suelo[i], z[i] * 0.4 + (z[i - 1] + z[i + 1]) * 0.3);
   return (h.f = { path, altura: (d) => { const k = Math.max(0, Math.min(m - 1e-6, d / E)), i = Math.floor(k), u = k - i, a = z[Math.max(0, i - 1)], b = z[i], e = z[i + 1], f = z[Math.min(m, i + 2)]; return b + 0.5 * u * (e - a + u * (2 * a - 5 * b + 4 * e - f + u * (3 * (b - e) + f - a))); } });
 }
 export type Aire = Via & { torres: { d: number; z: number }[] };
 /** Cable del teleférico: `altura` es el cable, del que cuelga la cabina. */
 export function teleferico(plan: Plan): Aire {
-  const h = hechas(plan); if (h.t) return h.t; const c = cima(plan)!, a = lugar(plan, 'funicular'), T = TELE, fin = c.punto(T.x - 4.4, T.f + T.eje), path = new Path([[a[0] + 6, a[1] + 26], fin]), L = path.length, suelo = (d: number) => { const p = path.sample(d); return Math.max(...[-3.4, 0, 3.4].map((s) => plan.terrain.crudo(p.x + p.dy * s, p.y - p.dx * s))); };
-  const ds = [0, 0.27, 0.5, 0.74, 1].map((k) => k * L), zs = ds.map((d, i) => (i === 0 ? suelo(0) + 11 : i === 4 ? c.z + T.z + 4.25 : suelo(d) + 15)), alt = (d: number) => { let i = 0; while (i < 3 && d > ds[i + 1]) i++; const u = (d - ds[i]) / (ds[i + 1] - ds[i]), w = ds[i + 1] - ds[i]; /* El cable cuelga un poco entre torre y torre. */ return zs[i] * (1 - u) + zs[i + 1] * u - w * 0.05 * 4 * u * (1 - u) * 0.6; };
+  const h = hechas(plan); if (h.t) return h.t; const c = cima(plan)!, b = situar(plan, ESTACION)!, T = TELE, fin = c.punto(T.x - 4.4, T.f + T.eje), path = new Path([b.punto(...RUEDA), fin]), L = path.length, suelo = (d: number) => { const p = path.sample(d); return Math.max(...[-3.4, 0, 3.4].map((s) => plan.terrain.crudo(p.x + p.dy * s, p.y - p.dx * s))); };
+  const ds = [0, 0.27, 0.5, 0.74, 1].map((k) => k * L), zs = ds.map((d, i) => (i === 0 ? b.z + ALTO + CABLE.alto : i === 4 ? c.z + T.z + 4.25 : suelo(d) + 15)), alt = (d: number) => { let i = 0; while (i < 3 && d > ds[i + 1]) i++; const u = (d - ds[i]) / (ds[i + 1] - ds[i]), w = ds[i + 1] - ds[i]; /* El cable cuelga un poco entre torre y torre. */ return zs[i] * (1 - u) + zs[i + 1] * u - w * 0.05 * 4 * u * (1 - u) * 0.6; };
   // Sube las torres hasta que ninguna cabina roce la montaña.
   for (let v = 0; v < 80; v++) for (let d = 14; d < L - 20; d += 4) { const falta = suelo(d) + 8.5 - alt(d); if (falta <= 0) continue; let i = 0; while (i < 3 && d > ds[i + 1]) i++; const u = (d - ds[i]) / (ds[i + 1] - ds[i]); if (i + 1 < 4 && (u > 0.5 || i === 0)) zs[i + 1] += falta * 0.6; else if (i > 0) zs[i] += falta * 0.6; else zs[i + 1] += falta * 0.6; }
   return (h.t = { path, altura: alt, torres: ds.slice(1, 4).map((d, i) => ({ d, z: zs[i + 1] })) });
