@@ -114,5 +114,30 @@ def torres():
         yield 'tor_acceso',x+23.58*sin(radians(az)),f+23.58*cos(radians(az)),0,az
 
 
+@lugar('palacio-justicia')
+def justicia():
+    for i in range(-7,8):
+        x = i*8.6
+        yield 'jus_cornisa',x,0,20.4,0
+        yield 'jus_cornisa',x,-62,20.4,180
+        yield 'jus_fondo',x,-62,0,180
+        if abs(i)<5:
+            yield 'jus_galeria',x,-8.61,1.2,0
+            yield 'jus_gradas',x,0,0,0
+            if abs(i)<2:
+                yield 'jus_puerta',x,-7.813,1.2,0
+        else:
+            yield 'jus_ala',x,0,0,0
+    for i in range(10):
+        yield 'jus_pilar',8.6*(i-4.5),-1.965,1.2,0
+    for s in (-1,1):
+        for j in range(8):
+            yield 'jus_costado',s*64.5,-7.75*(j+.5),0,90*s
+        for j in range(7):
+            yield 'jus_cornisa',s*64.5,-(5.2+8.6*j),20.4,90*s
+    yield 'jus_cobre',0,0,24,0
+    yield 'jus_lucerna',0,-23,28.8,0
+
+
 if __name__ == '__main__':
     print(json.dumps({k:list(fn()) for k,fn in SITES.items()}))

@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** 5 · Torres del Parque. Quedan el Palacio de Justicia y Lourdes.
+**Última entrega:** 6 · Palacio de Justicia. Queda la Basílica de Lourdes.
 
 **Dudas:** ninguna pendiente.
+
+## 6 · Palacio de Justicia
+
+El fondo acristalado se retira 8,61 m de la fachada. El pórtico arranca sobre ocho gradas de 15 cm. Los pilares ocupan los ejes entre tramos y la puerta se repite en los tres del centro. Al alejarse se suprimen tendeles del aplacado y juntas de cobre, conservando los dos planos de la cubierta.
+
+Luz cálida de 3.000 K a 19,90 m hacia el fondo de la galería y a 7,03 m sobre las hojas de acceso. En los bordes de la plaza usaría haces rasantes de tono marfil desde 1,35 m para sacar las caras del pilar. El cobre queda en penumbra.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/justicia-conjunto.jpg) | ![Detalle](06-hitos/justicia-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/justicia-dia.jpg) | ![Montaje provisional de noche](06-hitos/justicia-noche.jpg) |
+
+[Frente](06-hitos/justicia-frente.jpg) · [Tres cuartos](06-hitos/justicia-giro.jpg) · [Costado y espalda](06-hitos/justicia-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/justicia-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 114 apoyos. El montaje suma 195.618 triángulos de cerca y 30.638 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `jus_pilar` | — | 1.056 | 72 |
+| `jus_galeria` | — | 1.812 | 452 |
+| `jus_puerta` | — | 1.410 | 338 |
+| `jus_ala` | — | 4.460 | 808 |
+| `jus_costado` | — | 3.044 | 464 |
+| `jus_fondo` | — | 3.044 | 464 |
+| `jus_cornisa` | — | 748 | 96 |
+| `jus_cobre` | — | 2.520 | 72 |
+| `jus_lucerna` | — | 1.628 | 444 |
+| `jus_gradas` | — | 704 | 96 |
+
+[Archivo del juego](../../../public/arte/piezas/justicia.glb) · [Fuente](../../../piezas/hitos/justicia.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.368.136 bytes.
 
 ## 5 · Torres del Parque
 
@@ -193,3 +224,7 @@ Círculo de 92 m de diámetro. Centro 46 m detrás del eje de la puerta. Los 36 
 ## Ritmo · Torres del Parque
 
 Tres abanicos con centros en (−37, −34), (0, −79) y (37, −35), dentro del rectángulo de 125 × 105 m. Cada gajo cubre 20° desde el radio 8 hasta el 21. Se retiran las alas a distintas alturas para que aparezcan las terrazas. Módulos de 3 m, con 25, 33 y 21 pisos. Las cajas altas de escalera coronan a 78, 102 y 66 m. Seis tramos distintos entre gajo, núcleo, terraza, escalera calada, cubierta y acceso.
+
+## Ritmo · Palacio de Justicia
+
+Quince tramos de 8,60 m en los 129 m de frente. Tres a cada lado y nueve de galería con diez pilares en los ejes de junta. Fachadas laterales de ocho tramos de 7,75 m. Ascenso de 1,20 m, dintel del pórtico a 20,40 m, cornisa hasta 24 m y dos planos de cobre hasta la lucerna de 32 m. Diez piezas entre pilar, galería, puerta, ala, costado, fondo, cornisa, cubierta, lucerna y escalones.
