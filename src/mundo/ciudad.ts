@@ -12,7 +12,8 @@ import { dirtMaterial, facadeMaterial, groundMaterial, landMaterial } from '../a
 import { GROUND, ROOFS, WALLS } from './tema.ts';
 import { lejania } from './lejania.ts';
 import { linderos, potrero } from './sabana.ts';
-import { zanjas } from './zanjas.ts';
+import { laderas } from './laderas.ts';
+import { rellenos, zanjas } from './zanjas.ts';
 import type { Farol } from '../arte/detalle.ts';
 
 const TILE = 640;
@@ -33,7 +34,7 @@ export async function buildCity(plan: Plan, progress: (share: number, text: stri
   const facades = facadeMaterial();
   group.add(...buildings(plan, facades, colliders));
   progress(0.8, 'Poniendo los lugares en su sitio'); await breathe();
-  const hundidas = zanjas(plan, facades, colliders);
+  const hundidas = zanjas(plan, facades, colliders), tierra = rellenos(plan); if (tierra) group.add(tierra); colliders.push(...laderas(plan).choques());
   group.add(landmarks(plan, facades, colliders), metro(plan, facades, colliders), hundidas.group);
   progress(0.92, 'Sembrando urapanes y eucaliptos'); await breathe();
   const trees = plant(plan, options.treeShare, [...hundidas.matas, ...horizonte.arboles]);
@@ -136,7 +137,7 @@ function ground(plan: Plan) {
   const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c', ladera: GROUND.forest, jardin: GROUND.park, ciclorruta: '#8a5a4a' };
   for (const g of plan.greens) {
     if (g.tipo === 'lago') continue;
-    (g.tipo === 'asfalto' ? marks : parks).polygon([g.ring], tone(greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
+    for (const parte of g.partes ?? [[g.ring]]) (g.tipo === 'asfalto' ? marks : parks).polygon(parte, tone(greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
     if (g.id.startsWith('pista')) {
       const [a, b, c, d] = g.ring, start: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], end: Point = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
       const line = Array.from({ length: 60 }, (_, i): Point => [start[0] + ((end[0] - start[0]) * i) / 59, start[1] + ((end[1] - start[1]) * i) / 59]);
@@ -336,7 +337,7 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
   // Linderos de los lotes de la orla: mata, cerca y algún árbol de sombra.
   for (const l of plan.orla.lotes) l.ring.forEach((a, i) => { const b = l.ring[(i + 1) % 4], largo = Math.hypot(b[0] - a[0], b[1] - a[1]); if (campo() < 0.34) return; for (let d = 1; d < largo; d += 2.6 + campo() * 3.5) { const x = a[0] + ((b[0] - a[0]) * d) / largo, y = a[1] + ((b[1] - a[1]) * d) / largo; if (!libre(x, y, 1)) continue; if (campo() < 0.13) round.push([x, y, 0.5 + campo() * 0.45]); else matas.push({ x, y, size: 0.5 + campo() * 0.7, kind: 'mata' }); } });
   const pick = (list: number[][], kinds: [Species, number][]): Spot[] => list.map(([x, y, size]) => { let h = Math.abs(Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1; const kind = kinds.find(([, share]) => (h -= share) < 0)?.[0] ?? kinds[0][0]; return { x, y, size, kind }; });
-  return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...pick(palmas, [['palma', 1]]), ...matas]);
+  const loma = laderas(plan); return new Trees(t, [...pick(round, [['urapan', 0.93], ['palma', 0.07]]), ...pick(tall, [['eucalipto', 0.52], ['cipres', 0.48]]), ...pick(frail, [['frailejon', 1]]), ...pick(palmas, [['palma', 1]]), ...matas].flatMap((s) => loma.siembra(s) ?? []));
 }
 const boxes = new WeakMap<object, number[]>();
 function crosses(a: Plan['avenues'][number], x: number, y: number) {

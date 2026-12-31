@@ -1,6 +1,7 @@
 // Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
 import type { Collider } from '../mundo/ciudad.ts';
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
+import { laderas, type Laderas } from '../mundo/laderas.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 const CELL = 24, FINE = 2.5;
@@ -18,14 +19,14 @@ export class SolidWorld {
   /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
   techos: { ring: Ring; z: number }[] = [];
   private cells = new Map<number, number[]>();
-  private surface: Uint8Array; private hundidas: Desnivel[];
+  private surface: Uint8Array; private hundidas: Desnivel[]; private loma: Laderas;
   private columns: number; private rows: number;
   constructor(private plan: Plan, private colliders: Collider[]) {
     colliders.forEach((c, i) => {
       const xs = c.ring.map((p) => p[0]), ys = c.ring.map((p) => p[1]);
       for (let x = Math.floor((Math.min(...xs) - 2) / CELL); x <= Math.floor((Math.max(...xs) + 2) / CELL); x++) for (let y = Math.floor((Math.min(...ys) - 2) / CELL); y <= Math.floor((Math.max(...ys) + 2) / CELL); y++) { const k = x * 8192 + y; (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(i); }
     });
-    this.hundidas = desniveles(plan);
+    this.hundidas = desniveles(plan); this.loma = laderas(plan);
     const [x0, y0, x1, y1] = plan.limits;
     this.columns = Math.ceil((x1 - x0) / FINE); this.rows = Math.ceil((y1 - y0) / FINE);
     this.surface = new Uint8Array(this.columns * this.rows);
@@ -40,6 +41,7 @@ export class SolidWorld {
     for (const l of plan.orla.lotes) if (l.tipo !== 'pasto') this.paint(l.ring, STREET);
     for (const c of plan.orla.caminos) this.stroke(c.line, c.ancho + 1, STREET);
     for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
+    for (const v of this.loma.vias) for (const m of v.miradores) this.paint(m.anillo, PLAZA);
   }
   private paint(ring: Ring, value: number, keep = -1) {
     const [x0, y0] = this.plan.limits, ys = ring.map((p) => p[1]);
@@ -58,12 +60,13 @@ export class SolidWorld {
   }
   /** Cuánto sube el piso sobre el terreno; el suelo fino de las cuadras ya viene exacto. */
   lift(x: number, y: number, z = Infinity) {
+    if (this.loma.suelo(x, y) !== undefined) return this.loma.mirador(x, y) ? 0.01 : 0.14;
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.3) continue; const p = h.tablero(x, y); return p && z > this.plan.terrain.height(x, y) - 2.6 ? (p.t.pie ? (p.t.propio ? 0.17 : 0.05) : Math.abs(p.lado) > p.t.calzada ? 0.18 : 0.05) : 0.05; }
     return this.suave(x, y);
   }
   /** Altura del piso para quien está a `z`: en un puente hay dos, el tablero y la calzada de abajo. */
   piso(x: number, y: number, z = Infinity) {
-    const g = this.plan.terrain.height(x, y);
+    const g = this.loma.suelo(x, y) ?? this.plan.terrain.height(x, y);
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.02) continue; return z > g - 2.6 && h.tablero(x, y) ? g : h.corte(u, x, y); }
     return g;
   }

@@ -30,7 +30,8 @@ export type Plan = {
   /** Borde de la ciudad: caminos de tierra y lotes entre la última cuadra y el campo. */
   orla: { caminos: { ancho: number; line: Ring }[]; lotes: { tipo: string; ring: Ring }[] };
   places: Place[];
-  greens: { id: string; nombre: string; tipo: string; ring: Ring }[];
+  /** `partes`: contornos con huecos que quedan al quitarle las calzadas que lo cruzan. */
+  greens: { id: string; nombre: string; tipo: string; ring: Ring; partes?: Ring[][] }[];
   rivers: { id: string; nombre: string; ancho: number; line: Ring }[];
   views: View[];
   lines: Line[];
@@ -107,7 +108,7 @@ export async function loadPlan(base = import.meta.env.BASE_URL): Promise<Plan> {
     buildings: raw.edificios.map((e: number[], i: number) => ({ district: e[0], height: e[1] / 10, roof: raw.cubiertas[e[2]], tint: e[3] / 255, base: e[4] / 10, ring: pairs(e, 5), autor: raw.deAutor.edificios[i - primerEdificio] })),
     floors: raw.pisos.map((m: any) => ({ district: m.b, rings: [m.p, ...m.h].map((p: number[]) => pairs(p)) })),
     places: raw.lugares,
-    greens: raw.verdes.map((g: any) => ({ id: g.id, nombre: g.nombre, tipo: g.tipo, ring: pairs(g.poligono) })),
+    greens: raw.verdes.map((g: any) => ({ id: g.id, nombre: g.nombre, tipo: g.tipo, ring: pairs(g.poligono), partes: g.partes?.map((s: number[][]) => s.map((r) => pairs(r))) })),
     rivers: raw.aguas.map((a: any) => ({ id: a.id, nombre: a.nombre, ancho: a.ancho, line: pairs(a.eje) })),
     views: raw.vistas,
     desniveles: raw.desniveles ?? [],

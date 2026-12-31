@@ -5,6 +5,7 @@ import type { Spot } from '../arte/arboles.ts';
 import { groundMaterial } from '../arte/materia.ts';
 import type { Collider } from './ciudad.ts';
 import { calzada, desniveles, MURO, punto, type Desnivel, type Tablero, type Tramo } from './desniveles.ts';
+import { CARA, lado, laderas, LOMO, rellenoEn } from './laderas.ts';
 import { beam } from './lugares.ts';
 import { Solid, tone } from './malla.ts';
 import { Path, seeded, type Plan, type Point } from './plano.ts';
@@ -16,7 +17,7 @@ const M = { muro: '#b9b2a3', claro: '#cdc7b8', oscuro: '#8f897d', baranda: '#3f4
 const oscurece = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Mallas de suelo en rejilla: comparten vértices para que la luz pase suave. */
-class Tela {
+export class Tela {
   private p: number[] = []; private c: number[] = []; private i: number[] = [];
   grilla(filas: V3[][], color: (f: number, c: number) => RGB) {
     const base = this.p.length / 3, n = filas[0].length; filas.forEach((fila, f) => fila.forEach((v, k) => { this.p.push(v[0], v[2], -v[1]); this.c.push(...color(f, k)); }));
@@ -169,6 +170,11 @@ export function zanjas(plan: Plan, fachada: THREE.Material, colliders: Collider[
   }
   if (desniveles(plan).length) group.add(pintado.malla(murals(), 0.03, 'murales de la 26'), verde.malla(senales(), 0.12, 'señales'));
   return { group, faroles, matas };
+}
+/** Tierra que aguantan los muros de ladera: sale del remate y se acuesta sobre el cerro, con el mismo verde de la loma. */
+export function rellenos(plan: Plan) {
+  const tela = new Tela(), t = plan.terrain; for (const v of laderas(plan).vias) for (const m of v.muros) { const n = 9, filas = m.map((c) => { const tras = t.height(...lado(v.path, c.d, CARA + LOMO)); return Array.from({ length: n + 1 }, (_, k): V3 => { const l = CARA + LOMO - 0.1 + (c.fondo + 0.1) * Math.pow(k / n, 1.25), p = lado(v.path, c.d, l), g = t.height(...p); return [...p, k === n ? g - 0.05 : rellenoEn(c, l, g, tras) + 0.12]; }); }); tela.grilla(filas, (f, k) => tone(GROUND.forest, 0.94 + 0.08 * Math.sin(m[f].d * 0.31 + k * 1.7) + (k < 2 ? 0.1 : 0))); }
+  return tela.vacia ? undefined : tela.malla(4, 'relleno de ladera');
 }
 /** Baranda de tubo: parales cada dos metros y tres rieles. */
 function barra(s: Solid, a: V3, b: V3, alto = 1) { beam(s, a, [a[0], a[1], a[2] + alto], 0.035, M.baranda); for (const k of [0.36, 0.68, 1]) beam(s, [a[0], a[1], a[2] + alto * k], [b[0], b[1], b[2] + alto * k], k === 1 ? 0.04 : 0.022, k === 1 ? M.riel : M.baranda); }

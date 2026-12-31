@@ -195,6 +195,19 @@ export function clean(ring: Ring, tolerance = 0.12): Ring {
   return out;
 }
 
+/** Lo mismo para contornos con vértices muy juntos: aquí ningún punto del borde original queda a más de `tolerance` del nuevo. */
+export function adelgazar(ring: Ring, tolerance = 0.12): Ring {
+  if (ring.length < 5) return ring;
+  const sirve = new Set<number>(), lejos = ring.reduce((m, p, i) => (Math.hypot(p[0] - ring[0][0], p[1] - ring[0][1]) > Math.hypot(ring[m][0] - ring[0][0], ring[m][1] - ring[0][1]) ? i : m), 0), n = ring.length;
+  const pila: [number, number][] = [[0, lejos], [lejos, n]]; sirve.add(0).add(lejos);
+  while (pila.length) {
+    const [i, j] = pila.pop()!, a = ring[i], b = ring[j % n]; let peor = tolerance, k = -1;
+    for (let q = i + 1; q < j; q++) { const d = distanceToLine(ring[q], [a, b]); if (d > peor) { peor = d; k = q; } }
+    if (k >= 0) { sirve.add(k); pila.push([i, k], [k, j]); }
+  }
+  return [...sirve].sort((a, b) => a - b).map((i) => ring[i]);
+}
+
 /** Generador determinista: el mismo plano siempre produce la misma ciudad. */
 export function random(seed: string) {
   let h = 2166136261;

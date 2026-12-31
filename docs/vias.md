@@ -8,7 +8,7 @@ El puntaje usa los mismos pesos de los lugares: 30 % reconocimiento, 20 % siluet
 
 | Vía o cruce | Puntaje | Qué se siente | Cómo entra al mundo | Dato | Estado |
 |---|---|---|---|---|---|
-| Avenida Circunvalar | 5,0 | Curva tras curva entre los pinos, con la ciudad entera a la izquierda | Muro de piedra del lado del cerro, baranda y miradores del lado de la ciudad | Se empezó a pensar hacia 1961 para unir el norte con el sur por el borde de los cerros. [El Tiempo](https://www.eltiempo.com/archivo/documento/CMS-12739562) | En obra |
+| Avenida Circunvalar | 5,0 | Curva tras curva entre los pinos, con la ciudad entera a la izquierda | Muro de piedra del lado del cerro, baranda y miradores del lado de la ciudad | Se empezó a pensar hacia 1961 para unir el norte con el sur por el borde de los cerros. [El Tiempo](https://www.eltiempo.com/archivo/documento/CMS-12739562) | Construida |
 | La 26 hacia el centro | 4,9 | Se baja del aeropuerto derecho hacia los cerros y la ciudad se cierra encima | Va hundida entre taludes de pasto desde la Caracas hasta la Quinta |  | Construida |
 | Bajada de La Calera | 4,8 | De noche aparece la ciudad completa en la última curva | Curvas con mirador y casetas de aguadepanela |  | Trazada |
 | La Séptima | 4,5 | De la plaza al páramo por la misma calle | Con separador, dual y ladrillo a los dos lados |  | Construida |

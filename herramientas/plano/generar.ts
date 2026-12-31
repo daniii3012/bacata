@@ -1,11 +1,12 @@
 // Convierte los datos de autor (datos/*.json) en el plano de la ciudad: vías, manzanas, lotes y volúmenes.
 // Uso: npm run plano
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, ribbonsNear, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
+import { adelgazar, area, box, centroid, clean, difference, distanceToLine, halfPlane, inside, intersection, noise, offset, random, rectangle, ribbon, ribbonsNear, shapes, smooth, union, type Point, type Ring, type Shape } from './geometria.ts';
 import { follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 import { orla } from './orla.ts';
+import { balcones } from '../../src/mundo/laderas.ts';
 import { Path, type Ladera } from '../../src/mundo/plano.ts';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -246,9 +247,9 @@ export async function buildCity() {
     // El andén va por pedazos para que se vista solo el que queda cerca.
     for (let d = l.de; d < l.a - 4; d += 64) for (const s of shapes(difference(franja(d, Math.min(l.a, d + 64), medio, medio + anden), [...otras, ...parcels]))) {
       if (Math.abs(area(s.outer)) < 12) continue; const c = centroid(s.outer), cerca = districts.reduce((m, o, i) => { const e = Math.min(...o.semillas.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))); return e < m[1] ? [i, e] : m; }, [0, Infinity]);
-      const orilla = { shape: { outer: clean(s.outer), holes: [] }, district: cerca[0] }; orillas.add(orilla); blocks.push(orilla);
+      const orilla = { shape: { outer: adelgazar(s.outer), holes: [] }, district: cerca[0] }; orillas.add(orilla); blocks.push(orilla);
     }
-    shapes(verde).filter((s) => Math.abs(area(s.outer)) > 40).forEach((s, i) => monte.push({ id: `ladera-${via.id}-${l.de}-${w > 0 ? 'cerro' : 'ciudad'}-${i}`, nombre: via.nombre, tipo: 'ladera', poligono: clean(s.outer) }));
+    shapes(verde).filter((s) => Math.abs(area(s.outer)) > 40).forEach((s, i) => monte.push({ id: `ladera-${via.id}-${l.de}-${w > 0 ? 'cerro' : 'ciudad'}-${i}`, nombre: via.nombre, tipo: 'ladera', poligono: adelgazar(s.outer) }));
   } }
 
   // 4b'. Franja verde de las avenidas: sardinel, ciclorruta por un costado y jardín arbolado, con boca en cada calle que llega.
@@ -312,6 +313,8 @@ async function write(city: City) {
   await mkdir(out, { recursive: true });
   const dm = (ring: Ring) => ring.flatMap(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
   const roofs = ['plana', 'teja', 'aguda', 'escalonada', 'terraza', 'diente'];
+  const calzadas: Calzada[] = city.avenues.filter((a) => !['sendero', 'peatonal'].includes(a.tipo)).map((a) => ({ caja: marco(a.line), franja: ribbon(a.line, a.ancho + 0.4) }));
+  for (const a of city.avenues) if (a.laderas) for (const m of balcones(a.id, new Path(a.line))) calzadas.push({ caja: marco(m.filo), franja: offset([area(m.filo) < 0 ? [...m.filo].reverse() : m.filo], 0.25) });
   const plan = {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
@@ -329,7 +332,8 @@ async function write(city: City) {
     // [barrio, altura en dm, cubierta, tono, base en dm, ...contorno en dm]
     edificios: city.buildings.map((b) => [b.district, Math.round(b.height * 10), roofs.indexOf(b.roof), b.tint, Math.round(b.base * 10), ...dm(b.ring)]),
     lugares: city.places,
-    verdes: city.greens.map((g) => ({ ...g, poligono: dm(g.poligono) })),
+    // `partes`: lo que de verdad se pinta cuando una calzada cruza el verde; cada parte es su contorno y sus huecos.
+    verdes: city.greens.map((g) => { const partes = PISADOS.has(g.tipo) ? sinCalzada(g.poligono, calzadas) : undefined; return { ...g, poligono: dm(g.poligono), ...(partes ? { partes: partes.map((s) => s.map(dm)) } : {}) }; }),
     aguas: city.rivers.map((r) => ({ ...r, eje: dm(r.eje) })),
     distritos: await load('distritos'),
     vistas: await load('vistas'),
@@ -344,6 +348,15 @@ async function write(city: City) {
   await writeFile(new URL('terreno.bin', out), Buffer.from(Int16Array.from(city.terrain.heights, (h) => Math.round(h * 50)).buffer));
 }
 
+const PISADOS = new Set(['parque', 'plaza', 'humedal', 'ladera', 'jardin']);
+const marco = (r: Ring) => { const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+type Calzada = { caja: number[]; franja: Ring[] };
+/** El verde sin las calzadas que lo cruzan, o nada si ninguna lo pisa. */
+function sinCalzada(ring: Ring, vias: Calzada[]): Ring[][] | undefined {
+  const c = marco(ring), junto = vias.filter(({ caja }) => caja[0] - 30 < c[2] && caja[2] + 30 > c[0] && caja[1] - 30 < c[3] && caja[3] + 30 > c[1]).flatMap((v) => v.franja);
+  if (!junto.length || !intersection([ring], junto).some((r) => Math.abs(area(r)) > 6)) return undefined;
+  return shapes(difference([ring], junto)).filter((s) => Math.abs(area(s.outer)) > 4).map((s) => [adelgazar(s.outer), ...s.holes.filter((h) => Math.abs(area(h)) > 4).map((h) => adelgazar(h))]);
+}
 if (process.argv[1] && import.meta.url === new URL(`file://${encodeURI(process.argv[1])}`).href) {
   const start = performance.now();
   const city = await buildCity();

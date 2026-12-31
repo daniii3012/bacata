@@ -97,7 +97,7 @@ export class Trees {
 /** Pasto alto alrededor de quien camina, solo donde el suelo es campo o parque. */
 export class Grass {
   readonly mesh: THREE.InstancedMesh; private last = new THREE.Vector2(9e9, 9e9);
-  constructor(private terrain: Terrain, private open: (x: number, y: number) => boolean, private reach = 26, private step = 0.3) {
+  constructor(private terrain: Pick<Terrain, 'height'>, private open: (x: number, y: number) => boolean, private reach = 26, private step = 0.3) {
     const m = blank(), next = seeded(5), low = hue('#5c7a34'), high = hue('#b4bd66');
     for (let b = 0; b < 6; b++) { const a = next() * 6.283, r = next() * 0.2, h = 0.09 + next() * 0.13, lean = 0.03 + next() * 0.08, x = Math.cos(a) * r, z = Math.sin(a) * r, dx = Math.cos(a * 3) * 0.014, dz = Math.sin(a * 3) * 0.014; for (const [px, py, pz, k] of [[x - dx, 0, z - dz, 0], [x + dx, 0, z + dz, 0], [x + Math.cos(a) * lean, h, z + Math.sin(a) * lean, 1]]) { m.position.push(px, py, pz); m.normal.push(0, 1, 0); m.uv.push(-1, -1); const c = low.clone().lerp(high, k); m.color.push(c.r, c.g, c.b); m.sway.push(k * 0.45); } }
     const n = Math.ceil((reach * 2) / step) ** 2; this.mesh = new THREE.InstancedMesh(build(m), foliage(null, 0), n); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;

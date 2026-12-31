@@ -75,7 +75,7 @@ export const groundMaterial = (layer: number) => paint(new THREE.MeshLambertMate
       // Asfalto: remiendos, grietas, grano y espejos de agua.
       c *= .74 + .5 * A; vec2 r = vec2(g.x * .96 + g.y * .28, g.y * .96 - g.x * .28); float parche = step(.8, azar(floor(r / vec2(5.3, 3.4)))) * step(.5, grano(floor(r / vec2(5.3, 3.4)) * .37).g); c = mix(c, c * .66, parche * .75);
       float grieta = smoothstep(.13, .02, grano(g * .017).a) * smoothstep(.42, .6, B); c *= 1. - .48 * grieta; c *= .86 + .28 * C; float agua = smoothstep(.7 - uWet * .26, .76 - uWet * .26, grano(g * .0135 + .31).g * .6 + A * .4) * smoothstep(0., .1, uWet);
-      vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 1., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); brillo += cielo(reflect(-V, n)) * f * (agua * .85 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
+      vec3 n = normalize(vec3((grano(g * .4 + uTime * .02).g - .5) * .05, 1., (grano(g * .37 - uTime * .017).g - .5) * .05)); float f = .05 + .8 * pow(1. - max(dot(V, n), 0.), 4.); vec3 espejo = cielo(reflect(-V, n)); espejo = mix(vec3(dot(espejo, vec3(.3, .55, .15))), espejo, .45); brillo += espejo * f * (agua * .7 + uWet * .1); c *= 1. - agua * .55 - uWet * .16;
     } else if (pasto) {
       float a = grano(g * .19).g, b = grano(g * 1.3).b; c = mix(c * vec3(.62, .74, .5), c * vec3(1.22, 1.12, .82), smoothstep(.25, .75, A * .5 + a * .5)); c *= .74 + .5 * b; c = mix(c, vec3(.3, .22, .13), smoothstep(.7, .82, B) * .34); relieve = vec3(a - .5, 0., B - .5) * .7;
     } else if (tierra) {
