@@ -17,6 +17,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La Jiménez en el Centro](docs/capturas/jimenez-dia.jpg) | ![La Séptima peatonal de noche](docs/capturas/septima-peatonal-noche.jpg) |
 | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) | ![Balcón corrido y arcos de noche](docs/capturas/centro-balcon-noche.jpg) |
 | ![La Catedral desde la Plaza de Bolívar](docs/capturas/plaza-atardecer.jpg) | ![El sol entrando al Chorro](docs/capturas/chorro-atardecer.jpg) |
+| ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
+| ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |
 | ![La Circunvalar, entre el muro de piedra y la ciudad](docs/capturas/circunvalar-dia.jpg) | ![La tarde desde el Mirador de los Pinos](docs/capturas/circunvalar-atardecer.jpg) |
 | ![Campero, sedán, compacto y taxi zapatico](docs/capturas/carros.jpg) | ![La Séptima de noche con su tráfico](docs/capturas/carros-noche.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |

@@ -16,7 +16,7 @@ const MUROS: Record<Edificio['muro'], [Material, number]> = { panete: ['panete',
 export const deLejos = (e: Edificio) => (e.muro === 'ladrillo' ? '#a65f45' : e.color);
 
 /** Un piso de muro entre z0 y z1, con sus huecos, jambas y el vidrio del fondo que se ve cuando la pieza se apaga. */
-function pano(m: Masa, k: Marco, z0: number, z1: number, vanos: Vano[], ao: (x: number, z: number) => number, [mat, tinte, escala]: [Material, Color, number], suerte: number) {
+export function pano(m: Masa, k: Marco, z0: number, z1: number, vanos: Vano[], ao: (x: number, z: number) => number, [mat, tinte, escala]: [Material, Color, number], suerte: number) {
   const orden = [...vanos].sort((a, b) => a.x - b.x), P = (x: number, y: number, s: number, t: number) => { if (y - x < 0.01 || t - s < 0.01) return; const n = Math.max(1, Math.ceil((y - x) / 4)); for (let i = 0; i < n; i++) { const a = x + ((y - x) * i) / n, b = x + ((y - x) * (i + 1)) / n; m.cara([k.p(a, s), k.p(b, s), k.p(b, t), k.p(a, t)], mat, tinte, { uv: [[a, s], [b, s], [b, t], [a, t]].map(([u, v]) => [u * escala + suerte * 9, v * escala]), ao: [ao(a, s), ao(b, s), ao(b, t), ao(a, t)], canto: 0.08, suerte: mat === 'ladrillo' ? 0.5 : 0.3 }); } };
   let x = 0; for (const v of orden) {
     const a = v.x - v.ancho / 2, b = v.x + v.ancho / 2, s = v.z, t = v.z + v.alto, ciego = v.pieza === 'respaldo', h = ciego ? -0.13 : -0.36, dentro = oscuro(mat === 'ladrillo' ? MIEL : tinte, 0.85), o = { ao: [0.8, 0.35, 0.35, 0.8], suerte: 0.3 }; P(x, a, z0, z1); P(a, b, z0, s); P(a, b, t, z1); x = b;

@@ -31,7 +31,10 @@ const CUERPO = `
     pT = pM < 12 ? pM : pM >= 18 ? pM - 6 : -1;
     if (pT >= 0) {
       vec2 q = vMt / LADO[pT]; vec3 r = texture(tRelieve, vec3(q, float(pT))).xyz; vec3 t = texture(tColor, vec3(q, float(pT))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
-      if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); } else c *= t;
+      if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); }
+      // Cantería de un emblema (suerte de 1 en adelante): manda el color del edificio y la veta queda apenas insinuada.
+      else if (pM == 4 && vB.a >= 1.) { float media = max(dot(textureLod(tColor, vec3(.5, .5, 4.), 12.).rgb, vec3(.333)), .05), veta = dot(t, vec3(.333)) / media; c *= mix(vB.rgb, vec3(dot(vB.rgb, vec3(.3, .5, .2))) * vec3(1.06, 1., .9), .5) * (.74 + .26 * veta) * (.9 + .2 * fract(D.b * 5.3)); nm *= .32; }
+      else c *= t;
       c *= .82 + .36 * G.r; pAspero = clamp(ASPERO[pT] + (.5 - alto) * .3 + (F.g - .5) * .2, .06, 1.);
       if (pM == 0) {
         // Pañete viejo: manchas de humedad, chorreones, y donde se cayó se ve el adobe.
@@ -39,7 +42,7 @@ const CUERPO = `
         float lejos = smoothstep(.012, .05, max(fwidth(pared.x), fwidth(pared.y))); float roto = G.r * .5 + mix(F.r, .47, lejos) * .28 + G.g * .22, corte = .735 - canto * .24, w = .006 + fwidth(roto) * .7; float cae = smoothstep(corte - w, corte + w, roto), filo = smoothstep(corte - .03, corte, roto) - cae;
         vec2 qa = vMt / LADO[8]; vec3 ra = texture(tRelieve, vec3(qa, 8.)).xyz; vec3 adobe = texture(tColor, vec3(qa, 8.)).rgb * (.8 + .3 * F.g); c = mix(c * (1. + filo * .5), adobe * mix(.62, 1., smoothstep(corte + .012, corte + .06, roto)), cae); nm = mix(nm, (ra.xy * 2. - 1.) * 1.3, cae); pAspero = mix(pAspero, .97, cae);
       } else if (pM == 1) { float gasta = smoothstep(.62, .5, F.g + (1. - canto) * .42); vec3 madera = texture(tColor, vec3(vMt / LADO[2], 2.)).rgb; c = mix(c, madera * 1.15, gasta * .8); pAspero = mix(pAspero, .8, gasta); }
-      else if (pM == 3) { c *= .66 + .62 * D.b; c *= vB.a > 0. ? .72 + .56 * vB.a : 1.; float musgo = smoothstep(.55, .75, grano(vWorld.xz * .06).r); c = mix(c, vec3(.11, .115, .05), musgo * .55 * (.4 + F.g)); }
+      else if (pM == 3) { c *= .66 + .62 * D.b; c *= vB.a > 0. ? .72 + .56 * fract(vB.a) : 1.; float musgo = smoothstep(.55, .75, grano(vWorld.xz * .06).r); c = mix(c, vec3(.11, .115, .05), musgo * .55 * (.4 + F.g)); }
       else if (pM == 2) c *= vec3(1.2, 1., .82) * (.84 + .3 * D.b);
       else if (pM == 9) { pMetal = .55; c = mix(c, vec3(.19, .075, .03), smoothstep(.58, .72, F.g) * .5); }
       else if (pM == 18 || pM == 19) {
@@ -47,8 +50,8 @@ const CUERPO = `
         c *= .9 + .2 * D.b; float baja = grano(vec2(pared.x * .19 + suerte, pared.y * .021)).g; c = mix(c, c * vec3(.6, .56, .6), smoothstep(.55, .84, baja) * .5); c = mix(c, c * vec3(1.16, 1.06, .94), smoothstep(.5, .78, G.g) * .4);
       }
       else if (pM == 20) { c *= .88 + .24 * D.b; float baja = grano(vec2(pared.x * .27 + suerte, pared.y * .019)).g; c = mix(c, c * vec3(.55, .54, .56), smoothstep(.52, .8, baja) * .6); }
-      else if (pM == 22) { pMetal = .5; c *= .86 + .28 * D.b; }
-      else c *= .84 + .3 * D.b;
+      else if (pM == 22) { pMetal = .5; c *= .86 + .28 * D.b; /* El cinc de una mansarda se pone gris, no se oxida. */ if (vB.a >= 1.) c = mix(c, vec3(dot(c, vec3(.333))) * vec3(.9, 1., 1.14), .82); }
+      else if (pM != 4 || vB.a < 1.) c *= .84 + .3 * D.b;
       // Mojado: el agua se queda en lo hondo y en los charcos.
       if (N.y > .8 && pM > 3 && pM < 8) { float moja = uWet * smoothstep(.35, .7, grano(vWorld.xz * .037).r + (.5 - alto) * .5), charco = smoothstep(.6, .68, grano(vWorld.xz * .013 + .4).r + (.5 - alto) * .12 - (1. - uWet) * .16); c *= 1. - .42 * moja - .3 * charco; pAspero = mix(pAspero, .3, moja * .8); pAspero = mix(pAspero, .045, charco); nm *= 1. - charco * .96; pPlano = charco; }
       pRelieve = normalize(vec3(nm * HONDO[pT] * vec2(1., -1.), 1.));
@@ -78,7 +81,9 @@ export const LUZ = `
     float franja = smoothstep(-.02, .2, sol) * smoothstep(.62, .2, sol) * smoothstep(.02, .3, claro); reflectedLight.directDiffuse += base * vec3(.62, .2, .07) * franja * .55 * (1. - uNight);
     vec3 ojo = normalize(vViewPosition); float filo = pow(1. - max(dot(normal, ojo), 0.), 3.2) * smoothstep(-.3, .5, dot(-ojo, normalize((viewMatrix * vec4(uSun, 0.)).xyz)) * .6 + sol * .4) * ao; reflectedLight.directDiffuse += (base * .8 + .06) * uGlow * filo * .5 * (1. - uNight * .7) * smoothstep(.0, .25, claro + .1);
     if (pHoja > 0.) reflectedLight.directDiffuse += base * uSunTone * vec3(.9, 1., .4) * smoothstep(.1, -.6, sol) * .5 * (1. - uNight) * ao;
-    totalEmissiveRadiance += base * vec3(1., .56, .24) * max(vA.a, 1. - vPropio.a) * 1.5; }`;
+    totalEmissiveRadiance += base * vec3(1., .56, .24) * max(vA.a, 1. - vPropio.a) * 1.5;
+    // Reflector al pie de una fachada: enciende por debajo las cornisas y se va perdiendo hacia arriba.
+    float reflector = max(-vA.a, 0.) * uNight; if (reflector > 0.) totalEmissiveRadiance += base * vec3(1., .69, .36) * reflector * (.45 + 1.1 * smoothstep(.25, -.8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz))) * mix(.35, 1., ao); }`;
 
 /** `suelo` es el mismo material, pero siempre gana sobre las capas de piso de la ciudad. */
 export type Pintura = { material: THREE.MeshStandardMaterial; suelo: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void; /** Otro material que también refleja el cielo de la hora. */ reflejar: (m: THREE.MeshStandardMaterial) => void };

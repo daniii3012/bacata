@@ -162,12 +162,12 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 ## Encargo en curso
 
-**El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral tiene su atrio con gradas. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
+**El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral tiene su atrio con gradas. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
 
 | Parte | Frente | Contenido |
 |---|---|---|
 | 1 | Piezas | Lo que falta de la familia republicana. Ya están la ventana con frontón, el balcón de hierro y la cornisa |
-| 2 | Lugares | Teatro Colón, Catedral, Capitolio, Palacio Liévano, Santuario del Carmen y Egipto |
+| 2 | Lugares | Catedral, Santuario del Carmen y Egipto. Ya están el Liévano, el Capitolio y el Colón |
 | 3 | Plano | Mobiliario y vida de la Séptima peatonal. Las reglas de las manzanas ya están |
 | 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |
 | 5 | Sonido | Voces para tres pregones |
