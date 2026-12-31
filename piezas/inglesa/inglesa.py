@@ -85,7 +85,7 @@ def gable(p):
                 box(p,D,s*u,.127,(2.5-u)*RISE-.222,.102,.103,.14, W, .027, ladeo=s*40)
     box(p,D,0,.055,2.294,.126,.138,1.039)
     for j in S:
-        box(p,D,0,.062,1.169+j*.536,1.922,.135,.135)
+        box(p,D,0,.062,1.169+j*.536,.973 if j>0 else 1.922,.135,.135)
         p.mover(j*.23,.144,.69)
         diamond(p,.461,.949,.149)
     p.mover()
@@ -293,6 +293,80 @@ def chimney(p):
 
 PIEZAS += [piece('ing_'+n,fn) for n,fn in [('alero',eaves),('borde',verge),
            ('cumbrera',ridge),('buhardilla',attic),('chimenea',chimney)]]
+
+
+def ironwork(p, gate):
+    w, z = (.985,.106) if gate else (2.532,.476)
+    for v in (z,1.053):
+        box(p,P,0,.019,v,w,.048,.042)
+    n = 8 if gate else 20
+    for i in range(n+1):
+        x = (i/n-.5)*w
+        h = 1.201 + (.143*(1-(x/.5)**2) if gate else (i%2)*.052)
+        box(p,P,x,0,(z+h)/2,.026,.028,h-z+.053,W,.005)
+        p.torno(I,(x,0,h-.03),[(.029,0),(.039,.024),(.027,.049),(.042,.072),(.004,.139)],8)
+        if not p.sencilla and i<n:
+            t = x+w/n/2
+            p.tubo(P,[(t+.057*sin(j*pi/9),.003,.961+.061*cos(j*pi/9)) for j in range(18)],
+                   .008,5,cerrado=True)
+    if gate:
+        for s in S:
+            box(p,P,s*.524,0,.631,.052,.077,1.262)
+        strip(p,P,-.469,.148,.429,1.04,-.038,.039,.044)
+        box(p,I,.428,.041,.925,.155,.065,.269)
+        rail(p,I,(.304,.119,.935),(.463,.119,.935),.037,'#af8d5f',14)
+        disc(p,I,.439,.063,.935,.039,.071,'#a88761',18)
+        for z in (.252,.872):
+            rail(p,I,(-.538,.052,z),(-.538,.052,z+.117),.049,sides=12)
+    else:
+        box(p,B,0,0,.184,3,.244,.368,RUST)
+        box(p,K,0,0,.396,2.582,.303,.06,CREAM)
+        for s in S:
+            box(p,B,s*1.375,0,.648,.25,.362,1.296,RUST)
+            box(p,K,s*1.359,0,1.283,.282,.424,.087,CREAM,.017)
+            box(p,K,s*1.359,0,1.351,.233,.356,.068,'#ddcaa1',.022)
+
+
+GREENS = ['#1e3b21','#3a6027','#426727','#617f2e','#699135']
+
+
+def hedge(p):
+    for j in range(3):
+        x = (j-1)*.492
+        p.torno(M,(x,0,0),[(.061,0),(.026,.464)],9,color=WOOD)
+        box(p,'liso',x,0,.482,.498,.331,.57,'#2a451b',.093)
+        for k in range(2):
+            p.mata((x,0,.365+k*.303),(.242,.208,.151),187,.151 if not p.sencilla else .082,
+                   GREENS,caida=.111,semilla=j*2+k)
+
+
+def ivy(p):
+    for k in range(5):
+        stem = []
+        for i in range(9-k%3):
+            z = .099+i*.283
+            x = .075*sin(i*2.12+k)+(k-2)*(.092+.05*i)
+            stem.append((x,.043,z))
+            if i>0:
+                p.mata((x,.083,z),(.148,.064,.159),29,.155 if not p.sencilla else .077,
+                       GREENS if k%2 else ['#3f692e','#78983c','#9eaa55'],
+                       caida=.71,semilla=11*k+i)
+        p.tubo(M,stem,.023 if k==2 else .014,6,color='#513021')
+
+
+def light(p):
+    box(p,I,0,.047,.289,.141,.106,.318)
+    p.tubo(I,[(0,.063,.241),(0,.153,.366),(0,.28,.43),(0,.351,.365),(0,.351,.276)],.019,12)
+    p.torno(I,(0,.351,.219),[(.101,0),(.123,.03),(.044,.083),(.032,.116)],8)
+    p.torno('luz',(0,.351,.008),[(.068,0),(.104,.226)],6,color='#ffd595')
+    for i in range(6):
+        a = pi*i/3
+        rail(p,I,(.07*cos(a),.351+.07*sin(a),.008),(.106*cos(a),.351+.106*sin(a),.229),.013)
+    p.torno(I,(0,.351,-.085),[(.02,0),(.033,.022),(.027,.064),(.086,.079),(.086,.104)],8)
+
+
+PIEZAS += [piece('ing_verja',lambda p: ironwork(p,False)),piece('ing_portillo',lambda p: ironwork(p,True)),
+           piece('ing_seto',hedge),piece('ing_enredadera',ivy),piece('ing_farol',light)]
 
 
 if __name__ == '__main__':

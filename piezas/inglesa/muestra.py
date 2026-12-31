@@ -10,10 +10,10 @@ c, put = t.caja, t.poner
 t.panos = []
 t.anden(22,4.83)
 t.arbol(8.964,0,3.08,1.32)
-t.gente = [(-1.534,0,3.346,49)]
+t.gente = [(-1.468,0,3.654,62)]
 t.vista = (-.057,5.16,22.5,14,28,1.71)
-t.ojo = (-3.547,7.673,10.945,22,9.34,8.838)
-t.noche = (0,5.52,20.112,3,11.319,2.092)
+t.ojo = (-1.154,2.296,9.814,15,8.473,1.687)
+t.noche = (0,4.947,20.376,3,11.319,2.092)
 a = radians(50)
 for s in (-1, 1):
     t.pintura, t.cal = ('#422c29','#fff0cc') if s<0 else ('#203b3b','#ffedd6')
@@ -44,6 +44,21 @@ for s in (-1, 1):
     t.muro('ladrillo',s*4,0,0,8,6.2,holes,color)
     c('ladrillo',s*7.86,3.1,-.31,.28,6.2,7.787,color)
     put('hastial',x,6.2)
+    put('portillo',y,0,3.133)
+    if s<0:
+        put('verja',0,0,3.133,escala=(1.9/3,1,1))
+    if s>0:
+        for j in (3.114,7.4):
+            put('verja',j,0,3.133,escala=((2.128 if j<4 else 1.2)/3,1,1))
+            put('seto',j,0,2.496)
+    put('farol',y+s*.848,1.728)
+    put('enredadera',x-s*1.944,0,.033)
+    for j in range(2):
+        if s>0:
+            continue
+        put('verja',s*(3.55+j*3),0,3.133)
+        for k in (-1,1):
+            put('seto',s*(3.55+j*3+k*.75),0,2.496)
     put('alero',y,6.168,.029)
     put('buhardilla',y,6.694,-.396)
     put('chimenea',x+s*1.288,7.049,-2.237)

@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Alero, borde tallado, caballete, buhardilla y chimenea. Falta el antejardín.
+**Última entrega:** C · Verja, portillo, seto, enredadera y farol. Las 20 piezas y las dos casas pareadas quedan para revisar.
 
 **Dudas:** ninguna pendiente.
+
+## C · Verja, portillo, seto, enredadera y farol
+
+El portillo de 1,10 m está en el eje del porche. La verja se corta en la entrada de carros. La prueba ajusta el ancho de los tramos cortos y conserva el paso de las dos puertas. Las puntas de la verja se mantienen incluso de lejos. El seto llena el fondo del murete y las guías de la enredadera abren ramas independientes hacia el ladrillo.
+
+Los dos faroles quedan a 1,73 m sobre el antejardín. También acorté el travesaño de arriba de la ventanita del hastial para que no asomara por el faldón. La vista del conjunto tiene una persona de 1,72 m junto al portillo izquierdo.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](05-casa-inglesa/c-conjunto.jpg) | ![Detalle](05-casa-inglesa/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](05-casa-inglesa/c-dia.jpg) | ![Montaje provisional de noche](05-casa-inglesa/c-noche.jpg) |
+
+[Frente y versión sencilla](05-casa-inglesa/c-frente.jpg) · [Giro de 45°](05-casa-inglesa/c-giro.jpg) · [Contraluz](05-casa-inglesa/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ing_verja` | — | 6.560 | 1.338 |
+| `ing_portillo` | — | 3.028 | 680 |
+| `ing_seto` | — | 4.716 | 384 |
+| `ing_enredadera` | — | 4.648 | 412 |
+| `ing_farol` | — | 460 | 218 |
+
+[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 3.120.460 bytes.
 
 ## B · Alero, borde tallado, caballete, buhardilla y chimenea
 
