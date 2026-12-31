@@ -20,6 +20,12 @@ Frente norte de 129 m y fondo de 67 m. Voy a reservar 48 m en el centro para el 
 
 Ocho peldaños suben a 1,44 m. Las basas arrancan allí, el capitel termina a 18,40 m, el entablamento a 22,40 m y el antepecho a 23,50 m. El patio queda a cielo abierto detrás de la tercera fila, de 17 a 41 m de fondo, con tres ejes de 8 m en cada costado y seis al fondo. Reservo los 27 m de altura máxima para el volumen posterior.
 
+### Teatro Colón
+
+En el frente de 38 m sobre la calle 10 usaré tres arcos de acceso y, en el salón alto, tres puertas con abanico sobre los mismos ejes. Paso de 6,40 m. Una crujía lateral de 9,40 m a cada lado completa el ancho. Altura total de 20 m y fondo del predio de 54 m.
+
+El umbral va a 0,36 m. Los tres arcos de entrada arrancan a 4,20 m y cierran a 6,10 m. El balcón corrido queda a 7,35 m. Las puertas altas arrancan a 7,55 m, con el medio punto entre 12,25 y 14,15 m. La cornisa va a 16,20 m y los dados laterales llegan a 17,55 m. Dejo los últimos 3,80 m al remate del centro.
+
 ## Entrega C · Pilastras, azotea y cubiertas
 
 La base y el capitel ocupan juntos un metro. Para dos pisos altos de 3,50 m van seis fustes enteros. Para uno solo probé tres fustes de 83,33 cm. Las estrías de los seis canales siguen de una junta a otra. En el capitel los nervios se curvan hacia fuera entre las volutas.
