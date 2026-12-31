@@ -112,7 +112,7 @@ function ground(plan: Plan) {
   const aNivel = (id: string, tramos: [number, number][]) => { for (const r of zanjones.flatMap((z) => z.tramos)) if (r.via.id === id) tramos = tramos.flatMap(([a, b]): [number, number][] => (b <= r.de || a >= r.a ? [[a, b]] : [[a, r.de], [r.a, b]].filter(([p, q]) => q - p > 0.5) as [number, number][])); return tramos; };
   // Las cuadras de autor traen su propio suelo: aquí queda el hueco.
   for (const p of plan.perimeters) streets.polygon([p, ...[...plan.cuadras.map((q) => q.contorno), ...zanjones.map((z) => z.hueco(0.2))].filter((r) => inside(r[0], p))], tone(GROUND.asphalt));
-  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
+  const blockTones = plan.districts.map((d) => tone(d.tipologia === 'bodega' ? '#b3b0a6' : d.tipologia.startsWith('conjunto') || ['inglesa', 'campus', 'ladrillo', 'ladrillo-ladera'].includes(d.tipologia) ? '#a9b184' : GROUND.block));
   // En la loma, el corazón de la manzana es kikuyo, monte seco o tierra pisada.
   const LOMA = ['#93a05c', '#8a9655', '#a3a565', '#a58a63'].map((c) => tone(c));
   for (const [i, b] of plan.blocks.entries()) {
@@ -226,7 +226,7 @@ export function raise(solid: Solid, b: Building, type: string, muro?: [number, n
   if (b.roof === 'escalonada' && b.height > 14) {
     const cut = top - 3.1;
     solid.walls(b.ring, foot, cut, wall, kind, seed, b.base, b.height, plaster); solid.cap(b.ring, cut - 0.05, roof);
-    const up = shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base, b.height, plaster); solid.cap(up, top, roof); return;
+    const up = b.atico ?? shrink(0.74); solid.walls(up, cut, top + 0.6, wall, kind, seed, b.base, b.height, plaster); solid.cap(up, top, roof); return;
   }
   if (b.roof === 'diente' && b.ring.length <= 6) { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); solid.hip(b.ring, top, 0.24, roof, 0.95); return; }
   solid.walls(b.ring, foot, top + 0.7, wall, kind, seed, b.base, b.height, plaster, b.culatas); solid.cap(b.ring, top, roof);

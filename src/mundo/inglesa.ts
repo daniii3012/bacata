@@ -1,9 +1,10 @@
 // Casas inglesas de Teusaquillo, La Soledad o El Polo: cuerpo de ladrillo, ala con hastial, mirador, porche y antejardín con verja.
 // Aquí solo se decide; quien dibuja es `piezas/quinta.ts`.
-import { asiento, clasesDe, desplazar, en, largo, SALTO, type Lado, type Muro, type Planta } from './barrio.ts';
+import { alLadrillo, cercar, type Camino, type Cerca, type Suelta } from './antejardin.ts';
+import { asiento, clasesDe, en, largo, SALTO, type Lado, type Muro, type Planta } from './barrio.ts';
 import { limpiar, type Manzana } from './colonial.ts';
 import { cubierta, type Cubierta } from './cubierta.ts';
-import { alBorde, dado, dentro, type Point, type Ring } from './lote.ts';
+import { dado, type Point, type Ring } from './lote.ts';
 import type { Building } from './plano.ts';
 import { traits } from './rasgos.ts';
 
@@ -12,15 +13,11 @@ const HUECO: Record<string, [number, number, number]> = { ing_ventana: [1.2, 1.5
 /** Ancho que ocupa por fuera, con su marco de piedra. */
 const OCUPA: Record<string, number> = { ing_ventana: 1.76, ing_ventana_triple: 2.96, ing_puerta: 1.5, ing_garaje: 3.04, ing_ventana_redonda: 1.1 };
 export const PISO = 3.1, VERJA = 2.32, SALE = 0.55, PENDIENTE = 0.85, HASTIAL = 3.06;
-export type Suelta = { pieza: string; l: Lado; x: number; z: number; f: number; giro?: number; escala?: [number, number, number] };
 /** Ala que sale del frente y remata en hastial: `x` es su centro en el frente, `e` la talla del hastial. */
 export type Ala = { x: number; w: number; e: number; plantas: Planta[] };
-export type Tramo = { l: Lado; x0: number; x1: number };
-export type Quinta = { id: string; piso: number; pisos: number; h: number; alto: number; plantas: Planta[]; principal: number; alas: Ala[]; techo: Cubierta; /** Alto del alero sobre el piso. */ alero: number; cosas: Suelta[]; madera: string; cal: string; muro: Muro; cerca: { lados: Lado[]; tramos: Tramo[]; muretes: Tramo[] }; caminos: { l: Lado; x: number; w: number; mat: 'laja' | 'concreto' }[]; farol?: { l: Lado; x: number }; chimenea: { p: Point; z: number; l: Lado }; semilla: number };
+export type Quinta = { id: string; piso: number; pisos: number; h: number; alto: number; plantas: Planta[]; principal: number; alas: Ala[]; techo: Cubierta; /** Alto del alero sobre el piso. */ alero: number; cosas: Suelta[]; madera: string; cal: string; muro: Muro; cerca: Cerca; caminos: Camino[]; farol?: { l: Lado; x: number }; chimenea: { p: Point; z: number; l: Lado }; semilla: number };
 
 const MADERAS = ['#422c29', '#203b3b', '#3a2a20', '#33402f', '#4a2f25', '#2c3442'], CALES = ['#fff0cc', '#ffedd6', '#f6ead0', '#fbf3e2'];
-/** Ladrillo visto: la textura trae su color y el tinte solo lo acerca al que se ve de lejos. */
-export const alLadrillo = (c: number[]): [number, number, number] => { const base = [0.381, 0.115, 0.06], r = c.map((v, i) => v / base[i]), m = Math.max(...r); return r.map((v) => 0.55 + 0.45 * (v / m)) as [number, number, number]; };
 
 export function quintaDe(id: string, b: Building, m: Manzana, otros: Ring[], suelo: (x: number, y: number) => number): Quinta | undefined {
   const anillo = limpiar(b.ring), n = anillo.length; if (n < 3) return undefined; const rasgos = traits(b, 'inglesa'), azar = dado(`quinta ${id} ${b.tint}`), uno = <T,>(l: readonly T[]) => l[Math.floor(azar() * l.length)], semilla = azar();
@@ -63,16 +60,12 @@ export function quintaDe(id: string, b: Building, m: Manzana, otros: Ring[], sue
   const [c0, c1] = techo.cima, u = 0.2 + azar() * 0.6, chimenea = { p: [c0[0] + (c1[0] - c0[0]) * u, c0[1] + (c1[1] - c0[1]) * u] as Point, z: alero + sube - 2.2, l: F };
 
   // Antejardín: verja con portillo frente a la puerta, setos detrás y muretes contra los vecinos.
-  const medio = (i: number) => { const a = anillo[i], c = anillo[(i + 1) % n], q = en(a, c, largo(a, c) / 2, 0); let d = 9; for (const o of otros) d = Math.min(d, dentro(q, o) ? 0 : alBorde(q, o).d); return Math.min(0.7, Math.max(0, d / 2 - 0.12)); }, fuera = desplazar(anillo, clases.map((c, i) => (calles.includes(i) ? VERJA : c === 'medianera' ? 0 : medio(i)))), cercas = fuera.map((a, i) => lado(a, fuera[(i + 1) % n], clases[i])), tramos: Tramo[] = [], muretes: Tramo[] = [];
-  cercas.forEach((l, i) => {
-    if (!calles.includes(i)) { for (const s of [-1, 1]) { const v = (i + s + n) % n; if (calles.includes(v)) muretes.push({ l, x0: s < 0 ? 0 : Math.max(0, l.largo - VERJA - 0.4), x1: s < 0 ? Math.min(l.largo, VERJA + 0.4) : l.largo }); } return; }
-    let x = 0; if (i === principal) for (const [ax, w, que] of [...accesos].sort((p, q) => p[0] - q[0])) { const p = en(F.a, F.b, ax, VERJA), at = Math.hypot(p[0] - l.a[0], p[1] - l.a[1]); if (at - w / 2 - x > 0.25) tramos.push({ l, x0: x, x1: at - w / 2 }); x = at + w / 2; if (que === 'puerta') cosas.push({ pieza: 'ing_portillo', l, x: at, z: suelo(...en(l.a, l.b, at, 0)) - piso, f: 0 }); }
-    if (l.largo - x > 0.25) tramos.push({ l, x0: x, x1: l.largo });
-  });
+  const cerca = cercar(anillo, clases, calles, otros, VERJA, accesos.map(([x, w, que]) => ({ i: principal, x, w, que }))), { tramos } = cerca;
+  for (const { l, x, que } of cerca.pasos) if (que === 'puerta') cosas.push({ pieza: 'ing_portillo', l, x, z: suelo(...en(l.a, l.b, x, 0)) - piso, f: 0 });
   for (const t of tramos) { const c = Math.max(1, Math.round((t.x1 - t.x0) / 3)), w = (t.x1 - t.x0) / c, z = (x: number, f: number) => suelo(...en(t.l.a, t.l.b, x, f)) - piso; if (w > 0.9) for (let i = 0; i < c; i++) { const x = t.x0 + (i + 0.5) * w; cosas.push({ pieza: 'ing_verja', l: t.l, x, z: z(x, 0) - 0.02, f: 0, escala: [w / 3, 1, 1] }); const s = Math.max(1, Math.round(w / 1.6)); if (semilla < 0.8) for (let j = 0; j < s; j++) { const q = t.x0 + i * w + ((j + 0.5) * w) / s; cosas.push({ pieza: 'ing_seto', l: t.l, x: q, z: z(q, -0.56) - 0.02, f: -0.56, giro: azar() < 0.5 ? 0 : Math.PI, escala: [w / s / 1.6, 0.8 + azar() * 0.35, 0.9] }); } } }
   // Enredadera en un paño ciego.
   if (azar() < 0.55) { const huecos: [Lado, number][] = []; for (const l of plantas[0].lados) if (l.clase !== 'medianera') { let x = 0; for (const v of [...l.vanos, ...cosas.filter((c) => c.l === l && c.pieza === 'ing_porche').map((c) => ({ x: c.x, ancho: 2 }))].sort((p, q) => p.x - q.x)) { if (v.x - v.ancho / 2 - x > 2) huecos.push([l, (x + v.x - v.ancho / 2) / 2]); x = v.x + v.ancho / 2; } } if (huecos.length) { const [l, x] = uno(huecos); cosas.push({ pieza: 'ing_enredadera', l, x, z: alzada(l, x, 1), f: 0.033 }); } }
-  return { id, piso, pisos, h, alto, plantas, principal, alas, techo, alero, cosas, madera, cal, muro: visto, cerca: { lados: cercas, tramos, muretes }, caminos, farol: cosas.filter((c) => c.pieza === 'ing_farol').map(({ l, x }) => ({ l, x }))[0], chimenea, semilla };
+  return { id, piso, pisos, h, alto, plantas, principal, alas, techo, alero, cosas, madera, cal, muro: visto, cerca, caminos, farol: cosas.filter((c) => c.pieza === 'ing_farol').map(({ l, x }) => ({ l, x }))[0], chimenea, semilla };
 }
 /** Las casas de una manzana, de a una. */
 export function* quintas(m: Manzana, edificios: Building[], suelo: (x: number, y: number) => number): Generator<Quinta> { const anillos = m.edificios.map((i) => limpiar(edificios[i].ring)); for (const [n, i] of m.edificios.entries()) { const q = quintaDe(`${m.id}-${n}`, edificios[i], m, anillos.filter((_, k) => k !== n), suelo); if (q) yield q; } }

@@ -15,6 +15,7 @@ export function traits(b: Building, type: string) {
   let kind = FACADES[type];
   if (type === 'torres' && next() < 0.5) kind = 3;
   if ((type === 'casa' || type === 'popular') && next() < 0.28) kind = 5;
+  if (type.startsWith('ladrillo') && next() < 0.68) kind = 1;
   // Ladrillo a la vista solo si el tono es de ladrillo; lo demás va pañetado y pintado.
   const hsl = new THREE.Color().setRGB(...wall).getHSL({ h: 0, s: 0, l: 0 }), brick = !['colonial', 'pueblo'].includes(type) && hsl.h > 0.015 && hsl.h < 0.075 && hsl.s > 0.28;
   return { next, wall, roof, kind, seed: next(), plaster: !brick };

@@ -5,6 +5,8 @@ import { buildCity } from '../herramientas/plano/generar.ts';
 import { sample } from '../herramientas/plano/terreno.ts';
 import { casasDeBarrio, contornoPatio, en, esDeBarrio, vecindario, type Casa } from '../src/mundo/barrio.ts';
 import { quintas, SALE } from '../src/mundo/inglesa.ts';
+import { ladrillos } from '../src/mundo/ladrillo.ts';
+import { alBorde } from '../src/mundo/lote.ts';
 import { Casco, Solid } from '../src/mundo/malla.ts';
 import { inside, type Building, type Plan, type Point } from '../src/mundo/plano.ts';
 
@@ -45,4 +47,13 @@ test('las casas inglesas tienen puerta, sus vanos caben y ningún hastial queda 
     for (const c of q.cosas) assert.ok([c.x, c.z, c.f, ...(c.escala ?? [])].every(Number.isFinite), `${q.id}: ${c.pieza}`);
   }
   assert.ok(n > 1800, `${n} casas`);
+});
+test('los edificios de ladrillo tienen portería a nivel, vanos que caben y último piso dentro del lote', () => {
+  let n = 0, lejos = 0; for (const m of v.manzanas) if (m.tipologia.startsWith('ladrillo')) for (const q of ladrillos(m, plan.buildings, suelo)) {
+    n++; assert.ok(q.porteria, `${q.id} sin portería`); if (Math.abs(q.porteria!.z) > 0.3) lejos++;
+    for (const p of [...q.plantas, ...(q.atico ? [{ z1: q.alto, lados: q.atico.lados }] : [])]) for (const l of p.lados) { const o = [...l.vanos].sort((a, b) => a.x - b.x); o.forEach((h, i) => { assert.ok(h.x - h.ancho / 2 > -0.01 && h.x + h.ancho / 2 < l.largo + 0.01 && h.z + h.alto < p.z1 + 0.01, `${q.id}: ${h.pieza} se sale`); if (i) assert.ok(h.x - h.ancho / 2 > o[i - 1].x + o[i - 1].ancho / 2 - 0.01, `${q.id}: ${h.pieza} pisa`); }); }
+    for (const c of q.cosas) assert.ok([c.x, c.z, c.f, ...(c.escala ?? [])].every(Number.isFinite), `${q.id}: ${c.pieza}`);
+    if (q.atico) for (const p of q.atico.anillo) assert.ok(inside(p, q.plantas[0].anillo) || alBorde(p, q.plantas[0].anillo).d < 0.06, `${q.id}: el último piso se sale`);
+  }
+  assert.ok(n > 1200, `${n} edificios`); assert.ok(lejos < 6, `${lejos} porterías lejos del andén`);
 });

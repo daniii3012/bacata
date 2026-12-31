@@ -5,7 +5,7 @@ import { air, dress, skyDome } from '../arte/aire.ts';
 import { HEAD } from '../arte/materia.ts';
 
 export const CAPAS = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina'] as const;
-export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17, ladrillo: 18, bloque: 19, concreto: 20, enchape: 21, lamina: 22, /* Lámina pintada: usa la textura de la pintura y al gastarse deja ver óxido, no madera. */ esmalte: 23, /* Piedra labrada clara: molduras de una sola tinta, con la veta apenas insinuada. */ canteria: 24, /* Pañete liso y encalado de la ciudad moderna: parejo, con apenas lluvia bajo las cornisas. */ estuco: 25 } as const;
+export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17, ladrillo: 18, bloque: 19, concreto: 20, enchape: 21, lamina: 22, /* Lámina pintada: usa la textura de la pintura y al gastarse deja ver óxido, no madera. */ esmalte: 23, /* Piedra labrada clara: molduras de una sola tinta, con la veta apenas insinuada. */ canteria: 24, /* Pañete liso y encalado de la ciudad moderna: parejo, con apenas lluvia bajo las cornisas. */ estuco: 25, /* Ladrillo que toma el tono del edificio, en muros y en piezas. */ cocido: 26 } as const;
 export type Material = keyof typeof MATERIAL;
 /** Lado de la baldosa en metros, brillo base y cuánto se marca el relieve. */
 const LADO = [3, 1.6, 1.6, 1.2, 2, 2.2, 2.9, 2, 2.4, 0.8, 1, 2, 2.04, 2.04, 3, 1.6, 1.52], ASPERO = [0.93, 0.5, 0.68, 0.8, 0.84, 0.74, 0.7, 0.5, 0.96, 0.44, 0.96, 1, 0.9, 0.94, 0.88, 0.24, 0.46], HONDO = [0.7, 0.9, 1, 0.9, 1.15, 1.35, 1.1, 0.9, 1, 0.5, 0.8, 1.1, 1, 1, 0.9, 0.8, 1];
@@ -25,7 +25,7 @@ const CABEZA = `
   vec3 pRelieve = vec3(0., 0., 1.), pLuz = vec3(0.); float pAspero = .9, pMetal = 0., pHoja = 0., pPlano = 0.; int pM = 0, pT = 0;
   vec3 encima(vec3 a, vec3 b, float k){ return mix(a, b, clamp(k, 0., 1.)); }`;
 const CUERPO = `
-  { pM = int(vDato.a * 255. + .5); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N; vec4 D = clamp(vDato, 0., 1.); float canto = D.g, suerte = fract(D.b * 3.7 + vB.a); vec3 c = max(vPropio.rgb, 0.);
+  { pM = int(vDato.a * 255. + .5); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N; vec4 D = clamp(vDato, 0., 1.); float canto = D.g, suerte = fract(D.b * 3.7 + vB.a); vec3 c = max(vPropio.rgb, 0.); /* Ladrillo cocido: el tono viene guardado a escala para poder aclarar la textura. */ if (pM == 26) { pM = 18; c *= vB.rgb * 2.6; }
     vec3 T = normalize(cross(vec3(0., 1., 0.), N) + vec3(1e-4, 0., 0.)); vec2 pared = vMt; vec4 G = grano(pared * .037 + suerte * .3), F = grano(pared * .31); float brocha = grano(vec2(pared.x * .9 + pared.y * .25, pared.y * .16 - pared.x * .05)).g;
     // Los materiales con textura son los doce primeros y los que siguen al impreso.
     pT = pM < 12 ? pM : pM == 23 ? 1 : pM == 24 ? 4 : pM == 25 ? 0 : pM >= 18 ? pM - 6 : -1;

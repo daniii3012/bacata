@@ -1,13 +1,14 @@
 // Quinta: levanta las casas inglesas con sus alas, hastiales, miradores, buhardillas y antejardín.
 import { DE_PIE } from '../arte/gente.ts';
-import { en, type Lado, type Muro } from '../mundo/barrio.ts';
+import type { Lado, Muro } from '../mundo/barrio.ts';
 import { HASTIAL, PISO, VERJA, type Quinta } from '../mundo/inglesa.ts';
 import { dado } from '../mundo/lote.ts';
 import type { Taller } from './cuadra.ts';
 import { color, Marco } from './kit.ts';
-import { CEMENTO, hileras, lomo, pared, por, tejado, tinteDe, type P3 } from './muros.ts';
+import { cerrarJardin } from './jardin.ts';
+import { hileras, lomo, pared, por, tejado, tinteDe, type P3 } from './muros.ts';
 
-const TEJAS = ['#d58d74', '#c67d64', '#dc9c80', '#b9735e'], LADRILLO = color('#f3dccb'), PIEDRA = color('#eadcc0'), LAJA = color('#d9ccb6');
+const TEJAS = ['#d58d74', '#c67d64', '#dc9c80', '#b9735e'], PIEDRA = color('#eadcc0');
 const alcance = (nombres: string[], cerca: number, lejos: number, sombra = true) => Object.fromEntries(nombres.map((n) => [`ing_${n}`, { cerca, lejos, sombra }]));
 export const ALCANCES_INGLESA = { ...alcance(['ventana', 'ventana_triple', 'ventana_redonda', 'puerta', 'garaje'], 17, 95, false), ...alcance(['mirador', 'porche', 'hastial'], 20, 130), ...alcance(['buhardilla', 'chimenea'], 20, 165), ...alcance(['borde', 'cumbrera', 'entramado', 'entramado_aspa'], 15, 95, false), ...alcance(['verja', 'portillo'], 11, 75), ...alcance(['seto', 'enredadera'], 11, 80), ...alcance(['farol'], 13, 45, false) };
 const resta = (p: P3, q: P3) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
@@ -43,9 +44,7 @@ export function* levantarQuinta(o: Taller, q: Quinta): Generator<void> {
   yield;
 
   // Antejardín: caminos a la puerta y al garaje, muretes de vecino y lo que frena a quien camina.
-  for (const c of q.caminos) { const k = marco(c.l), f0 = VERJA + 0.14, n = 4, P = (x: number, f: number): P3 => { const p = k.planta(x, f); return [p[0], o.suelo(...p) + 0.045, -p[1]]; }; for (let i = 0; i < n; i++) { const s = (f0 * i) / n, t = (f0 * (i + 1)) / n; m.cara([P(c.x - c.w / 2, t), P(c.x + c.w / 2, t), P(c.x + c.w / 2, s), P(c.x - c.w / 2, s)], c.mat, c.mat === 'laja' ? LAJA : CEMENTO, { ao: 0.92, suerte: q.semilla }); } }
-  for (const t of q.cerca.muretes) { const k = marco(t.l), w = t.x1 - t.x0, x = (t.x0 + t.x1) / 2, z = Math.min(...[t.x0, x, t.x1].map((v) => o.suelo(...en(t.l.a, t.l.b, v, 0)))) - q.piso; if (w < 0.3) continue; m.caja(k, [x, z + 0.42, -0.08], [w, 1.04, 0.16], 'ladrillo', LADRILLO, { ao: 0.9, canto: 0.05, suerte: 0.5 }).caja(k, [x, z + 0.97, -0.08], [w + 0.04, 0.07, 0.24], 'canteria', PIEDRA, { canto: 0.5 }); }
-  for (const t of [...q.cerca.tramos, ...q.cerca.muretes]) { const n = Math.max(1, Math.round((t.x1 - t.x0) / 0.8)); for (let i = 0; i < n; i++) o.fijos.push([...en(t.l.a, t.l.b, t.x0 + ((i + 0.5) * (t.x1 - t.x0)) / n, 0), 0.3]); }
+  cerrarJardin(o, q, VERJA);
   if (q.farol) { const p = kF.planta(q.farol.x, 0.34); o.faroles.push([p[0], q.piso + 1.98, p[1], 0.34, false]); }
   if (azar() < 0.07) { const x = q.caminos[0].x; o.gente.push({ p: kF.planta(x + 0.3, 1.75), mira: kF.planta(x, 5), quien: azar() < 0.5 ? 'senora' : 'abuelo', pose: DE_PIE }); }
   yield;

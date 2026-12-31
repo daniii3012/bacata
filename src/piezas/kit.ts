@@ -13,13 +13,16 @@ export class Kit {
   readonly formas = new Map<string, { a: THREE.BufferGeometry; b: THREE.BufferGeometry }>();
   async cargar(...archivos: string[]) {
     const lector = new GLTFLoader();
-    for (const g of await Promise.all(archivos.map((n) => lector.loadAsync(`${import.meta.env.BASE_URL}arte/piezas/${n}.glb`)))) g.scene.traverse((o) => {
-      const m = o as THREE.Mesh; if (!m.isMesh) return; const nombre = m.name.slice(0, -2), nivel = m.name.slice(-1) as 'a' | 'b', forma = m.geometry; for (const [de, a] of [['color', 'dato'], ['color_1', 'propio']] as const) { forma.setAttribute(a, forma.getAttribute(de)); forma.deleteAttribute(de); }
+    for (const [i, g] of (await Promise.all(archivos.map((n) => lector.loadAsync(`${import.meta.env.BASE_URL}arte/piezas/${n}.glb`)))).entries()) g.scene.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return; const nombre = m.name.slice(0, -2), nivel = m.name.slice(-1) as 'a' | 'b', forma = m.geometry; for (const [de, a] of [['color', 'dato'], ['color_1', 'propio']] as const) { forma.setAttribute(a, forma.getAttribute(de)); forma.deleteAttribute(de); } if (archivos[i] === 'ladrillo') cocer(forma, nivel);
       const par = this.formas.get(nombre) ?? { a: forma, b: forma }; par[nivel] = forma; this.formas.set(nombre, par);
     });
     return this;
   }
 }
+
+/** En los edificios de ladrillo las piezas toman el tono del muro: su ladrillo pasa a «cocido», que se tiñe por copia. De lejos las matas son pocas hojas grandes y van más oscuras. */
+function cocer(g: THREE.BufferGeometry, nivel: 'a' | 'b') { const d = g.getAttribute('dato'), p = g.getAttribute('propio'); for (let i = 0; i < d.count; i++) { const m = Math.round(d.getW(i) * 255); if (m === 18) { const k = (p.getX(i) + p.getY(i) + p.getZ(i)) / 3; d.setW(i, 26 / 255); p.setXYZ(i, k, k, k); } else if (m === 0) d.setW(i, 25 / 255); else if (m === 13 && nivel === 'b') p.setXYZ(i, p.getX(i) * 0.72, p.getY(i) * 0.76, p.getZ(i) * 0.7); } }
 
 /** `a` tiñe la madera pintada, `b` el pañete. `luz` es lámpara propia y `suerte` varía cada copia. */
 export type Puesta = { m: THREE.Matrix4; a: Color; b: Color; luz: number; suerte: number };

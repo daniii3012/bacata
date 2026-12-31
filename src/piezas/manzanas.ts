@@ -8,6 +8,7 @@ import { raise } from '../mundo/ciudad.ts';
 import { agrupar, ANDEN, casasDe, casona, CASONAS, encoger, esDeTeja, vecino, type Manzana } from '../mundo/colonial.ts';
 import { alBorde, dado, dentro, type Casa, type Point, type Ring } from '../mundo/lote.ts';
 import { quintas } from '../mundo/inglesa.ts';
+import { ladrillos } from '../mundo/ladrillo.ts';
 import { Solid, tone, type Casco } from '../mundo/malla.ts';
 import { edificiosDe, esRepublicano, type Edificio } from '../mundo/republicano.ts';
 import type { Plan } from '../mundo/plano.ts';
@@ -18,6 +19,7 @@ import { color, Marco, Masa, Tanda, type Kit, type Lista, type Reparto } from '.
 import { cuerda, fachada, hueco, lamina, plantar } from './lugar.ts';
 import { PLACAS, type Lamina } from './pintadas.ts';
 import type { Material, Pintura } from './pintura.ts';
+import { levantarLadrillo } from './ladrillera.ts';
 import { levantarQuinta } from './quinta.ts';
 import { levantarBarrio } from './vecindad.ts';
 
@@ -46,7 +48,7 @@ export class Manzanas {
       const obras = edificiosDe(m, edificios, suelo), s = new Solid(); for (const e of obras) raise(s, { ...plan.buildings[0], ring: e.anillo, base: e.piso, height: e.alto, roof: 'plana', tint: e.semilla }, m.tipologia, tone(deLejos(e)), e.muro !== 'ladrillo'), remateLejano(s, e);
       const lejos = new THREE.Mesh(s.empty ? new THREE.BufferGeometry() : s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; if (obras.length) this.grupo.add(lejos); return { m, casas: [], edificios: obras, lejos, gente: [] };
     }));
-    for (const m of vecindario(plan).manzanas) if (!m.tipologia.startsWith('ladrillo')) this.vivas.push({ m, casas: [], barrio: true, gente: [] });
+    for (const m of vecindario(plan).manzanas) this.vivas.push({ m, casas: [], barrio: true, gente: [] });
     // Los lugares sueltos del barrio llevan el mismo andén, y los que son casonas se levantan igual que las casas.
     plan.places.forEach((l, i) => {
       if (!l.planta || l.categoria === 'plaza' || plan.cuadras.some((q) => dentro(l.pos, q.contorno))) return; const barrio = D[vecino(l.pos, plan.blocks).district]; if (!esDeTeja(barrio.tipologia)) return;
@@ -82,7 +84,7 @@ export class Manzanas {
 
   /** Cada tipo de casa con su manera de construirse. */
   private *deBarrio(m: Manzana, o: Taller): Generator<Generator<void>> {
-    const B = this.plan.buildings; if (esDeBarrio(m.tipologia)) for (const c of casasDeBarrio(m, B, o.suelo)) yield levantarBarrio(o, c); else for (const q of quintas(m, B, o.suelo)) yield levantarQuinta(o, q);
+    const B = this.plan.buildings; if (esDeBarrio(m.tipologia)) for (const c of casasDeBarrio(m, B, o.suelo)) yield levantarBarrio(o, c); else if (m.tipologia.startsWith('ladrillo')) for (const q of ladrillos(m, B, o.suelo)) yield levantarLadrillo(o, q); else for (const q of quintas(m, B, o.suelo)) yield levantarQuinta(o, q);
   }
   private *levantar(v: Viva): Generator<void> {
     const { m, casas } = v, t = this.plan.terrain, suelo = (x: number, y: number) => t.height(x, y) + ALZA, o: Taller = { casas, masa: new Masa(), reparto: new Tanda(this.kit), suelo, fijos: [], faroles: [], laminas: this.laminas, gente: [] }, piso = new Masa();
