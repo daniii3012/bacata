@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from oficio import (ART, HERE, BLACK, BRONZE, HONEY, LIGHT, IRON, PAINT, SIDES, STONE,
                     Pieza, escribir, hexa, refine, cornice_bands, course, leaf, scroll_bracket, sweep)
 from vanos import OPENINGS
+from comercio import SHOPS
 
 
 def casements(p):
@@ -250,7 +251,7 @@ FACADE = [
     ('rep_ventana_fronton', window, {'datos': {'vano': [1.2, 2.2]}}),
     ('rep_balcon', balcony, {'alcance': .32}),
     ('rep_cornisa', cornice, {}),
-] + OPENINGS
+] + OPENINGS + SHOPS
 
 
 def save_source(pieces=FACADE, stem="republicana", columns=5, pitch=(3.7, 5)):

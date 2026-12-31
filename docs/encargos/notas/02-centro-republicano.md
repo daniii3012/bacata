@@ -1,8 +1,45 @@
 **Estado:** para revisar
 
-**Última entrega:** A, cierre de fachada con siete piezas nuevas y los dos ajustes de la primera entrega. Siguen el primer piso, los remates y los tres lugares.
+**Última entrega:** B, siete piezas de primer piso. Quedan los remates de C y los tres lugares de D.
 
 **Dudas:** ninguna pendiente.
+
+## Entrega B · El primer piso
+
+La vitrina y la persiana usan el mismo hueco, umbral, guías y cajón de enrollado. La vitrina tiene dos planos de profundidad, libros sobre el mostrador y una hoja con tres pernios, tirador y chapa. El vidrio queda a 26,9 cm del muro. La otra versión baja 32 pliegues de hierro hasta los tiradores y el candado.
+
+La portada tiene dos hojas de madera, tableros tallados, aldabas, trasluz en rombos y pilastras con hojas. La cartela queda limpia. Dejé el umbral y los cantos de los zócalos con desgaste. Las tres entradas respetan los vanos del montaje actual.
+
+Probé el farol encendido y el reloj de dos caras en el Chorro. Esta segunda posición del reloj, junto al portón, permite comprobar la lectura a pie. La esfera es fija. La marquesina se coloca sobre el local cuando no lleva toldo. El reloj, el farol, la marquesina y el almohadillado quedan para conectar.
+
+![Vista del reloj desde el lado de la persiana](02-centro-republicano/b-anden.jpg)
+
+
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 3.344.948 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+
+| En la calle, de día | De noche |
+| --- | --- |
+| ![Prueba B en el Chorro](02-centro-republicano/b-dia.jpg) | ![Luces y reflejos en el mismo montaje](02-centro-republicano/b-noche.jpg) |
+
+| Dos módulos y una persona de 1,72 m | Cinco módulos y tres pisos |
+| --- | --- |
+| ![Muro de seis metros](02-centro-republicano/b-muro2.jpg) | ![Fachada a escala con sol lateral](02-centro-republicano/b-muro5.jpg) |
+
+### Láminas y medidas de montaje
+
+Cada enlace abre cuatro vistas del GLB. Arriba van el frente con ambos niveles a la misma escala y la vista a 45°. Abajo están el contraluz y el detalle a 79 cm. La completa va a la izquierda o arriba en los tramos apaisados.
+
+| Pieza y lámina | Medida o punto de apoyo | Triángulos en `_a` | En `_b` |
+| --- | --- | ---: | ---: |
+| [`rep_vitrina`](02-centro-republicano/b-vitrina.jpg) | Vano de 2,40 × 2,80 m. Entrada a la derecha y cajón arriba | 3.262 | 522 |
+| [`rep_persiana`](02-centro-republicano/b-persiana.jpg) | Mismo vano de 2,40 × 2,80 m. Cortina cerrada | 2.204 | 544 |
+| [`rep_portada`](02-centro-republicano/b-portada.jpg) | Vano de 2,20 × 3,20 m. La cartela queda por debajo de la imposta a 3,88 m | 6.150 | 1.426 |
+| [`rep_almohadillado`](02-centro-republicano/b-almohadillado.jpg) | Tramo de 1,50 × 1,75 m. Cuatro hiladas trabadas | 612 | 212 |
+| [`rep_marquesina`](02-centro-republicano/b-marquesina.jpg) | Ancho de 3 m. Arranque de las tornapuntas a 2,39 m en la muestra | 2.884 | 556 |
+| [`rep_farol`](02-centro-republicano/b-farol.jpg) | Punta inferior a 1,99 m. El foco queda a 54,4 cm del muro | 1.020 | 170 |
+| [`rep_reloj`](02-centro-republicano/b-reloj.jpg) | Base a 2,03 m en la calle. Eje a 66,9 cm del muro | 2.752 | 1.210 |
+
+Las láminas se regeneran con `blender -b -P piezas/republicana/laminas.py -- B`. Las vistas de calle usan el motor de la ciudad en una prueba temporal. El montaje definitivo queda a cargo de Dirección.
 
 ## Entrega A · Cierre de la fachada
 

@@ -140,3 +140,22 @@ def refine(points):
     path = [points[0], *points, points[-1]]
     return [q for a, b, c, d in zip(path, path[1:], path[2:], path[3:])
               for q in (b, tuple((-i + 9*j + 9*k - l) / 16 for i, j, k, l in zip(a, b, c, d)))] + [points[-1]]
+
+
+def panel(p, mat, x, f, z, w, h, thickness, color='#ffffff', carved=True):
+    """Tablero a inglete con filete y campo realzado. La cara trasera queda en f."""
+    t = min(min(w, h) * .43, thickness*1.34)
+    profile = [(0, 0), (0, .62), (.16, .86), (.32, .86), (.45, .61),
+               (.62, .58), (.76, .81), (1, 1)]
+    if not carved or p.sencilla:
+        profile = [(0, 0), (0, .63), (.74, 1)]
+    points = [(x + a*(w/2-u*t), f+v*thickness, z+b*(h/2-u*t))
+              for u, v in profile for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    n = len(points)-4
+    faces = [(i+j, i+(j+1)%4, i+4+(j+1)%4, i+4+j) for i in range(0, n, 4) for j in range(4)]
+    faces.extend([(3, 2, 1, 0), (n, n+1, n+2, n+3)])
+    p.malla(mat, points, faces, color=color, suave=19)
+    wear = p.partes[-1][4]
+    wear[4:8] = 1
+    if len(profile) > 3:
+        wear[20:24] = 1

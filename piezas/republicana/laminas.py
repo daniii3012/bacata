@@ -22,6 +22,12 @@ DETAILS = {
         'ventana_recta': (.52, .14, -.151, .85), 'ventana_arco': (0, .114, 2.39, .93),
         'balcon_tramo': (.02, .48, .492, .94),
     },
+    'B': {
+        'vitrina': (.309, -.123, .943, .77), 'persiana': (.055, .13, .238, .58),
+        'portada': (.51, -.037, 1.879, .81), 'almohadillado': (.32, .111, .861, .8),
+        'marquesina': (1.13, 1.008, .612, 1.17), 'farol': (0, .569, .515, .63),
+        'reloj': (0, .677, .52, 1.053),
+    },
 }
 
 
@@ -58,7 +64,7 @@ def sight(meshes, name, detail, view, w, h):
         m.put(full)
         x, f, z, span = detail
         rise = -.285 if 'cornisa' in name else -.098
-        m.camera(w, h, span, (x, -f, z), 27, rise, .79)
+        m.camera(w, h, span, (x, -f, z), 67 if 'reloj' in name else 27, rise, .79)
     else:
         a = (0, 45, -23)[view]
         rise = 0 if not view else (-3.1 if 'cornisa' in name else 1.46)
@@ -158,6 +164,14 @@ def facade(scene, meshes, stage, bays):
         if stage == 'A':
             for sign in (-1, 1):
                 put('zocalo', x+sign*.75, 0)
+    if stage != 'A':
+        left, right = -1.5*bays, 1.5*bays
+        put('marquesina', right-1.5, 2.39)
+        put('farol', right-.137, 1.986, .098)
+        put('reloj', left+.132, 2.219, .098)
+        for x in (left+.117, right-.117):
+            for z in (0, 1.75):
+                put('almohadillado', x, z).scale.x = .152
     m.block(0, top+.41, 3*bays, .82, m.surface('panete', m.PLASTER), -.005)
     put('cornisa_esquina', 1.5*bays, top+.05)
     put('cornisa', 1.5*bays, top+.05, -1.5).rotation_euler.z = radians(90)
