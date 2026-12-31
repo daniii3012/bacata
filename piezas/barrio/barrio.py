@@ -8,7 +8,9 @@ from vanos_barrio import VANOS
 
 from tienda import CALLE
 
-PIEZAS = VANOS + CALLE
+from terraza import TERRAZA
+
+PIEZAS = VANOS + CALLE + TERRAZA
 
 
 def limits(name):

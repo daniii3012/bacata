@@ -7,9 +7,9 @@ from montar import Prueba
 
 t = Prueba('barrio', '03-casa-de-barrio', 'bar_')
 c, pon = t.caja, t.poner
-t.vista = (0, 3.83, 22.9, 14, 28, 1.76)
-t.ojo = (7.21, 1.41, 4.64, 13, 3.69, 1.62)
-t.noche = (6.28, 1.5, 6.84, -14, 5.17, 1.64)
+t.vista = (0, 5.02, 23.7, 12, 27, 3.27)
+t.ojo = (-5.59, 6.33, 7.79, 20, 6.2, 8.43)
+t.noche = (.46, 6.87, 14.36, 12, 9.86, 2.92)
 t.gente = [(5.53, 0, 1.42, 126)]
 t.anden(21.6)
 
@@ -55,13 +55,36 @@ def casa(x, index, pintura, pisos):
         t.muro(mat, x, z, f, 6, 2.648, huecos, color)
         for s in (-1, 1):
             c(mat, x+2.9*s, z+1.324, f-.312, .2, 2.648, 6, color)
-        c('concreto', x, z+2.724, .62, 6, .152, 7, '#ddd2bc')
+        c('concreto', x, z+2.724, -.16, 6, .152, 6.22, '#ddd2bc')
+        for u in (-2.25, -.75, .75, 2.25):
+            pon('losa', x+u, z+2.648)
         if index == 0:
             c('panete', x, z+2.381, f+.043, 6, .106, .048, '#367776')
         if index == 2:
             c('concreto', x+2.916, z+1.324, f+.02, .168, 2.648, .435, '#edd6af')
-    c(pisos[-1][0], x, len(pisos)*2.8+.21, .57, 6, .42, .2, pisos[-1][1])
-    c('concreto', x, len(pisos)*2.8+.444, .607, 6, .048, .266)
+    top = len(pisos)*2.8
+    for k in range(4):
+        if not (index == 2 and k == 3):
+            pon('calado' if index == 0 else 'antepecho', x-2.25+1.5*k, top, .57)
+    for i in range(len(pisos)):
+        pon('bajante', x-2.845, i*2.8, .642)
+    if index == 0:
+        pon('ropa', x+.959, top, -.264)
+        pon('cubierta', x-1.41, top, -1.494)
+        pon('lavadero', x-1.487, top, -.65)
+        pon('tanque', x+2, top, -1.62)
+        pon('antena', x+.562, top, -1.616, 37)
+    if index == 1:
+        for u in (-2.842, 0, 2.842):
+            pon('varillas', x+u, top, .367)
+        pon('acometida', x-2.239, top, .323)
+        pon('balcon', x-1.22, 2.805, .57)
+    if index == 2:
+        pon('tanque', x-.135, top, -.366)
+        pon('caracol', x+3.827, 2.8, -.286, 180)
+        c('concreto', x+3.887, 2.712, .598, 1.793, .176, 1.87)
+        c('bloque', x+3.965, 1.312, -.37, .26, 2.624, .28)
+        pon('antena', x+2.16, top, -.77, 23)
 
 
 casa(-6, 0, '#286b68', [('enchape', '#bfd9cd'), ('panete', '#f2d993')])

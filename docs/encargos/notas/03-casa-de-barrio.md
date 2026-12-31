@@ -1,8 +1,42 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Primer piso y tienda de esquina. Quedan los pisos altos, la terraza y la ladera.
+**Última entrega:** C · Placa, balcón y terrazas. Queda la ladera.
 
 **Dudas:** ninguna pendiente.
+
+## C · Placa, balcón y terrazas
+
+La losa de 15,2 cm abarca desde 16 cm detrás del paño bajo hasta 64,2 cm delante de él. Su goterón continúa de tramo en tramo. El balcón toma como origen el piso pisable. La bajante empalma a 2,80 m. La escalera exterior gana esa misma altura en una vuelta con dieciséis peldaños.
+
+Probé el lavadero bajo la cubierta, la cuerda con cinco prendas, el tanque y la antena en la primera casa. En el remate de la segunda dejé las varillas dobladas con la botella de protección. Las dos versiones del tanque conservan la pared recta y el hombro bajo la tapa.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](03-casa-de-barrio/c-conjunto.jpg) | ![Detalle](03-casa-de-barrio/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](03-casa-de-barrio/c-dia.jpg) | ![Montaje provisional de noche](03-casa-de-barrio/c-noche.jpg) |
+
+[Frente y versión sencilla](03-casa-de-barrio/c-frente.jpg) · [Giro de 45°](03-casa-de-barrio/c-giro.jpg) · [Contraluz](03-casa-de-barrio/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bar_losa` | — | 36 | 36 |
+| `bar_balcon` | — | 952 | 504 |
+| `bar_antepecho` | — | 132 | 24 |
+| `bar_calado` | — | 468 | 468 |
+| `bar_varillas` | — | 564 | 234 |
+| `bar_tanque` | — | 1.576 | 300 |
+| `bar_ropa` | — | 734 | 386 |
+| `bar_lavadero` | — | 852 | 244 |
+| `bar_cubierta` | — | 492 | 132 |
+| `bar_antena` | — | 300 | 152 |
+| `bar_acometida` | — | 568 | 178 |
+| `bar_bajante` | — | 364 | 156 |
+| `bar_caracol` | — | 2.528 | 1.004 |
+
+[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 30 piezas y pesa 3.468.396 bytes.
 
 ## B · Primer piso y tienda de esquina
 
