@@ -31,7 +31,7 @@ Los dos fustes giran la cinta de vidrio bronce a 45° en las cuatro esquinas. Lo
 | `chi_corona` | — | 44 | 12 |
 | `chi_cuarto` | — | 1.804 | 24 |
 
-[Archivo del juego](../../../public/arte/piezas/chile.glb) · [Fuente](../../../piezas/perfil/chile.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 549.240 bytes.
+[Archivo del juego](../../../public/arte/piezas/chile.pza) · [Fuente](../../../piezas/perfil/chile.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 549.240 bytes.
 
 ## C4 · Atrio
 
@@ -61,7 +61,7 @@ Cada rombo tiene cuatro barras exteriores, orejas de amarre por piso y pernos en
 | `atr_nudo` | — | 44 | 12 |
 | `atr_remate` | — | 1.144 | 24 |
 
-[Archivo del juego](../../../public/arte/piezas/atrio.glb) · [Fuente](../../../piezas/perfil/atrio.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 676.464 bytes.
+[Archivo del juego](../../../public/arte/piezas/atrio.pza) · [Fuente](../../../piezas/perfil/atrio.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 676.464 bytes.
 
 ## C3 · BD Bacatá
 
@@ -92,7 +92,7 @@ Los dos cuerpos se desplazan en planta y dejan un corte de luz entre sí. En la 
 | `bac_techo_alto` | — | 44 | 12 |
 | `bac_techo_bajo` | — | 44 | 12 |
 
-[Archivo del juego](../../../public/arte/piezas/bacata.glb) · [Fuente](../../../piezas/perfil/bacata.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 587.472 bytes.
+[Archivo del juego](../../../public/arte/piezas/bacata.pza) · [Fuente](../../../piezas/perfil/bacata.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 587.472 bytes.
 
 ## C2 · Avianca
 
@@ -120,7 +120,7 @@ La ranura sube por las dos caras exteriores de cada apoyo. Al pie, el fuste se e
 | `avi_transferencia` | — | 44 | 12 |
 | `avi_corona` | — | 1.144 | 24 |
 
-[Archivo del juego](../../../public/arte/piezas/avianca.glb) · [Fuente](../../../piezas/perfil/avianca.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 493.848 bytes.
+[Archivo del juego](../../../public/arte/piezas/avianca.pza) · [Fuente](../../../piezas/perfil/avianca.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 493.848 bytes.
 
 ## C1 · Colpatria
 
@@ -148,7 +148,7 @@ Apoyar el replanteo sobre el centro de la cara de 43 m y girar el conjunto 20°.
 | `col_mirador` | — | 732 | 52 |
 | `col_cubierta` | — | 44 | 12 |
 
-[Archivo del juego](../../../public/arte/piezas/colpatria.glb) · [Fuente](../../../piezas/perfil/colpatria.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 408.796 bytes.
+[Archivo del juego](../../../public/arte/piezas/colpatria.pza) · [Fuente](../../../piezas/perfil/colpatria.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 408.796 bytes.
 
 ## B · Azotea de la torre de prueba
 
@@ -173,7 +173,7 @@ El piso de trabajo está a 27,20 m. El antepecho se repite seis veces por frente
 | `per_gondola` | — | 1.196 | 348 |
 | `per_valla` | — | 1.176 | 228 |
 
-[Archivo del juego](../../../public/arte/piezas/perfil.glb) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 1.607.912 bytes.
+[Archivo del juego](../../../public/arte/piezas/perfil.pza) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 1.607.912 bytes.
 
 ## A · Cinco sistemas de fachada y su planta baja
 
@@ -201,7 +201,7 @@ Las ocho plantas cierran sobre 18 × 18 m. Dos pisos de franja abrazan el vestí
 | `per_parqueadero` | — | 1.644 | 278 |
 | `per_plazoleta` | — | 3.506 | 514 |
 
-[Archivo del juego](../../../public/arte/piezas/perfil.glb) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 12 piezas y pesa 1.058.064 bytes.
+[Archivo del juego](../../../public/arte/piezas/perfil.pza) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 12 piezas y pesa 1.058.064 bytes.
 
 ## Muestra · Franja, retícula y vestíbulo
 
@@ -225,7 +225,7 @@ Miré la calle de la Colpatria y el frente de la Avenida Chile. Tomé las medida
 | `per_reticula` | — | 540 | 50 |
 | `per_vestibulo` | — | 4.634 | 584 |
 
-[Archivo del juego](../../../public/arte/piezas/perfil.glb) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 342.672 bytes.
+[Archivo del juego](../../../public/arte/piezas/perfil.pza) · [Fuente](../../../piezas/perfil/perfil.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 342.672 bytes.
 
 ## Ritmo · Colpatria
 

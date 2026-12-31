@@ -33,7 +33,7 @@ El Restrepo ocupa 90 × 70 m dentro de la ficha de 95 × 75 m, con 2,50 m libres
 | `mer_piso` | — | 410 | 48 |
 | `mer_altar` | — | 3.486 | 340 |
 
-[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 26 piezas y pesa 4.573.052 bytes.
+[Archivo del juego](../../../public/arte/piezas/mercado.pza) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 26 piezas y pesa 4.573.052 bytes.
 
 ## B · Cocina, jugos y mesa compartida
 
@@ -60,7 +60,7 @@ Las ollas van sobre tres fogones encendidos. Detrás queda el tablero de menú l
 | `mer_plato_caldo` | — | 1.168 | 414 |
 | `mer_plato_lechona` | — | 1.540 | 238 |
 
-[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 3.681.904 bytes.
+[Archivo del juego](../../../public/arte/piezas/mercado.pza) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 18 piezas y pesa 3.681.904 bytes.
 
 ## A · Los nueve puestos
 
@@ -86,7 +86,7 @@ Las verduras llevan mazorca, papa criolla, cubios, cilantro y una ahuyama con la
 | `mer_granos` | — | 4.192 | 810 |
 | `mer_artesanias` | — | 7.538 | 642 |
 
-[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.964.356 bytes.
+[Archivo del juego](../../../public/arte/piezas/mercado.pza) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.964.356 bytes.
 
 ## Primera subida · Frutas, hierbas y techo
 
@@ -108,4 +108,4 @@ Seis puestos enfrentados, pasillo libre de 2,40 m y dos personas. Hay mango, lul
 | `mer_hierbas` | — | 7.356 | 810 |
 | `mer_techo` | — | 2.508 | 276 |
 
-[Archivo del juego](../../../public/arte/piezas/mercado.glb) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 1.009.672 bytes.
+[Archivo del juego](../../../public/arte/piezas/mercado.pza) · [Fuente](../../../piezas/mercado/mercado.blend) · [Muestra](../../../piezas/mercado/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 1.009.672 bytes.

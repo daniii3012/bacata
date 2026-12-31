@@ -769,9 +769,8 @@ def mayor(p):
         roseta(p, 0, -.29, 2.12, .16, (0, 1, 0))
 
 
-def banca(p):
-    """Banca de pino con reclinatorio. Mira hacia el altar, que queda en f negativo."""
-    w, c, d = 3.3, '#eab274', '#cc8a50'
+def banca(p, w=3.3, c='#eab274', d='#cc8a50', cojin='#9a3a30', perilla=1.):
+    """Banca de madera con reclinatorio. Mira hacia el altar, que queda en f negativo."""
     for s in S:
         x = s*(w/2-.03)
         box(p, M, x, 0, .24, .06, .46, .48, d, .01)
@@ -779,13 +778,13 @@ def banca(p):
         box(p, M, x, .03, .66, .07, .5, .05, c, .012)
         if not p.sencilla:
             box(p, M, x, -.19, .57, .06, .07, .18, d, .012)
-            p.torno('liso', (x, .25, .97), [(.03, 0), (.045, .03), (.03, .08), (.001, .1)], 8, color=ORO)
+            p.torno('liso', (x, .25, .97), [(a*perilla, b*perilla) for a, b in ((.03, 0), (.045, .03), (.03, .08), (.001, .1))], 8, color=ORO)
     box(p, M, 0, -.02, .46, w-.08, .42, .04, c, .012)
     box(p, M, 0, .215, .72, w-.08, .03, .36, c, .01, cabeceo=8)
     box(p, M, 0, .25, .93, w, .1, .045, d, .014)
     box(p, M, 0, .42, .2, w-.3, .16, .05, d, .012)
     if not p.sencilla:
-        box(p, 'tela', 0, .42, .245, w-.34, .15, .04, '#9a3a30', .014)
+        box(p, 'tela', 0, .42, .245, w-.34, .15, .04, cojin, .014)
         for s in S:
             box(p, M, s*(w/2-.3), .34, .12, .05, .2, .05, d, .008)
         for i in range(3):

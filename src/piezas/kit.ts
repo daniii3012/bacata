@@ -1,6 +1,6 @@
 // Kit: carga las piezas modeladas y las reparte por miles, con dos niveles de detalle según la distancia.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { abrir } from './compacto.ts';
 import { MATERIAL, type Material } from './pintura.ts';
 
 export type Color = [number, number, number];
@@ -12,11 +12,10 @@ const BLANCO: Color = [1, 1, 1];
 export class Kit {
   readonly formas = new Map<string, { a: THREE.BufferGeometry; b: THREE.BufferGeometry }>();
   async cargar(...archivos: string[]) {
-    const lector = new GLTFLoader();
-    for (const [i, g] of (await Promise.all(archivos.map((n) => lector.loadAsync(`${import.meta.env.BASE_URL}arte/piezas/${n}.glb`)))).entries()) g.scene.traverse((o) => {
-      const m = o as THREE.Mesh; if (!m.isMesh) return; const nombre = m.name.slice(0, -2), nivel = m.name.slice(-1) as 'a' | 'b', forma = m.geometry; for (const [de, a] of [['color', 'dato'], ['color_1', 'propio']] as const) { forma.setAttribute(a, forma.getAttribute(de)); forma.deleteAttribute(de); } if (archivos[i] === 'ladrillo') cocer(forma, nivel); else if (nombre === 'com_toldo') entoldar(forma); else if (archivos[i] === 'monserrate') encalar(forma); else if (MODERNAS.has(archivos[i])) { modernizar(forma, archivos[i] !== 'estaciones' || /^est_(cable|metro)/.test(nombre)); if (/^per_(esquina_)?(franja|reticula)$/.test(nombre)) revocar(forma); }
+    await Promise.all(archivos.map(async (archivo) => { const r = await fetch(`${import.meta.env.BASE_URL}arte/piezas/${archivo}.pza`); if (!r.ok || !r.body) throw new Error(`Faltan las piezas «${archivo}»`); for (const m of await abrir(r.body)) {
+      const nombre = m.nombre.slice(0, -2), nivel = m.nombre.slice(-1) as 'a' | 'b', forma = new THREE.BufferGeometry(); forma.setIndex(new THREE.BufferAttribute(m.ind, 1)); forma.setAttribute('position', new THREE.BufferAttribute(m.pos, 3)); forma.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(m.nor, 4), 3, 0, true)); forma.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2)); forma.setAttribute('dato', new THREE.BufferAttribute(m.dato, 4, true)); forma.setAttribute('propio', new THREE.BufferAttribute(m.propio, 4, true)); if (archivo === 'ladrillo') cocer(forma, nivel); else if (nombre === 'com_toldo') entoldar(forma); else if (archivo === 'monserrate') encalar(forma); else if (MODERNAS.has(archivo)) { modernizar(forma, archivo !== 'estaciones' || /^est_(cable|metro)/.test(nombre)); if (/^per_(esquina_)?(franja|reticula)$/.test(nombre)) revocar(forma); }
       const par = this.formas.get(nombre) ?? { a: forma, b: forma }; par[nivel] = forma; this.formas.set(nombre, par);
-    });
+    } }));
     return this;
   }
 }

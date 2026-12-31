@@ -39,7 +39,7 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 
 | Punto | Regla |
 |---|---|
-| Formato | `.glb`, más el `.blend` de origen |
+| Formato | `.glb` de trabajo y `.pza` compacto, que es el que lee el juego |
 | Medida | Metros reales. Una puerta mide 2,1 m |
 | Orientación | Mira hacia −Y en Blender, con Z arriba |
 | Origen | Abajo y al centro, sobre el plano de la pared |
@@ -49,8 +49,8 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 | Presupuesto de `_a` | Pequeña hasta 1.000, ventana o puerta 1.500 a 7.500, persona 13.000, árbol 18.000 |
 | Primer color, `COLOR_0` | Rojo: sombra propia. Verde: canto gastado. Azul: azar. Alfa: número del material dividido entre 255 |
 | Segundo color, `COLOR_1` | Color propio que multiplica al del barrio. Alfa: 1 menos la luz de lámpara |
-| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape, lámina, esmalte, cantería, estuco, cocido, lona, arena, ventanal, metal y aluminio, numerados de 0 a 31 |
-| Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial.glb` |
+| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape, lámina, esmalte, cantería, estuco, cocido, lona, arena, ventanal, metal, aluminio y vitral, numerados de 0 a 32 |
+| Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial` |
 | Prueba | Captura de frente, a 45° y a contraluz |
 
 Los presupuestos salen de la cuadra patrón.
@@ -224,6 +224,10 @@ Se sube por las gradas del atrio, se entra por la puerta mayor y se camina hasta
 ## El Palacio de Justicia, terminado
 
 Se rehízo desde cero mirando el edificio real: la portada cuadrada con la frase de Santander, las dos alas de piedra con su balcón, el puente que las une, la cúpula de vidrio y el bloque alto con galería. Se entra a ras por el oriente o por las gradas del centro, se cruza la portada y se camina el patio hasta la vidriera del fondo. La escalera del centro es una licencia: el real no la tiene. Las medidas viven en `src/mundo/palacio.ts`, el montaje en `src/piezas/palacio.ts` y las piezas en `piezas/hitos/justicia.py`, con los muros aplacados de `muros.py`.
+
+## El Santuario del Carmen, terminado
+
+La iglesia a franjas rojas y blancas, completa por fuera y por dentro. De la plazoleta se sube por la escalinata a cualquiera de las tres puertas; adentro están el coro, las tres naves de bóvedas estrelladas, las capillas, el púlpito, el crucero con su linterna y el altar mayor. Los vitrales se encienden con el cielo de día y se apagan de noche. La plazoleta del frente es una licencia: la iglesia real da a una calle angosta y ahí no se alcanza a ver la torre. Las medidas viven en `src/mundo/carmen.ts`, el montaje en `src/piezas/carmen.ts` y las piezas en `piezas/hitos/carmen.py` y `carmen_nave.py`. El oficio gótico (franjas, gabletes, columnas torcidas, vitrales y pinturas por capas) está en `piezas/hitos/gotico.py` y sirve también para Lourdes.
 
 Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 

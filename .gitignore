@@ -6,3 +6,8 @@ public/mundo/
 .vite/
 .claude/
 __pycache__/
+# Archivo de trabajo de Blender: lo que viaja es el .pza (piezas/compacto.py).
+public/arte/piezas/*.glb
+!public/arte/piezas/flora.glb
+!public/arte/piezas/personas.glb
+!public/arte/piezas/vecinos.glb

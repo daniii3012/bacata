@@ -20,7 +20,7 @@ Casi todo se arregla en pocos sitios: las columnas de cuatro hitos salen de la m
 |---|---|
 | **Catedral** (rehecha por Dirección el 31 de diciembre) | El costado sur y parte de la espalda salen negros porque `cat_sagrario` termina en el mismo plano que `cat_costado` (x = 27) y que `cat_testero` (fondo 62). Encoge 25 cm el cuerpo del Sagrario por esos dos lados |
 | | El color es demasiado naranja. Baja el muro a un crema dorado, cerca de `#e3cfa6`, y deja el tono más cálido solo en molduras y capiteles |
-| **Carmen** | Capiteles en las columnillas. El gablete de la puerta debe apoyar en ellas y no quedar suelto |
+| **Carmen** (rehecho por Dirección el 31 de diciembre) | Capiteles en las columnillas. El gablete de la puerta debe apoyar en ellas y no quedar suelto |
 | **Monserrate** | Es la iglesia blanca del cerro y hoy se ve arena. Muros en `panete` blanco cálido, `#f4efe4`. La piedra queda solo en portada, esquinas, zócalo y escalinata |
 | **Torres del Parque** | En los antepechos curvos el ladrillo quedó parado. Gira la textura: las hiladas siguen la curva, acostadas. Es lo que más se ve del edificio |
 | **Palacio de Justicia** (rehecho por Dirección el 31 de diciembre) | La cornisa se corta en las esquinas y deja un hueco negro: hace falta la pieza que da la vuelta. En el último tramo de cada ala, `jus_costado` atraviesa las ventanas: encógelo hasta el plano interior del muro |

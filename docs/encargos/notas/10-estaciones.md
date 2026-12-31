@@ -24,7 +24,7 @@ La cáscara de 35 × 28 m apoya sobre ocho patas con el piso en 0. La boca recib
 | `est_cable_rueda` | — | 3.776 | 466 |
 | `est_cable_pilona` | — | 2.920 | 380 |
 
-[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.108.420 bytes.
+[Archivo del juego](../../../public/arte/piezas/estaciones.pza) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.108.420 bytes.
 
 ## C · Estación elevada de metro
 
@@ -49,7 +49,7 @@ En el [replanteo](../../../piezas/estaciones/montaje.py) cada andén tiene ocho 
 | `est_metro_escalera` | — | 4.136 | 288 |
 | `est_metro_cabo` | — | 1.056 | 288 |
 
-[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 2.334.580 bytes.
+[Archivo del juego](../../../public/arte/piezas/estaciones.pza) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 2.334.580 bytes.
 
 ## B · Portal de buses
 
@@ -73,7 +73,7 @@ Cuatro naves de 12 × 24 m llegan a 10 m en la clave. Los andenes de 3,60 m de a
 | `est_anden_portal` | — | 648 | 144 |
 | `est_reloj` | — | 824 | 304 |
 
-[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.455.888 bytes.
+[Archivo del juego](../../../public/arte/piezas/estaciones.pza) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.455.888 bytes.
 
 ## A · Estación de bus completa
 
@@ -98,7 +98,7 @@ El [montaje](../../../piezas/estaciones/montaje.py) ocupa 86 m de extremo a extr
 | `est_rampa` | — | 1.024 | 132 |
 | `est_totem` | — | 632 | 72 |
 
-[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 941.748 bytes.
+[Archivo del juego](../../../public/arte/piezas/estaciones.pza) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 9 piezas y pesa 941.748 bytes.
 
 ## Muestra · Dos vagones, puertas y torniquetes
 
@@ -122,4 +122,4 @@ Revisé las cuatro referencias en el juego. En San Victorino y la 45 se ve bien 
 | `est_vagon_puerta` | — | 3.376 | 344 |
 | `est_torniquetes` | — | 2.072 | 192 |
 
-[Archivo del juego](../../../public/arte/piezas/estaciones.glb) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 449.116 bytes.
+[Archivo del juego](../../../public/arte/piezas/estaciones.pza) · [Fuente](../../../piezas/estaciones/estaciones.blend) · [Muestra](../../../piezas/estaciones/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 449.116 bytes.

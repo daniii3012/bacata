@@ -31,7 +31,7 @@ Para la silla plástica usé el tinte A del esmalte sin desgaste. Permite coloca
 | `ofi_sombrilla` | — | 524 | 68 |
 | `ofi_sombrilla_cerrada` | — | 816 | 168 |
 
-[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 4.466.436 bytes.
+[Archivo del juego](../../../public/arte/piezas/oficios.pza) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 4.466.436 bytes.
 
 ## B · Siete puestos de andén y mercado
 
@@ -59,7 +59,7 @@ El paño de plástico lleva tres hileras con gorras, gafas y medias. La zorra de
 | `ofi_verdulero` | — | 5.732 | 820 |
 | `ofi_carpa` | — | 2.700 | 268 |
 
-[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 3.725.944 bytes.
+[Archivo del juego](../../../public/arte/piezas/oficios.pza) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 3.725.944 bytes.
 
 ## A · Obleas, jugos, dulces y perros
 
@@ -84,7 +84,7 @@ Los cuatro carros comparten eje, dos apoyos y manillar. La vista nocturna se ace
 | `ofi_dulces` | — | 5.518 | 544 |
 | `ofi_perros` | — | 4.424 | 778 |
 
-[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 2.141.388 bytes.
+[Archivo del juego](../../../public/arte/piezas/oficios.pza) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 2.141.388 bytes.
 
 ## Muestra · Tintos, fruta y arepas
 
@@ -108,4 +108,4 @@ En el tinto hay tres termos, vasos, cigarrillos sueltos y paraguas amarrado. En 
 | `ofi_frutas` | — | 6.278 | 402 |
 | `ofi_arepas` | — | 8.680 | 752 |
 
-[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 1.060.636 bytes.
+[Archivo del juego](../../../public/arte/piezas/oficios.pza) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 1.060.636 bytes.

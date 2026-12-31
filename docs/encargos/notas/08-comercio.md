@@ -30,7 +30,7 @@ La ropa usa el tinte A. En el andén hay dos maniquíes de 1,70 m, uno de cuerpo
 | `com_perchero` | — | 2.236 | 168 |
 | `com_toldo` | — | 2.116 | 224 |
 
-[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 3.668.100 bytes.
+[Archivo del juego](../../../public/arte/piezas/comercio.pza) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 3.668.100 bytes.
 
 ## B · Bodegas, oficinas, vidrio espejo, losa y aire
 
@@ -56,7 +56,7 @@ En el borde de losa marqué canal, goterón y manchas. El aire se instala desde 
 | `com_losa` | — | 404 | 52 |
 | `com_aire` | — | 2.080 | 222 |
 
-[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 3.126.848 bytes.
+[Archivo del juego](../../../public/arte/piezas/comercio.pza) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 3.126.848 bytes.
 
 ## A · Zapatos, telas, cafetería, ferretería, persianas y pasaje
 
@@ -84,7 +84,7 @@ En la ferretería cuelgan martillos, alicates y rollos de manguera. La cafeterí
 | `com_persiana_media` | 3 × 3 | 2.440 | 344 |
 | `com_pasaje` | 3 × 3,2 | 3.342 | 478 |
 
-[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.643.872 bytes.
+[Archivo del juego](../../../public/arte/piezas/comercio.pza) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.643.872 bytes.
 
 ## Muestra · Ropa, panadería y aviso liso
 
@@ -108,4 +108,4 @@ Ropa y pan ocupan 1,20 m hasta la pared de fondo. A los lados se repite la tiend
 | `com_panaderia` | 3 × 3 | 6.194 | 942 |
 | `com_aviso_caja` | — | 984 | 72 |
 
-[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 837.944 bytes.
+[Archivo del juego](../../../public/arte/piezas/comercio.pza) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 837.944 bytes.

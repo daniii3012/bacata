@@ -120,7 +120,6 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   },
   'casa-narino': (k, w, d, h) => { k.box(0, 0, w, d * 0.7, h * 0.72, C.paper, 0, 1, C.teja).box(0, d * 0.38, w * 0.34, 8, h * 0.8, C.paper).row(6, 4, (x) => k.cylinder(x, d * 0.48, 0.8, h * 0.62, C.white, 0, 0, 8)); },
   observatorio: (k, w, _d, h) => { k.cylinder(0, 0, w * 0.46, h * 0.82, C.white, 0, 1, 8).cylinder(0, 0, w * 0.28, h * 0.2, C.white, h * 0.8, 0, 8).dome(0, 0, w * 0.27, h, C.copper, 0.8, 8); },
-  'santuario-carmen': (k, w, d, h) => { const n = 9; for (let i = 0; i < n; i++) k.box(0, 2, w * 0.7, d - 6, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.gable(0, 2, w * 0.72, d - 5, n * 1.7, 1, '#8b3b34'); for (let i = 0; i < 13; i++) k.box(0, -d / 2 + 4.5, 8 - i * 0.12, 8 - i * 0.12, 1.7, i % 2 ? C.white : '#b3302c', i * 1.7); k.cone(0, -d / 2 + 4.5, 5, h - 22, 22, '#b3302c'); for (const x of [-7, 7]) for (let i = 0; i < 4; i++) k.box(x, d * (i / 4 - 0.35), 1.2, 1.2, 18, C.white).cone(x, d * (i / 4 - 0.35), 0.9, 3, 18, '#b3302c', 6); },
   'chorro-quevedo': (k) => { k.cylinder(0, 0, 4.2, 0.9, C.stone, 0, 0, 12).cylinder(0, 0, 0.7, 3, C.stone, 0.9, 0, 8).box(-10, 8, 6, 9, 5, C.white).gable(-10, 8, 6.8, 10, 5, 0.9, C.teja).box(-10, 3.2, 3, 1.4, 8, C.white); },
   // La casona la levanta `piezas/manzanas.ts`; aquí solo queda el bulto que no deja pasar.
   'museo-botero': (k, w, d, h) => { k.bulto(rect(0, 0, w, d), h); },

@@ -35,7 +35,7 @@ Comprobé los siete replanteos con `python3 piezas/hitos/montaje.py` y los nombr
 | `lou_pinaculo` | — | 636 | 134 |
 | `lou_abside` | — | 4.037 | 763 |
 
-[Archivo del juego](../../../public/arte/piezas/lourdes.glb) · [Fuente](../../../piezas/hitos/lourdes.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.576.072 bytes.
+[Archivo del juego](../../../public/arte/piezas/lourdes.pza) · [Fuente](../../../piezas/hitos/lourdes.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.576.072 bytes.
 
 ## 6 · Palacio de Justicia
 
@@ -66,7 +66,7 @@ Luz cálida de 3.000 K a 19,90 m hacia el fondo de la galería y a 7,03 m sobre 
 | `jus_lucerna` | — | 1.628 | 444 |
 | `jus_gradas` | — | 704 | 96 |
 
-[Archivo del juego](../../../public/arte/piezas/justicia.glb) · [Fuente](../../../piezas/hitos/justicia.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.368.136 bytes.
+[Archivo del juego](../../../public/arte/piezas/justicia.pza) · [Fuente](../../../piezas/hitos/justicia.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.368.136 bytes.
 
 ## 5 · Torres del Parque
 
@@ -93,7 +93,7 @@ Propongo luz cálida a 3,35 m bajo las marquesinas, algunos descansos iluminados
 | `tor_cubierta` | — | 368 | 144 |
 | `tor_acceso` | — | 1.654 | 434 |
 
-[Archivo del juego](../../../public/arte/piezas/torres.glb) · [Fuente](../../../piezas/hitos/torres.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 6 piezas y pesa 515.852 bytes.
+[Archivo del juego](../../../public/arte/piezas/torres.pza) · [Fuente](../../../piezas/hitos/torres.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 6 piezas y pesa 515.852 bytes.
 
 ## 4 · Plaza de La Santamaría
 
@@ -119,7 +119,7 @@ Para la noche propongo luz ámbar a 0,40 m hacia las dovelas de los arcos mayore
 | `san_torreon` | — | 5.376 | 732 |
 | `san_ruedo` | — | 860 | 428 |
 
-[Archivo del juego](../../../public/arte/piezas/santamaria.glb) · [Fuente](../../../piezas/hitos/santamaria.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 5 piezas y pesa 1.255.088 bytes.
+[Archivo del juego](../../../public/arte/piezas/santamaria.pza) · [Fuente](../../../piezas/hitos/santamaria.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 5 piezas y pesa 1.255.088 bytes.
 
 ## 3 · Monserrate
 
@@ -148,7 +148,7 @@ Propongo balizas de tono miel a 30 cm sobre la línea de los escalones y dirigid
 | `mon_baranda` | — | 1.672 | 388 |
 | `mon_jardin` | — | 2.084 | 152 |
 
-[Archivo del juego](../../../public/arte/piezas/monserrate.glb) · [Fuente](../../../piezas/hitos/monserrate.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.001.840 bytes.
+[Archivo del juego](../../../public/arte/piezas/monserrate.pza) · [Fuente](../../../piezas/hitos/monserrate.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.001.840 bytes.
 
 ## 2 · Santuario del Carmen
 
@@ -177,7 +177,7 @@ Luz blanca cálida desde los 0,35 m en los ejes de las columnas hacia arriba, un
 | `car_nave` | — | 2.816 | 768 |
 | `car_testero` | — | 5.442 | 654 |
 
-[Archivo del juego](../../../public/arte/piezas/carmen.glb) · [Fuente](../../../piezas/hitos/carmen.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.891.408 bytes.
+[Archivo del juego](../../../public/arte/piezas/carmen.pza) · [Fuente](../../../piezas/hitos/carmen.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.891.408 bytes.
 
 ## 1 · Catedral Primada y Capilla del Sagrario
 
@@ -212,7 +212,7 @@ De noche propongo luz miel rasante desde los plintos a 0,20 m hacia las columnas
 | `cat_nave` | — | 836 | 228 |
 | `cat_crucero` | — | 1.388 | 382 |
 
-[Archivo del juego](../../../public/arte/piezas/catedral.glb) · [Fuente](../../../piezas/hitos/catedral.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.870.796 bytes.
+[Archivo del juego](../../../public/arte/piezas/catedral.pza) · [Fuente](../../../piezas/hitos/catedral.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 1.870.796 bytes.
 
 ## Muestra · Ritmo de la Catedral y portada central
 
@@ -234,7 +234,7 @@ Las vistas del juego de esta familia usan una plataforma temporal aislada del te
 | --- | --- | ---: | ---: |
 | `cat_portada` | — | 7.448 | 688 |
 
-[Archivo del juego](../../../public/arte/piezas/catedral.glb) · [Fuente](../../../piezas/hitos/catedral.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 1 piezas y pesa 358.628 bytes.
+[Archivo del juego](../../../public/arte/piezas/catedral.pza) · [Fuente](../../../piezas/hitos/catedral.py) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 1 piezas y pesa 358.628 bytes.
 
 ## Ritmo · Catedral Primada
 

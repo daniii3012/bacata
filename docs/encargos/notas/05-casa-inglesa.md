@@ -28,7 +28,7 @@ Los dos faroles quedan a 1,73 m sobre el antejardín. También acorté el traves
 | `ing_enredadera` | — | 4.648 | 412 |
 | `ing_farol` | — | 460 | 218 |
 
-[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 3.120.460 bytes.
+[Archivo del juego](../../../public/arte/piezas/inglesa.pza) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 20 piezas y pesa 3.120.460 bytes.
 
 ## B · Alero, borde tallado, caballete, buhardilla y chimenea
 
@@ -54,7 +54,7 @@ En las chimeneas dejé el ladrillo de canto bajo las dos hiladas de corona. El h
 | `ing_buhardilla` | — | 1.684 | 268 |
 | `ing_chimenea` | — | 2.288 | 368 |
 
-[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 2.023.932 bytes.
+[Archivo del juego](../../../public/arte/piezas/inglesa.pza) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 2.023.932 bytes.
 
 ## A · Cedro, porches y dos dibujos de entramado
 
@@ -82,7 +82,7 @@ La ventana triple lleva tres hojas y parteluces en piedra. La puerta sigue un ar
 | `ing_entramado` | — | 852 | 132 |
 | `ing_entramado_aspa` | — | 808 | 120 |
 
-[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.504.156 bytes.
+[Archivo del juego](../../../public/arte/piezas/inglesa.pza) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.504.156 bytes.
 
 ## Muestra · Ventana emplomada, mirador y hastial
 
@@ -106,4 +106,4 @@ Cada casa tiene 8 m de frente. El hastial ocupa 5 m y sube 2,98 m desde el segun
 | `ing_mirador` | — | 4.176 | 712 |
 | `ing_hastial` | — | 5.168 | 360 |
 
-[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 680.360 bytes.
+[Archivo del juego](../../../public/arte/piezas/inglesa.pza) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 680.360 bytes.

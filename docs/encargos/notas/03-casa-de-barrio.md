@@ -39,7 +39,7 @@ Añadí tres repisas con latas, botellas de aceite y paquetes. La toma de día e
 | `bar_caracol` | — | 2.528 | 1.004 |
 | `bar_pasamanos` | — | 328 | 112 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.936.460 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.936.460 bytes.
 
 ## D · Escaleras y muros de ladera
 
@@ -65,7 +65,7 @@ Cada módulo de contención recibe doce llantas con tierra y matas. La chapa se 
 | `bar_peldanos` | — | 64 | 64 |
 | `bar_pasamanos` | — | 328 | 112 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.776.412 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 35 piezas y pesa 3.776.412 bytes.
 
 ## C · Placa, balcón y terrazas
 
@@ -99,7 +99,7 @@ Probé el lavadero bajo la cubierta, la cuerda con cinco prendas, el tanque y la
 | `bar_bajante` | — | 364 | 156 |
 | `bar_caracol` | — | 2.528 | 1.004 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 30 piezas y pesa 3.468.396 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 30 piezas y pesa 3.468.396 bytes.
 
 ## B · Primer piso y tienda de esquina
 
@@ -126,7 +126,7 @@ El mismo vano admite la persiana abollada con dos candados. El umbral sube 30,7 
 | `bar_contadores` | — | 2.164 | 756 |
 | `bar_toldo` | — | 1.664 | 872 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 17 piezas y pesa 2.763.272 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 17 piezas y pesa 2.763.272 bytes.
 
 ## A · Corrediza, ventana de sala, rejas y garaje
 
@@ -151,7 +151,7 @@ La corrediza deja una hoja 12,6 cm corrida sobre su riel. La reja volada ofrece 
 | `bar_puerta_reja` | 0,95 × 2,35 | 3.570 | 206 |
 | `bar_garaje` | 2,7 × 2,35 | 3.874 | 302 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 11 piezas y pesa 1.758.416 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 11 piezas y pesa 1.758.416 bytes.
 
 ## Muestra de la casa de barrio
 
@@ -181,4 +181,4 @@ Para hornear se ejecuta `blender -b -P piezas/barrio/barrio.py`. Con `blender -b
 | `bar_reja_sol` | 1,5 × 1,2 | 3.740 | 292 |
 | `bar_puerta` | 0,95 × 2,35 | 3.098 | 326 |
 
-[Archivo del juego](../../../public/arte/piezas/barrio.glb) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 5 piezas y pesa 806.900 bytes.
+[Archivo del juego](../../../public/arte/piezas/barrio.pza) · [Fuente](../../../piezas/barrio/barrio.blend) · [Muestra](../../../piezas/barrio/muestra.py). En esta subida el archivo del juego reúne 5 piezas y pesa 806.900 bytes.

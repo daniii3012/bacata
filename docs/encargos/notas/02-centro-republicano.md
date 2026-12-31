@@ -64,7 +64,7 @@ En Three.js, la posición local es `(x, altura, salida)` y el giro es sobre Y. U
 
 Los [volúmenes de apoyo de las láminas](../../../piezas/republicana/vistas.py) sirven de referencia para los cierres laterales y posteriores. El archivo contiene los tramos de fachada, galerías y patio. Las plantas del mapa y el código de la ciudad se mantienen intactos.
 
-El [GLB de esta entrega](../../../public/arte/piezas/centro.glb) quedó en 3.535.288 bytes. La [fuente de Blender](../../../piezas/republicana/centro.blend) separa las piezas completas y las sencillas.
+El [GLB de esta entrega](../../../public/arte/piezas/centro.pza) quedó en 3.535.288 bytes. La [fuente de Blender](../../../piezas/republicana/centro.blend) separa las piezas completas y las sencillas.
 
 ### Láminas y medidas de montaje
 
@@ -95,7 +95,7 @@ Las láminas se regeneran con `blender -b -P piezas/republicana/laminas.py -- D`
 
 ## Ajustes de B tras la aprobación de A
 
-El [archivo de la familia](../../../public/arte/piezas/republicana.glb) reúne ahora 28 piezas y pesa 4.179.776 bytes. Actualicé las dos vistas de conjunto de B con los cabos puestos.
+El [archivo de la familia](../../../public/arte/piezas/republicana.pza) reúne ahora 28 piezas y pesa 4.179.776 bytes. Actualicé las dos vistas de conjunto de B con los cabos puestos.
 
 - [`rep_balcon_cabo`](02-centro-republicano/b-balcon-cabo.jpg) usa el mismo dibujo de liras en ambos costados. Origen en el muro, sobre la losa. Fondo de 49 cm y pasamanos de 93,9 a 98,8 cm. Son 1.308 triángulos en la completa y 244 en la sencilla.
 - [`rep_ventana_recta`](02-centro-republicano/b-ventana-recta.jpg) conserva los 2.546 triángulos de la completa. La sencilla pasa de 486 a 166 con la silueta del dintel, la cruz, el vidrio y el antepecho. Son 320.000 triángulos menos por cada mil copias de ese nivel.
@@ -139,7 +139,7 @@ Las copas arrancan sobre la balaustrada a 90 cm, como en el montaje actual. Para
 | ![Mansarda con cupulín a la izquierda](02-centro-republicano/c-techo-dia.jpg) | ![Ventana encendida sobre la cornisa](02-centro-republicano/c-techo-noche.jpg) |
 
 
-El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 4.117.260 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.pza) quedó en 4.117.260 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
 
 | En la calle, de día | De noche |
 | --- | --- |
@@ -179,7 +179,7 @@ Probé el farol encendido y el reloj de dos caras en el Chorro. Esta segunda pos
 ![Vista del reloj desde el lado de la persiana](02-centro-republicano/b-anden.jpg)
 
 
-El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 3.344.948 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.pza) quedó en 3.344.948 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
 
 | En la calle, de día | De noche |
 | --- | --- |
@@ -212,7 +212,7 @@ La cornisa conserva los 70 cm aprobados. La vuelta a 90° comparte las cotas y l
 Los tres vanos nuevos respetan las medidas de `HUECOS`. El vidrio queda a 17,4 cm detrás del muro. La puerta empieza 1 cm por encima de la losa. En el Chorro probé dos tramos de balcón contiguos sobre la imposta, junto a las casas coloniales. La esquina, la imposta y el balcón corrido requieren conexión en el montaje.
 
 
-El [GLB de esta entrega](../../../public/arte/piezas/republicana.glb) quedó en 2.075.332 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
+El [GLB de esta entrega](../../../public/arte/piezas/republicana.pza) quedó en 2.075.332 bytes. La [fuente de Blender](../../../piezas/republicana/republicana.blend) separa las piezas completas y las sencillas.
 
 | En la calle, de día | De noche |
 | --- | --- |
@@ -252,7 +252,7 @@ Prueba temporal en el Chorro, junto a las fachadas coloniales. La cámara está 
 
 ### Piezas y montaje
 
-El [archivo de la familia](../../../public/arte/piezas/republicana.glb) pesaba 982 176 bytes en la primera entrega. La [fuente de Blender](../../../piezas/republicana/republicana.blend) deja las partes separadas en dos colecciones. Cada conjunto tiene su origen al centro, en el plano del muro.
+El [archivo de la familia](../../../public/arte/piezas/republicana.pza) pesaba 982 176 bytes en la primera entrega. La [fuente de Blender](../../../piezas/republicana/republicana.blend) deja las partes separadas en dos colecciones. Cada conjunto tiene su origen al centro, en el plano del muro.
 
 | Pieza | Medida y anclaje | Triángulos en `_a` | Triángulos en `_b` |
 | --- | --- | ---: | ---: |

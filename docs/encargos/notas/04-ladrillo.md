@@ -30,7 +30,7 @@ Al lado del edificio se prueban los cinco tramos de escalera del conjunto. Van c
 | `lad_ductos` | — | 1.796 | 564 |
 | `lad_torre_escalera` | — | 3.560 | 564 |
 
-[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.354.464 bytes.
+[Archivo del juego](../../../public/arte/piezas/ladrillo.pza) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 23 piezas y pesa 3.354.464 bytes.
 
 ## B · Portería, garaje y rejas del conjunto
 
@@ -57,7 +57,7 @@ El acceso de conjunto se prueba aparte, a la derecha del edificio. El origen de 
 | `lad_reja_portal` | — | 2.068 | 408 |
 | `lad_caseta` | — | 4.306 | 984 |
 
-[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 16 piezas y pesa 2.344.456 bytes.
+[Archivo del juego](../../../public/arte/piezas/ladrillo.pza) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 16 piezas y pesa 2.344.456 bytes.
 
 ## A · Ventanas, balcón de tubo, jardinera, celosía y losa
 
@@ -85,7 +85,7 @@ La celosía lleva once filas dobles en 1,50 m. Se alternan cinco y seis tizones 
 | `lad_celosia` | — | 3.124 | 192 |
 | `lad_losa` | — | 36 | 36 |
 
-[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.248.608 bytes.
+[Archivo del juego](../../../public/arte/piezas/ladrillo.pza) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 1.248.608 bytes.
 
 ## Muestra de ladrillo · Cinco pisos y 12 m de frente
 
@@ -109,4 +109,4 @@ Recorrí los tres puntos de El Chicó, Rosales y Salitre antes de componer la pr
 | `lad_ventanal` | 3 × 2,2 | 1.442 | 98 |
 | `lad_balcon` | — | 2.960 | 190 |
 
-[Archivo del juego](../../../public/arte/piezas/ladrillo.glb) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 420.812 bytes.
+[Archivo del juego](../../../public/arte/piezas/ladrillo.pza) · [Fuente](../../../piezas/ladrillo/ladrillo.blend) · [Muestra](../../../piezas/ladrillo/muestra.py). En esta subida el archivo del juego reúne 3 piezas y pesa 420.812 bytes.
