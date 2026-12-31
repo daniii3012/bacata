@@ -215,6 +215,86 @@ PIEZAS += [piece('ing_ventana_triple',lambda p: casement(p,2.4,3),(2.4,1.5)),
            piece('ing_entramado',lambda p: timber(p,False)),piece('ing_entramado_aspa',lambda p: timber(p,True))]
 
 
+def eaves(p):
+    box(p,D,0,.112,-.072,3,.125,.187)
+    box(p,D,0,-.114,-.012,3,.344,.099)
+    for i in range(6):
+        x = -1.25+i*.5
+        p.moldura(D,(x,0,0),[(-.258,-.069),(.215,-.069),(.189,-.197),(.113,-.226),
+                  (.037,-.203),(-.052,-.235),(-.174,-.342),(-.258,-.342)], .126)
+        if not p.sencilla:
+            disc(p,M,x,.202,-.137,.024,.024,WOOD)
+            box(p,I,x,.256,-.08,.031,.21,.027)
+    p.torno(I,(-1.5,.264,.014),[(.101,0),(.101,3),(.089,3),(.089,0),(.101,0)],
+            24,ladeo=90,arco=(-90,90),tapas=False)
+    rail(p,I,(-1.5,.354,.013),(1.5,.354,.013),.031,sides=12)
+
+
+def verge(p):
+    # Longitud medida sobre la pendiente, origen en el centro del tramo.
+    p.mover(ladeo=-50)
+    box(p,D,0,.008,0,3,.158,.216)
+    box(p,D,0,.072,.093,3,.124,.076)
+    for j in range(15):
+        x = (j-7)*.2
+        p.placa(D,(x,-.008,0),[(-.1,-.081),(-.053,-.153),(0,-.184),(.053,-.153),(.1,-.081)],
+                .094,bisel=.005)
+        if not p.sencilla:
+            disc(p,M,x,.089,-.038,.036,.021,'#a8804f',16)
+    p.mover()
+
+
+def ridge(p):
+    box(p,T,0,0,.032,3,.248,.087,'#a9705b')
+    n = 1 if p.sencilla else 10
+    for i in range(n):
+        x = (i/n-.5)*3
+        p.torno(T,(x,0,.034),[(.126,0),(.154,.018),(.151,.053),(.138,3/n),
+            (.106,3/n),(.106,0),(.126,0)],18,ladeo=90,arco=(90,270),
+            color=('#c58c6b','#d79c81','#b8816b')[i%3],tapas=False)
+
+
+def attic(p):
+    for s in S:
+        p.mover(.387*s,0,.102)
+        diamond(p,.779,1.159,.176)
+        p.mover(giro=90*s)
+        p.placa(D,(0,.755,0),[(0,0),(0,1.311),(s*1.201,1.311)],.108)
+        p.mover()
+        box(p,T,s*.466,-.591,1.654,1.27,1.586,.116,'#af6b50',.016,ladeo=s*MID)
+        box(p,D,s*.796,.068,.666,.118,.119,1.332)
+        strip(p,D,0,2.014,s*.95,1.234,.174,.123,.115)
+    p.placa(U,(0,-.145,1.25),[(-.829,0),(.829,0),(0,.718)],.162)
+    box(p,D,0,.051,1.293,1.752,.135,.111)
+    box(p,D,0,.067,1.641,.117,.139,.688)
+    box(p,K,0,.014,.076,1.783,.286,.149,CREAM)
+    rail(p,T,(0,-1.418,2.064),(0,.234,2.064),.154,'#cc8b6c',16)
+
+
+MID = 39
+
+
+def chimney(p):
+    box(p,B,0,-.4,1.338,1.2,.8,2.676,RUST,.016)
+    for z,a,b,h in [(.19,1.313,.907,.38),(1.938,1.254,.845,.118),(2.176,1.287,.881,.089),
+                    (2.526,1.344,.956,.102),(2.702,1.413,1.013,.101)]:
+        box(p,B,0,-.4,z,a,b,h,'#e2ae92')
+    for s in S:
+        box(p,B,.297*s,-.4,1.141,.236,.901,1.486,'#deb09b')
+        if not p.sencilla:
+            for i in range(7):
+                box(p,B,(i-3)*.171,-.398+s*.44,2.353,.168,.171,.255,
+                    RUST if i%2 else '#f1c9a0',.006,giro=45)
+        p.torno(T,(s*.302,-.4,2.745),[(.236,0),(.241,.123),(.208,.166),(.189,.589),(.208,.623),
+                (.226,.646),(.226,.719),(.203,.755),(.149,.755),(.141,.412)],32,
+                color='#c58360',tapas=False)
+        p.torno(L,(s*.302,-.4,3.198),[(.146,0),(.146,.024)],22,color='#291f20')
+
+
+PIEZAS += [piece('ing_'+n,fn) for n,fn in [('alero',eaves),('borde',verge),
+           ('cumbrera',ridge),('buhardilla',attic),('chimenea',chimney)]]
+
+
 if __name__ == '__main__':
     bake('inglesa', PIEZAS, lambda n: (7500,400 if n.startswith('ing_ventana') else 1500),
          columns=4, pitch=(5.75,4.2))

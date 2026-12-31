@@ -1,8 +1,34 @@
 **Estado:** para revisar
 
-**Última entrega:** A · Cedro, porches y dos dibujos de entramado. Quedan el techo y el antejardín.
+**Última entrega:** B · Alero, borde tallado, caballete, buhardilla y chimenea. Falta el antejardín.
 
 **Dudas:** ninguna pendiente.
+
+## B · Alero, borde tallado, caballete, buhardilla y chimenea
+
+Sobre los faldones de 50° van dos buhardillas. La cumbrera se repite cada 3 m y en el tramo completo lleva diez cobijas. El origen del borde está a la mitad de los 3 m medidos en pendiente. En la prueba se alarga en el plano del frente, con el mismo factor en ancho y alto, hasta alcanzar los 3,88 m del hastial.
+
+En las chimeneas dejé el ladrillo de canto bajo las dos hiladas de corona. El hueco oscuro se ve desde arriba y los dos cañones se conservan al alejarse. Los aleros de las dos casas empatan en el centro.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](05-casa-inglesa/b-conjunto.jpg) | ![Detalle](05-casa-inglesa/b-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](05-casa-inglesa/b-dia.jpg) | ![Montaje provisional de noche](05-casa-inglesa/b-noche.jpg) |
+
+[Frente y versión sencilla](05-casa-inglesa/b-frente.jpg) · [Giro de 45°](05-casa-inglesa/b-giro.jpg) · [Contraluz](05-casa-inglesa/b-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ing_alero` | — | 1.308 | 300 |
+| `ing_borde` | — | 2.188 | 264 |
+| `ing_cumbrera` | — | 2.204 | 30 |
+| `ing_buhardilla` | — | 1.684 | 268 |
+| `ing_chimenea` | — | 2.288 | 368 |
+
+[Archivo del juego](../../../public/arte/piezas/inglesa.glb) · [Fuente](../../../piezas/inglesa/inglesa.blend) · [Muestra](../../../piezas/inglesa/muestra.py). En esta subida el archivo del juego reúne 15 piezas y pesa 2.023.932 bytes.
 
 ## A · Cedro, porches y dos dibujos de entramado
 

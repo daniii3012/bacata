@@ -11,9 +11,9 @@ t.panos = []
 t.anden(22,4.83)
 t.arbol(8.964,0,3.08,1.32)
 t.gente = [(-1.534,0,3.346,49)]
-t.vista = (-.057,4.46,21.5,14,28,1.71)
-t.ojo = (-.637,2.324,7.312,18,6.182,1.66)
-t.noche = (0,4.698,19.812,3,11.319,2.092)
+t.vista = (-.057,5.16,22.5,14,28,1.71)
+t.ojo = (-3.547,7.673,10.945,22,9.34,8.838)
+t.noche = (0,5.52,20.112,3,11.319,2.092)
 a = radians(50)
 for s in (-1, 1):
     t.pintura, t.cal = ('#422c29','#fff0cc') if s<0 else ('#203b3b','#ffedd6')
@@ -44,6 +44,14 @@ for s in (-1, 1):
     t.muro('ladrillo',s*4,0,0,8,6.2,holes,color)
     c('ladrillo',s*7.86,3.1,-.31,.28,6.2,7.787,color)
     put('hastial',x,6.2)
+    put('alero',y,6.168,.029)
+    put('buhardilla',y,6.694,-.396)
+    put('chimenea',x+s*1.288,7.049,-2.237)
+    put('cumbrera',y,9.214,-2.518)
+    for i in range(3):
+        put('cumbrera',x,9.216,-1.241-i*3,90)
+    put('borde',x-1.249,7.634,.166,escala=(1.293,1.293,1))
+    put('borde',x+1.249,7.634,.166,180,escala=(1.293,1.293,1))
     for k in (-1,1):
         t.panos.append((x+1.28*k,6.2+1.22*tan(a),-3.772,2.592/cos(a),.126,8.133,50*k,0))
         t.panos.append((y,6.2+1.22*tan(a),-2.518+1.28*k,3.03,.126,2.593/cos(a),0,50*k))
