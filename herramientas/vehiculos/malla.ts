@@ -147,9 +147,20 @@ export class Paquete {
 export type Meta = { a: number; b: number; c: number };
 /** Hornea un cuerpo rígido: `opaca` y `vidrio` en metros. Devuelve los tres niveles ya empacados. */
 /** `adorno` son piezas finas (rejillas, plumillas, reflectores) que solo existen de cerca y no se simplifican. */
+/** Con `directo` las mallas ya vienen separadas en exterior y salón (p. ej. desde Blender), así no se pierden ranuras finas ni mordazas. */
 const POCOS = process.env.BORRADOR ? 0.35 : 1;
-export function hornear(p: Paquete, opaca: Malla, vidrio: Malla, meta: Meta, piso = 0, fino = 1, adorno?: Malla): Record<'a' | 'b' | 'c', Nivel> {
-  const luna = filtrar(vidrio, (i) => vidrio.fin[vidrio.idx[i * 3]] !== 13), solido = new Arbol(opaca.pos, opaca.idx), todo = unir([opaca, luna]), cerrado = new Arbol(todo.pos, todo.idx);
+export function hornear(p: Paquete, opaca: Malla, vidrio: Malla, meta: Meta, piso = 0, fino = 1, adorno?: Malla, directo?: { salon: Malla; sobre?: Malla }): Record<'a' | 'b' | 'c', Nivel> {
+  const luna = filtrar(vidrio, (i) => vidrio.fin[vidrio.idx[i * 3]] !== 13);
+  if (directo) {
+    const todo = unir([opaca, directo.salon]), solido = new Arbol(todo.pos, todo.idx);
+    const cara = (nombre: string, m: Malla) => p.pieza(nombre, m, sombra(m, solido, piso, 56 * POCOS)), juntar = (...x: (Pieza | undefined)[]) => x.filter((q): q is Pieza => !!q);
+    const nPiel = (opaca.idx.length + (directo.sobre?.idx.length ?? 0)) / 3, nSalon = directo.salon.idx.length / 3;
+    const parte = nSalon ? meta.a * Math.min(0.88, Math.max(0.55, nPiel / (nPiel + nSalon))) : meta.a, suelta = (directo.sobre?.idx.length ?? 0) / 3;
+    const a = juntar(cara('cuerpo', unir([simplificar(opaca, Math.max(parte * 0.4, parte - suelta), 0.004 * fino), ...(directo.sobre ? [directo.sobre] : []), ...(adorno ? [adorno] : [])])), cara('salon', simplificar(directo.salon, meta.a - parte, 0.015 * fino)), cara('vidrio', simplificar(vidrio, meta.a * 0.14, 0.002 * fino)));
+    const lejos = unir([opaca, ...(directo.sobre ? [directo.sobre] : []), luna]), blanco = new Arbol(lejos.pos, lejos.idx);
+    return { a, b: juntar(cara('cuerpo', repintar(simplificar(lejos, meta.b, 0.045), lejos, blanco, 0.09))), c: juntar(cara('cuerpo', repintar(simplificar(lejos, meta.c, 0.15), lejos, blanco, 0.22))) };
+  }
+  const solido = new Arbol(opaca.pos, opaca.idx), todo = unir([opaca, luna]), cerrado = new Arbol(todo.pos, todo.idx);
   const fuera = aLaVista(opaca, cerrado, 64 * POCOS), calle = aLaVista(opaca, cerrado, 48 * POCOS, -0.12), resto = filtrar(opaca, (i) => !fuera[i]), seVe = aLaVista(resto, solido, 36 * POCOS), piel = filtrar(opaca, (i) => !!fuera[i]), salon = filtrar(resto, (i) => !!seVe[i]), lunas = filtrar(vidrio, () => true);
   const cara = (nombre: string, m: Malla) => p.pieza(nombre, m, sombra(m, solido, piso, 56 * POCOS)), juntar = (...x: (Pieza | undefined)[]) => x.filter((q): q is Pieza => !!q);
   const nPiel = piel.idx.length / 3, nSalon = salon.idx.length / 3;

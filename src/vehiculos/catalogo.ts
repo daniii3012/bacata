@@ -9,7 +9,7 @@ export const CATALOGO: Entrada[] = [
   { id: 'electrico', modelo: 'electrico', nombre: 'Articulado eléctrico', frase: 'El recién llegado: arranca sin ruido.', colores: [], mugre: 0.12 },
   { id: 'dual', modelo: 'dual', nombre: 'Dual', frase: 'Sale de la troncal y sigue por la Séptima.', colores: [] },
   { id: 'metro', modelo: 'metro', nombre: 'Metro de la Línea 1', frase: 'Seis vagones en pruebas sobre el viaducto.', colores: [], mugre: 0.06 },
-  { id: 'zapatico', modelo: 'zapatico', nombre: 'Taxi zapatico', frase: 'Amarillo, bajito y capaz de meterse por donde no cabe.', colores: ['#f2bd0c'], mugre: 0.3 },
+  { id: 'zapatico', modelo: 'zapatico', nombre: 'Taxi zapatico', frase: 'Amarillo, bajito y capaz de meterse por donde no cabe.', colores: ['#eab312', '#e0a914', '#f0bd18', '#d9a116'], mugre: 0.34 },
   { id: 'compacto', modelo: 'compacto', nombre: 'Compacto', frase: 'El primer carro de media ciudad.', colores: ['#a9adb0', '#e8e8e6', '#7d1f22', '#2c5d92', '#26282b', '#d8c23a'], mugre: 0.3 },
   { id: 'sedan', modelo: 'sedan', nombre: 'Sedán', frase: 'Baúl grande, siempre lleno de mercado.', colores: ['#e6e6e4', '#8c9094', '#2a2c30', '#6d2126', '#3f5468', '#b7a98c'], mugre: 0.32 },
   { id: 'campero', modelo: 'campero', nombre: 'Campero', frase: 'Alto para el hueco y para el puente festivo.', colores: ['#6f6a5e', '#e3e4e2', '#24262a', '#8a4b2b', '#50606b', '#8f2a24'], mugre: 0.34 },
