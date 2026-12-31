@@ -190,17 +190,45 @@ def hotdog(p):
         x=.394+.214*j
         lathe(p,x,.223,.889,(R,Y,'#fff2bc')[j],[(.068,0),(.07,.25),(.037,.271),(.012,.362)],16)
     for i in range(3):
-        x=-.747+i*.309
+        x=-.747+i*.309+.025*sin(i*4)
         lathe(p,x,-.112,.991,'#8a4020',[(.108,0),(.114,.029),(.109,.051)],18)
         if not p.sencilla:
             box(p,L,x,-.112,1.048,.194,.196,.011,Y,0,giro=17)
             lathe(p,x,-.112,1.057,'#e7983b',[(.119,0),(.109,.044),(.064,.083)],18)
     for i in range(5 if not p.sencilla else 2):
-        rail(p,L,(-.803,.09+i*.054,1.02),(-.448,.09+i*.054,1.02),.045,'#b84521',12)
+        rail(p,L,(-.822+.046*cos(i),.062+i*.067,1.012),(-.476+.052*cos(i),.062+i*.067+.051*sin(i),1.012),.045,'#b84521',12)
     if not p.sencilla:
         for s in S:
             box(p,I,.693,-.176+s*.112,.966,.516,.196,.134,STEEL)
             box(p,I,.693,-.176+s*.112,1.041,.15,.046,.046,DARK)
+
+        # Aceite quemado y gotas sobre la plancha. La pala se apoya por la punta.
+        for i in range(24):
+            a=2.399*i
+            x=-.398+.436*cos(a)
+            f=.059+.269*sin(2.11*a)
+            r=.008+.021*(.5+.5*cos(i*.312))**2
+            lathe(p,x,f,.9881,'#966034' if i%4 else '#4d2b18',
+                  [(r,0),(r*.85,.003+i*.00011)],8,I)
+        p.mover(-.217,.119,.997,giro=19)
+        box(p,I,0,.04,0,.15,.14,.006,STEEL,.002)
+        rail(p,I,(0,.099,0),(0,.232,.068),.023,STEEL,10)
+        rail(p,M,(0,.211,.058),(0,.412,.161),.041,'#643729',10)
+        for j in range(3):
+            box(p,L,.038*(j-1),.042,.0037,.012,.082,.0017,DARK,0)
+        p.mover()
+        for i in range(6):
+            box(p,L,.838,.405,.893+.009*i,.135,.164,.009,'#fffae4',.001,giro=-8+13*sin(i))
+        # Bolsa de papel abierta y doblada con tres panes asomando.
+        p.mover(.463,.414,.889,giro=-6)
+        for side in S:
+            box(p,L,side*.142,0,.094,.009,.141,.18,'#cc955f',0)
+            box(p,L,0,side*.069,.09,.284,.009,.18,'#e8bd82',0)
+            box(p,L,0,side*.083,.174,.299,.009,.043,'#ffda9a',.002,cabeceo=-31*side)
+        for i in range(3):
+            lathe(p,.085*(i-1),0,.071,'#e9a35d',[(.038,0),(.042,.141),(.034,.169),(.013,.183)],
+                  14,ladeo=8*(i-1))
+        p.mover()
 
 
 CARROS.update(obleas=wafers,jugos=juice,dulces=sweets,perros=hotdog)

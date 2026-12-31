@@ -24,13 +24,32 @@ def flowers(p):
         box(p,M,x,f,h/2,.44,.523,h,'#a97c4e')
         lathe(p,x,f,h,('#277979','#144c37',BLUE,'#498551')[j],
               [(.148,0),(.207,.326),(.224,.343),(.218,.377)],18)
-        p.mata((x,f,h+.447),(.236,.188,.219),83,.136 if not p.sencilla else .082,
-               ['#286136','#436a2b','#748932'],caida=.217,semilla=j)
+        for branch in range(3 if p.sencilla else 18):
+            angle=branch*2.4+.741*j
+            a,b=cos(angle),sin(angle)
+            reach=.187+.067*sin(3.793*branch)
+            rise=.247+.097*cos(5.313*branch)
+            def stem(t):
+                return x+reach*t*a, f+reach*t*b, h+.278+rise*t
+            if not p.sencilla:
+                rail(p,L,stem(0),stem(1.04),.006,'#37552c',4)
+            for k in range(4 if p.sencilla else 6):
+                u,v,w=stem(.27+.129*k)
+                theta=angle+(.84 if k%2 else -.84)
+                dx,dy=cos(theta),sin(theta)
+                length=.108 if p.sencilla else .066+.015*sin(.35*branch+k)
+                pts=[(u+length*(t*dx-r*dy),v+length*(t*dy+r*dx),w+length*z)
+                     for t,r,z in [(0,0,0),(.33,.216,.184),(.7,.193,.23),
+                                   (1,0,.092),(.67,-.166,.17),(.324,-.2,.157)]]
+                if p.sencilla:
+                    pts=[pts[i] for i in (0,1,3,4)]
+                p.malla('hoja',pts,[tuple(range(len(pts)))],color='#305637' if k<3 else '#63893c')
         for i in range(3 if p.sencilla else 8):
             a=i*2.399
             u,v=x+.196*cos(a),f+.173*sin(a)
             z=h+.681+.241*j/4+.181*sin(i*5.34)
             if p.sencilla:
+                rail(p,L,(x,f,h+.318),(u,v,z+.027),.025,G,4)
                 lathe(p,u,v,z,c,[(.051,0),(.086,.072),(.025,.137)],10)
                 continue
             rail(p,L,(x,f,h+.279),(u,v,z+.019),.011,G,5)

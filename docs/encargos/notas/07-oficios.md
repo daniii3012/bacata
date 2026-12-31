@@ -1,8 +1,29 @@
 **Estado:** para revisar
 
-**Última entrega:** C · Reciclaje, cargas y muebles de calle. Las 22 piezas de oficios quedan para revisar.
+**Última entrega:** Retoques · Flores y perros. Se mantienen huellas y apoyos.
 
 **Dudas:** ninguna pendiente.
+
+## Retoques · Flores y perros
+
+Cada balde lleva dieciocho ramitas con seis hojas en dos tonos de verde. El nivel sencillo conserva también las varas de las flores altas. La plancha tiene gotas de grasa y espátula ranurada con mango de madera. Delante de las salsas van el pan en bolsa abierta de papel y las servilletas. El techo, las ruedas y el bombillo quedan como estaban.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](07-oficios/plancha-conjunto.jpg) | ![Detalle](07-oficios/plancha-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](07-oficios/plancha-dia.jpg) | ![Montaje provisional de noche](07-oficios/plancha-noche.jpg) |
+
+[Frente y versión sencilla](07-oficios/plancha-frente.jpg) · [Giro de 45°](07-oficios/plancha-giro.jpg) · [Contraluz](07-oficios/plancha-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `ofi_flores` | — | 6.832 | 824 |
+| `ofi_perros` | — | 5.972 | 778 |
+
+[Archivo del juego](../../../public/arte/piezas/oficios.glb) · [Fuente](../../../piezas/oficios/oficios.blend) · [Muestra](../../../piezas/oficios/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 4.642.912 bytes.
 
 ## C · Reciclaje, cargas y muebles de calle
 
