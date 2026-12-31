@@ -1,8 +1,8 @@
 {
-  "name": "bogota",
+  "name": "bacata",
   "version": "0.1.0",
   "private": true,
-  "repository": "github:daniii3012/bogota",
+  "repository": "github:daniii3012/bacata",
   "type": "module",
   "description": "Una Bogotá propia para recorrer y conducir desde el navegador",
   "license": "MIT",

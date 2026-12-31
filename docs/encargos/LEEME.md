@@ -23,11 +23,11 @@ Lee, en este orden:
 Cada quien trabaja en **su propia copia del proyecto**. Nunca dos en la misma carpeta.
 
 ```bash
-git clone https://github.com/daniii3012/bogota.git bogota-vehiculos
+git clone https://github.com/daniii3012/bacata.git bacata-vehiculos
 ```
 
 ```bash
-cd bogota-vehiculos && git switch -c encargo/vehiculos && npm ci && npm run plano
+cd bacata-vehiculos && git switch -c encargo/vehiculos && npm ci && npm run plano
 ```
 
 ```bash
