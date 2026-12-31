@@ -31,7 +31,7 @@ near,far = [sum(counts[row[0]+suffix] for row in rows) for suffix in ('_a','_b')
 assert far<60000 and all(n <= (8000 if k.endswith('_a') else 1200) for k,n in counts.items())
 t.coste = [len(rows),near,far]
 for key,u,v,h,angle in rows:
-    t.poner(key[4:],u,h,v,angle,pintura='#403728',cal='#fffaf0')
+    t.poner(key[4:],u,h,v,angle,pintura='#403728',cal='#ffffff' if name=='monserrate' else '#fffaf0')
 cx = x if tag=='muestra' else 0
 t.suelo = (z,0)
 t.gente = [(x+1.025,z,f+2.156,32)]

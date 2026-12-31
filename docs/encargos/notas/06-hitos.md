@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** Corrección 1 · Catedral Primada. Sigue Monserrate.
+**Última entrega:** Corrección 2 · Monserrate. Siguen las Torres del Parque.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 2 · Monserrate
+
+Muros, hastiales, molduras de las ventanas y paños del campanario en `panete` blanco cálido `#f4efe4`. Montar con el tinte B blanco puro, sin teñir dos veces. La textura del juego conserva una pátina cálida, más marcada a contraluz que en Blender. La piedra se concentra en portada, esquinas, zócalo y escalinata. Los pedestales reciben el plinto entero y el ábaco llega al entablamento. Los balaustres de la escalera tienen su propio perfil.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-monserrate-conjunto.jpg) | ![Detalle](06-hitos/ajuste-monserrate-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-monserrate-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-monserrate-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-monserrate-izquierda.jpg) · [Derecha](06-hitos/ajuste-monserrate-derecha.jpg) · [Fondo](06-hitos/ajuste-monserrate-fondo.jpg)
+
+[Frente](06-hitos/ajuste-monserrate-frente.jpg) · [Tres cuartos](06-hitos/ajuste-monserrate-giro.jpg) · [Costado y espalda](06-hitos/ajuste-monserrate-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-monserrate-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 44 apoyos. El montaje suma 74.984 triángulos de cerca y 14.020 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `mon_iglesia` | — | 520 | 136 |
+| `mon_portada` | — | 5.908 | 876 |
+| `mon_torre` | — | 2.200 | 852 |
+| `mon_costado` | — | 1.165 | 183 |
+| `mon_gradas` | — | 3.408 | 1.072 |
+| `mon_mirador` | — | 1.512 | 108 |
+| `mon_baranda` | — | 1.672 | 388 |
+| `mon_jardin` | — | 2.084 | 152 |
+
+[Archivo del juego](../../../public/arte/piezas/monserrate.glb) · [Fuente](../../../piezas/hitos/monserrate.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 1.081.416 bytes.
 
 ## Corrección 1 · Catedral Primada
 
