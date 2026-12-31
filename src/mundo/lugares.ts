@@ -5,6 +5,7 @@ import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
 import { Solid, tone, type Facade } from './malla.ts';
+import { GAJOS, ID as TOROS, pisoEn, plaza, topes } from './santamaria.ts';
 import { inside, Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
 
 const C = { stone: '#dccfae', white: '#f3efe4', brick: '#b5573a', dark: '#5f5a55', teja: '#a9553a', concrete: '#b5b0a6', glass: '#6f8796', steel: '#8f979c', red: '#c5362c', yellow: '#e7b73a', green: '#5d8a55', copper: '#6f9c8c', wood: '#8a6241', bamboo: '#c79a55', paper: '#efeadb', asphalt: '#6a6b70' };
@@ -157,7 +158,6 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
   colpatria: (k, w, d, h) => { k.box(0, 0, w, d, 9, C.concrete, 0, 5); const t = w * 0.74; k.box(0, 0, t, t, h - 26, '#c9c4b8', 9, 2); for (let i = -2; i <= 2; i++) for (const s of [-1, 1]) k.box(i * t * 0.23, (s * t) / 2, 1.4, 1.2, h - 20, C.paper, 6).box((s * t) / 2, i * t * 0.23, 1.2, 1.4, h - 20, C.paper, 6); k.box(0, 0, t * 0.96, t * 0.96, 5, C.red, h - 17).box(0, 0, t * 0.8, t * 0.8, 9, '#c9c4b8', h - 12).beam([0, 0, h - 3], [0, 0, h + 16], 0.4, C.red); },
   'eje-ambiental': () => {},
   'torres-parque': (k, w, d, h) => { for (const [x, y, turn, top] of [[-w * 0.27, d * 0.2, 0.2, h * 0.72], [w * 0.05, -d * 0.04, 0.9, h], [w * 0.3, -d * 0.3, 1.7, h * 0.55]] as const) for (let i = 0; i < 7; i++) { const a = turn + i * 0.34; k.prism(wedge(x - Math.cos(turn + 1) * 12, y - Math.sin(turn + 1) * 12, 12, 23, a, a + 0.35, 2), 0, top * (0.38 + 0.62 * Math.sin(((i + 1) / 8) * Math.PI * 0.72)), '#b0532f', 2, '#8d4128'); } },
-  'plaza-toros': (k, w, _d, h) => { for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, b = ((i + 1) / 24) * Math.PI * 2; k.prism(wedge(0, 0, w * 0.4, w * 0.48, a, b, 1), 0, h * (i % 2 ? 0.94 : 1), C.brick, 1).prism(wedge(0, 0, w * 0.31, w * 0.4, a, b, 1), 0, h * 0.62, '#caa98a').prism(wedge(0, 0, w * 0.24, w * 0.31, a, b, 1), 0, h * 0.3, '#d8bd9d'); } k.cylinder(0, 0, w * 0.24, 0.4, '#dcb878', 0, 0, 24); for (const x of [-7, 7]) k.box(x, -w * 0.46, 5, 6, h * 1.25, C.brick).cone(x, -w * 0.46, 3.4, 4, h * 1.25, C.teja, 4); },
   planetario: (k, w, d, h) => { k.box(0, 0, w, d, h * 0.45, C.concrete, 0, 5).dome(0, 0, w * 0.38, h * 0.45, C.white, 0.72, 18); },
   'museo-nacional': (k, w, d, h) => { const s = '#b9a98a'; k.box(0, 0, w, d * 0.26, h * 0.7, s, 0, 1).gable(0, 0, w + 1, d * 0.27, h * 0.7, 0.6, C.teja).box(0, 0, w * 0.26, d, h * 0.7, s, 0, 1).gable(0, 0, w * 0.27, d + 1, h * 0.7, 0.6, C.teja).cylinder(0, 0, w * 0.17, h * 0.88, s, 0, 0, 8).dome(0, 0, w * 0.17, h * 0.88, C.teja, 0.7, 8); for (const x of [-1, 1]) for (const y of [-1, 1]) k.box(x * w * 0.42, y * d * 0.42, w * 0.13, d * 0.13, 5, s); },
   'centro-internacional': (k, w, d, h) => { k.box(0, 0, w, d, 7, C.concrete, 0, 5).box(-w * 0.27, d * 0.1, w * 0.26, d * 0.42, h - 7, '#5f6d77', 7, 3).box(w * 0.14, -d * 0.2, w * 0.24, d * 0.34, h * 0.74, '#b5a88d', 7, 2).box(w * 0.34, d * 0.24, w * 0.2, d * 0.32, h * 0.56, C.brick, 7, 2); },
@@ -292,7 +292,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>();
   for (const place of plan.places) {
-    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id)) continue;
+    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     let solid = zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
@@ -311,9 +311,16 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   return group;
+}
+
+/** La Santamaría se arma por piezas: aquí va lo que se pisa, lo que frena y un volumen metido entre los gajos para verla desde muy lejos. */
+function toros(plan: Plan, solid: Solid, colliders: Collider[]) {
+  const q = plaza(plan); if (!q) return; const t = plan.terrain; t.parches.push({ alza: 0, en(x, y) { if (Math.abs(x - q.centro[0]) > 50 || Math.abs(y - q.centro[1]) > 50) return undefined; const h = pisoEn(...q.local([x, y])); return h === undefined ? undefined : q.z + h; } }); colliders.push(...topes(q));
+  const P = (r: number, j: number, h: number): [number, number, number] => { const a = ((j - 0.5) * Math.PI) / 18, p = q.punto(r * Math.sin(a), r * Math.cos(a)); return [p[0], p[1], q.z + h]; };
+  for (let j = 1; j < GAJOS; j++) { solid.quad([P(43.3, j + 1, 0), P(43.3, j, 0), P(43.3, j, 12.1), P(43.3, j + 1, 12.1)], tone(C.brick)); solid.quad([P(43.3, j + 1, 12.1), P(43.3, j, 12.1), P(42.3, j, 12.1), P(42.3, j + 1, 12.1)], tone(C.brick, 0.9)); solid.quad([P(42.3, j + 1, 11.9), P(42.3, j, 11.9), P(24.3, j, 1.7), P(24.3, j + 1, 1.7)], tone('#caa98a')); }
 }
 
 function greenhouses(plan: Plan, solid: Solid) {

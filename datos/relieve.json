@@ -77,7 +77,10 @@
    "radio": 110
   }
  ],
- "amarres": [
+ "explanadas": [
+    {"nombre": "Plaza de La Santamaría", "pos": [538, 924], "radio": 56, "altura": 27.3}
+  ],
+  "amarres": [
     { "nombre": "Llegada del sendero a la explanada de Monserrate", "pos": [1175, 446], "altura": 470 },
   {
    "nombre": "Circunvalar en Egipto",
