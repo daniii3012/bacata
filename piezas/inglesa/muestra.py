@@ -70,4 +70,7 @@ for s in (-1, 1):
     for k in (-1,1):
         t.panos.append((x+1.28*k,6.2+1.22*tan(a),-3.772,2.592/cos(a),.126,8.133,50*k,0))
         t.panos.append((y,6.2+1.22*tan(a),-2.518+1.28*k,3.03,.126,2.593/cos(a),0,50*k))
+if 'hiladas' in sys.argv:
+    t.ojo=(-5.54,3.383,3.971,14,3.671,2.967)
+    t.noche=(-5.033,3.035,9.328,12,7.867,2.87)
 t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'muestra')

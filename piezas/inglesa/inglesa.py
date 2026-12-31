@@ -55,6 +55,19 @@ def bay(p):
         if u>1.34:
             box(p, K, w/2, -.016, .84, .105, .174, 1.691, CREAM)
     p.mover()
+    # Medir la altura de las juntas en la fachada ya girada. Los cinco
+    # paños arrancan con la misma hilada aunque cambie su lado más largo.
+    for me,mat,*_ in p.partes:
+        if mat!=B:
+            continue
+        uv=me.uv_layers.active.data
+        for face in me.polygons:
+            nx,ny,nz=face.normal
+            if abs(nz)>.2:
+                continue
+            for loop in face.loop_indices:
+                a,b,h=me.vertices[me.loops[loop].vertex_index].co
+                uv[loop].uv=((-ny*a+nx*b)/hypot(nx,ny),h)
     # La falda se recoge al subir, con las cinco limatesas sobre las juntas.
     for (x,f),(u,v) in zip(path,path[1:]):
         a,b,c,d = (x*1.046,f*1.155,2.619),(u*1.046,v*1.155,2.619),(u*.858,v*.54,3.096),(x*.858,f*.54,3.096)
