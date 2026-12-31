@@ -1,8 +1,37 @@
 **Estado:** para revisar
 
-**Última entrega:** C4 · Atrio. Sigue Avenida Chile.
+**Última entrega:** C5 · Avenida Chile. Terminé los 18 módulos y los cinco replanteos de las tandas A, B y C.
 
 **Dudas:** ninguna pendiente.
+
+## C5 · Avenida Chile
+
+Los dos fustes giran la cinta de vidrio bronce a 45° en las cuatro esquinas. Los paños de ladrillo repiten las hiladas a la misma altura, también en el chaflán. Bajo la losa salen marquesinas iluminadas sobre cada vitrina. El control de las cinco torres se repite con `python3 piezas/perfil/montaje.py`. Devuelve apoyos y triángulos de cerca y de lejos y verifica plantas, giros, alturas y el límite de 45.000. Para hornear cada archivo se pasa el nombre sin extensión a `perfil.py` después de `--`.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/chile-conjunto.jpg) | ![Detalle](11-perfil/chile-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/chile-dia.jpg) | ![Montaje provisional de noche](11-perfil/chile-noche.jpg) |
+
+[Replanteo](../../../piezas/perfil/montaje.py) en 531 apoyos. La torre completa suma 249.034 triángulos de cerca y **25.448 de lejos**.
+
+[Versión sencilla a 300 m](11-perfil/chile-distancia.jpg) · [Frente y versión sencilla](11-perfil/chile-frente.jpg) · [Giro de 45°](11-perfil/chile-giro.jpg) · [Contraluz](11-perfil/chile-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `chi_entrada` | — | 4.634 | 584 |
+| `chi_vitrina` | — | 1.500 | 52 |
+| `chi_losa` | — | 44 | 12 |
+| `chi_machon` | — | 384 | 52 |
+| `chi_cinta` | — | 384 | 40 |
+| `chi_ochava` | — | 384 | 52 |
+| `chi_corona` | — | 44 | 12 |
+| `chi_cuarto` | — | 1.804 | 24 |
+
+[Archivo del juego](../../../public/arte/piezas/chile.glb) · [Fuente](../../../piezas/perfil/chile.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 8 piezas y pesa 549.240 bytes.
 
 ## C4 · Atrio
 
@@ -213,3 +242,7 @@ Planta de 38 × 38 m a 20°. Un núcleo de 18 m recibe la puerta, remetida 10 m.
 ## Ritmo · Atrio
 
 Planta a 20° de 46 × 46 m. Dejo 16 m a la entrada para una plaza que baja 2,40 m en dieciséis peldaños. Al fondo se levanta el cuadrado de 30 m. Cinco tramos de 6 m por cara. Seis paños de estructura de 27,20 m suben sobre la rasante hasta los 163,20 m y la tapa calada completa los 166 m.
+
+## Ritmo · Avenida Chile
+
+54 × 54 m, giro de 10°. Un zócalo comercial de nueve frentes de 6 m por lado y doble altura. Sobre él dos torres de 18 × 24 m ocupan esquinas opuestas, con diecinueve y dieciséis pisos de 3,40 m. Las esquinas de ladrillo se achaflanan hacia el vidrio bronce. Entre la última losa y el cuarto técnico hay 2,60 m, hasta 74 y 63,80 m.

@@ -108,6 +108,31 @@ def atrio():
 PLANES['atrio']=atrio
 
 
+DATOS['chile']=('chi_',54,54,74,10)
+
+
+def chile():
+    yield from vuelta('vitrina',9,9,54,54,0,entrada=True)
+    yield 'losa',0,0,6.414,0
+    for u,v,n in [(-13,-4,19),(13,-25,16)]:
+        for k in range(n):
+            z=6.8+k*3.4
+            for i in range(4):
+                count=3 if i%2 else 2
+                for j in range(count):
+                    x,f=linea(i,6*(j-(count-1)/2),18,24)
+                    yield 'machon' if j==0 else 'cinta',u+x,v+f,z,i*90
+                x,f=linea(i,6 if not i%2 else 9,18,24)
+                dx,df=[(1.5,-1.5),(-1.5,-1.5),(-1.5,1.5),(1.5,1.5)][i]
+                yield 'ochava',u+x+dx,v+f+df,z,i*90+45
+        h=6.8+n*3.4
+        yield 'corona',u,v,h,0
+        yield 'cuarto',u,v-6,h+.4,0
+
+
+PLANES['chile']=chile
+
+
 def replanteo(torre):
     for k,x,f,z,a in PLANES[torre]():
         yield DATOS[torre][0]+k,round(x,6),round(f,6),round(z,6),a

@@ -224,3 +224,54 @@ def atr_top(p):
 
 PARTES['atrio']=dict(entrada=lobby,pasaje=arcade,atrio=landing,grada=step,jardin=garden,piel=blue,
                      cruz=braces,nudo=slab(.56,.56,165.6,K,LIME),remate=atr_top)
+
+BRONZE='#7c5b43'
+
+
+def display(p):
+    for z,h in [(.258,.516),(3.488,.661)]:
+        box(p,B,0,-.208,z,6,.416,h,'#ca9d82')
+    box(p,B,-2.671,-.211,3.4,.658,.602,6.8,'#ddaf96')
+    for z,h in [(.491,2.732),(3.761,2.805)]:
+        glazing(p,.316,-.343,z,5.367,h,4,BRONZE)
+    box(p,I,0,.624,3.149,6,1.94,.211,BRONZE)
+    if not p.sencilla:
+        box(p,I,0,1.534,3.064,6,.162,.203,INK)
+        for s in S:
+            x=.328+s*.173
+            rail(p,I,(x,-.265,1.004),(x,-.265,1.578),.035,LIME,10)
+            for z in (1.061,1.523):
+                rail(p,I,(x,-.263,z),(x,-.366,z),.025,BRONZE,10)
+            for j in range(3):
+                box(p,G,s*(j+.511),.962,3.024,.632,.14,.066,'#ffe4b7')
+        rain(p,6,0,.431)
+
+
+def ribbon(w,p,pier=False):
+    box(p,B,0,-.313,.492,w,.626,.984,'#d9a98b')
+    box(p,K,0,-.29,.944,w,.721,.094,'#cca77a')
+    for s in S:
+        lite(p,s*w/4,-.242,.975,w/2,2.425,'#b9aba4' if s<0 else '#a1968f')
+    box(p,I,0,-.188,3.299,w,.233,.202,BRONZE)
+    if pier:
+        box(p,B,0,-.134,1.7,1.208,.68,3.4,'#e4b49c',.015,veta='z')
+    if not p.sencilla:
+        for j in range(4):
+            if pier and j==2:
+                continue
+            box(p,I,(j-2)*w/4+.044,-.214,2.096,.087,.169,2.271,BRONZE)
+        rain(p,w,0,.891)
+
+
+def penthouse(p):
+    box(p,B,0,-6,1.043,11,12,2.086,'#bc907a')
+    box(p,K,0,-6,2.109,11.244,12.244,.182,'#c5ab90')
+    if not p.sencilla:
+        for j in (-3.214,0,3.214):
+            vents(p,j,0,1.204,2.831,1.256,8)
+
+
+PARTES['chile']=dict(entrada=lobby,vitrina=display,losa=slab(54,54,.386,K,'#dcba95'),
+                     machon=lambda p:ribbon(6,p,True),cinta=lambda p:ribbon(6,p),
+                     ochava=lambda p:ribbon(3*2**.5,p,True),
+                     corona=slab(18,24,.4,K,'#debfa5'),cuarto=penthouse)
