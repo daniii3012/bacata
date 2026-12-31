@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** Corrección 5 · Palacio de Justicia. Sigue Lourdes.
+**Última entrega:** Corrección 6 · Basílica de Lourdes. Los seis retoques de los hitos quedan para revisar. La Santamaría conserva sus archivos aprobados.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 6 · Basílica de Lourdes
+
+La puerta central remata las dos ternas de columnillas con capiteles e imposta a 4,996 m. Los crochets arrancan dentro de las molduras y siguen su inclinación. Los gabletes menores llevan machón y salmer propios. Ajusté también los apoyos del rosetón y la torre. Los sillares de medio metro conservan un centímetro de junta y las tres cubiertas tienen cierre en los extremos. Hay 62 piezas en siete archivos contando el nuevo retorno de Justicia.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-lourdes-conjunto.jpg) | ![Detalle](06-hitos/ajuste-lourdes-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-lourdes-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-lourdes-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-lourdes-izquierda.jpg) · [Derecha](06-hitos/ajuste-lourdes-derecha.jpg) · [Fondo](06-hitos/ajuste-lourdes-fondo.jpg)
+
+[Frente](06-hitos/ajuste-lourdes-frente.jpg) · [Tres cuartos](06-hitos/ajuste-lourdes-giro.jpg) · [Costado y espalda](06-hitos/ajuste-lourdes-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-lourdes-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 54 apoyos. El montaje suma 107.049 triángulos de cerca y 13.237 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `lou_puerta` | — | 7.200 | 796 |
+| `lou_ojiva` | — | 5.166 | 562 |
+| `lou_roseton` | — | 6.288 | 452 |
+| `lou_aguja` | — | 420 | 146 |
+| `lou_torre` | — | 6.932 | 348 |
+| `lou_nave` | — | 1.008 | 304 |
+| `lou_capilla` | — | 2.858 | 306 |
+| `lou_estribo` | — | 364 | 108 |
+| `lou_pinaculo` | — | 636 | 134 |
+| `lou_abside` | — | 5.897 | 763 |
+
+[Archivo del juego](../../../public/arte/piezas/lourdes.glb) · [Fuente](../../../piezas/hitos/lourdes.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 2.055.780 bytes.
 
 ## Corrección 5 · Palacio de Justicia
 
