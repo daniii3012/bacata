@@ -144,7 +144,26 @@ def plinth(p):
     p.caja(IRON, (0, .088, .442), (.45, .028, .015), bisel=0, color=BLACK)
 
 
+def distant_window(p):
+    """A distancia se leen cuatro planos de sombra y la cruz del bastidor."""
+    p.lamina('vidrio', (0, -.174, 1.05), 1.194, 2.094)
+    for s in SIDES:
+        p.caja(STONE, (s*.677, -.03, 1.05), (.174, .32, 2.10), color=LIGHT)
+        p.caja(PAINT, (s*.549, -.124, 1.05), (.107, .131, 2.10))
+    p.caja(PAINT, (0, -.111, 1.05), (.107, .131, 2.1))
+    for z, h in ((.041, .082), (1.123, .043), (1.695, .107), (2.067, .071)):
+        p.caja(PAINT, (0, -.122, z), (1.036, .134, h))
+    p.caja(STONE, (0, .053, -.266), (1.481, .163, .364), color=RECESS)
+    p.caja(STONE, (0, .017, -.064), (1.678, .414, .128), color=HONEY)
+    p.caja(STONE, (0, .012, 2.172), (1.54, .254, .152), color=HONEY)
+    course(p, 2.227, 1.79, [(-.014, 0), (.154, 0), (.213, .073), (.283, .078),
+           (.283, .14), (-.014, .14)], LIGHT)
+
+
 def straight(p):
+    if p.sencilla:
+        distant_window(p)
+        return
     lights(p, 2.1)
     surround(p, 2.1)
     p.caja(STONE, (0, .036, -.264), (1.464, .117, .286), bisel=.018, color=RECESS)
@@ -208,7 +227,35 @@ def gallery(p):
                           for j in range(8)], .011, 4, color=BLACK, cerrado=True, fino=True)
 
 
+def end_rail(p):
+    """Cabo reversible. El pasamanos termina en el eje de la cara frontal."""
+    for z in (.082, .19, .85, .925):
+        p.caja(IRON, (0, .245, z), (.034, .49, .026), bisel=0, color=BLACK)
+    p.moldura(IRON, (0, .245, .939), [(-.03, 0), (.03, 0), (.03, .034), (.021, .049),
+              (-.021, .049), (-.03, .034)], .49, giro=90, color=BLACK)
+    for f in (.028, .462):
+        p.caja(IRON, (0, f, .484), (.044, .044, .968), bisel=.005, color=BLACK)
+        p.caja(IRON, (0, f, .04), (.058, .056, .08), bisel=.008, color=BLACK)
+        for z in (.19, .85):
+            p.caja(IRON, (0, f, z), (.06, .055, .047), color='#d1b598', fino=True)
+    p.caja(IRON, (0, .245, .51), (.025, .025, .859), color=BLACK, bisel=0)
+    p.caja(IRON, (0, .245, .52), (.059, .086, .086), cabeceo=45, color='#d3b196')
+    for s in SIDES:
+        for t in SIDES:
+            curve = [(.011, .062), (.08, .106), (.148, .187), (.152, .249), (.119, .302),
+                     (.073, .307), (.04, .269), (.049, .226), (.081, .219), (.098, .24)]
+            if p.sencilla:
+                curve = [curve[i] for i in (0, 2, 4, 6, 8)]
+            else:
+                curve = refine(curve)
+            p.tubo(IRON, [(0, .245+s*a, .52+t*b) for a, b in curve], .014, 4, color=BLACK)
+    for i in range(3):
+        p.tubo(IRON, [(0, .245+(i-1)*.136 + .053*cos(j*pi/5), .136+.046*sin(j*pi/5))
+                      for j in range(10)], .011, 4, color=BLACK, cerrado=True, fino=True)
+
+
 OPENINGS = [
+    ('rep_balcon_cabo', end_rail, {'alcance': .32}),
     ('rep_puerta_balcon', french_door, {'datos': {'vano': [1.2, 2.7]}}),
     ('rep_cornisa_esquina', corner, {'pared': False}),
     ('rep_imposta', belt, {}),
