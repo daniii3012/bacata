@@ -160,6 +160,10 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 **Listas:** la 26 hundida, los deprimidos y la Circunvalar, con su muro de piedra, la baranda y dos miradores. El [catálogo de vías](vias.md) dice qué falta en las demás.
 
+## La Ciudad Universitaria, terminada
+
+El campus ocupa el recinto entre la 26, la NQS y el parque, y su planta dibuja un búho: el anillo vial es la silueta, las dos pistas son los ojos, una plazoleta de ladrillo es el pico y las alamedas son las alas. Adentro hay 17 edificios blancos con galería, una sede de ladrillo con patio redondo, el auditorio, la concha acústica, la plaza con el mural y tres porterías. De noche se encienden los ojos. El trazado vive en `src/mundo/campus.ts` y lo usan el plano, el piso, los árboles, las colisiones y los dos mapas; el modelado está en `src/piezas/campus.ts`. Es una interpretación a escala, no un levantamiento.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral tiene su atrio con gradas. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

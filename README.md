@@ -19,6 +19,7 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |
+| ![La Ciudad Universitaria, con su planta en forma de búho](docs/capturas/campus-buho.jpg) | ![La plaza y el mural al atardecer](docs/capturas/campus-plaza.jpg) |
 | ![La Circunvalar, entre el muro de piedra y la ciudad](docs/capturas/circunvalar-dia.jpg) | ![La tarde desde el Mirador de los Pinos](docs/capturas/circunvalar-atardecer.jpg) |
 | ![Campero, sedán, compacto y taxi zapatico](docs/capturas/carros.jpg) | ![La Séptima de noche con su tráfico](docs/capturas/carros-noche.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |

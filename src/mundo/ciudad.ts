@@ -1,5 +1,6 @@
 // Levanta la ciudad a partir del plano: relieve, suelo, edificios, árboles y agua.
 import * as THREE from 'three';
+import { ACCESOS, alCampus, alMundo, ANILLO, CALZADA, libre as despejado, PASEOS } from './campus.ts';
 import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
@@ -91,6 +92,14 @@ function relief(plan: Plan) {
   return group;
 }
 
+/** Contorno del búho apenas por fuera de su calzada: separa el prado de adentro del bosque de afuera. */
+const HOLGURA: Ring = ANILLO.map(([u, v]) => { const d = Math.hypot(u, v) || 1; return [u - (u / d) * 1.5, v - (v / d) * 1.5]; });
+/** Anillo vial del campus con sus andenes claros, que son los que dibujan el búho desde el cerro. */
+function sueloCampus(vias: Drape, andenes: Drape) {
+  const eje = [...ANILLO, ANILLO[0]].map(alMundo), h = CALZADA / 2; vias.ribbon(eje, -h - 0.3, h + 0.3, tone(GROUND.avenue), 0.02); for (const s of [-1, 1]) { andenes.ribbon(eje, s < 0 ? -h - 2.2 : h, s < 0 ? -h : h + 2.2, tone('#ded5c1'), 0.2); andenes.ribbon(eje, s < 0 ? -h - 0.2 : h, s < 0 ? -h : h + 0.2, tone('#f1ead9'), 0.21); }
+  for (const a of ACCESOS) { const l = a.linea.map(alMundo), w = a.ancho / 2; vias.ribbon(l, -w - 0.3, w + 0.3, tone(GROUND.avenue), 0.025); for (const s of [-1, 1]) andenes.ribbon(l, s < 0 ? -w - 1.6 : w, s < 0 ? -w : w + 1.6, tone('#d3cab6'), 0.195); }
+}
+
 function ground(plan: Plan) {
   const t = plan.terrain;
   const layers = Array.from({ length: 6 }, () => new Drape(t)), tierra = new Drape(t);
@@ -135,10 +144,11 @@ function ground(plan: Plan) {
       marks.ribbon([cruza(pare, w * (inicio && a.tipo !== 'troncal' ? 1.3 : 0.25)), cruza(pare, w * (half - 0.4))], -0.2, 0.2, tone(GROUND.line), 0.055);
     }
   }
-  const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c', ladera: GROUND.forest, jardin: GROUND.park, ciclorruta: '#8a5a4a' };
+  const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c', ladera: GROUND.forest, jardin: GROUND.park, ciclorruta: '#8a5a4a', campus: '#58713c' };
   for (const g of plan.greens) {
     if (g.tipo === 'lago') continue;
-    for (const parte of g.partes ?? [[g.ring]]) (g.tipo === 'asfalto' ? marks : parks).polygon(parte, tone(greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
+    for (const parte of g.partes ?? [[g.ring]]) (g.tipo === 'asfalto' ? marks : parks).polygon(parte, tone(g.tipo === 'campus' && inside(alCampus(parte[0][0]), HOLGURA) ? '#82974f' : greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
+    if (g.tipo === 'campus') { sueloCampus(avenues, blocks); continue; }
     if (g.id.startsWith('pista')) {
       const [a, b, c, d] = g.ring, start: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], end: Point = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
       const line = Array.from({ length: 60 }, (_, i): Point => [start[0] + ((end[0] - start[0]) * i) / 59, start[1] + ((end[1] - start[1]) * i) / 59]);
@@ -167,10 +177,16 @@ function ground(plan: Plan) {
   }
   for (const c of plan.orla.caminos) tierra.huella(c.line, c.ancho, 0.07);
   // Senderos que cruzan los parques grandes.
-  for (const g of plan.greens) if (g.tipo === 'parque') { const c = centroid(g.ring); for (const p of g.ring) {
-    // El sendero se corta donde pasa una calzada.
+  for (const g of plan.greens) if (g.tipo === 'parque') {
+    const c = centroid(g.ring), aguas = plan.greens.filter((l) => l.tipo === 'lago' && inside(centroid(l.ring), g.ring)), orilla = (l: Ring, m: number): Ring => { const o = centroid(l); return l.map(([x, y]): Point => { const d = Math.hypot(x - o[0], y - o[1]) || 1; return [x + ((x - o[0]) / d) * m, y + ((y - o[1]) / d) * m]; }); };
+    // Con lago, un camino le da la vuelta y los demás llegan hasta él; nunca dos casi pegados.
+    for (const l of aguas) { const v = orilla(l.ring, 7); marks.ribbon([...v, v[0]], -1.5, 1.5, tone(GROUND.path), 0.2); }
+    const seco = aguas.map((l) => orilla(l.ring, 6.5)), rumbos: number[] = [];
+    for (const p of g.ring) {
+    const rumbo = Math.atan2(p[1] - c[1], p[0] - c[0]); if (rumbos.some((r) => Math.abs(Math.atan2(Math.sin(r - rumbo), Math.cos(r - rumbo))) < 0.35)) continue; rumbos.push(rumbo);
+    // El sendero se corta donde pasa una calzada y en la orilla.
     const n = Math.max(1, Math.ceil(Math.hypot(p[0] - c[0], p[1] - c[1]) / 3)), en = (i: number): Point => [p[0] + ((c[0] - p[0]) * i) / n, p[1] + ((c[1] - p[1]) * i) / n]; let de = -1;
-    for (let i = 0; i <= n; i++) { const pisa = plan.avenues.some((a) => !['sendero', 'peatonal'].includes(a.tipo) && pisaVia(a, ...en(i))); if (!pisa && de < 0) de = i; if (de >= 0 && (pisa || i === n)) { const a = pisa ? i - 1 : i; if (a > de) marks.ribbon([en(de), en(a)], -1.4, 1.4, tone(GROUND.path), 0.2); de = -1; } }
+    for (let i = 0; i <= n; i++) { const pisa = seco.some((l) => inside(en(i), l)) || plan.avenues.some((a) => !['sendero', 'peatonal'].includes(a.tipo) && pisaVia(a, ...en(i))); if (!pisa && de < 0) de = i; if (de >= 0 && (pisa || i === n)) { const a = pisa ? i - 1 : i; if (a > de) marks.ribbon([en(de), en(a)], -1.4, 1.4, tone(GROUND.path), 0.2); de = -1; } }
   } }
 
   const meshes = layers.slice(1).map((layer, i) => { const mesh = new THREE.Mesh(layer.geometry(), groundMaterial(i + 1)); mesh.receiveShadow = true; mesh.renderOrder = i; mesh.name = ['calles', 'avenidas', 'manzanas', 'verdes', 'marcas'][i]; return mesh; });
@@ -232,7 +248,7 @@ const shrinkPoint = (p: Point, c: Point, k: number): Point => [c[0] + (p[0] - c[
 function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) {
   const tiles = new Map<string, Solid>();
   for (const b of plan.buildings) {
-    if (b.autor) { if (!plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
+    if (b.autor) { /* Los del campus traen sus propios choques: tienen galería y patio. */ if (b.autor[0] >= 0 && !plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     // Los barrios de teja los levanta `piezas/manzanas.ts`, manzana por manzana.
     if (esDeTeja(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     // El Centro republicano también: su primer piso es más alto y remata en antetecho.
@@ -286,6 +302,13 @@ function plant(plan: Plan, share: number, matas: Spot[]) {
       if (!inside([x, y], ring) || near(ring, x, y, 3.5) || !clear(x, y) || built.some((o) => inside([x, y], o) || near(o, x, y, 3.5))) continue;
       (grove() < 0.75 ? round : tall).push([x, y, 0.85 + grove() * 0.75]);
     }
+  }
+  // Ciudad Universitaria: bosque alrededor del búho, prado claro adentro y árboles en hilera a lo largo de las alas y del anillo.
+  for (const g of plan.greens) if (g.tipo === 'campus') {
+    const monte = seeded(8123), xs = g.ring.map((p) => p[0]), ys = g.ring.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    for (let i = 0; i < (w * h / 62) * share; i++) { const p: Point = [x0 + monte() * w, y0 + monte() * h], q = alCampus(p), dado = monte(), talla = monte(), dentro = inside(q, ANILLO); if (!inside(p, g.ring) || near(g.ring, ...p, 4) || !despejado(q, dentro ? 3 : 2.2) || (dentro && (dado > 0.2 || Math.hypot(q[0], q[1] - 88) < 60))) continue; (talla < (dentro ? 0.8 : 0.62) ? round : tall).push([...p, 0.8 + monte() * (dentro ? 0.45 : 0.8)]); }
+    const hilera = (l: Ring, lado: number, paso: number, talla: number) => { const path = new Path(l); for (let d = paso / 2; d < path.length; d += paso * (0.92 + monte() * 0.16)) { const s = path.sample(d), q: Point = [s.x + s.dy * lado, s.y - s.dx * lado]; if (despejado(q, 0.7)) round.push([...alMundo(q), talla * (0.85 + monte() * 0.3)]); } };
+    for (const a of PASEOS) if (a.alameda) for (const k of [-1, 1]) hilera(a.linea, k * (a.ancho / 2 + 1.7), 8.5, 0.72); for (const k of [-1, 1]) hilera([...ANILLO, ANILLO[0]], k * (CALZADA / 2 + 4.2), 11, 0.85); for (const k of [-1, 1]) hilera(ACCESOS[0].linea, k * (ACCESOS[0].ancho / 2 + 3.4), 9, 0.9);
   }
   // Franja verde de las avenidas: urapanes y eucaliptos en hilera, palmas camino al aeropuerto y matas entre árbol y árbol.
   const vera = seeded(5501), franjas = new Map<string, Ring[]>(); for (const g of plan.greens) if (g.tipo === 'jardin') { const k = g.id.slice(7, g.id.lastIndexOf('-')); (franjas.get(k) ?? franjas.set(k, []).get(k)!).push(g.ring); }

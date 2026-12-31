@@ -2,17 +2,18 @@
 // En 3D se levanta; en 2D toda la hoja se aplana con un mismo número.
 import earcut from 'earcut';
 import * as THREE from 'three';
+import { ACCESOS, alMundo, ANILLO, OJOS, PASEOS, PICO, PLAZAS, recintoDe } from '../mundo/campus.ts';
 import { Drape } from '../mundo/malla.ts';
 import { area, centroid, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import type { Theme } from '../mundo/tema.ts';
 
-const TINTAS = ['cielo', 'campo', 'monte', 'paramo', 'calle', 'manzana', 'verde', 'plaza', 'agua', 'pista', 'via', 'orilla', 'arteria', 'troncal', 'filo', 'peatonal', 'techo', 'muro', 'hito', 'predio', 'tierra', 'huerta'] as const;
+const TINTAS = ['cielo', 'campo', 'monte', 'paramo', 'calle', 'manzana', 'verde', 'plaza', 'agua', 'pista', 'via', 'orilla', 'arteria', 'troncal', 'filo', 'peatonal', 'techo', 'muro', 'hito', 'predio', 'tierra', 'huerta', 'prado', 'ojo', 'pico', 'hondo'] as const;
 type Tinta = (typeof TINTAS)[number];
 /** Tres hojas: de día clara, al atardecer cálida y de noche azul. */
 export const CARTA: Record<Theme, Record<Tinta, string>> = {
-  dia: { cielo: '#dce7ea', campo: '#e7ecd2', monte: '#bdd4a4', paramo: '#d8d2ab', calle: '#fffdf8', manzana: '#efe9dc', verde: '#bcd99f', plaza: '#ecd8b6', agua: '#9ccadd', pista: '#cfd4d6', via: '#ffffff', orilla: '#d6cbb6', arteria: '#fbe3a4', troncal: '#f3bd5c', filo: '#d4913a', peatonal: '#edbda2', techo: '#fbf8f0', muro: '#d6cab4', hito: '#e8b296', predio: '#f0dabd', tierra: '#dfcda8', huerta: '#cddcab' },
-  atardecer: { cielo: '#f0cdb6', campo: '#ecdcb6', monte: '#b9bd90', paramo: '#d9bf97', calle: '#fff4e6', manzana: '#f2dcc6', verde: '#c3c98e', plaza: '#efcda3', agua: '#9fb4cf', pista: '#d3c4c0', via: '#fff7ec', orilla: '#d9b79c', arteria: '#fdd793', troncal: '#f0a553', filo: '#c4703a', peatonal: '#eaa98c', techo: '#fdeedd', muro: '#cfae9a', hito: '#e59a7c', predio: '#f2ccac', tierra: '#ddbb93', huerta: '#cfcb9a' },
-  noche: { cielo: '#101a31', campo: '#1a2a3f', monte: '#1c3a40', paramo: '#2c3444', calle: '#3b4a6d', manzana: '#212e4c', verde: '#24493f', plaza: '#4a4358', agua: '#16456a', pista: '#36405a', via: '#5b6c93', orilla: '#18233f', arteria: '#8d7f63', troncal: '#d99a4a', filo: '#5a3f2c', peatonal: '#80595a', techo: '#33436a', muro: '#1a2543', hito: '#a35a45', predio: '#463f57', tierra: '#3a3a4c', huerta: '#264238' },
+  dia: { cielo: '#dce7ea', campo: '#e7ecd2', monte: '#bdd4a4', paramo: '#d8d2ab', calle: '#fffdf8', manzana: '#efe9dc', verde: '#bcd99f', plaza: '#ecd8b6', agua: '#9ccadd', pista: '#cfd4d6', via: '#ffffff', orilla: '#d6cbb6', arteria: '#fbe3a4', troncal: '#f3bd5c', filo: '#d4913a', peatonal: '#edbda2', techo: '#fbf8f0', muro: '#d6cab4', hito: '#e8b296', predio: '#f0dabd', tierra: '#dfcda8', huerta: '#cddcab', prado: '#d9ecba', ojo: '#e39a78', pico: '#f0b35a', hondo: '#3f6b4c' },
+  atardecer: { cielo: '#f0cdb6', campo: '#ecdcb6', monte: '#b9bd90', paramo: '#d9bf97', calle: '#fff4e6', manzana: '#f2dcc6', verde: '#c3c98e', plaza: '#efcda3', agua: '#9fb4cf', pista: '#d3c4c0', via: '#fff7ec', orilla: '#d9b79c', arteria: '#fdd793', troncal: '#f0a553', filo: '#c4703a', peatonal: '#eaa98c', techo: '#fdeedd', muro: '#cfae9a', hito: '#e59a7c', predio: '#f2ccac', tierra: '#ddbb93', huerta: '#cfcb9a', prado: '#dfe0aa', ojo: '#d98463', pico: '#ee9f45', hondo: '#5a6b45' },
+  noche: { cielo: '#101a31', campo: '#1a2a3f', monte: '#1c3a40', paramo: '#2c3444', calle: '#3b4a6d', manzana: '#212e4c', verde: '#24493f', plaza: '#4a4358', agua: '#16456a', pista: '#36405a', via: '#5b6c93', orilla: '#18233f', arteria: '#8d7f63', troncal: '#d99a4a', filo: '#5a3f2c', peatonal: '#80595a', techo: '#33436a', muro: '#1a2543', hito: '#a35a45', predio: '#463f57', tierra: '#3a3a4c', huerta: '#264238', prado: '#37705a', ojo: '#b8644b', pico: '#e59a3f', hondo: '#0d1c26' },
 };
 
 const RECETA = /* glsl */ `
@@ -90,6 +91,12 @@ export class Carta {
     for (const c of plan.orla.caminos) verdes.ribbon(c.line, -c.ancho * 0.8, c.ancho * 0.8, this.clase('tierra'), 0.04);
     for (const l of plan.orla.lotes) verdes.polygon([l.ring], this.clase(l.tipo === 'barro' || l.tipo === 'cancha' ? 'tierra' : 'huerta'), 0.05);
     for (const g of plan.greens) if (VERDE[g.tipo]) verdes.polygon([g.ring], this.clase(VERDE[g.tipo]), g.tipo === 'asfalto' ? 0.1 : 0.06);
+    // El campus: bosque oscuro alrededor, prado claro adentro y las canchas por ojos. Así el búho se lee desde lejos.
+    const recinto = recintoDe(plan.greens), w = (r: Ring) => r.map(alMundo), eje = w([...ANILLO, ANILLO[0]]); if (recinto) {
+      verdes.polygon([recinto], this.clase('monte'), 0.06); verdes.polygon([w(ANILLO)], this.clase('prado'), 0.09); for (const p of PASEOS) verdes.ribbon(w(p.linea), -Math.max(2, p.ancho / 2), Math.max(2, p.ancho / 2), this.clase('peatonal'), 0.12); verdes.polygon([w(PLAZAS[0])], this.clase('plaza'), 0.13); verdes.polygon([w(PICO)], this.clase('pico'), 0.15);
+      for (const o of OJOS) { verdes.polygon([w(o.borde)], this.clase('ojo'), 0.14); verdes.polygon([w(o.prado)], this.clase('verde'), 0.17); verdes.polygon([w(o.pupila)], this.clase('hondo'), 0.2); }
+      for (const a of ACCESOS) { bordes[0].ribbon(w(a.linea), -6, 6, this.clase('orilla'), 0.2); vias[2].ribbon(w(a.linea), -4, 4, this.clase('via'), 0.24); } bordes[0].ribbon(eje, -7, 7, this.clase('orilla'), 0.2); vias[2].ribbon(eje, -4.8, 4.8, this.clase('via'), 0.24);
+    }
     for (const p of plan.places) if (p.planta && !['cerro', 'mirador'].includes(p.categoria)) {
       const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), w = p.planta[0] / 2 + 3, h = p.planta[1] / 2 + 3;
       verdes.polygon([([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(([x, y]): Point => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c])], this.clase(p.categoria === 'plaza' ? 'plaza' : p.nivel === 'A' ? 'hito' : 'predio'), 0.12);

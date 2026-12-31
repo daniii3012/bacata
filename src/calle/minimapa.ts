@@ -1,5 +1,6 @@
 // Minimapa: el plano pintado una sola vez y girado según hacia dónde se avanza.
 import { CARTA } from '../mapa/carta.ts';
+import { ACCESOS, alMundo, ANILLO, OJOS, PASEOS, PICO, PLAZAS, recintoDe } from '../mundo/campus.ts';
 import type { Plan, Ring } from '../mundo/plano.ts';
 
 const SCALE = 0.42, C = CARTA.dia;
@@ -13,7 +14,8 @@ export class Minimap {
     g.fillStyle = C.campo; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     for (const p of plan.perimeters) shape([p], C.calle);
     for (const b of plan.blocks) shape(b.rings, C.manzana);
-    for (const v of plan.greens) if (v.tipo !== 'lago') shape([v.ring], v.tipo === 'plaza' ? C.plaza : v.tipo === 'asfalto' ? C.pista : v.tipo === 'ladera' ? C.monte : C.verde);
+    for (const v of plan.greens) if (v.tipo !== 'lago') shape([v.ring], v.tipo === 'plaza' ? C.plaza : v.tipo === 'asfalto' ? C.pista : ['ladera', 'campus'].includes(v.tipo) ? C.monte : C.verde);
+    if (recintoDe(plan.greens)) { const w = (r: Ring) => r.map(alMundo), eje = w([...ANILLO, ANILLO[0]]); shape([w(ANILLO)], C.prado); for (const o of OJOS) { shape([w(o.pista)], C.ojo); shape([w(o.prado)], C.verde); shape([w(o.pupila)], C.hondo); } for (const p of PASEOS) stroke(w(p.linea), Math.max(4.4, p.ancho), C.peatonal); shape([w(PLAZAS[0])], C.plaza); shape([w(PICO)], C.pico); for (const a of ACCESOS) stroke(w(a.linea), 8, C.via); stroke(eje, 13, C.orilla); stroke(eje, 9, C.via); }
     for (const c of plan.orla.caminos) stroke(c.line, 7, C.tierra); for (const l of plan.orla.lotes) shape([l.ring], l.tipo === 'huerta' ? C.huerta : l.tipo === 'pasto' ? C.huerta : C.tierra);
     for (const r of plan.rivers) stroke(r.line, r.ancho, C.agua);
     for (const v of plan.greens) if (v.tipo === 'lago') shape([v.ring], C.agua);

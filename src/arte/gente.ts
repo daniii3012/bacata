@@ -131,7 +131,7 @@ export class Crowd {
   readonly group = new THREE.Group(); private papeles = new Map<Quien, Papel>(); private walks = new Map<string, Paseo[]>(); private live: Paseo[] = []; private last = new THREE.Vector2(9e9, 9e9); private id = 0; /** Cuánta gente hay a menos de 30 m. */ cerca = 0;
   /** `piso` dice cuánto sube el andén sobre el terreno. */
   constructor(private plan: Plan, amount: number, private piso: (x: number, y: number) => number) {
-    for (const q of [...new Set(VAN), 'cuentero'] as Quien[]) this.papeles.set(q, new Papel(q, this.group));
+    for (const q of [...new Set(VAN), 'cuentero', 'viajera'] as Quien[]) this.papeles.set(q, new Papel(q, this.group));
     const next = seeded(90), busy: Record<string, number> = { torres: 2.2, comercio: 2.4, colonial: 1.6, republicano: 1.8, popular: 1.5, ladera: 1.3 }, propia = (p: Point) => plan.cuadras.some((q) => inside(p, q.contorno));
     for (const b of plan.blocks) {
       const ring = b.rings[0], c = centroid(ring), teja = esDeTeja(plan.districts[b.district].tipologia); if (propia(c)) continue; const loop: Ring = [...ring, ring[0]].map(([x, y]) => { const d = Math.hypot(c[0] - x, c[1] - y) || 1, k = Math.min(teja ? 0.8 : 1.5, d * 0.2) / d; return [x + (c[0] - x) * k, y + (c[1] - y) * k]; }), path = new Path(loop), n = Math.floor((path.length / 46) * amount * (busy[plan.districts[b.district].tipologia] ?? 1) * (0.5 + next()));

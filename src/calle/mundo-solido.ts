@@ -1,5 +1,6 @@
 // Qué se puede pisar: edificios por celdas y una rejilla de superficies (calle, agua, campo).
 import type { Collider } from '../mundo/ciudad.ts';
+import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, OJOS, PASEOS, PLAZAS, recintoDe } from '../mundo/campus.ts';
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
 import { laderas, type Laderas } from '../mundo/laderas.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
@@ -41,6 +42,12 @@ export class SolidWorld {
     for (const l of plan.orla.lotes) if (l.tipo !== 'pasto') this.paint(l.ring, STREET);
     for (const c of plan.orla.caminos) this.stroke(c.line, c.ancho + 1, STREET);
     for (const a of plan.avenues) this.stroke(a.line, a.ancho + 1.5, a.tipo === 'peatonal' ? PLAZA : STREET);
+    if (recintoDe(plan.greens)) {
+      const eje = [...ANILLO, ANILLO[0]].map(alMundo); this.stroke(eje, CALZADA + 4.4, BLOCK); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho + 3.2, BLOCK);
+      for (const p of PASEOS) this.stroke(p.linea.map(alMundo), p.ancho, PLAZA); for (const r of [...PLAZAS, ...OJOS.map((o) => o.pista)]) this.paint(r.map(alMundo), PLAZA);
+      for (const o of OBRAS) this.paint(contorno(o, 1.6), PLAZA);
+      this.stroke(eje, CALZADA, STREET); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho, STREET);
+    }
     for (const v of this.loma.vias) for (const m of v.miradores) this.paint(m.anillo, PLAZA);
   }
   private paint(ring: Ring, value: number, keep = -1) {

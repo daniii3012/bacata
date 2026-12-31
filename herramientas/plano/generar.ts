@@ -6,6 +6,7 @@ import { follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 import { orla } from './orla.ts';
+import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, PLAZA } from '../../src/mundo/campus.ts';
 import { balcones } from '../../src/mundo/laderas.ts';
 import { Path, type Ladera } from '../../src/mundo/plano.ts';
 
@@ -299,6 +300,23 @@ export async function buildCity() {
     q.lotes.forEach((lote, i) => { const casa = trazarCasa(q, lote, (u, v) => alturaEn(q.parche, u, v)); buildings.push({ ring: lote.contorno.map((p) => mundo(q, p)), height: casa.alto, roof: 'teja', district, tint: Math.floor(casa.semilla * 256), base: casa.piso, autor: [n, i] }); });
   });
 
+  // 5b. Ciudad Universitaria: un solo recinto entre la 26, la NQS y el parque. Lo que había generado adentro se recorta y sus edificios vienen trazados.
+  const anillo = ANILLO.map(alMundo), marcoCampus = ([[-126, -230], [300, -230], [300, 260], [-126, 260]] as Point[]).map(alMundo), vias = [...reserva, ...banks], parque = union(greens.filter((g) => g.id === 'simon-bolivar').map((g) => g.poligono));
+  /* La lengüeta de parque que quedaría entre la oreja y el canal. */ const HOMBRO: Ring = [[-690, 1440], [-630, 1440], [-640, 1492], [-706, 1517]];
+  const mayor = (r: Ring[]) => r.reduce((a, b) => (Math.abs(area(a)) > Math.abs(area(b)) ? a : b)), campus = clean(mayor(difference([mayor(union([...difference([marcoCampus], [...vias, ...parque]).filter((r) => inside(centroid(anillo), r)), ...offset([anillo], 15), HOMBRO]))], vias)));
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const { shape, district } = blocks[i]; if (!intersection([shape.outer], [campus]).length) continue;
+    const rest = shapes(offset(offset(difference([shape.outer, ...shape.holes], offset([campus], 11)), -2), 2)).filter((s) => Math.abs(area(s.outer)) > 130);
+    blocks.splice(i, 1, ...rest.map((s) => ({ shape: { outer: clean(s.outer), holes: s.holes }, district })));
+  }
+  const cerca = offset([campus], 13); for (let i = buildings.length - 1; i >= 0; i--) if (intersection([buildings[i].ring], cerca).length) buildings.splice(i, 1);
+  for (let i = pockets.length - 1; i >= 0; i--) if (inside(centroid(pockets[i]), campus)) pockets.splice(i, 1);
+  const universidad = districts.findIndex((d) => d.id === 'universidad');
+  OBRAS.forEach((o, i) => { const ring = contorno(o); buildings.push({ ring, height: o.pisos * o.piso + 0.9, roof: 'plana', district: universidad, tint: (i * 37) % 256, base: ring.reduce((s, p) => s + sample(terrain, p), 0) / 4, autor: [-1, i] }); });
+  // El punto del mapa es la plaza; el modelo suelto de antes sobra.
+  const sitios = places.map((p) => (p.id === 'u-nacional' ? { ...p, pos: alMundo(PLAZA.centro).map((v) => +v.toFixed(1)) as Point, planta: undefined } : p));
+  const verdes = greens.map((g) => (g.id === 'simon-bolivar' ? { ...g, poligono: mayor(difference(parque, [campus])) } : g)); verdes.push({ id: 'ciudad-universitaria', nombre: 'Ciudad Universitaria', tipo: 'campus', poligono: campus });
+
   // 6. Piso de piedra: las calles de los barrios de teja, sin las avenidas que los cruzan.
   const plazas = places.filter((p) => p.planta && p.categoria === 'plaza').map((p) => rectangle(p.pos, [p.planta![0] + 6, p.planta![1] + 6], p.giro));
   const pisos = districts.flatMap((d, index) => {
@@ -307,7 +325,7 @@ export async function buildCity() {
     return shapes(difference(zone, [...blocks.map((b) => b.shape.outer), ...asphalt, ...banks, ...parks, ...plazas, ...hoods])).filter((s) => Math.abs(area(s.outer)) > 40).map((shape) => ({ district: index, shape }));
   });
 
-  return { pisos, cuadras, nodes, avenues: roads, districts, tramas, typologies, places, orillas, orla: borde, greens: [...greens, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
+  return { pisos, cuadras, nodes, avenues: roads, districts, tramas, typologies, places: sitios, orillas, orla: borde, greens: [...verdes, ...monte], rivers, relief, terrain, asphalt, water, banks, blocks, streets, buildings, pockets, lines, tracks, stations };
 }
 
 export type City = Awaited<ReturnType<typeof buildCity>>;
@@ -319,6 +337,7 @@ async function write(city: City) {
   const roofs = ['plana', 'teja', 'aguda', 'escalonada', 'terraza', 'diente'];
   const calzadas: Calzada[] = city.avenues.filter((a) => !['sendero', 'peatonal'].includes(a.tipo)).map((a) => ({ caja: marco(a.line), franja: ribbon(a.line, a.ancho + 0.4) }));
   for (const a of city.avenues) if (a.laderas) for (const m of balcones(a.id, new Path(a.line))) calzadas.push({ caja: marco(m.filo), franja: offset([area(m.filo) < 0 ? [...m.filo].reverse() : m.filo], 0.25) });
+  const interna = (l: Ring, ancho: number) => calzadas.push({ caja: marco(l), franja: ribbon(l, ancho + 0.4) }); interna([...ANILLO, ANILLO[0]].map(alMundo), CALZADA); for (const a of ACCESOS) interna(a.linea.map(alMundo), a.ancho);
   const plan = {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
@@ -353,7 +372,7 @@ async function write(city: City) {
   await writeFile(new URL('terreno.bin', out), Buffer.from(Int16Array.from(city.terrain.heights, (h) => Math.round(h * 50)).buffer));
 }
 
-const PISADOS = new Set(['parque', 'plaza', 'humedal', 'ladera', 'jardin']);
+const PISADOS = new Set(['parque', 'plaza', 'humedal', 'ladera', 'jardin', 'campus']);
 const marco = (r: Ring) => { const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
 type Calzada = { caja: number[]; franja: Ring[] };
 /** El verde sin las calzadas que lo cruzan, o nada si ninguna lo pisa. */

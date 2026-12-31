@@ -5,7 +5,7 @@ import { air, dress, skyDome } from '../arte/aire.ts';
 import { HEAD } from '../arte/materia.ts';
 
 export const CAPAS = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina'] as const;
-export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17, ladrillo: 18, bloque: 19, concreto: 20, enchape: 21, lamina: 22, /* Lámina pintada: usa la textura de la pintura y al gastarse deja ver óxido, no madera. */ esmalte: 23, /* Piedra labrada clara: molduras de una sola tinta, con la veta apenas insinuada. */ canteria: 24 } as const;
+export const MATERIAL = { panete: 0, pintada: 1, madera: 2, teja: 3, piedra: 4, empedrado: 5, laja: 6, tablon: 7, adobe: 8, hierro: 9, tela: 10, tierra: 11, vidrio: 12, hoja: 13, luz: 14, liso: 15, agua: 16, impreso: 17, ladrillo: 18, bloque: 19, concreto: 20, enchape: 21, lamina: 22, /* Lámina pintada: usa la textura de la pintura y al gastarse deja ver óxido, no madera. */ esmalte: 23, /* Piedra labrada clara: molduras de una sola tinta, con la veta apenas insinuada. */ canteria: 24, /* Pañete liso y encalado de la ciudad moderna: parejo, con apenas lluvia bajo las cornisas. */ estuco: 25 } as const;
 export type Material = keyof typeof MATERIAL;
 /** Lado de la baldosa en metros, brillo base y cuánto se marca el relieve. */
 const LADO = [3, 1.6, 1.6, 1.2, 2, 2.2, 2.9, 2, 2.4, 0.8, 1, 2, 2.04, 2.04, 3, 1.6, 1.52], ASPERO = [0.93, 0.5, 0.68, 0.8, 0.84, 0.74, 0.7, 0.5, 0.96, 0.44, 0.96, 1, 0.9, 0.94, 0.88, 0.24, 0.46], HONDO = [0.7, 0.9, 1, 0.9, 1.15, 1.35, 1.1, 0.9, 1, 0.5, 0.8, 1.1, 1, 1, 0.9, 0.8, 1];
@@ -28,11 +28,12 @@ const CUERPO = `
   { pM = int(vDato.a * 255. + .5); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N; vec4 D = clamp(vDato, 0., 1.); float canto = D.g, suerte = fract(D.b * 3.7 + vB.a); vec3 c = max(vPropio.rgb, 0.);
     vec3 T = normalize(cross(vec3(0., 1., 0.), N) + vec3(1e-4, 0., 0.)); vec2 pared = vMt; vec4 G = grano(pared * .037 + suerte * .3), F = grano(pared * .31); float brocha = grano(vec2(pared.x * .9 + pared.y * .25, pared.y * .16 - pared.x * .05)).g;
     // Los materiales con textura son los doce primeros y los que siguen al impreso.
-    pT = pM < 12 ? pM : pM == 23 ? 1 : pM == 24 ? 4 : pM >= 18 ? pM - 6 : -1;
+    pT = pM < 12 ? pM : pM == 23 ? 1 : pM == 24 ? 4 : pM == 25 ? 0 : pM >= 18 ? pM - 6 : -1;
     if (pT >= 0) {
       vec2 q = vMt / LADO[pT]; vec3 r = texture(tRelieve, vec3(q, float(pT))).xyz; vec3 t = texture(tColor, vec3(q, float(pT))).rgb; float alto = r.z; vec2 nm = r.xy * 2. - 1.;
       if (pM == 0 || pM == 1 || pM == 10) { vec3 media = textureLod(tColor, vec3(.5, .5, float(pM)), 12.).rgb; t = t / max(dot(media, vec3(.333)), .05); c *= pM == 1 ? vA.rgb : pM == 0 ? vB.rgb : vec3(1.); c *= mix(vec3(1.), t, .9); }
       else if (pM == 23) { vec3 media = textureLod(tColor, vec3(.5, .5, 1.), 12.).rgb; c *= vA.rgb * mix(1., dot(t, vec3(.333)) / max(dot(media, vec3(.333)), .05), .3); nm *= .22; }
+      else if (pM == 25) { vec3 media = textureLod(tColor, vec3(.5, .5, 0.), 12.).rgb; c *= mix(1., dot(t, vec3(.333)) / max(dot(media, vec3(.333)), .05), .1); nm *= .22; float lava = grano(vec2(pared.x * .31 + suerte, pared.y * .023)).g; c = mix(c, c * vec3(.8, .78, .76), smoothstep(.6, .88, lava) * .28); c *= 1.17 - .3 * G.r; }
       // Cantería de un emblema (suerte de 1 en adelante): manda el color del edificio y la veta queda apenas insinuada.
       else if (pM == 24 || (pM == 4 && vB.a >= 1.)) { float media = max(dot(textureLod(tColor, vec3(.5, .5, 4.), 12.).rgb, vec3(.333)), .05), veta = dot(t, vec3(.333)) / media; c *= (vB.a >= 1. ? mix(vB.rgb, vec3(dot(vB.rgb, vec3(.3, .5, .2))) * vec3(1.06, 1., .9), .5) : vec3(1.)) * (.74 + .26 * veta) * (.9 + .2 * fract(D.b * 5.3)); nm *= .32; }
       else c *= t;
@@ -55,10 +56,10 @@ const CUERPO = `
       else if (pM == 22) { pMetal = .5; c *= .86 + .28 * D.b; /* El cinc de una mansarda se pone gris, no se oxida. */ if (vB.a >= 1.) c = mix(c, vec3(dot(c, vec3(.333))) * vec3(.9, 1., 1.14), .82); }
       else if (pM != 24 && (pM != 4 || vB.a < 1.)) c *= .84 + .3 * D.b;
       // Mojado: el agua se queda en lo hondo y en los charcos.
-      if (N.y > .8 && pM > 3 && pM < 8) { float moja = uWet * smoothstep(.35, .7, grano(vWorld.xz * .037).r + (.5 - alto) * .5), charco = smoothstep(.6, .68, grano(vWorld.xz * .013 + .4).r + (.5 - alto) * .12 - (1. - uWet) * .16); c *= 1. - .42 * moja - .3 * charco; pAspero = mix(pAspero, .3, moja * .8); pAspero = mix(pAspero, .045, charco); nm *= 1. - charco * .96; pPlano = charco; }
+      if (N.y > .8 && ((pM > 3 && pM < 8) || pM == 25)) { float moja = uWet * smoothstep(.35, .7, grano(vWorld.xz * .037).r + (.5 - alto) * .5), charco = smoothstep(.6, .68, grano(vWorld.xz * .013 + .4).r + (.5 - alto) * .12 - (1. - uWet) * .16); c *= 1. - .42 * moja - .3 * charco; pAspero = mix(pAspero, .3, moja * .8); pAspero = mix(pAspero, .045, charco); nm *= 1. - charco * .96; pPlano = charco; }
       pRelieve = normalize(vec3(nm * HONDO[pT] * vec2(1., -1.), 1.));
       // Pincelada: trazos anchos de valor y canto encendido, como repasado a mano.
-      c *= .92 + .17 * smoothstep(.3, .7, brocha); c = mix(c, c * 1.5 + .035, canto * (pM == 0 ? 0. : .85) * smoothstep(.25, .6, F.r)); c = mix(c * vec3(.78, .74, .86), c, smoothstep(.1, .55, alto + .25));
+      c *= pM == 25 ? .985 + .03 * smoothstep(.3, .7, brocha) : .92 + .17 * smoothstep(.3, .7, brocha); c = mix(c, c * 1.5 + .035, canto * (pM == 0 ? 0. : .85) * smoothstep(.25, .6, F.r)); c = mix(c * vec3(.78, .74, .86), c, smoothstep(.1, .55, alto + .25));
     } else if (pM == 13) { c *= .72 + .5 * suerte; c = mix(c, c * vec3(1.25, 1.12, .6), F.g * .4); pAspero = .62; pHoja = 1.; }
     else if (pM == 14) { pLuz += c * mix(.3, 3.6, uNight); c *= .5; pAspero = .3; }
     else if (pM == 16) { vec2 w = vWorld.xz; pRelieve = normalize(vec3((grano(w * .21 + uTime * .021).g - .5) * .5 + (grano(w * .5 - uTime * .05).g - .5) * .3, (grano(w * .19 - uTime * .017).g - .5) * .5 + (grano(w * .47 + uTime * .04).g - .5) * .3, 1.)); c = mix(vec3(.035, .075, .07), vec3(.75, .85, .86), canto * smoothstep(.35, .7, grano(w * .6 + uTime * .09).g)); pAspero = .04; }
