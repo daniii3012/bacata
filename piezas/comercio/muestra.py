@@ -11,10 +11,10 @@ t.gente=[(-4.991,0,1.343,79),(-1.587,0,1.095,43),(4.621,0,1.339,-39)]
 t.anden(16,3.991)
 t.arbol(6.382,0,2.319,1.369)
 t.vista=(0,4.766,19.01,16,21.06,2.41)
-t.ojo=(-1.022,6.022,11.187,19,8.563,3.382)
-t.noche=(-.086,6.092,14.741,9,10.485,3.523)
+t.ojo=(-1.154,2.142,10.672,-13,8.272,1.683)
+t.noche=(.03,2.951,13.982,13,10.716,1.975)
 t.cal='#f6d7b8'
-names=["ferreteria","cafeteria","persiana_media"]
+names=["local_ropa","panaderia","local_zapatos"]
 for j,name in enumerate(names):
     x = (j-1)*3.51
     t.pintura = ('#087c83','#a94525','#a23143')[j]
@@ -36,4 +36,16 @@ for j,name in enumerate(names):
         put('losa',x,z+2.944,escala=(1.17,1,1))
         if not warehouse:
             put('aire',x+1.206,z+.614)
-t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'b')
+put('toldo',3.51,2.239)
+put('maniqui',-4.262,0,1.452,18,'#d83944')
+put('maniqui_media',-3.539,0,1.357,-12,'#ebae24')
+put('perchero',-2.196,0,1.836,-13,'#279b92')
+put('aviso_bandera',-1.74,2.616)
+put('aviso_bandera',5.057,2.807)
+put('aviso_neon',.213,2.083,.149)
+t.gente=[(-5.061,0,2.014,94),(-.947,0,1.487,12),(3.931,0,1.277,-26)]
+# Sale de la esquina hacia la acera de enfrente.
+c('hierro',-5.162,3.271,6.129,.082,6.542,.082)
+put('pasacalle',-5.162,4.986,3.071,-90)
+t.vista=(-.47,4.766,19.697,-22,21.46,2.431)
+t.ver(sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'c')

@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Bodegas, oficinas, vidrio espejo, losa y aire. Quedan los avisos y la mercancía del andén.
+**Última entrega:** C · Avisos, lona, maniquíes y perchero. Las 22 piezas de comercio popular quedan para revisar.
 
 **Dudas:** ninguna pendiente.
+
+## C · Avisos, lona, maniquíes y perchero
+
+La cuadra final tiene tres locales y tres pisos. La bandera da luz a ambos lados y el neón dibuja un pocillo con plato y vapor. El pasacalle cruza desde la esquina con 6 m entre amarres. Cajas y banderas están listas para que Dirección componga el texto. El toldo lleva dos brazos con tornapuntas y diez festones de lona.
+
+La ropa usa el tinte A. En el andén hay dos maniquíes de 1,70 m, uno de cuerpo entero y otro de torso sobre pie. El perchero rodante mide 1,50 m y lleva ocho prendas. Para el montaje, usar el origen a nivel de andén en los tres y a la altura de fijación en las otras piezas. Los avisos y las ventanas se mantienen por debajo de 3.000 y 300 triángulos.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](08-comercio/c-conjunto.jpg) | ![Detalle](08-comercio/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](08-comercio/c-dia.jpg) | ![Montaje provisional de noche](08-comercio/c-noche.jpg) |
+
+[Frente y versión sencilla](08-comercio/c-frente.jpg) · [Giro de 45°](08-comercio/c-giro.jpg) · [Contraluz](08-comercio/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `com_aviso_bandera` | — | 624 | 96 |
+| `com_aviso_neon` | — | 2.188 | 96 |
+| `com_pasacalle` | — | 672 | 120 |
+| `com_maniqui` | — | 1.332 | 198 |
+| `com_maniqui_media` | — | 1.036 | 104 |
+| `com_perchero` | — | 2.236 | 168 |
+| `com_toldo` | — | 2.116 | 224 |
+
+[Archivo del juego](../../../public/arte/piezas/comercio.glb) · [Fuente](../../../piezas/comercio/comercio.blend) · [Muestra](../../../piezas/comercio/muestra.py). En esta subida el archivo del juego reúne 22 piezas y pesa 3.668.100 bytes.
 
 ## B · Bodegas, oficinas, vidrio espejo, losa y aire
 
