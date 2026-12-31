@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Niebla } from '../src/mapa/niebla.ts';
+import { Niebla, trasluce } from '../src/mapa/niebla.ts';
 import type { Ring } from '../src/mundo/plano.ts';
 
 const LIMITES: [number, number, number, number] = [-1600, -1600, 1600, 1600], ciudad: Ring = [[-1600, -1600], [0, -1600], [0, 1600], [-1600, 1600]];
@@ -31,4 +31,9 @@ test('lo explorado se guarda y se retoma', () => {
 
 test('una partida de otro plano o dañada empieza limpia', () => {
   const n = nueva(); assert.equal(n.retomar(null), false); assert.equal(n.retomar('hola'), false); assert.equal(n.retomar('10x10:AA==:AA=='), false); assert.equal(n.retomar(`${n.columnas}x${n.filas}:%%%:%%%`), false); assert.equal(n.parte(), 0);
+});
+
+test('la niebla se trasluce al acercar el mapa, sin contar como explorado', () => {
+  assert.equal(trasluce(13000), 0); assert.equal(trasluce(Infinity), 0); assert.equal(trasluce(900), 1); let antes = -1; for (let d = 6000; d >= 90; d -= 100) { const v = trasluce(d); assert.ok(v >= antes); antes = v; }
+  assert.equal(nueva().sabe(0, 0), 0);
 });

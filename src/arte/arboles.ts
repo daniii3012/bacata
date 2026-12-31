@@ -72,7 +72,7 @@ export class Trees {
     const hojas = follaje(this.lamina), usadas = new Set(spots.map((s) => this.variante(s)));
     for (const s of spots) { const k = `${Math.floor(s.x / 70)},${Math.floor(s.y / 70)}`; (this.cells.get(k) ?? this.cells.set(k, []).get(k)!).push(s); }
     for (const kind of Object.keys(FLORA) as Species[]) for (const clave of FLORA[kind].formas) { if (!usadas.has(clave)) continue;
-      const anillo = (cerca: boolean, from: number, to: number, room: number): Anillo => { const mesh = new THREE.InstancedMesh(forma(huesos, kind, clave, cerca), hojas, room); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = cerca; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.group.add(mesh); return { mesh, clave, from, to }; };
+      const anillo = (cerca: boolean, from: number, to: number, room: number): Anillo => { const mesh = new THREE.InstancedMesh(forma(huesos, kind, clave, cerca), hojas, room); mesh.name = `árbol ${kind}`; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = cerca; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.group.add(mesh); return { mesh, clave, from, to }; };
       this.rings.set(clave, [anillo(true, 0, NEAR, 320), anillo(false, NEAR, MIDDLE, 2600)]); }
   }
   /** Llena el horizonte con los retratos de cada especie, por zonas. */
@@ -105,7 +105,7 @@ export class Grass {
     const p: number[] = [], uv: number[] = [], sway: number[] = [], ix: number[] = [];
     for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI + 0.3, dx = Math.cos(a) * 0.3, dz = Math.sin(a) * 0.3, ox = Math.sin(k * 2.1) * 0.07, oz = Math.cos(k * 2.1) * 0.07, de = sway.length; for (const [w, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push(ox + dx * w, v * 0.165 - 0.025, oz + dz * w); uv.push(k * 0.31 + (w > 0 ? 0.3 : 0), v); sway.push(v * 0.22); } ix.push(de, de + 1, de + 2, de, de + 2, de + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('sway', new THREE.Float32BufferAttribute(sway, 1)); g.setIndex(ix);
-    const n = Math.ceil((reach * 2) / step) ** 2; this.mesh = new THREE.InstancedMesh(g, hierba(), n); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
+    const n = Math.ceil((reach * 2) / step) ** 2; this.mesh = new THREE.InstancedMesh(g, hierba(), n); this.mesh.name = 'hierba'; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.receiveShadow = true;
   }
   update(x: number, y: number, active: boolean) {
     if (!active) { this.mesh.count = 0; this.last.set(9e9, 9e9); return; }

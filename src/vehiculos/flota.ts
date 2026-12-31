@@ -1,4 +1,5 @@
 // Flota: carga los vehículos horneados y dibuja muchos a la vez. Cada cuadro se vacía, se anotan los que hay cerca y se cierra.
+import { bultoDe, type Bulto } from '../calle/bultos.ts';
 import * as THREE from 'three';
 import { air } from '../arte/aire.ts';
 import { ACABADO, type Ficha, type Nivel, type Pieza, type Rueda } from './formato.ts';
@@ -84,9 +85,13 @@ export class Flota {
 
   /** Empieza un cuadro: `cerca` y `media` son las distancias en metros donde cambia el detalle. */
   abrir(camara: THREE.PerspectiveCamera, cerca = 26, media = 95) { this.cerca = cerca; this.media = media; for (const l of this.lotes) l.n = 0; camara.updateMatrixWorld(); this.ojo.setFromMatrixPosition(camara.matrixWorld); this.cono.setFromProjectionMatrix(this.M.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse)); }
+  /** Contorno de lo que hay a unos pasos de quien juega, sin contar lo que va manejando. */ readonly bultos: Bulto[] = []; propio = false; alcance = 18; private junto = { x: 9e9, y: 9e9 };
+  /** Empieza la cuenta de lo que estorba alrededor de un punto. */
+  estorbar(x: number, y: number) { this.bultos.length = 0; this.junto.x = x; this.junto.y = y; }
   /** Anota un tramo rígido; `base` lleva el cero del tramo a su sitio en el mundo. */
   tramo(id: string, n: number, base: THREE.Matrix4, traje: Traje, g: Gesto = QUIETO) {
     const m = this.modelos.get(id); if (!m) return; const t = m.tramos[n], largo = m.ficha.tramos[n].largo; this.bola.center.set(0, 1.5, largo / 2).applyMatrix4(base); this.bola.radius = largo / 2 + 1.4;
+    if (!this.propio && Math.abs(this.bola.center.x - this.junto.x) + Math.abs(this.bola.center.z + this.junto.y) < this.alcance + largo) this.bultos.push(bultoDe(base.elements, largo, m.ficha.ancho * 0.96, m.ficha.alto));
     const lejos = Math.max(0, this.bola.center.distanceTo(this.ojo) - largo / 2); if (lejos > 70 && !this.cono.intersectsSphere(this.bola)) return;
     const clase: Clase = lejos < this.cerca ? 'a' : lejos < this.media ? 'b' : 'c', { color: c } = traje, poner = (l: Lote | undefined, x: THREE.Matrix4) => l?.poner(x, c.r, c.g, c.b, traje.mugre, g.freno, g.direccional, g.luces, traje.suerte);
     poner(t[clase], base); if (lejos < this.media * 1.6) poner(t.letras, base); if (lejos > this.media * 2.4) return;

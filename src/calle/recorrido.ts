@@ -5,11 +5,13 @@ import { funicular } from '../mundo/monserrate.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
+import { lejania, separar, type Bulto } from './bultos.ts';
 import { FIELD, PLAZA, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
 import { air } from '../arte/aire.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Gesto, Traje } from '../vehiculos/flota.ts';
+import type { Ficha } from '../vehiculos/formato.ts';
 import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
 export type Input = { throttle: number; steer: number; run: boolean; handbrake: boolean; look: number; tilt: number };
@@ -23,6 +25,7 @@ export class Drive {
   private body = new THREE.Group();
   /** Lo que se maneja cuando viene de la flota: modelo, pintura y dónde quedó cada cuerpo la última vez. */
   montura?: { modelo: string; traje: Traje; tramos: THREE.Matrix4[]; dobla: number; nariz: number };
+  /** Medidas de cada modelo, cuando ya cargó. */ fichas?: (modelo: string) => Ficha | undefined;
   /** Eje de cada remolque: sigue al pasador sin resbalar de lado. */
   private cola: { x: number; y: number }[] = []; private rodado = 0; private freno = 0; private cruce = 0; private peso = 0; private antes = 0;
   /** Vagones que siguen la curva por su cuenta; van sueltos en la escena. */
@@ -141,6 +144,23 @@ export class Drive {
     this.sway += (THREE.MathUtils.clamp(turn * this.speed * (v.wheelbase < 1.5 ? 0.045 : -0.006), -0.6, 0.6) - this.sway) * Math.min(1, dt * 7);
     this.advance(dt);
   }
+  /** Cómo es el cuerpo: a pie, un punto; un vehículo lleva círculos de trompa a cola contra los muros y su propia caja contra los demás. */
+  private cuerpo(): { en: number[]; radio: number; caja?: [centro: number, largo: number, ancho: number, alto: number] } {
+    const v = this.vehicle, m = v.manejo === 'libre' && this.montura ? this.fichas?.(this.montura.modelo) : undefined; if (!m) return { en: [0], radio: v.radius };
+    const ejes = m.tramos[0].ruedas.map((r) => r.z), nariz = (Math.min(...ejes) + Math.max(...ejes)) / 2, largo = m.tramos[0].largo, radio = Math.max(0.4, m.ancho / 2), a = nariz - radio, b = nariz - largo + radio, n = Math.max(1, Math.ceil((a - b) / (radio * 1.5)));
+    return { en: a <= b ? [(a + b) / 2] : Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), radio, caja: [nariz - largo / 2, largo / 2, m.ancho / 2 - 0.04, m.alto] };
+  }
+  /** Saca el vehículo de lo que toque; un golpe en la trompa o en la cola además lo endereza. */
+  private salir(x: number, y: number): { x: number; y: number; hit?: Point } {
+    const { en, radio, caja } = this.cuerpo(); let hit: Point | undefined;
+    const golpe = (ex: number, ey: number, o: number, tope = 0.05) => { const s = Math.sin(this.heading), c = Math.cos(this.heading); x += ex; y += ey; if (Math.abs(o) > 0.4) this.heading += THREE.MathUtils.clamp(((ex * c - ey * s) / o) * 0.7, -tope, tope); };
+    if (caja) for (let vez = 0; vez < 2; vez++) for (const cosas of [this.world.bultos, this.world.cajas]) for (const b of cosas) {
+      if (this.z > b.z + b.alto - 0.2 || this.z + caja[3] < b.z) continue; const dx = Math.sin(this.heading), dy = Math.cos(this.heading), yo: Bulto = { x: x + dx * caja[0], y: y + dy * caja[0], dx, dy, largo: caja[1], ancho: caja[2], z: this.z, alto: caja[3] }, e = separar(yo, b); if (!e) continue;
+      const l = Math.hypot(...e) || 1; hit = [e[0] / l, e[1] / l]; golpe(e[0], e[1], caja[0] + THREE.MathUtils.clamp((b.x - yo.x) * dx + (b.y - yo.y) * dy, -caja[1], caja[1]), 0.03);
+    }
+    for (const o of en) { const px = x + Math.sin(this.heading) * o, py = y + Math.cos(this.heading) * o, r = this.world.resolve(px, py, radio, this.suelo(px, py), !caja); if (!r.hit) continue; hit = r.hit; golpe(r.x - px, r.y - py, o); }
+    return { x, y, hit };
+  }
   private advance(dt: number) {
     const v = this.vehicle, total = this.speed * dt, steps = Math.max(1, Math.ceil(Math.abs(total) / 0.8));
     for (let i = 0; i < steps; i++) {
@@ -151,7 +171,7 @@ export class Drive {
         const free = [0.7, -0.7, 1.3, -1.3].map((a): Point => [this.x + (Math.sin(this.heading + a) * total * 0.5) / steps, this.y + (Math.cos(this.heading + a) * total * 0.5) / steps]).find((p) => this.world.at(...p) !== WATER && (this.suelo(...p) - this.suelo(this.x, this.y)) / Math.max(0.02, Math.abs(total) / steps) < v.climb);
         if (!free) { this.speed *= 0.2; return; } [nx, ny] = free; this.speed *= 0.96;
       }
-      const r = this.world.resolve(nx, ny, v.radius, this.suelo(nx, ny));
+      const r = this.salir(nx, ny);
       if (r.hit && v.manejo === 'libre') { const facing = Math.abs(r.hit[0] * Math.sin(this.heading) + r.hit[1] * Math.cos(this.heading)); this.speed *= 1 - facing * 0.5; if (Math.abs(this.speed) > 3) this.speed *= 0.985; }
       this.x = r.x; this.y = r.y;
     }
@@ -206,8 +226,8 @@ export class Drive {
     want.y = Math.max(this.z + up * (0.5 + 0.5 * (reach / far)), this.suelo(want.x, -want.z) + 0.9); if (raso !== undefined) want.y = Math.min(want.y, raso - 0.3);
     // Bajo un puente la cámara se agacha para no meterse en la losa.
     let vientre = Infinity; for (const k of [-0.4, 0, 0.35, 0.7, 1]) vientre = Math.min(vientre, this.world.techo(this.x - Math.sin(a) * reach * k, this.y - Math.cos(a) * reach * k, this.z)); if (vientre < Infinity) { want.y = Math.min(want.y, vientre - 0.55); target.y = Math.min(target.y, vientre - 0.9); }
-    // Pasa por encima de los carros parqueados en vez de atravesarlos.
-    if (this.world.obstacles.some(([ox, oy, r]) => r > 0.6 && Math.hypot(ox - want.x, oy + want.z) < 2)) want.y += 0.9;
+    // Pasa por encima de los vehículos en vez de meterse en ellos.
+    for (const b of this.world.bultos) if (b.z < want.y && lejania(b, want.x, -want.z) < 0.7) want.y = Math.max(want.y, b.z + b.alto + 0.35);
     // Bajo el techo de una estación el metro se maneja desde la cabina.
     if (this.rail && this.halls.some((d) => Math.abs(d - this.rail!.at) < 74)) { const nose = this.rail.path.sample(this.rail.at + 14), ahead = this.rail.path.sample(this.rail.at + 60); want.set(nose.x, this.z + 3, -nose.y); target.set(ahead.x, this.z + 1.6, -ahead.y); }
     if (this.fresh) { this.eye.copy(want); this.fresh = false; } else { const k = 1 - Math.exp(-dt * 9); this.eye.lerp(want, k); }

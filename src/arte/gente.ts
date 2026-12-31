@@ -128,7 +128,7 @@ export class People {
     const f = formas.get(quien); if (!f) throw new Error(`Falta cargar a «${quien}»`); const g = asiento ? montar(f[nivel], asiento) : f[nivel].clone();
     if (bronce) { const p = g.getAttribute('propio'), a = new Uint8Array(p.count * 4).fill(255); for (let i = 0; i < p.count; i++) a[i * 4 + 3] = 1; g.setAttribute('propio', new THREE.BufferAttribute(a, 4, true)); pinta = { arriba: bronce }; }
     this.gesto = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute; g.setAttribute('gesto', this.gesto);
-    this.mesh = new THREE.InstancedMesh(g, material ?? tela(pinta, PINTAS[quien]), room); this.mesh.customDepthMaterial = sombra(); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
+    this.mesh = new THREE.InstancedMesh(g, material ?? tela(pinta, PINTAS[quien]), room); this.mesh.name = `gente ${quien}`; this.mesh.customDepthMaterial = sombra(); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
   }
   step(i: number, fase: number, fuerza: number, pose = DE_PIE, suerte = 0.5) { this.gesto.setXYZW(i, fase, fuerza, pose, suerte); this.gesto.needsUpdate = true; }
 }
@@ -145,7 +145,7 @@ class Papel {
 }
 
 /** Alguien que da vueltas; `perros` van adelante, cada uno con su lugar, y `solo` es un perro sin dueño a la vista. */
-type Paseo = { path: Path; at: number; way: 1 | -1; speed: number; id: number; lane: number; quien: Quien; trota: boolean; perros: { raza: Raza; adelante: number; lado: number }[]; solo: boolean };
+type Paseo = { /** Cuánto se corre hacia un lado para dar paso, y cuánto lleva esperando. */ quite?: number; espera?: number; path: Path; at: number; way: 1 | -1; speed: number; id: number; lane: number; quien: Quien; trota: boolean; perros: { raza: Raza; adelante: number; lado: number }[]; solo: boolean };
 type Reparto = Partial<Record<Quien, number>>;
 /** Quién camina por cada clase de barrio, con su peso. */
 const POR_BARRIO: Record<string, Reparto> = {
@@ -164,6 +164,7 @@ const SE_RECOGE: Partial<Record<Quien, number>> = { colegial: 1, colegiala: 1, a
 const TODOS: Reparto = { ...POR_BARRIO.casa };
 /** Transeúntes que dan la vuelta a su manzana por el andén, y quienes se quedan en su sitio. */
 export class Crowd {
+  /** Quienes están a unos pasos de quien juega: círculos x, y, radio. */ readonly cuerpos: [number, number, number][] = []; alcance = 9;
   readonly group = new THREE.Group(); private papeles = new Map<Quien, Papel>(); private walks = new Map<string, Paseo[]>(); private live: Paseo[] = []; private last = new THREE.Vector2(9e9, 9e9); private id = 0; /** Cuánta gente hay a menos de 30 m. */ cerca = 0;
   /** `piso` dice cuánto sube el andén sobre el terreno. */
   constructor(private plan: Plan, amount: number, private piso: (x: number, y: number) => number, readonly fauna?: Fauna) {
@@ -194,19 +195,26 @@ export class Crowd {
     for (const p of this.plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, h] = [p.planta[0] / 2, p.planta[1] / 2]; cross(([[-w, -h], [w, -h], [w, h], [-w, h]] as Ring).map(([x, y]) => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), 90, 'viejo'); }
   }
   private papel(q: Quien) { let p = this.papeles.get(q); if (!p) this.papeles.set(q, (p = new Papel(q, this.group))); return p; }
+  /** Quien viene de frente se corre a un lado; si no alcanza, espera y al rato da la vuelta. Devuelve a qué paso sigue. */
+  private ceder(w: Paseo, x: number, y: number, rapido: number, dt: number) {
+    const p = w.path.sample(w.at), px = p.x + p.dy * w.lane, py = p.y - p.dx * w.lane, ax = x - px, ay = y - py, ve = 2.8 + rapido * 0.8; if (Math.abs(ax) + Math.abs(ay) > ve * 1.5 + 1) { if (w.quite) w.quite *= Math.exp(-dt * 2); w.espera = 0; return 1; }
+    const dx = p.dx * w.way, dy = p.dy * w.way, frente = ax * dx + ay * dy, lado = ax * dy - ay * dx, ancho = rapido > 3.5 ? 1.7 : 0.75, viene = frente > -0.7 && frente < ve && Math.abs(lado) < ancho + 0.45, quiere = viene ? (lado > 0 ? -1 : 1) * ancho : 0; w.quite = (w.quite ?? 0) + (quiere - (w.quite ?? 0)) * Math.min(1, dt * (viene ? 4.5 : 1.6));
+    if (viene && frente > 0.1 && frente < 0.95 && Math.abs(lado - w.quite) < 0.55) { if ((w.espera = (w.espera ?? 0) + dt) > 3) { w.way = w.way > 0 ? -1 : 1; w.espera = 0; w.quite = -w.quite; } return 0; } return 1;
+  }
   private t = 0; private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private up = new THREE.Vector3(0, 1, 0); private one = new THREE.Vector3(); private donde = new THREE.Vector3();
-  update(dt: number, x: number, y: number, active: boolean, standing: Quieto[] = [], ojo?: THREE.Vector3, rapido = 0) {
-    this.group.visible = active; if (!active) return; this.t += dt; const noche = Math.min(1, air.uNight.value * 1.05);
+  update(dt: number, x: number, y: number, active: boolean, standing: Quieto[] = [], ojo?: THREE.Vector3, rapido = 0, alto = 0, aPie = true) {
+    this.cuerpos.length = 0; this.group.visible = active; if (!active) return; this.t += dt; const noche = Math.min(1, air.uNight.value * 1.05);
     if (this.last.distanceTo(new THREE.Vector2(x, y)) > 14) { this.last.set(x, y); const i = Math.floor(x / 80), j = Math.floor(y / 80); this.live = []; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) this.live.push(...(this.walks.get(`${i + a},${j + b}`) ?? [])); const near = (w: Paseo) => { const p = w.path.sample(w.at); return Math.hypot(p.x - x, p.y - y); }; this.live = this.live.map((w) => [near(w), w] as const).sort((a, b) => a[0] - b[0]).slice(0, 170).map(([, w]) => w); }
     const azar = (n: number) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); }, poner = (quien: Quien, px: number, py: number, pz: number, giro: number, alto: number, fase: number, fuerza: number, pose: number, suerte: number) => {
       // Nadie se le atraviesa a la cámara.
       if (ojo && (ojo.x - px) ** 2 + (ojo.z + py) ** 2 < 2.2 && Math.abs(ojo.y - pz - 1) < 1.6) return; if ((px - x) ** 2 + (py - y) ** 2 < 900) this.cerca++; this.q.setFromAxisAngle(this.up, giro); this.m.compose(this.donde.set(px, pz, -py), this.q, this.one.setScalar(alto * (TALLA[quien] ?? 1))); this.papel(quien).poner(this.m, Math.hypot(px - x, py - y), fase, fuerza, pose, suerte); };
-    this.cerca = 0; for (const s of standing) { if (Math.abs(s.x - x) > 130 || Math.abs(s.y - y) > 130) continue; const a = azar(s.x * 3.1 + s.y * 7.7); poner(s.quien ?? sorteo(TODOS, a), s.x, s.y, s.z ?? this.plan.terrain.height(s.x, s.y) + this.piso(s.x, s.y), s.turn, 0.95 + a * 0.1, 0, 0, s.pose ?? DE_PIE, azar(a * 91) + (s.adentro ? 1 : 0)); }
+    this.cerca = 0; for (const s of standing) { if (Math.abs(s.x - x) > 130 || Math.abs(s.y - y) > 130) continue; const a = azar(s.x * 3.1 + s.y * 7.7), pisa = s.z ?? this.plan.terrain.height(s.x, s.y) + this.piso(s.x, s.y); if (Math.abs(s.x - x) + Math.abs(s.y - y) < this.alcance && Math.abs(pisa - alto) < 1.5) this.cuerpos.push([s.x, s.y, 0.24]); poner(s.quien ?? sorteo(TODOS, a), s.x, s.y, pisa, s.turn, 0.95 + a * 0.1, 0, 0, s.pose ?? DE_PIE, azar(a * 91) + (s.adentro ? 1 : 0)); }
     for (const w of this.live) {
-      w.at = (w.at + w.speed * w.way * dt + w.path.length) % w.path.length; if (noche > 0.3 && azar(w.id + 0.9) < (SE_RECOGE[w.quien] ?? 0.4) * noche) continue;
-      const L = w.path.length, en = (d: number, lado: number) => { const s = (w.at + d * w.way + L * 2) % L, p = w.path.sample(s), a = w.path.sample((s - 0.5 + L) % L), b = w.path.sample((s + 0.5) % L), dx = (b.x - a.x) * w.way || p.dx, dy = (b.y - a.y) * w.way || p.dy, l = Math.hypot(dx, dy) || 1; return { x: p.x + p.dy * w.lane + (dy / l) * lado, y: p.y - p.dx * w.lane - (dx / l) * lado, dx, dy }; }, p = en(0, 0), alto = 0.94 + azar(w.id) * 0.12;
-      if (!w.solo) poner(w.quien, p.x, p.y, this.plan.terrain.height(p.x, p.y) + this.piso(p.x, p.y), -Math.atan2(p.dx, p.dy), alto, (w.at * w.way * (w.trota ? 2.7 : 4)) / alto + w.id, w.trota ? 1.5 : 0.9, DE_PIE, azar(w.id + 0.5));
-      if (!this.fauna || !w.perros.length) continue; const lejos = Math.hypot(p.x - x, p.y - y); if (lejos > 85) continue; const l = Math.hypot(p.dx, p.dy) || 1, alza = this.plan.terrain.height(p.x, p.y) + this.piso(p.x, p.y), mano: [number, number, number] = [p.x + (p.dy / l) * 0.25 + (p.dx / l) * 0.14, p.y - (p.dx / l) * 0.25 + (p.dy / l) * 0.14, alza + 0.86 * alto * (TALLA[w.quien] ?? 1)];
+      const cede = this.ceder(w, x, y, rapido, dt); w.at = (w.at + w.speed * cede * w.way * dt + w.path.length) % w.path.length; if (noche > 0.3 && azar(w.id + 0.9) < (SE_RECOGE[w.quien] ?? 0.4) * noche) continue;
+      const L = w.path.length, en = (d: number, lado: number) => { const s = (w.at + d * w.way + L * 2) % L, p = w.path.sample(s), a = w.path.sample((s - 0.5 + L) % L), b = w.path.sample((s + 0.5) % L), dx = (b.x - a.x) * w.way || p.dx, dy = (b.y - a.y) * w.way || p.dy, l = Math.hypot(dx, dy) || 1; return { x: p.x + p.dy * w.lane + (dy / l) * lado, y: p.y - p.dx * w.lane - (dx / l) * lado, dx, dy }; }, p = en(0, w.quite ?? 0), talla = 0.94 + azar(w.id) * 0.12;
+      if (aPie && !w.solo && Math.abs(p.x - x) + Math.abs(p.y - y) < 5) this.cuerpos.push([p.x, p.y, 0.2]);
+      if (!w.solo) poner(w.quien, p.x, p.y, this.plan.terrain.height(p.x, p.y) + this.piso(p.x, p.y), -Math.atan2(p.dx, p.dy), talla, (w.at * w.way * (w.trota ? 2.7 : 4)) / talla + w.id, (w.trota ? 1.5 : 0.9) * cede, DE_PIE, azar(w.id + 0.5));
+      if (!this.fauna || !w.perros.length) continue; const lejos = Math.hypot(p.x - x, p.y - y); if (lejos > 85) continue; const l = Math.hypot(p.dx, p.dy) || 1, alza = this.plan.terrain.height(p.x, p.y) + this.piso(p.x, p.y), mano: [number, number, number] = [p.x + (p.dy / l) * 0.25 + (p.dx / l) * 0.14, p.y - (p.dx / l) * 0.25 + (p.dy / l) * 0.14, alza + 0.86 * talla * (TALLA[w.quien] ?? 1)];
       w.perros.forEach((c, i) => { const vaiven = Math.sin(this.t * 0.5 + w.id + i * 2), d = en(c.adelante + vaiven * 0.12, c.lado + vaiven * 0.06), H = c.raza === 'perro_grande' ? 8 : c.raza === 'perro_criollo' ? 10 : 16; this.fauna!.perro(c.raza, d.x, d.y, d.dx, d.dy, w.at * w.way * H + i * 2.1, 0.9, azar(w.id * 1.7 + i), lejos, w.solo ? undefined : mano); });
     }
     this.fauna?.update(dt, this.t, x, y, rapido, noche);

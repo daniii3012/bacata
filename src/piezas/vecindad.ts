@@ -1,4 +1,5 @@
 // Vecindad: levanta las casas de barrio con muro de verdad, placa volada, rejas, tienda y terraza vivida.
+import { cajaEn } from '../calle/bultos.ts';
 import { DE_PIE, type Quien } from '../arte/gente.ts';
 import { desplazar, HUECOS, PLACA, type Casa, type Lado } from '../mundo/barrio.ts';
 import { cubierta } from '../mundo/cubierta.ts';
@@ -25,7 +26,7 @@ export function* levantarBarrio(o: Taller, c: Casa): Generator<void> {
     for (const l of p.lados) {
       if (l.largo < 0.05) continue; const k = marco(l), bajo = (x: number) => o.suelo(...k.planta(x, 0.4)) - c.piso, pie = Math.min(...[0, 0.25, 0.5, 0.75, 1].map((u) => bajo(u * l.largo))) - 0.35, z0 = p === c.plantas[0] ? pie : Math.max(p.z0, pie); if (l.clase === 'medianera') { /* La culata va de un solo paño, sin vanos. */ if (p.nivel === 0 || (p.nivel === 1 && c.plantas.length > 1)) pared(m, k, p.nivel ? p.z0 - PLACA : pie, p.nivel ? c.alto : p.z1, [], () => 0.9, c.culata, c.semilla, pintura); continue; } if (p.z1 - z0 < 0.05) continue;
       const cubre = p.nivel === 0 && l.clase === 'calle' ? c.vuelo * 0.7 : 0.08; pared(m, k, z0, p.z1, l.vanos.filter((v) => v.z > z0 - 0.02), (x, z) => Math.min(1, 0.5 + Math.max(0, z - bajo(x)) * 0.42) * (1 - cubre * Math.max(0, Math.min(1, (z - p.z1 + 1.1) / 1.1))), l.clase === 'patio' ? c.culata : p.muro, c.semilla, pintura);
-      for (const v of l.vanos) { if (v.z <= z0 - 0.02) continue; o.reparto.poner(v.pieza, k.m(v.x, v.z), { ...tono, suerte: azar(), luz: v.pieza === 'bar_tienda' ? 0.5 : 0 }); if (v.reja) o.reparto.poner(v.reja, k.m(v.x, v.z), { ...tono, suerte: azar() }); }
+      for (const v of l.vanos) { if (v.z <= z0 - 0.02) continue; o.reparto.poner(v.pieza, k.m(v.x, v.z), { ...tono, suerte: azar(), luz: v.pieza === 'bar_tienda' ? 0.5 : 0 }); if (v.reja) o.reparto.poner(v.reja, k.m(v.x, v.z), { ...tono, suerte: azar() }); if (v.reja === 'bar_reja_volada' && k.piso + v.z < o.suelo(...k.planta(v.x, 0.3)) + 1.6) (o.cajas ??= []).push(cajaEn(k.planta(v.x), Math.atan2(k.uy, k.ux), [-0.75, 0.75, 0, 0.46], k.piso + v.z, 1.2)); }
     }
     yield;
   }

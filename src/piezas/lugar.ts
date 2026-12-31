@@ -86,7 +86,7 @@ function vecinos(o: Obra) {
 export function adornar(o: Obra) {
   const { q, suelo } = o, azar = dado('adornos'), fuente = q.plaza.fuente, puerta = (id: string) => { const c = casaDe(o, id), l = c.lados[c.principal], v = l.vanos.find((x) => x.clase === 'puerta')!; return { c, l, k: new Marco(l.a, l.b, c.piso), v }; };
   ermita(o); for (const c of o.casas) { fachada(o, c); if (c.lote.entrar) amoblar(o, c); } patios(o); vecinos(o);
-  plantar(o, 'fuente', fuente, 0.4, { radio: 2.25 });
+  plantar(o, 'fuente', fuente, 0.4, { radio: 2.12 });
   // Faroles de pie alrededor de la plaza.
   for (const p of [[-12.6, -12.4], [5.8, -11.6], [6.6, 11.3], [-13.4, 3.6]] as Point[]) { plantar(o, 'farol_piso', p, 0, { radio: 0.2 }); o.faroles.push([p[0], suelo(...p) + 2.85, p[1], 0.75, false]); }
   for (const [p, m] of [[[-7.3, -9.2], fuente], [[-9.9, -3.2], fuente], [[1.6, 9.6], fuente], [[-3.4, 9.2], fuente]] as [Point, Point][]) { plantar(o, 'banca', p, m, { a: color('#2f5a4a'), suerte: azar() }); const g = Math.atan2(m[1] - p[1], m[0] - p[0]) + Math.PI / 2; for (const d of [-0.55, 0, 0.55]) o.fijos.push([p[0] + Math.cos(g) * d, p[1] + Math.sin(g) * d, 0.36]); }

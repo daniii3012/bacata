@@ -288,7 +288,7 @@ export class Detail {
     this.lamps = lamps;
     // Los parqueados se ven mucho más allá que el resto del detalle: son los que alargan la calle.
     const lejos = new Set<number>(); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) for (const n of this.kerbs.get(`${i + a},${j + b}`) ?? []) lejos.add(n);
-    this.visibles = [...this.dejados]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!)); for (const p of this.visibles) if (Math.hypot(p.x - x, p.y - y) < 60) solids.push(...p.solid);
+    this.visibles = [...this.dejados]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!));
     this.world.obstacles = solids; if (this.cache.size > 2600) this.cache.clear();
     { const crop = this.crops.get('letrero')!.array as Float32Array, n = used.get('letrero') ?? 0; this.placas.empezar(); for (let k = 0; k < n; k++) crop.set(this.placas.recorte(this.placas.casilla(crop[k * 4])), k * 4); }
     for (const [name, mesh] of this.meshes) { mesh.count = used.get(name) ?? 0; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true; const crop = this.crops.get(name); if (crop) crop.needsUpdate = true; }

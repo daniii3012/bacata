@@ -31,6 +31,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
+| `src/revision/` | Herramientas que solo existen al desarrollar, como la que compara lo que frena con lo que se ve |
 | `src/sonido/` | Ambiente sintetizado |
 | `src/mapa/` | El mapa del menú, en 2D y 3D, sus etiquetas y la niebla de lo no explorado |
 | `pruebas/` | Lo que no se puede romper |
@@ -69,6 +70,17 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Luces de lejos:** de noche, `src/arte/luces.ts` pone un punto por cada poste, por muchas ventanas y por los carros de las avenidas. Solo aparecen a más de 240 m, donde ya no se dibujan las lámparas de verdad. La bruma se aclara con la altura para que la ciudad se lea desde la cima.
 - **Filos:** en `datos/relieve.json` se marcan los bordes donde el terreno da al vacío, como el mirador de Monserrate.
 - **Imagen final:** la sombra de contacto, el rebote, los rayos, el resplandor, el tono y la viñeta se aplican al cuadro completo.
+
+## Lo que frena y lo que se ve
+
+Lo que detiene a quien juega tiene que medir lo mismo que lo que se dibuja. `src/calle/mundo-solido.ts` guarda cuatro formas:
+
+- **Muros:** contornos convexos con altura. Una casa en escuadra frena por pedazos, y en una ladera su tope se mide desde la calle más alta.
+- **Cajas giradas:** vehículos, verjas, setos y portones (`src/calle/bultos.ts`). El vehículo que se maneja choca con los demás caja contra caja; contra los muros lleva una fila de círculos de la trompa a la cola.
+- **Círculos:** postes, troncos y materas.
+- **Gente:** quien camina cede el paso cuando alguien se le acerca.
+
+Todo lo que pasa de 45 cm frena; lo más bajo se sube. En desarrollo, `bogota.choques('sitio')` en la consola recorre el lugar y pinta la diferencia: en rojo lo que se ve y se atraviesa, en azul lo que frena y no se ve. Un lugar no se da por terminado mientras le quede azul.
 
 ## Rendimiento
 

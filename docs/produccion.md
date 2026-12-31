@@ -172,7 +172,7 @@ La sede de la Universidad Distrital es un solo techo rojo que baja con el cerro,
 
 ## El mapa, terminado
 
-La hoja del mapa (`src/mapa/carta.ts`) es una sola escena que usan el mapa grande y el minimapa. La niebla (`src/mapa/niebla.ts`) lleva una cuadrícula de 32 m con tres estados: tapado, visto de lejos y recorrido. Un mirador destapa lo que ninguna loma esconde, calculado sobre el terreno. Las mallas grandes se parten en baldosas de 1.300 m que comparten vértices, para que el minimapa dibuje solo lo que alcanza a ver.
+La hoja del mapa (`src/mapa/carta.ts`) es una sola escena que usan el mapa grande y el minimapa. La niebla (`src/mapa/niebla.ts`) lleva una cuadrícula de 32 m con tres estados: tapado, visto de lejos y recorrido. Un mirador destapa lo que ninguna loma esconde, calculado sobre el terreno. Las mallas grandes se parten en baldosas de 1.300 m que comparten vértices, para que el minimapa dibuje solo lo que alcanza a ver. Al acercar el mapa la niebla se vuelve translúcida y deja adivinar las calles que hay debajo, sin regalar el color.
 
 ## Los barrios de todos los días, terminados
 

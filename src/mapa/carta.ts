@@ -6,7 +6,7 @@ import { ACCESOS, alMundo, ANILLO, OJOS, PASEOS, PICO, PLAZAS, recintoDe } from 
 import { Drape } from '../mundo/malla.ts';
 import { area, centroid, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import type { Theme } from '../mundo/tema.ts';
-import type { Niebla } from './niebla.ts';
+import { trasluce, type Niebla } from './niebla.ts';
 
 const TINTAS = ['cielo', 'campo', 'monte', 'paramo', 'calle', 'manzana', 'verde', 'plaza', 'agua', 'pista', 'via', 'orilla', 'arteria', 'troncal', 'filo', 'peatonal', 'techo', 'muro', 'hito', 'predio', 'tierra', 'huerta', 'prado', 'ojo', 'pico', 'hondo', 'bruma', 'nube'] as const;
 type Tinta = (typeof TINTAS)[number];
@@ -18,7 +18,7 @@ export const CARTA: Record<Theme, Record<Tinta, string>> = {
 };
 
 const RECETA = /* glsl */ `
-  uniform vec3 uTintas[${TINTAS.length}]; uniform float uNoche, uAplanado, uVelo; uniform sampler2D uNiebla; uniform vec4 uMarco; varying float vLejos; varying vec2 vSitio;
+  uniform vec3 uTintas[${TINTAS.length}]; uniform float uNoche, uAplanado, uVelo, uAcerca; uniform sampler2D uNiebla; uniform vec4 uMarco; varying float vLejos; varying vec2 vSitio;
   // Luz de cartógrafo: siempre del noroccidente.
   float relieve(vec3 n){ return dot(normalize(n), normalize(vec3(-.62, .9, -.5))); }
   float azar(vec2 p){ p = fract(p * vec2(.1031, .11369)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
@@ -33,11 +33,13 @@ const RECETA = /* glsl */ `
       vec3 velo = mix(uTintas[${TINTAS.indexOf('bruma')}], uTintas[${TINTAS.indexOf('nube')}], smoothstep(.28, .72, n)), tapado = mix(velo, mix(velo, vec3(dot(bajo, vec3(.3, .55, .15))), uNoche > .5 ? .16 : .6) * (uNoche > .5 ? 1.5 : 1.12), asoma);
       // Boceto: se ve el dibujo, sin color y todavía envuelto en bruma.
       vec3 boceto = mix(vec3(gris) * mix(vec3(1.), uTintas[${TINTAS.indexOf('nube')}] * 1.35, .55), velo, .34);
+      // Al acercarse, la niebla sin explorar se adelgaza por jirones y deja adivinar el trazo.
+      float abre = smoothstep(.0, .5, uAcerca * 1.25 - n * .75); vec3 trasluz = mix(vec3(gris) * mix(vec3(1.), uTintas[${TINTAS.indexOf('nube')}] * 1.35, .7), velo, uNoche > .5 ? .5 : .58); tapado = mix(tapado, trasluz, abre);
       vec3 d = mix(mix(tapado, boceto, lejos), c, cerca); d *= 1. - .2 * smoothstep(.36, .56, k.x) * (1. - smoothstep(.6, 1., k.x)); c = mix(c, d, uVelo);
     }
     return vec4(mix(c, uTintas[0], smoothstep(8800., 17000., vLejos) * .96 * (1. - uAplanado)), 1.); }
-  /** Las casas y los edificios que nadie ha visto no se dibujan. */
-  void tapar(){ if (uVelo > .5) { vec2 k = sabido(jirones(vSitio)); if (max(k.x, k.y) < .44) discard; } }`;
+  /** Las casas y los edificios que nadie ha visto no se dibujan de lejos; de cerca salen por donde la niebla se abre. */
+  void tapar(){ if (uVelo > .5) { float n = jirones(vSitio); vec2 k = sabido(n); if (max(k.x, k.y) < .44 && uAcerca * 1.25 - n * .75 < .16) discard; } }`;
 const MIRA = 'varying float vLejos; varying vec2 vSitio; vec4 puesto(vec3 p){ vec4 q = modelViewMatrix * vec4(p, 1.); vLejos = length(q.xyz); vSitio = vec2(p.x, -p.z); return projectionMatrix * q; }';
 
 /** Parte una malla grande en baldosas que comparten vértices: así cada vista dibuja solo lo que alcanza a ver. */
@@ -51,7 +53,7 @@ export function partir(g: THREE.BufferGeometry, lado = 1300, minimo = 60000): TH
 
 export class Carta {
   readonly scene = new THREE.Scene(); readonly hoja = new THREE.Group();
-  private tintas = { value: TINTAS.map(() => new THREE.Color()) }; private noche = { value: 0 }; private aplanado = { value: 0 }; private velo = { value: 0 }; private niebla: { value: THREE.DataTexture }; private marco: { value: THREE.Vector4 }; private hecha = -1; private capas: THREE.Material[] = [];
+  private tintas = { value: TINTAS.map(() => new THREE.Color()) }; private noche = { value: 0 }; private aplanado = { value: 0 }; private velo = { value: 0 }; private acerca = { value: 0 }; private niebla: { value: THREE.DataTexture }; private marco: { value: THREE.Vector4 }; private hecha = -1; private capas: THREE.Material[] = [];
   readonly cielo = new THREE.Color(); readonly tinta = new THREE.Color();
   /** 1 en 3D, 0 en 2D. */ alto = 1;
 
@@ -76,13 +78,13 @@ export class Carta {
 
   /** Presta la hoja a otra vista, con otro relieve y sin niebla. Devuelve cómo dejarla como estaba. */
   prestar(alto: number, aplanado: number) { const { hoja, velo } = this, antes = [hoja.scale.y, this.aplanado.value, velo.value], extras = hoja.children.filter((o) => o.name === 'transporte' && o.visible); hoja.scale.y = alto; this.aplanado.value = aplanado; velo.value = 0; this.apilar(alto < 0.02); for (const e of extras) e.visible = false; return () => { [hoja.scale.y, this.aplanado.value, velo.value] = antes; this.apilar(hoja.scale.y < 0.02); for (const e of extras) e.visible = true; }; }
-  /** Cuánta niebla tapa lo que no se conoce: 0 muestra la ciudad completa. */
-  velar(cuanto: number) { this.velo.value = cuanto; if (cuanto > 0 && this.hecha !== this.bruma.version) { this.hecha = this.bruma.version; this.niebla.value.needsUpdate = true; } }
+  /** Cuánta niebla tapa lo que no se conoce: 0 muestra la ciudad completa. `distancia` es la de la cámara: de cerca la niebla se trasluce. */
+  velar(cuanto: number, distancia = Infinity) { this.velo.value = cuanto; this.acerca.value = trasluce(distancia); if (cuanto > 0 && this.hecha !== this.bruma.version) { this.hecha = this.bruma.version; this.niebla.value.needsUpdate = true; } }
 
   /** La tinta de un trazo viaja en el canal rojo del color. */
   private clase(t: Tinta): [number, number, number] { return [TINTAS.indexOf(t), 0, 0]; }
   private capa(m: THREE.ShaderMaterial) { this.capas.push(m); return m; }
-  private comunes() { return { uTintas: this.tintas, uNoche: this.noche, uAplanado: this.aplanado, uVelo: this.velo, uNiebla: this.niebla, uMarco: this.marco }; }
+  private comunes() { return { uTintas: this.tintas, uNoche: this.noche, uAplanado: this.aplanado, uVelo: this.velo, uAcerca: this.acerca, uNiebla: this.niebla, uMarco: this.marco }; }
 
   /** Suelo: una sola tinta, o la que traiga cada trazo. El campo se pinta según altura y pendiente, con curvas de nivel. */
   private suelo(tinta: Tinta | undefined, capa: number, campo = false) {

@@ -63,7 +63,7 @@ export function topesLocales(): Tope[] {
   const { medio, grueso, pasillo, frente, desde, fin, vano, torre } = NAVE;
   // Pórtico: pilares, paños de los lados y muro de la entrada con su puerta abierta.
   for (const s of [-1, 1]) { pon(s * 2.7, s * 4.3, -1.75, -0.15, 7); pon(s * 1.45, s * 10, frente, desde - 0.2, 12); pon(s * 1.45, s * 1.62, desde - 1.55, desde, 4); }
-  pon(-14.2, -9.6, -0.45, 0, 7); pon(9.6, 11.7, frente, 0, 7); pon(-14.2, -13.75, frente, 0, 7); pon(-14.2, -9.3, -13.4, frente, 40); for (const [a, b] of [[frente, -5.3], [-3.9, 0]]) pon(-9.6, -9.3, a, b, 7);
+  pon(-14.2, -9.6, -0.45, 0, 7); pon(9.6, 11.7, frente, 0, 7); pon(-14.2, -13.75, frente, 0, 7); pon(-12.6, -9.3, -13.4, frente, 40); for (const [a, b] of [[frente, -5.3], [-3.9, 0]]) pon(-9.6, -9.3, a, b, 7);
   // Cuerpo de la iglesia.
   pon(-10.4, -pasillo, fin - 1.5, torre, 15); pon(pasillo, 10.4, fin - 1.5, desde, 15); pon(-10.4, -medio - grueso, torre - 0.2, torre + 0.2, 6); pon(-medio - grueso - 0.2, -medio - grueso, torre, desde, 6);
   for (const s of [-1, 1]) { pon(s * medio, s * 10.4, fin - 0.3, fin, 15); for (let i = 0; i < 9; i++) { const c = desde - vano * i; if (s > 0 || c < torre + 4.8 || i < 2) pon(s * (medio - 0.1), s * (medio + grueso + 0.1), c - 0.54, c + 0.54, 6); } }
@@ -74,7 +74,7 @@ export function topesLocales(): Tope[] {
   // Casa cural y lo que rodea la plaza.
   const c = CASA; pon(c.x, c.x + c.ancho, c.f - c.fondo, c.f, PLAZA + 8.4);
   for (const l of PRETILES) for (let i = 1; i < l.length; i++) muro(l[i - 1], l[i], 0.22, PLAZA + 1.05);
-  for (const s of [-1, 1]) pon(s * 9.6, s * 10.15, 0, 6.6, 0.85);
+  for (const s of [-1, 1]) pon(s * 9.6, s * 10.15, 0, 6.6, 0.85); for (const s of [-1, 1]) pon(s * 9.4, s * 10.36, 6.5, 7.5, PLAZA + 1.9);
   // Orillas de la subida, abiertas donde salen los pasos a las estaciones.
   for (const [a, b, z] of barandas()) muro(a, b, 0.06, z + 1.1, z - 1.2);
   { const a = ALTA, X = (u: number) => a.x - u, F = (v: number) => a.f + v, P = (u0: number, u1: number, v0: number, v1: number, top: number, base?: number) => pon(X(u0), X(u1), F(v0), F(v1), a.z + top, base === undefined ? undefined : a.z + base);
@@ -147,7 +147,7 @@ export function jardinDeLaCima(plan: Plan): Planta[] {
   return out;
 }
 /** Vuelta de los visitantes por la plaza y el mirador. */
-export const RONDAS: Ring[] = [[[-26, 1], [-22.4, 9], [-21, 14.4], [-16, 18.2], [2, 18.5], [18, 17], [37, 14], [36.9, 3], [20, 1], [6, 9.5], [-8, 9.5]], [[-27.4, 0], [-27.4, -18], [-27.2, -38], [-24, -37], [-24, -18], [-24, 0]], [[18, -15], [18.6, -38.6], [17.2, -38.6], [16.8, -15]]];
+export const RONDAS: Ring[] = [[[-26, 1], [-22.4, 9], [-21, 14.4], [-16, 18.2], [2, 18.5], [18, 17], [37, 14], [36.9, 3], [20, 1], [13, 8.8], [6, 9.5], [-8, 9.5]], [[-27.4, 0], [-27.4, -18], [-27.2, -38], [-24, -37], [-24, -18], [-24, 0]], [[18, -15], [18.6, -38.6], [17.2, -38.6], [16.8, -15]]];
 
 /** Desde la ciudad la iglesia tiene que verse blanca en el filo: los árboles de adelante no pueden pasar de la plaza. */
 export function vistaALaCima(plan: Plan) {

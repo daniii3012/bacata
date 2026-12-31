@@ -75,7 +75,9 @@ class Kit {
   column(x: number, y: number, r: number, h: number, color: string, z0 = 0) { return this.box(x, y, r * 2.9, r * 2.9, r * 0.7, color, z0).cylinder(x, y, r, h - r * 1.6, color, z0 + r * 0.7, 0, 18).box(x, y, r * 2.8, r * 2.8, r * 0.9, color, z0 + h - r * 0.9); }
   beam(a: [number, number, number], b: [number, number, number], r: number, color: string) {
     const p = [...this.at([a[0], a[1]]), this.up(a[2])], q = [...this.at([b[0], b[1]]), this.up(b[2])];
-    beam(this.solid, p, q, r * this.e, color); return this;
+    beam(this.solid, p, q, r * this.e, color);
+    // Frena la parte que queda a la altura de quien camina.
+    const [bajo, alto] = a[2] < b[2] ? [a, b] : [b, a], z = 2.1 / this.e; if (bajo[2] < z * 0.7) { const t = alto[2] > z ? (z - bajo[2]) / (alto[2] - bajo[2]) : 1, c = [bajo[0] + (alto[0] - bajo[0]) * t, bajo[1] + (alto[1] - bajo[1]) * t], l = Math.hypot(c[0] - bajo[0], c[1] - bajo[1]) || 1, u = [((c[0] - bajo[0]) / l) * r || 0, ((c[1] - bajo[1]) / l) * r || 0], d = l < r ? [r, 0] : u; this.colliders.push({ ring: ([[-1, -1, bajo], [-1, 1, bajo], [1, 1, c], [1, -1, c]] as [number, number, number[]][]).map(([i, j, p]) => this.at([p[0] + d[0] * i - d[1] * j, p[1] + d[1] * i + d[0] * j])), top: this.up(Math.min(z, alto[2] + r)) }); } return this;
   }
 }
 const rect = (x: number, y: number, w: number, d: number): Ring => [[x - w / 2, y - d / 2], [x + w / 2, y - d / 2], [x + w / 2, y + d / 2], [x - w / 2, y + d / 2]];

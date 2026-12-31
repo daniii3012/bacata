@@ -36,11 +36,12 @@ export function mercados(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto)
     // La estructura va de un solo color en toda la plaza; cada puesto se pinta como quiere su dueño.
     const hierro = color(uno(HIERROS)), LUZ: Record<string, number> = { mer_techo: 0.05, mer_cercha: 0.05, mer_columna: 0.05, mer_piso: 0.06, mer_muro: 0, mer_portada: 0 };
     for (const a of p.apoyos) tanda.poner(a.pieza, k.m(a.x, a.z, a.f, { giro: (a.giro * Math.PI) / 180 }), { a: a.pieza in LUZ ? hierro : color(uno(TINTES)), b: color('#efe6d2'), suerte: azar(), luz: LUZ[a.pieza] ?? 0.1 });
+    for (const a of p.apoyos) if (a.pieza === 'mer_butaca') o.choques.push({ ring: ring(a.x - 0.17, a.x + 0.17, a.f - 0.17, a.f + 0.17), top: p.z + 0.5 });
     solar(piso, p, k, 0.6, color('#c9bfae'), [-p.medio, p.medio, -p.inicio - p.prof, -p.inicio]);
     for (const [x0, x1, f0, f1] of p.muros) o.choques.push({ ring: ring(x0, x1, f0, f1), top: p.z + 5 }); for (const [x, f] of p.columnas) o.choques.push({ ring: ring(x - 0.24, x + 0.24, f - 0.24, f + 0.24), top: p.z + 5 });
     // Cada puesto frena con su propio tamaño; quien atiende se para en la esquina y quien compra, al frente.
     for (const q of p.puestos) {
-      const b = caja(q.pieza), hondo = Math.max(0.3, -b.min.z), ancho = b.max.x - b.min.x, x = [q.x + q.s * Math.max(0, -b.max.z), q.x + q.s * hondo]; o.choques.push({ ring: ring(Math.min(...x), Math.max(...x), q.f - ancho / 2, q.f + ancho / 2), top: p.z + (q.pieza === 'mer_mesa_larga' ? 0.85 : 2.4) }); if (q.pieza === 'mer_persiana') continue;
+      const b = caja(q.pieza), hondo = Math.max(0.3, -b.min.z), ancho = b.max.x - b.min.x, x = [q.x - q.s * b.max.z, q.x + q.s * hondo]; o.choques.push({ ring: ring(Math.min(...x), Math.max(...x), q.f - ancho / 2, q.f + ancho / 2), top: p.z + (q.pieza === 'mer_mesa_larga' ? 0.85 : 2.4) }); if (q.pieza === 'mer_persiana') continue;
       if (q.pieza === 'mer_mesa_larga') { for (const u of [-0.7, 0.4]) if (azar() < 0.55) { const a = planta(p, q.x - q.s * 0.72, q.f + u); o.gente.push({ x: a[0], y: a[1], turn: mira(a, planta(p, q.x + q.s, q.f + u)), quien: uno(MERCAN), pose: DE_PIE }); } continue; }
       const medio = ancho / 2, lado = azar() < 0.5 ? 1 : -1; if (azar() < 0.62) { const a = planta(p, q.x - q.s * 0.36, q.f + lado * (medio - 0.35)), c = planta(p, q.x - q.s * 3, q.f - lado * 0.6); o.gente.push({ x: a[0], y: a[1], turn: mira(a, c), quien: uno(VENDEN), pose: azar() < 0.5 ? CONVERSA : DE_PIE }); if (azar() < 0.55) { const d = planta(p, q.x - q.s * 0.72, q.f - lado * 0.35); o.gente.push({ x: d[0], y: d[1], turn: mira(d, azar() < 0.5 ? a : planta(p, q.x + q.s, q.f)), quien: uno(MERCAN), pose: azar() < 0.4 ? CONVERSA : DE_PIE }); } }
     }

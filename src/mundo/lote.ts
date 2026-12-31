@@ -41,6 +41,12 @@ export function trazarCasa(q: Cuadra, lote: Lote, suelo: (u: number, v: number) 
   const otros = q.lotes.filter((l) => l !== lote).map((l) => l.contorno); otros.push(capilla(q));
   return trazar(`${q.id} ${lote.id}`, lote, suelo, (p, largo) => { let pared = 0, calle = 0; const n = 9; for (let k = 0; k < n; k++) { const d = ((k + 0.5) / n) * largo; if (otros.some((r) => dentro(p(d, 0.35), r))) pared++; else if (!q.manzanas.some((r) => dentro(p(d, 0.6), r))) calle++; } return pared > n * 0.6 ? 'medianera' : calle > n * 0.4 ? 'calle' : 'patio'; });
 }
+/** Trozo más largo de una fachada donde se pasa de pie bajo el balcón: en las cuestas el balcón se corta antes de que la calle lo alcance. */
+function despejado(l: Lado, luz: (x: number) => number) {
+  const a = 0.18, b = l.largo - 0.18, n = Math.max(2, Math.round((b - a) / 0.3)); let mejor = [0, 0], desde = -1;
+  for (let i = 0; i <= n + 1; i++) { const ok = i <= n && luz(a + ((b - a) * i) / n) > 2.3; if (ok && desde < 0) desde = i; else if (!ok && desde >= 0) { if (i - 1 - desde > mejor[1] - mejor[0]) mejor = [desde, i - 1]; desde = -1; } }
+  const [x0, x1] = mejor.map((i) => a + ((b - a) * i) / n); return x1 - x0 > 2.6 ? { x0, x1 } : undefined;
+}
 /** Decide pisos, puertas, ventanas y balcones de una casa. `suelo` da la altura de la calle; `clasificar` recibe un punto por (metros a lo largo, metros hacia afuera). */
 export function trazar(palabra: string, lote: Lote, suelo: (u: number, v: number) => number, clasificar: (p: (d: number, o: number) => Point, largo: number) => Clase): Casa {
   const azar = dado(palabra), semilla = azar(), anillo = lote.contorno;
@@ -53,7 +59,7 @@ export function trazar(palabra: string, lote: Lote, suelo: (u: number, v: number
   const piso = alturaEn(frente, xs[puertaI]) + 0.1, alto = (lote.pisos > 1 ? PISO + 3.12 : 3.82) + (azar() - 0.5) * 0.24;
   lados.forEach((l, i) => {
     if (l.clase !== 'calle' || l.largo < 1.7) return;
-    const esFrente = i === principal, corrido = lote.balcon === 'corrido' && lote.pisos > 1 && (esFrente || l.largo > 6), en = modulos(l), centro = en.length >> 1;
+    const esFrente = i === principal, tramo = lote.balcon === 'corrido' && lote.pisos > 1 && (esFrente || l.largo > 6) ? despejado(l, (x) => PISO - alturaEn(l, x) + piso) : undefined, en = modulos(l), centro = en.length >> 1;
     en.forEach((x, k) => {
       const poner = (pieza: string, z: number, p: number, clase: Vano['clase'] = 'ventana') => l.vanos.push({ x, z, ancho: VANOS[pieza][0], alto: VANOS[pieza][1], pieza, clase, piso: p });
       const calleZ = alturaEn(l, x) - piso; if (lote.mural && esFrente && k !== puertaI) return;
@@ -63,9 +69,9 @@ export function trazar(palabra: string, lote: Lote, suelo: (u: number, v: number
       // En las cuestas la casa gana un semisótano por el lado de abajo.
       if (calleZ < -2.1 && x - 0.95 > 0 && x + 0.95 < l.largo) poner('ventana_chica', calleZ + 1.16, 1);
       if (lote.pisos < 2) return;
-      if (corrido) poner('puerta_balcon', PISO + 0.02, 2); else if (lote.balcon === 'corto' && k === centro && esFrente) poner('puerta_balcon', PISO + 0.06, 2); else poner(azar() < 0.6 ? 'ventana_chica' : 'ventana_postigos', PISO + 0.86, 2);
+      if (tramo && x - 0.62 > tramo.x0 && x + 0.62 < tramo.x1) poner('puerta_balcon', PISO + 0.02, 2); else if (lote.balcon === 'corto' && k === centro && esFrente) poner('puerta_balcon', PISO + 0.06, 2); else poner(azar() < 0.6 ? 'ventana_chica' : 'ventana_postigos', PISO + 0.86, 2);
     });
-    if (corrido) l.balcon = { x0: 0.18, x1: l.largo - 0.18 };
+    if (tramo) l.balcon = tramo;
   });
   return { lote, anillo, piso, alto, lados, principal, semilla };
 }

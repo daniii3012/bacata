@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
 import { CONVERSA, DE_PIE, type Quien, type Quieto } from '../arte/gente.ts';
+import type { Bulto } from '../calle/bultos.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import { ambulantes } from '../mundo/ambulantes.ts';
 import { casasDeBarrio, esDeBarrio, vecindario } from '../mundo/barrio.ts';
@@ -40,7 +41,7 @@ const VECINOS: Quien[] = ['senora', 'abuelo', 'abuela', 'estudiante', 'universit
 type Viva = { m: Manzana; /** Piso de un lugar suelto: sin solares ni tierra. */ atrio?: boolean; casas: Casa[]; /** Fachadas del Centro: su andén y su calle los pone la ciudad. */ edificios?: Edificio[]; /** Casas de barrio: se deciden al llegar y de lejos las dibuja la ciudad. */ barrio?: boolean; lejos?: THREE.Mesh; cerca?: THREE.Group; /** Tandas de piezas entregadas al reparto. */ partes?: string[]; taller?: Taller; obra?: Generator<void>; gente: Quieto[] };
 
 export class Manzanas {
-  readonly grupo = new THREE.Group(); /** Obstáculos, luces y vecinos de lo que está levantado. */ fijos: [number, number, number][] = []; faroles: Farol[] = []; gente: Quieto[] = [];
+  readonly grupo = new THREE.Group(); /** Obstáculos, luces y vecinos de lo que está levantado. */ fijos: [number, number, number][] = []; cajas: Bulto[] = []; faroles: Farol[] = []; gente: Quieto[] = [];
   private vivas: Viva[]; private ultimo = new THREE.Vector2(1e9, 1e9); private apuro = true; private mundo?: SolidWorld;
   constructor(private plan: Plan, private kit: Kit, private pinta: Pintura, fachadas: THREE.Material, private laminas: Map<string, Lamina>, private piezas: Reparto, private casco: Casco) {
     const D = plan.districts, edificios = plan.buildings.map((b) => ({ ...b, barrio: D[b.district].id })), t = plan.terrain, suelo = (x: number, y: number) => t.height(x, y) + ALZA;
@@ -79,7 +80,7 @@ export class Manzanas {
     }
     if (faltan.length) { faltan.sort((a, b) => a[0] - b[0]); // Recién llegado, primero lo de alrededor.
       this.apuro &&= faltan[0][0] < 55; const hasta = performance.now() + (this.apuro ? ms * 7 : ms); let i = 0; do { const v = faltan[i][1]; v.obra ??= this.levantar(v); if (v.obra.next().done) { v.obra = undefined; cambio = true; i++; } } while (i < faltan.length && performance.now() < hasta); } else this.apuro = false;
-    if (cambio) { this.fijos = []; this.faroles = []; this.gente = []; for (const v of this.vivas) if (v.cerca && v.taller) { this.fijos.push(...v.taller.fijos); this.faroles.push(...v.taller.faroles.map(([a, z, b, f, d]): Farol => [a, z, -b, f, d])); this.gente.push(...v.gente); } }
+    if (cambio) { this.fijos = []; this.cajas = []; this.faroles = []; this.gente = []; for (const v of this.vivas) if (v.cerca && v.taller) { this.fijos.push(...v.taller.fijos); this.cajas.push(...(v.taller.cajas ?? [])); this.faroles.push(...v.taller.faroles.map(([a, z, b, f, d]): Farol => [a, z, -b, f, d])); this.gente.push(...v.gente); } }
     return cambio;
   }
   /** Cuántas manzanas cercanas faltan por levantar. */

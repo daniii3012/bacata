@@ -8,19 +8,28 @@ import { laderas, type Laderas } from '../mundo/laderas.ts';
 import { ACERA_F, ALTO, ANDEN, CALLEJON, CAMINO, CASA, CONTORNO, espalda, GRADAS as PELDANOS, LOTE, MIRADOR, PLAZOLETA, quinta, TAPIA } from '../mundo/quinta-bolivar.ts';
 import { ALTA, cima, EXPLANADA, GRADAS, NAVE, PASOS, PATIO, TELE, TERRAZA } from '../mundo/monserrate.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
+import { empuje, type Bulto } from './bultos.ts';
 
 const CELL = 24, FINE = 2.5;
+/** Lo que se sube sin saltar: un escalón alto. De ahí para arriba, frena. */
+const SALTO = 0.45;
 export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4;
 /** Cuánto sube cada piso sobre el terreno, para que nadie camine hundido. */
 export const LIFT = [0.2, 0.05, 0, 0.17, 0.24];
 
 export class SolidWorld {
-  /** Cosas del andén y carros parqueados que hay cerca: círculos x, y, radio. */
+  /** Cosas del andén que hay cerca: círculos x, y, radio. */
   obstacles: [number, number, number][] = [];
   /** Obstáculos que no cambian: fuente, bancas y materas de las cuadras de autor. */
   fijos: [number, number, number][] = [];
   /** Lo mismo en las manzanas de teja que están levantadas en este momento. */
   vivos: [number, number, number][] = [];
+  /** Quienes están de pie o van pasando al lado. */
+  gente: [number, number, number][] = [];
+  /** Vehículos cercanos, quietos o andando, con su forma. */
+  bultos: Bulto[] = [];
+  /** Verjas, setos y portones de las manzanas levantadas. */
+  cajas: Bulto[] = [];
   /** Cielos rasos de los interiores: la cámara no puede pasar de ahí. */
   techos: { ring: Ring; z: number; abierto?: boolean }[] = [];
   private cells = new Map<number, number[]>();
@@ -97,14 +106,14 @@ export class SolidWorld {
     const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
     return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];
   }
-  /** Saca un círculo de los edificios. Devuelve el punto corregido y la normal del choque. */
-  resolve(x: number, y: number, radius: number, feet: number): { x: number; y: number; hit?: Point } {
+  /** Saca un círculo de los edificios. Devuelve el punto corregido y la normal del choque. Sin `cajas`, quien llama se cuida de vehículos y verjas con su propia forma. */
+  resolve(x: number, y: number, radius: number, feet: number, cajas = true): { x: number; y: number; hit?: Point } {
     let hit: Point | undefined;
     for (let pass = 0; pass < 3; pass++) {
       let moved = false;
       for (const i of this.cells.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) ?? []) {
         const { ring, top, base } = this.colliders[i];
-        if (top < feet + 0.6 || (base !== undefined && feet < base)) continue;
+        if (top < feet + SALTO || (base !== undefined && feet < base)) continue;
         let best = Infinity, nx = 0, ny = 0, within = false;
         for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
           const [ax, ay] = ring[j], [bx, by] = ring[k], dx = bx - ax, dy = by - ay;
@@ -116,7 +125,8 @@ export class SolidWorld {
         const push = within ? best + radius : radius - best, sign = within ? -1 : 1;
         x += nx * push * sign; y += ny * push * sign; hit = [nx * sign, ny * sign]; moved = true;
       }
-      for (const lista of [this.obstacles, this.fijos, this.vivos]) for (const [ox, oy, r] of lista) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
+      if (cajas) for (const cosas of [this.bultos, this.cajas]) for (const b of cosas) { if (feet > b.z + b.alto - 0.3 || feet + 1.7 < b.z) continue; const e = empuje(b, x, y, radius * 0.9); if (!e) continue; const l = Math.hypot(...e) || 1; x += e[0]; y += e[1]; hit = [e[0] / l, e[1] / l]; moved = true; }
+      for (const lista of [this.obstacles, this.fijos, this.vivos, this.gente]) for (const [ox, oy, r] of lista) { const dx = x - ox, dy = y - oy, d = Math.hypot(dx, dy), gap = r + radius * 0.8; if (d >= gap) continue; const nx = d ? dx / d : 1, ny = d ? dy / d : 0; x = ox + nx * gap; y = oy + ny * gap; hit = [nx, ny]; moved = true; }
       if (!moved) break;
     }
     return { x, y, hit };

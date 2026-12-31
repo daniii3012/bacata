@@ -175,6 +175,7 @@ export function topes(plan: Plan): Tope[] {
   for (const [x0, f0, x1, f1, g, puertas] of PAREDES) { const l = Math.hypot(x1 - x0, f1 - f0), en = (d: number): Point => [x0 + ((x1 - x0) * d) / l, f0 + ((f1 - f0) * d) / l]; let d = 0; for (const [c, w] of [...puertas, [l, 0]] as [number, number][]) { if (c - w / 2 > d + 0.05) muro(en(d), en(c - w / 2), -g / 2, g / 2, 3.9); d = c + w / 2; } }
   // Barandas del corredor y de la galería.
   for (const s of [-1, 1]) { pon(s * 2.2, s * C.corredor, 1.12, 1.28, 1); pon(s * 15.27, s * 15.43, -7.2, 1.28, 1); pon(s * C.muro, s * 15.43, -7.23, -7.07, 1); } pon(8.32, 8.52, -20.65, -10.13, 1);
+  for (const s of [-1, 1]) pon(s * GRADAS_CASA.medio, s * (GRADAS_CASA.medio + 0.34), C.frente, 3.6, -0.01);
   for (const f of [-7.5, -23.28]) pon(8.3, 8.54, f - 0.12, f + 0.12, 2.8);
   for (const s of SOSTENES) { const n = Math.ceil(Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / 2.5), d = 1; for (let i = 0; i < n; i++) { const P = (u: number): Point => [s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u]; muro(P(i / n), P((i + 1) / n), 0, d * GRUESO, Math.max(s.z1[0] + ((s.z1[1] - s.z1[0]) * i) / n, s.z1[0] + ((s.z1[1] - s.z1[0]) * (i + 1)) / n) + 0.2); } }
   // Pretil de la terraza, alberca, baño y mirador.

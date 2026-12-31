@@ -2,6 +2,8 @@
 import { inside, type Point, type Ring } from '../mundo/plano.ts';
 
 const PASO = 32;
+/** Cuánto se adelgaza la niebla según la distancia de la cámara al mapa: cerrada desde 5 km, tenue por debajo de 1 km. */
+export const trasluce = (distancia: number) => { const u = Math.max(0, Math.min(1, (5000 - distancia) / 4000)); return u * u * (3 - 2 * u); };
 const aTexto = (bits: Uint8Array) => { let s = ''; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let k = 0; k < 8; k++) if (bits[i + k]) b |= 1 << k; s += String.fromCharCode(b); } return btoa(s); };
 const deTexto = (texto: string, bits: Uint8Array) => { const s = atob(texto); for (let i = 0; i < bits.length; i++) bits[i] = (s.charCodeAt(i >> 3) >> (i & 7)) & 1; };
 

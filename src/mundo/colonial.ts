@@ -76,13 +76,17 @@ export function vecino<T extends { rings: Ring[] }>(p: Point, bloques: T[]): T {
 export function agrupar(bloques: { ring: Ring; barrio: string; tipologia: string; autor?: boolean }[], edificios: (Edificio & { barrio: string; autor?: unknown })[], cuales = esDeTeja): Manzana[] {
   const lista: Manzana[] = [], celdas = new Map<string, Manzana[]>(), P = 60;
   bloques.forEach((b, id) => { if (b.autor || !cuales(b.tipologia)) return; const c = centro(b.ring), m: Manzana = { id, barrio: b.barrio, tipologia: b.tipologia, ring: limpiar(b.ring), edificios: [], centro: c, radio: Math.max(...b.ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; lista.push(m); const xs = b.ring.map((p) => p[0]), ys = b.ring.map((p) => p[1]); for (let x = Math.floor(Math.min(...xs) / P); x <= Math.floor(Math.max(...xs) / P); x++) for (let y = Math.floor(Math.min(...ys) / P); y <= Math.floor(Math.max(...ys) / P); y++) { const k = `${x},${y}`; (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(m); } });
-  edificios.forEach((e, i) => { if (e.autor) return; const c = centro(e.ring); (celdas.get(`${Math.floor(c[0] / P)},${Math.floor(c[1] / P)}`) ?? []).find((m) => m.barrio === e.barrio && dentro(c, m.ring))?.edificios.push(i); });
+  // El centro de una casa en escuadra puede caer en la calle: entonces vale el de cualquiera de sus pedazos.
+  const suya = (c: Point, barrio: string) => (celdas.get(`${Math.floor(c[0] / P)},${Math.floor(c[1] / P)}`) ?? []).find((m) => m.barrio === barrio && dentro(c, m.ring));
+  edificios.forEach((e, i) => { if (e.autor) return; let m = suya(centro(e.ring), e.barrio); if (!m && e.ring.length > 4) for (const r of enConvexos(e.ring)) if ((m = suya(centro(r), e.barrio))) break; m?.edificios.push(i); });
   return lista;
 }
 
+/** Los pedazos de un edificio que alcanzan para una casa. Lo que sobra no se construye, así que tampoco frena. */
+export const pedazos = (ring: Ring) => enConvexos(ring).filter((r) => area(r) > 9);
 /** Casas de una manzana: contorno convexo, ficha y vanos. `suelo` es el andén en coordenadas del mundo. */
 export function casasDe(m: Manzana, edificios: Edificio[], suelo: (x: number, y: number) => number): Casa[] {
-  const estilo = ESTILOS[m.barrio] ?? ESTILOS.candelaria, piezas = m.edificios.flatMap((i) => enConvexos(edificios[i].ring).filter((r) => area(r) > 9).map((ring) => ({ ring, e: edificios[i] }))), fichas: Lote[] = [], anden = ANDEN[m.tipologia], salir = anden + 0.9;
+  const estilo = ESTILOS[m.barrio] ?? ESTILOS.candelaria, piezas = m.edificios.flatMap((i) => pedazos(edificios[i].ring).map((ring) => ({ ring, e: edificios[i] }))), fichas: Lote[] = [], anden = ANDEN[m.tipologia], salir = anden + 0.9;
   piezas.forEach(({ ring, e }, n) => {
     const id = `m${m.id}-${n}`, azar = dado(`ficha ${m.barrio} ${id} ${e.tint}`), c = centro(ring), pega = fichas.filter((f) => f.contorno.some((p) => alBorde(p, ring).d < 1.2) || ring.some((p) => alBorde(p, f.contorno).d < 1.2)), usados = new Set(pega.map((f) => f.muro));
     // Ninguna casa lleva el color de la de al lado.

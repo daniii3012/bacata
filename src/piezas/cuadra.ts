@@ -3,6 +3,7 @@ import earcut from 'earcut';
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
 import type { Quien, Quieto } from '../arte/gente.ts';
+import type { Bulto } from '../calle/bultos.ts';
 import type { SolidWorld } from '../calle/mundo-solido.ts';
 import type { Foco } from '../sonido/ambiente.ts';
 import type { Collider } from '../mundo/ciudad.ts';
@@ -17,7 +18,7 @@ import type { Lamina } from './pintadas.ts';
 import type { Material, Pintura } from './pintura.ts';
 
 /** Lo que se va levantando: muros en `masa`, piezas en `reparto` y lo que estorba, alumbra o vive ahí. */
-export type Taller = { casas: Casa[]; masa: Masa; reparto: Tanda; suelo: (u: number, v: number) => number; fijos: [number, number, number][]; faroles: Farol[]; laminas: Map<string, Lamina>; gente: Vecino[] };
+export type Taller = { casas: Casa[]; masa: Masa; reparto: Tanda; suelo: (u: number, v: number) => number; fijos: [number, number, number][]; /** Lo que frena con su forma: verjas, setos y portones. */ cajas?: Bulto[]; faroles: Farol[]; laminas: Map<string, Lamina>; gente: Vecino[] };
 export type Obra = Taller & { q: CuadraViva; choques: Collider[]; kit: Kit; techos: { anillo: Ring; z: number }[]; techos0: Map<string, (p: Point) => number>; sonidos: { tipo: Foco['tipo']; p: Point; z: number; alcance: number; fuerza?: number }[] };
 /** Alguien en su sitio: planta, hacia dónde mira, qué hace y a qué altura si no pisa el suelo. */
 export type Vecino = { p: Point; mira: Point; quien: Quien; pose: number; z?: number };
@@ -67,7 +68,7 @@ function piso(o: Obra) {
     const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n, r = gradas.desde + e * gradas.huella, s = r + gradas.huella + 0.02, z = pie + gradas.contrahuella * (e + 0.62), bajo = e ? z - gradas.contrahuella : pie - 0.5, su = (Math.floor(i / 2) * 0.31 + e * 0.17) % 1, R = r - 0.03;
     o.masa.cara([G(R, b, z - 0.03), G(R, a, z - 0.03), G(R + 0.025, a, z), G(R + 0.025, b, z)], 'piedra', PIEDRA, { suerte: su, canto: 0.8, ao: 1 }).cara([G(R + 0.025, a, z), G(s, a, z), G(s, b, z), G(R + 0.025, b, z)], 'piedra', PIEDRA, { suerte: su, ao: [1, 0.55, 0.55, 1], normal: [0, 1, 0], uv: [[a * r, 0], [a * r, gradas.huella], [b * r, gradas.huella], [b * r, 0]] }).cara([G(R, b, z - 0.09), G(R, a, z - 0.09), G(R, a, z - 0.03), G(R, b, z - 0.03)], 'piedra', PIEDRA, { suerte: su, ao: 0.9 }).cara([G(r + 0.02, b, bajo), G(r + 0.02, a, bajo), G(r + 0.02, a, z - 0.09), G(r + 0.02, b, z - 0.09)], 'piedra', CANTO, { suerte: su, ao: [0.4, 0.4, 0.55, 0.55], uv: [[b * r, 0], [a * r, 0], [a * r, 0.2], [b * r, 0.2]] });
   }
-  for (const [a, lado] of [[a0, 1], [a1, -1]] as const) for (let i = 0; i < 9; i++) { const r = gradas.desde - 0.25 + ((fin - gradas.desde + 0.5) * i) / 9, s = r + (fin - gradas.desde + 0.5) / 9, k = new Marco([cx + r * Math.cos(a), cy + r * Math.sin(a)], [cx + s * Math.cos(a), cy + s * Math.sin(a)]), techo = pie + (i / 9) * gradas.escalones * gradas.contrahuella + 0.5, fondo = Math.min(suelo(...k.planta(0, lado * 0.4)), suelo(...k.planta(k.largo, lado * 0.4))) - 0.3; o.masa.caja(k, [k.largo / 2, (techo + fondo) / 2, 0], [k.largo + 0.01, techo - fondo, 0.34], 'piedra', CANTO, { suerte: (i * 0.29) % 1, ao: 0.85 }).caja(k, [k.largo / 2, techo + 0.045, 0], [k.largo + 0.01, 0.09, 0.46], 'piedra', PIEDRA, { suerte: (i * 0.43) % 1, canto: 0.5 }); }
+  for (const [a, lado] of [[a0, 1], [a1, -1]] as const) for (let i = 0; i < 9; i++) { const r = gradas.desde - 0.25 + ((fin - gradas.desde + 0.5) * i) / 9, s = r + (fin - gradas.desde + 0.5) / 9, k = new Marco([cx + r * Math.cos(a), cy + r * Math.sin(a)], [cx + s * Math.cos(a), cy + s * Math.sin(a)]), techo = pie + (i / 9) * gradas.escalones * gradas.contrahuella + 0.5, fondo = Math.min(suelo(...k.planta(0, lado * 0.4)), suelo(...k.planta(k.largo, lado * 0.4))) - 0.3; o.masa.caja(k, [k.largo / 2, (techo + fondo) / 2, 0], [k.largo + 0.01, techo - fondo, 0.34], 'piedra', CANTO, { suerte: (i * 0.29) % 1, ao: 0.85 }).caja(k, [k.largo / 2, techo + 0.045, 0], [k.largo + 0.01, 0.09, 0.46], 'piedra', PIEDRA, { suerte: (i * 0.43) % 1, canto: 0.5 }); o.choques.push({ ring: [k.planta(0, -0.2), k.planta(k.largo, -0.2), k.planta(k.largo, 0.2), k.planta(0, 0.2)], top: techo + 0.09 }); }
   // Andén a ras contra cada fachada, y caño central en el callejón.
   for (const c of o.casas) for (const l of c.lados) if (l.clase === 'calle') { const m: Point = [(l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2]; if (alBorde(m, q.callejon, false).d > 2.6 || m[1] < 13) franja(o, [l.a, l.b], 0, 0.95, 'laja', color('#f0e7d8'), { ao: [0.45, 1], alza: 0.03, suerte: c.semilla }); }
   franja(o, q.callejon, -0.28, 0.28, 'laja', color('#c9bda9'), { alza: 0.02 }); for (const f of [-0.34, 0.28]) franja(o, q.callejon, f, f + 0.06, 'piedra', CANTO, { alza: 0.03 });

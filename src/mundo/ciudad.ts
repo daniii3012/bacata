@@ -4,7 +4,7 @@ import { ACCESOS, alCampus, alMundo, ANILLO, CALZADA, libre as despejado, PASEOS
 import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Casco, Drape, Solid, tone } from './malla.ts';
-import { esDeTeja, vecino } from './colonial.ts';
+import { esDeTeja, pedazos, vecino } from './colonial.ts';
 import { esPlaza } from './mercado.ts';
 import { ANTETECHO, esRepublicano } from './republicano.ts';
 import { CEBRA, libres, LINEA, trozo } from './cruces.ts';
@@ -233,17 +233,19 @@ const shrinkPoint = (p: Point, c: Point, k: number): Point => [c[0] + (p[0] - c[
 function buildings(plan: Plan, material: THREE.Material, colliders: Collider[], casco: Casco) {
   // Antes de levantar nada, las casas de barrio se asientan a nivel de su calle.
   const tiles = new Map<string, Solid>(); vecindario(plan);
+  // En una cuesta la calle de arriba puede ir por el techo de la casa de abajo: el muro frena hasta ahí también.
+  const tope = (b: Building, ring = b.ring) => Math.max(b.base + b.height, 1.9 + Math.max(...ring.map((p, i) => { const q = ring[(i + 1) % ring.length]; return Math.max(plan.terrain.height(...p), plan.terrain.height((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)); })));
   for (const [i, b] of plan.buildings.entries()) {
-    if (b.autor) { /* Los del campus traen sus propios choques: tienen galería y patio. */ if (b.autor[0] >= 0 && !plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
+    if (b.autor) { /* Los del campus traen sus propios choques: tienen galería y patio. */ if (b.autor[0] >= 0 && !plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: tope(b) }); continue; }
     // Los barrios de teja los levanta `piezas/manzanas.ts`, manzana por manzana.
-    if (esDeTeja(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
+    if (esDeTeja(plan.districts[b.district].tipologia)) { for (const ring of pedazos(b.ring)) colliders.push({ ring, top: tope(b, ring) }); continue; }
     // El Centro republicano también: su primer piso es más alto y remata en antetecho.
     if (esRepublicano(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height + 0.7 + ANTETECHO }); continue; }
     const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
     let solid = tiles.get(key);
     if (!solid) tiles.set(key, (solid = new Solid()));
     const desde = solid.indices; raise(solid, b, plan.districts[b.district].tipologia); casco.anotar(i, solid, desde);
-    colliders.push({ ring: b.ring, top: b.base + b.height }); const patio = contornoPatio(b); if (patio) colliders.push({ ring: patio, top: Math.max(...patio.map((p) => plan.terrain.height(...p))) + 1.9 });
+    colliders.push({ ring: b.ring, top: tope(b) }); const patio = contornoPatio(b); if (patio) colliders.push({ ring: patio, top: Math.max(...patio.map((p) => plan.terrain.height(...p))) + 1.9 });
   }
   return [...tiles.values()].map((solid) => { const g = solid.geometry(), mesh = new THREE.Mesh(g, material); casco.enlazar(solid, g); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'edificios'; return mesh; });
 }

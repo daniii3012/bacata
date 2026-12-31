@@ -92,7 +92,7 @@ export function macarena(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto,
       const f0 = v.frente - 3.9, f1 = v.frente - 2.9, pie = Math.min(tierraEn(v.x0, f0), tierraEn(v.x1, f0), v.z) - 0.8; matera(v.x0 + 0.02, v.x1 - 0.02, f0, f1, pie, v.z + 0.72, 'ladrillo', LADRILLO); piso(v.x0, v.x1, f1, v.frente + 0.9, v.z); ventanas(v, v.z, v.frente + 0.9, v.i % 2);
       for (const x of [v.x0, v.x0 + VANO / 2, ...(v.i === 4 || v.i === 11 ? [v.x1] : [])]) m.caja(K, [x, (v.z + 0.7 + R(v.frente - 3.35)) / 2, -(v.frente - 3.35)], [0.3, R(v.frente - 3.35) - v.z - 0.5, 0.32], 'concreto', CONCRETO, { ao: 0.9, canto: 0.5 });
       for (const [c, x] of [[-1, v.x0], [1, v.x1]] as const) { costado(c, x, f0, v.frente + 0.9, () => pie - 1.5, () => v.z + 0.5, 'ladrillo', LADRILLO, { sale: 0.02 }); m.caja(c > 0 ? sur(x) : norte(x), [c * (v.frente - 0.55), v.z + 0.52, -0.08], [4.7, 0.1, 0.26], 'concreto', CONCRETO, { canto: 0.6 }); }
-      choque([v.x0, v.x1, f0, f1], v.z + 0.8);
+      choque([v.x0, v.x1, f0, f1], v.z + 0.8); for (const x of [v.x0, v.x1]) choque([x - 0.13, x + 0.13, f0, v.frente + 0.9], v.z + 0.6);
     }
     // Costados: donde un vano sobresale de su vecino se ve el canto rojo; en las puntas, el muro entero.
     const cola = (d: number) => R(d) - 0.02; for (const c of [-1, 1] as const) { const punta = (c < 0 && v.i === 0) || (c > 0 && v.i === 11); if (!punta) { costado(c, c < 0 ? v.x0 : v.x1, Math.max(arranca, v.clase === 'ala' ? v.frente + 0.9 : arranca), fin, (d) => R(d) - 2.6, cola, 'estuco', ROJO_HONDO, { sale: 0.01, ao: [0.7, 0.95], paso: 4.8 }); continue; }
