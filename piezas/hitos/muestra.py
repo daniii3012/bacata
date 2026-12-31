@@ -6,7 +6,7 @@ from montar import Prueba
 import montaje
 
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['muestra','catedral']
-tag = args[0]
+tag = args[0].removeprefix('ajuste-')
 name = tag if tag != 'muestra' else 'catedral'
 # Ancho de lámina, cota de encuadre, distancia, eje de la puerta, salida, detalle y cota de la plaza.
 views = {
@@ -54,4 +54,4 @@ if name=="justicia":
     t.noche = (0,16,157,1,165,8)
 if name=="lourdes":
     t.vista = (0,23.2,111,27,148,22)
-t.ver(tag)
+t.ver(args[0])

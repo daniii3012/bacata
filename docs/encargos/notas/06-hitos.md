@@ -1,8 +1,43 @@
 **Estado:** para revisar
 
-**Última entrega:** 7 · Basílica de Lourdes. Los siete hitos quedan para revisar. Son 61 piezas en siete archivos con sus fuentes y replanteos.
+**Última entrega:** Corrección 1 · Catedral Primada. Sigue Monserrate.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 1 · Catedral Primada
+
+El Sagrario llega a x = 26,75 y al fondo 61,75. Se conservan sus ejes. También separé la torre del muro del otro costado y cerré el triángulo bajo las dos aguas. La cantería pasa a crema dorado `#e3cfa6` con acentos cálidos. Las hiladas de medio metro llevan junta de 1 cm en el arranque. En el acceso se ven plintos cuadrados, dos toros y escocia en medio diámetro, fuste con 6 % de disminución y capitel con ábaco. Cada basa cabe en su pedestal.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-catedral-conjunto.jpg) | ![Detalle](06-hitos/ajuste-catedral-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-catedral-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-catedral-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-catedral-izquierda.jpg) · [Derecha](06-hitos/ajuste-catedral-derecha.jpg) · [Fondo](06-hitos/ajuste-catedral-fondo.jpg)
+
+[Frente](06-hitos/ajuste-catedral-frente.jpg) · [Tres cuartos](06-hitos/ajuste-catedral-giro.jpg) · [Costado y espalda](06-hitos/ajuste-catedral-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-catedral-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 55 apoyos. El montaje suma 123.127 triángulos de cerca y 18.545 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `cat_portada` | — | 7.888 | 720 |
+| `cat_lateral` | — | 7.320 | 816 |
+| `cat_alto` | — | 2.341 | 321 |
+| `cat_fronton` | — | 2.532 | 472 |
+| `cat_santo` | — | 1.736 | 312 |
+| `cat_torre` | — | 4.934 | 594 |
+| `cat_campana` | — | 2.316 | 444 |
+| `cat_reloj` | — | 976 | 496 |
+| `cat_cupula` | — | 1.692 | 332 |
+| `cat_sagrario` | — | 5.535 | 739 |
+| `cat_costado` | — | 1.015 | 165 |
+| `cat_testero` | — | 2.846 | 258 |
+| `cat_nave` | — | 844 | 236 |
+| `cat_crucero` | — | 1.388 | 382 |
+
+[Archivo del juego](../../../public/arte/piezas/catedral.glb) · [Fuente](../../../piezas/hitos/catedral.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 14 piezas y pesa 2.387.540 bytes.
 
 ## 7 · Basílica de Lourdes
 

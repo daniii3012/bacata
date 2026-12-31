@@ -18,23 +18,51 @@ def wall(p,w,h,d=1,c=CREAM,m=K,x=0,z=0,f=0,b=.018):
     box(p,m,x,f-d/2,z+h/2,w,d,h,c,b)
 
 
-def band(p,w,z,h=.4,c=CREAM,m=K,f=.24,x=0):
+def band(p,w,z,h=.4,c=CREAM,m=K,f=.24,x=0,bevel=.023):
     if p.sencilla:
         wall(p,w,h,f+.13,c,m,x,z,f)
         return
     for a,b,k,col in [(0,.22,.68,c),(.22,.67,.45,c),(.67,.8,.81,c),(.8,1,1,c)]:
-        wall(p,w,h*(b-a),k*f+.13,col,m,x,z+a*h,k*f,min(.023,.051*h))
+        wall(p,w,h*(b-a),k*f+.13,col,m,x,z+a*h,k*f,min(bevel,.051*h))
 
 
 def shaft(p,x,f,z,r,h,c=CREAM,m=K,n=24):
+    """Basa ática de altura r, fuste con éntasis y ábaco de remate."""
+    box(p,m,x,f,z+.106*r,2.46*r,2.46*r,.212*r,c,0)
     if p.sencilla:
-        profile = [(1.31*r,0),(r,.088*h),(.9*r,.838*h),(1.26*r,h)]
+        profile = [(1.2*r,.205*r),(r,r),(.937*r,h-1.28*r),(1.22*r,h-.15*r)]
         n = 14
     else:
-        profile = [(1.31*r,0),(1.3*r,.046*h),(1.2*r,.08*h),(r,.11*h),
-               (.857*r,.809*h),(.95*r,.835*h),(.89*r,.852*h),
-               (1.166*r,.927*h),(1.325*r,h)]
-    p.torno(m,(x,f,z),profile,n,color=c)
+        profile = [(k*r,t*r) for k,t in [(1.14,.209),(1.206,.256),(1.22,.355),
+                   (1.167,.441),(1.075,.47),(.994,.59),(.984,.698),
+                   (1.068,.743),(1.115,.81),(1.088,.916),(1,1)]]
+        profile += [(r,.31*h),(.941*r,h-1.36*r),(1.061*r,h-1.28*r),
+                    (.972*r,h-1.11*r),(1.243*r,h-.441*r),(1.264*r,h-.195*r)]
+    p.torno(m,(x,f,z),profile,n,color=c,tapas=False)
+    box(p,m,x,f,z-.103*r+h,2.56*r,2.56*r,.206*r,c,0)
+
+
+def courses(p,w,h,f=0,c=CREAM,x=0,z=0,step=.5):
+    """Junta de 1 cm sobre el paramento de fondo, llagas a media pieza."""
+    if p.sencilla:
+        return
+    for i in range(round(h/step)):
+        bottom = z+i*step
+        left, right = x-w/2, x+w/2
+        if bottom>=6:
+            box(p,K,x,f+.001,bottom,w,.006,.02,'#a09683',0)
+            continue
+        count = max(1,round(w/1.156))
+        a = left
+        while a<right-.001:
+            b = min(right,a+w/count*(.5 if i%2 and a==left else 1))
+            box(p,K,(a+b)/2,f+.004,bottom+step/2,b-a-.017,.012,step-.016,c,0)
+            a = b
+
+
+def gable(p,half,base,rise,front,back,c,m=K):
+    p.placa(m,(0,back,base-.076),[(-half,0),(half,0),(0,rise+.076)],front-back,
+            color=c,bisel=0)
 
 
 def cross(p,x,f,z,h,c=SOOT):

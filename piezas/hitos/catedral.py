@@ -4,24 +4,29 @@ from sitio import *
 NAME, PREFIX, PITCH = 'catedral','cat_', (18,20)
 
 
+HONEY = "#e3cfa6"
+
+
 def portada(p):
-    wall(p,12,14,1.873,GOLD,f=-.384)
-    archway(p,0,0,2.826,6.975,0,GOLD,K,True,width=.598,depth=.651,n=42)
+    wall(p,12,14,1.873,HONEY,f=-.384,b=0)
     for s in S:
-        wall(p,2.538,11.422,.799,GOLD,x=s*4.726,f=.201)
-        wall(p,2.492,1.73,1.496,'#cb985a',x=s*4.733,f=1.037)
+        courses(p,2.538,9.5,.201,HONEY,s*4.726,1.663)
+    archway(p,0,0,2.826,6.975,0,GOLD,K,True,width=.598,depth=.651,n=36)
+    for s in S:
+        wall(p,2.538,11.422,.799,HONEY,x=s*4.726,f=.201,b=0)
+        wall(p,2.588,1.663,1.53,HONEY,x=s*4.74,f=1.392,b=0)
         for u in (4.1,5.38):
             x = s*u
-            shaft(p,x,.746,1.663,.494,9.377,GOLD,n=18)
-            wall(p,1.315,.57,1.209,CREAM,K,x,10.874,1.338)
+            shaft(p,x,.746,1.663,.484,9.219,GOLD,n=16)
+            wall(p,1.266,.57,1.239,CREAM,K,x,10.874,1.365,0)
             if not p.sencilla:
-                for j in range(5):
-                    a = pi*(j-2)/5
+                for j in range(3):
+                    a = pi*(j-1)/3
                     p.torno(K,(x+.487*sin(a),.746+.487*cos(a),9.827),
                         [(.066,0),(.118,.385),(.024,.657)],6,color=CREAM,ladeo=18*sin(a),cabeceo=17*cos(a))
         if not p.sencilla:
             for j in range(5):
-                disc(p,I,s*2.417,.135,.705+1.341*j,.071,.096,'#96723b',12)
+                disc(p,I,s*2.417,.135,.705+1.341*j,.071,.096,'#96723b',8)
             p.tubo(I,[(s*.457+.154*cos(i*pi/22),.277,1.835+.172*sin(i*pi/22))
                    for i in range(44)],.026,6,color='#a48346',cerrado=True)
             disc(p,I,s*.457,.108,2.001,.094,.188,'#a48346',28)
@@ -32,9 +37,9 @@ def portada(p):
                  a-.111,a+.111,K)
         for i in range(19):
             wall(p,.356,.389,.571,CREAM,x=.621*(i-9),z=12.881,f=1.074,b=0)
-    wall(p,12,2.563,1.228,GOLD,z=11.437,f=.671)
-    band(p,12,11.372,.693,CREAM,f=1.491)
-    band(p,12,13.114,.886,GOLD,f=1.624)
+    wall(p,12,2.563,1.228,HONEY,z=11.437,f=.671,b=0)
+    band(p,12,11.372,.693,CREAM,f=1.491,bevel=0)
+    band(p,12,13.114,.886,GOLD,f=1.624,bevel=0)
     wall(p,1.261,1.802,1.102,CREAM,z=9.872,f=.861)
     disc(p,K,0,.815,10.566,.506,.162,GOLD,32)
 
@@ -43,18 +48,19 @@ PARTS = dict(portada=portada)
 
 
 def lateral(p):
-    wall(p,7,14,2,GOLD,f=-.166)
+    wall(p,7,14,2,HONEY,f=-.166)
+    courses(p,7,14,-.166,HONEY)
     archway(p,0,0,1.81,5.33,0,GOLD,K,True,width=.411,depth=.438,n=44)
     for s in S:
         shaft(p,s*2.825,.377,1.232,.409,9.85,GOLD)
-        wall(p,1.193,1.254,1.137,GOLD,x=s*2.825,f=.98)
+        wall(p,1.193,1.232,1.137,HONEY,x=s*2.825,f=.98)
     for z in (7.861,10.844,13.223):
         band(p,7,z,.601,f=.713)
     roundel(p,0,0,9.603,.927,GOLD,spokes=8)
 
 
 def alto(p):
-    wall(p,6.5,11,2.233,GOLD,f=-.186)
+    wall(p,6.5,11,2.233,HONEY,f=-.186)
     archway(p,0,1.2,1.39,5.228,0,CREAM,width=.29)
     for s in S:
         shaft(p,s*2.593,.177,0,.37,10,GOLD,n=18)
@@ -92,7 +98,8 @@ def santo(p):
 
 
 def tower(p):
-    wall(p,9,30,9,GOLD)
+    wall(p,8.942,30,9,HONEY)
+    courses(p,8.94,30,0,HONEY)
     for z in (1.378,11.36,13.186,23.9,28.954):
         band(p,9.375,z,.79,CREAM,f=.861)
     for s in S:
@@ -109,9 +116,9 @@ def tower(p):
 def bells(p):
     # Se repite alrededor de la torre. El ojo de la campana queda abierto.
     for s in S:
-        wall(p,2.445,10,1.361,GOLD,x=s*3.1)
-        shaft(p,s*2.668,.367,.48,.421,8.392,CREAM,n=18)
-        wall(p,1.276,1.114,1.702,CREAM,x=s*2.668,f=.776)
+        wall(p,2.445,10,1.361,HONEY,x=s*3.1)
+        shaft(p,s*2.668,.367,1.114,.421,7.758,CREAM,n=18)
+        wall(p,1.276,1.114,1.702,CREAM,x=s*2.668,f=.929)
     wall(p,8.658,1.8,1.45,GOLD,z=8.201)
     arch(p,0,6.337,[(1.833,-1.314),(1.833,.438),(2.279,.438),(2.279,-1.314)],CREAM,36,mat=K)
     band(p,9.123,9.694,1.306,GOLD,f=.914)
@@ -122,7 +129,7 @@ def bells(p):
 
 
 def clock(p):
-    wall(p,7.907,7,7.907,GOLD)
+    wall(p,7.907,7,7.907,HONEY)
     box(p,K,0,-3.954,6.552,8.614,8.614,.896,CREAM)
     for s in S:
         wall(p,.782,6.32,.782,CREAM,x=s*3.413,f=.311)
@@ -137,7 +144,7 @@ def clock(p):
 
 def dome(p, scale=1):
     p.mover(0,-3.956*scale,0,escala=scale)
-    p.torno(K,(0,0,0),[(3.811,0),(3.787,.814),(3.545,1.061)],32,color=GOLD)
+    p.torno(K,(0,0,0),[(3.811,0),(3.787,.814),(3.545,1.061)],32,color=HONEY)
     p.torno(L,(0,0,1),[(3.551,0),(3.62,.226),(3.415,1.333),(2.721,2.68),
             (1.493,3.813),(.747,4.665),(.576,5.319)],38,color='#726759')
     if not p.sencilla:
@@ -151,12 +158,12 @@ def dome(p, scale=1):
 
 
 def chapel(p):
-    wall(p,10,16.347,61.8,'#cca079',B,f=-.2)
+    wall(p,9.75,16.347,61.55,HONEY,B,x=-.125,f=-.2)
     archway(p,0,0,1.894,5.501,0,'#a87950',K,True,width=.477,n=40)
     for s in S:
         for j in range(2):
-            shaft(p,s*(2.746+j*.934),.259,1.42,.425,6.983,'#b58255',n=16)
-        wall(p,2.064,1.535,1.01,GOLD,x=s*3.27,f=.716)
+            shaft(p,s*(2.746+j*.934),.259,1.42,.36,7.012,GOLD,n=18)
+        wall(p,2.083,1.42,1.225,HONEY,x=s*3.224,f=.831)
         wall(p,1.57,2.12,1.18,GOLD,x=s*4.01,z=16.344,f=.571)
         tent(p,1.715,1.49,18.419,1.912,SOOT,x=s*4.01,f=.723)
     band(p,9.71,8.412,.821,'#b4855c',f=1.133)
@@ -166,7 +173,7 @@ def chapel(p):
 
 
 def side(p):
-    wall(p,7.75,16.313,.661,'#ddb990',B)
+    wall(p,7.75,16.313,.661,HONEY,B)
     archway(p,0,6.314,1.053,5.237,.068,CREAM,n=26)
     wall(p,.881,15.916,.964,GOLD,x=-3.409,f=.55)
     band(p,7.75,15.812,.66,GOLD)
@@ -174,15 +181,17 @@ def side(p):
 
 
 def end(p):
-    wall(p,9,16.4,1,GOLD)
+    wall(p,9,16.4,1,HONEY)
+    courses(p,9,16.4,0,HONEY)
     for x in S:
         archway(p,2.069*x,5.143,1.134,5.475,.071,CREAM,n=26)
     band(p,9,15.886,.711,f=.44)
 
 
 def nave(p):
-    wall(p,43.884,16.318,61.44,'#dab482',K,f=-.35)
-    wall(p,19.112,8.54,58.776,'#cfab7d',B,z=16.298,f=-2.166)
+    wall(p,43.884,16.318,61.44,HONEY,K,f=-.35)
+    wall(p,19.112,8.54,58.776,HONEY,B,z=16.298,f=-2.166)
+    gable(p,9.607,24.838,3.814,-2.112,-60.992,HONEY)
     box(p,T,0,-31.143,16.544,44.015,61.02,.484,'#9d6647')
     for s in S:
         p.mover()
@@ -194,7 +203,7 @@ def nave(p):
 
 
 def crossing(p):
-    p.torno(K,(0,-7.913,0),[(7.29,0),(7.19,7.182),(7.922,7.816)],32,color=GOLD)
+    p.torno(K,(0,-7.913,0),[(7.29,0),(7.19,7.182),(7.922,7.816)],32,color=HONEY)
     for j in range(12):
         a = j*pi/6
         box(p,L,7.23*sin(a),-7.913+7.23*cos(a),4.326,1.199,.297,3.784,SOOT,giro=30*j)

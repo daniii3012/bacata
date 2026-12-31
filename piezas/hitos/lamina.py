@@ -1,5 +1,6 @@
 """Vistas desde el GLB y láminas de control de la tanda."""
 import sys
+from math import sin, cos
 from math import ceil, radians
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def dibujar(t, etapa):
         obj.scale = (1.72/(hi-lo),)*3
         obj.location.z -= lo*obj.scale.z
         obj.rotation_euler.z = radians(angle)
-    m.block(0, t.suelo[0]-.235, 650, .14, material('laja', '#aea09a'), 320, 644)
+    m.block(0, t.suelo[0]-.072, 650, .14, material('laja', '#aea09a'), 320, 644)
     x, z, span, az, dist, altura = t.vista
     centro = {"santamaria":46, "torres":52.5, "justicia":31, "lourdes":27}.get(t.archivo)
     def ver(nombre, cam, fondo=0):
@@ -97,6 +98,13 @@ def dibujar(t, etapa):
     ver('frente', (x,z,span,0,dist*1.8,z*.85))
     ver('giro', (x,z,span*1.12,45,dist*1.25,z*1.16),centro or min(23,dist*.084))
     ver("espalda", (x,z,span*1.22,(168 if t.archivo=="torres" else 148),dist*1.54,z*1.36),centro or min(30,dist*.136))
+    if etapa.startswith('ajuste-'):
+        centre = centro or {'catedral':31, 'monserrate':14.5, 'carmen':31}[t.archivo]
+        sun = next(ob for ob in scene.objects if ob.type=='LIGHT')
+        for nombre, ang in [('derecha',96),('izquierda',-96),('fondo',180)]:
+            a = radians(ang-59)
+            sun.rotation_euler = (-Vector((sin(a),-cos(a),.742))).to_track_quat('-Z','Y').to_euler()
+            ver(nombre,(x,z,span*1.13,ang,dist*1.55,z*1.13),centre)
     for ob in list(scene.objects):
         if ob.type=='LIGHT':
             bpy.data.objects.remove(ob,do_unlink=True)
