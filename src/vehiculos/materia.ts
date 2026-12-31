@@ -91,14 +91,14 @@ export function materia(pinta: Pintura, avisos: THREE.Texture): Materia {
     vidrio: hacer('vidrio', { transparent: true, depthWrite: false }, '{ float roce = pow(1. - abs(dot(normalize(cameraPosition - vWorld), normalize(vCara))), 2.2); float banda = smoothstep(.015, .05, vTono.g - vTono.r); diffuseColor.a = int(vToque.r * 255. + .5) == 13 ? mix(.1, .7, roce) : clamp(mix(.42, .96, roce) + banda * .34, 0., .97); }'),
     // Letreros: 32 casillas; los tableros de ruta prenden, lo impreso se recorta sobre la pintura.
     letras: hacer('letras', { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, `
-      { float k = floor(vAviso.z + .5), n = k < .5 ? floor(vEstado.a * 15.99) : k < 1.5 ? 16. : k < 2.5 ? 20. + floor(fract(vEstado.a * 5.7) * 5.99) : k < 3.5 ? 26. + floor(fract(vEstado.a * 9.1) * 4.99) : k < 4.5 ? 31. : k < 5.5 ? 32. + floor(fract(vEstado.a * 11.3) * 11.99) : k < 6.5 ? 44. + floor(fract(vEstado.a * 3.9) * 3.99) : k < 7.5 ? 48. + floor(fract(vEstado.a * 6.3) * 3.99) : 52. + floor(fract(vEstado.a * 4.7) * 7.99); vec2 uv = clamp(vAviso.xy, .004, .996); vec4 t = texture2D(tAvisos, vec2((uv.x + mod(n, 2.)) * .5, 1. - (floor(n * .5) + 1. - uv.y) / 32.));
-        vDato = vec4(1.); if (k > .5 && t.a < .45) discard; diffuseColor.rgb = t.rgb; pAspero = .5; if (k < .5 || k > 7.5) { pLuz += t.rgb * mix(.85, 2.1, uNight); diffuseColor.rgb = vec3(.01); pAspero = .25; } }`),
+      { float k = floor(vAviso.z + .5), n = k < .5 ? floor(vEstado.a * 15.99) : k < 1.5 ? 16. : k < 2.5 ? 20. + floor(fract(vEstado.a * 5.7) * 5.99) : k < 3.5 ? 26. + floor(fract(vEstado.a * 9.1) * 4.99) : k < 4.5 ? 31. : k < 5.5 ? 32. + floor(fract(vEstado.a * 11.3) * 11.99) : k < 6.5 ? 44. + floor(fract(vEstado.a * 3.9) * 3.99) : k < 7.5 ? 48. + floor(fract(vEstado.a * 6.3) * 3.99) : k < 8.5 ? 52. + floor(fract(vEstado.a * 4.7) * 7.99) : 60. + floor(fract(vEstado.a * 8.3) * 3.99); vec2 uv = clamp(vAviso.xy, .004, .996); vec4 t = texture2D(tAvisos, vec2((uv.x + mod(n, 2.)) * .5, 1. - (floor(n * .5) + 1. - uv.y) / 32.));
+        vDato = vec4(1.); if (k > .5 && t.a < .45) discard; diffuseColor.rgb = t.rgb; pAspero = .5; if (k < .5 || abs(k - 8.) < .5) { pLuz += t.rgb * mix(.85, 2.1, uNight); diffuseColor.rgb = vec3(.01); pAspero = .25; } }`),
   };
 }
 
 /** Ancho sobre alto de cada letrero; el horno acomoda los cuadros con estas mismas cuentas. */
-const FORMA = { ruta: 8, nombre: 6.4, numero: 2.8, placa: 2.3, metro: 3.6, particular: 2.13, taxi: 3.4, tabla: 2.2 };
-/** Casillas de 1024×128: 0–15 rutas, 16 nombre del sistema, 20–25 números de bus, 26–30 placas de servicio público, 31 metro, 32–43 placas particulares, 44–47 avisos de taxi, 48–51 tablas de buseta, 52–59 rutas de barrio. */
+const FORMA = { ruta: 8, nombre: 6.4, numero: 2.8, placa: 2.3, metro: 3.6, particular: 2.13, taxi: 3.4, tabla: 2.2, visera: 8 };
+/** Casillas de 1024×128: 0–15 rutas, 16 nombre del sistema, 20–25 números de bus, 26–30 placas de servicio público, 31 metro, 32–43 placas particulares, 44–47 avisos de taxi, 48–51 tablas de buseta, 52–59 rutas de barrio, 60–63 letreros de visera. */
 export function avisos(rutas: string[], barrio: string[]) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 4096; const g = c.getContext('2d')!; g.textBaseline = 'middle'; g.textAlign = 'center';
   // Cada casilla se dibuja a su forma y se estira al guardarla; el cuadro del vehículo la devuelve a su sitio.
@@ -113,5 +113,6 @@ export function avisos(rutas: string[], barrio: string[]) {
   for (let i = 0; i < 4; i++) casilla(44 + i, FORMA.taxi, (w) => { g.fillStyle = '#f7f3e6'; g.fillRect(0, 0, w, 128); texto('TAXI', '#1a1a1c', 108, 820, w); });
   // Tablas de buseta: tres renglones a pincel, cada uno con su color.
   [['GERMANIA', 'CRA 10 · LAS CRUCES', '20 DE JULIO'], ['UNICENTRO', 'CRA 7 · CHAPINERO', 'CENTRO'], ['BOSA', 'AV. SUR · BANDERAS', 'KENNEDY'], ['SUBA', 'CLL 80 · 7 DE AGOSTO', 'EGIPTO']].forEach((r, i) => casilla(48 + i, FORMA.tabla, (w) => { g.fillStyle = '#f6f1e0'; g.fillRect(0, 0, w, 128); r.forEach((x, k) => { g.fillStyle = ['#b3261c', '#1c1c1f', '#1d4f8f'][k]; g.font = `800 ${[42, 25, 40][k]}px "Archivo Variable", sans-serif`; g.fillText(x, w / 2, [27, 65, 101][k], w * 0.92); }); }));
+  ['La Consentida', 'Mi Viejo', 'El Rey del Volante', 'Dios proveerá'].forEach((s, i) => casilla(60 + i, FORMA.visera, (w) => { g.font = 'italic 860 96px "Archivo Variable", "Archivo", sans-serif'; g.lineJoin = 'round'; g.lineWidth = 12; g.strokeStyle = '#2a0d0b'; g.strokeText(s, w / 2, 68, w * 0.9); g.fillStyle = ['#ffd84a', '#ffffff', '#ffd84a', '#ffffff'][i]; g.fillText(s, w / 2, 68, w * 0.9); }));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }

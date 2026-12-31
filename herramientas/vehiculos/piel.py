@@ -19,6 +19,8 @@ from taller_blender import (
 class Piel:
     """Media carrocería (x >= 0). `guia` es la superficie entera, para proyectar y copiar normales."""
 
+    tramo = 0.03  # largo de cada paso al recortar; un bus de lados rectos aguanta más
+
     def __init__(self, filas, pliegue_fila=None, pliegue_columna=None, nivel=3, relieve=None):
         """`filas[i][j]` en metros. Los pliegues reciben (fila, columna) y devuelven el filo de la arista que sale de ahí."""
         bm = bmesh.new()
@@ -81,7 +83,7 @@ class Piel:
     def recortar(self, carta, contorno, zona=0):
         """Corta la piel por `contorno` y quita lo de adentro, o lo marca con el número de `zona`. Devuelve el borde como [(punto, normal)]."""
         bm = self.bm
-        fino = subdividir_borde(list(contorno), 0.03)
+        fino = subdividir_borde(list(contorno), self.tramo)
         us, vs = [p[0] for p in fino], [p[1] for p in fino]
         caja = (min(us) - 0.06, max(us) + 0.06, min(vs) - 0.06, max(vs) + 0.06)
 

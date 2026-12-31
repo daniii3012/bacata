@@ -25,6 +25,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `src/piezas/` | Armado de casas: cuadras de autor, manzanas de teja, pisos, interiores, murales y reparto de piezas |
 | `src/mundo/colonial.ts` | Convierte los edificios del plano en casas con ficha. No dibuja, así que se puede probar sin navegador |
 | `src/mundo/republicano.ts` | Lo mismo para el Centro: decide pisos, vanos, portada, balcones y remate de cada edificio |
+| `src/mundo/barrio.ts` | Lo mismo para los barrios de todos los días. Se apoya en `inglesa.ts`, `ladrillo.ts` y `comercio.ts`; `ambulantes.ts` reparte los vendedores |
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
@@ -54,10 +55,12 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
 - **Mapa:** `src/mapa/carta.ts` vuelve a dibujar la ciudad como mapa, con las mismas formas del mundo y una paleta corta por hora: manzanas claras, avenidas marcadas, verdes y agua planos, y color solo en los lugares. El 2D es la misma hoja aplanada. El aspecto pintado queda para cuando se recorre.
 - **Centro republicano:** `src/mundo/republicano.ts` convierte cada edificio del plano en una fachada con ficha y `src/piezas/edificio.ts` la levanta: muro con los huecos abiertos, sillares, impostas, piezas, avisos, cornisa y azotea. De lejos queda el casco sencillo.
+- **Barrios de todos los días:** cada familia tiene quien la decide en `src/mundo/` y quien la levanta en `src/piezas/`: casa de barrio en `vecindad.ts`, casa inglesa en `quinta.ts`, ladrillo en `ladrillera.ts` y comercio en `tendero.ts`. Todas comparten los muros con huecos de `muros.ts`.
+- **Suelo de las obras propias:** la ciudad adelanta sus pisos para que no parpadeen con el terreno. Un piso hecho por piezas usa `pinta.suelo`, que se adelanta igual; con el material corriente, de lejos lo taparía la calle.
 - **Piezas suplentes:** las que faltan por modelar las hace `src/piezas/suplentes.ts` con el mismo nombre. Apenas `republicana.glb` trae la modelada, la suplente se retira sola.
 - **Atrios:** un lugar puede apoyarse en su frente y dejar que la loma suba por detrás. La Catedral lo hace: `src/mundo/lugares.ts` dibuja las gradas y le presta al terreno un piso caminable.
 - **Luz rebotada:** `src/arte/lente.ts` toma el color de lo que hay alrededor de cada punto y se lo suma, así un muro naranja calienta el andén. En el mismo paso sale la sombra de los rincones.
-- **Lugares con trazado propio:** el campus, la plaza y la sede La Macarena tienen un archivo solo de medidas en `src/mundo/` (`campus.ts`, `emblemas.ts`, `macarena.ts`) y otro que los modela en `src/piezas/`. El generador, los árboles, las colisiones y los mapas leen el mismo trazado.
+- **Lugares con trazado propio:** el campus, la Plaza de Bolívar, la sede La Macarena y La Santamaría tienen un archivo solo de medidas en `src/mundo/` (`campus.ts`, `emblemas.ts`, `macarena.ts`, `santamaria.ts`) y otro que los modela en `src/piezas/`. El generador, los árboles, las colisiones y los mapas leen el mismo trazado.
 - **Peldaños:** a pie se sube un escalón de hasta 26 cm si lo que sigue no es una pared. Lo decide `src/calle/recorrido.ts`.
 - **Rayos de sol:** la neblina se ilumina donde le llega el sol y queda oscura donde lo tapa un edificio. De noche hacen lo mismo los faroles. La fuerza de cada hora está en `src/mundo/tema.ts`.
 - **Imagen final:** la sombra de contacto, el rebote, los rayos, el resplandor, el tono y la viñeta se aplican al cuadro completo.

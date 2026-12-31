@@ -49,7 +49,7 @@ El detalle de cada etapa está en [construcción del mundo](construccion-del-mun
 | Presupuesto de `_a` | Pequeña hasta 1.000, ventana o puerta 1.500 a 7.500, persona 13.000, árbol 18.000 |
 | Primer color, `COLOR_0` | Rojo: sombra propia. Verde: canto gastado. Azul: azar. Alfa: número del material dividido entre 255 |
 | Segundo color, `COLOR_1` | Color propio que multiplica al del barrio. Alfa: 1 menos la luz de lámpara |
-| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape y lámina, numerados de 0 a 22 |
+| Materiales | Pañete, madera pintada, madera, teja, piedra, empedrado, laja, tablón de gres, adobe, hierro, tela, tierra, vidrio, hoja, luz, liso, agua, impreso, ladrillo, bloque, concreto, enchape, lámina, esmalte, cantería, estuco, cocido, lona y arena, numerados de 0 a 28 |
 | Nombre | Un archivo por familia. Dentro, `tipo_version`, por ejemplo `balcon_tramo_a` en `colonial.glb` |
 | Prueba | Captura de frente, a 45° y a contraluz |
 
@@ -94,6 +94,8 @@ node herramientas/vehiculos/autos.ts compacto
 Con `BORRADOR=1` sale en segundos y con menos detalle, para probar formas. El archivo queda en `public/arte/vehiculos/`. Cada carro es una ficha en `herramientas/vehiculos/modelos/`: medidas del real, contornos de vidrios y luces, y herrajes. Los que se hacen con el taller común se anotan en `modelos/carros.ts` y necesitan Blender instalado.
 
 Para uno nuevo, copia la ficha del que más se parezca y cambia primero las medidas y los ejes. Compara de lado contra una foto antes de tocar los detalles: si la silueta falla, nada de lo demás la arregla.
+
+Los buses usan además `colectivo.py`: costados distintos, porque la puerta va de un solo lado, ventanas corredizas, salón con sillas y tubos, y franjas de color que siguen la lata. La primera ficha es `modelos/buseta.py`. Una malla más densa de lo que pide la forma empeora el resultado: al bajarla de peso se rompe cerca de los cortes finos.
 
 ## Contrato de una imagen
 
@@ -154,7 +156,7 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 ## Tercer encargo, terminado
 
-**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
+**Los vehículos.** Catálogo con puntaje, 17 modelos, tránsito por carriles, parqueados y manejo. La buseta se rehízo a partir de las reales de los noventa; siguen el zonal azul, la camioneta familiar, la eléctrica y las motos. Faltan los de oficio: bicitaxi, carreta de reciclaje, carrito de tintos, camión de la basura, chiva, willys y trasteo.
 
 ## Vías, en curso
 
@@ -171,6 +173,25 @@ La sede de la Universidad Distrital es un solo techo rojo que baja con el cerro,
 ## El mapa, terminado
 
 La hoja del mapa (`src/mapa/carta.ts`) es una sola escena que usan el mapa grande y el minimapa. La niebla (`src/mapa/niebla.ts`) lleva una cuadrícula de 32 m con tres estados: tapado, visto de lejos y recorrido. Un mirador destapa lo que ninguna loma esconde, calculado sobre el terreno. Las mallas grandes se parten en baldosas de 1.300 m que comparten vértices, para que el minimapa dibuje solo lo que alcanza a ver.
+
+## Los barrios de todos los días, terminados
+
+Cerca de 33.000 edificios del plano se arman ya con las piezas de los encargos 3, 4, 5, 7 y 8:
+
+| Familia | Edificios | Qué se ve |
+|---|---|---|
+| Casa de barrio y de ladera | 27.453 | Rejas, contadores, enchape, fachadas sin terminar, terrazas con ropa y varillas |
+| Comercio popular | 2.461 | Locales abiertos con mercancía, avisos, toldos y pasajes |
+| Casa inglesa | 1.957 | Hastiales con madera, miradores, porches y antejardín |
+| Edificio de ladrillo | 1.347 | Portería, balcones, terrazas y azotea |
+
+Los vendedores se reparten según el barrio: verduras y reciclaje en la calzada, arepas y frutas en la esquina, libros y lustrabotas en el Centro. En las lomas, las calles suben con el terreno y se pueden caminar.
+
+**Sin usar todavía:** `bar_losa`, `bar_antepecho`, `bar_caracol`, `bar_muro_tabla`, `bar_muro_zinc`, `bar_llantas`, `bar_peldanos`, `bar_pasamanos`, `ing_alero`, `lad_losa`, `ofi_carpa`, `ofi_sombrilla_cerrada` y `com_pasacalle`.
+
+## La Santamaría, terminada
+
+Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la puerta grande, el túnel lleva hasta la arena y por las escaleras se sube a las gradas. De noche hay copla en el ruedo, con sillas y bombillos. El trazado vive en `src/mundo/santamaria.ts` y el montaje en `src/piezas/santamaria.ts`. El generador le hace una explanada en la ladera. Los otros seis hitos esperan las correcciones anotadas en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso
 

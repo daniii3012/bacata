@@ -206,7 +206,7 @@ class Coche:
         pestana(self.opaca, borde, 0.014, PROPIA, self.lata, espejo=espejo)
         self.panel(self.vidrio, carta, contorno, VIDRIO, color, sube=-hundir, espejo=espejo, paso_uv=0.055)
         if serigrafia:
-            dentro = [carta.punto(u, v) for u, v in subdividir_borde(offset_poligono(contorno, serigrafia * 0.5 + 0.004), 0.03)]
+            dentro = [carta.punto(u, v) for u, v in subdividir_borde(offset_poligono(contorno, serigrafia * 0.5 + 0.004), self.piel.tramo)]
             marco(self.sobre, dentro, perfil_cinta(serigrafia, 0.0008, 0.002), PINTURA, '#0a0b0d', hundir=hundir + 0.0015, espejo=espejo)
         marco(self.sobre, borde, perfil_cinta(cinta, 0.0028, 0.010), fin_marco, goma, espejo=espejo)
 
@@ -219,7 +219,7 @@ class Coche:
 
     def borde(self, carta, contorno, ancho, alto, fondo=0.008, fin=METAL, color=CROMO, adentro=0.0, espejo=True, hundir=0.0, malla=None):
         q = offset_poligono(contorno, adentro) if adentro else contorno
-        marco(malla or self.sobre, [carta.punto(*p) for p in subdividir_borde(q, 0.03)], perfil_cinta(ancho, alto, fondo), fin, color, espejo=espejo, hundir=hundir)
+        marco(malla or self.sobre, [carta.punto(*p) for p in subdividir_borde(q, self.piel.tramo)], perfil_cinta(ancho, alto, fondo), fin, color, espejo=espejo, hundir=hundir)
 
     # -- Juntas --
 

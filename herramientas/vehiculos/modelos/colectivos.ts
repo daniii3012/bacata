@@ -38,9 +38,8 @@ function armar(d: Datos): Obra {
   for (const z of serie(2.15, L - 0.5, 0.78)) for (const s of [-1, 1]) if (s < 0 || !d.puertas.some(([a, b]) => z > a - 0.35 && z - 0.4 < b)) silla(s * (W / 2 - 0.5), z, 0.84, tela);
   for (const x of [-0.32, 0.32]) tubo(o, [[x, H - 0.34, 1.6], [x, H - 0.34, L - 0.6]], 0.0165, METAL, d.zonal ? '#e0b32c' : '#c9cccd', 'uno', 6, 4); for (const z of serie(1.75, L - 1, 1.56)) tubo(o, [[0.32, piso, z], [0.32, H - 0.34, z]], 0.016, METAL, d.zonal ? '#e0b32c' : '#c9cccd', 'uno', 6, 2); void atras; void reflector; void PROPIA; return o;
 }
-const buseta = medidas(6.9, 2.12, 2.82, [1.25, 4.95], 0.385), zonal = medidas(9.2, 2.42, 3.05, [1.9, 6.75], 0.42);
+const zonal = medidas(9.2, 2.42, 3.05, [1.9, 6.75], 0.42);
 const paños = (a: number, b: number, n: number, hueco = 0.07): [number, number][] => Array.from({ length: n }, (_, i) => { const w = (b - a + hueco) / n; return [a + w * i, a + w * (i + 1) - hueco]; });
 export default [
-  { id: 'buseta', nombre: 'Buseta', rin, meta: { a: 36000, b: 3800, c: 420 }, hacer: () => armar({ m: buseta, nombre: 'buseta', y: [1.4, 2.28], ventanas: paños(1.62, 6.55, 6), puertas: [[0.5, 1.32]], franjas: [{ y: [1.0, 1.1], color: '#c33a2a', z: [2.5, 5.5] }, { y: [0.86, 0.98], color: '#e2a92b', z: [2.5, 5.5] }, { y: [0.4, 0.84], color: '#1f6d50', z: [2.5, 5.5] }] }) },
   { id: 'zonal', nombre: 'Zonal azul', rin: { ...rin, tapa: '#8d9092' }, meta: { a: 38000, b: 4200, c: 460 }, hacer: () => armar({ m: zonal, nombre: 'zonal', zonal: true, y: [1.45, 2.45], ventanas: [...paños(1.75, 4.05, 2), ...paños(5.35, 8.75, 3)], puertas: [[0.55, 1.6], [4.15, 5.25]], franjas: [{ y: [0.4, 0.66], color: '#163a63' }] }) },
 ];

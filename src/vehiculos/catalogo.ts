@@ -16,7 +16,7 @@ export const CATALOGO: Entrada[] = [
   { id: 'moto', modelo: 'moto', nombre: 'Moto', frase: 'La que más se ve, y la que siempre llega primero.', colores: ['#a11f22', '#1f4f94', '#1c1d20', '#c9cbcd'], mugre: 0.35 },
   { id: 'motociclista', modelo: 'motociclista', nombre: 'Motociclista', frase: 'Chaqueta impermeable por si acaso. Siempre es por si acaso.', colores: ['#1f4f94', '#a11f22', '#1c1d20'], mugre: 0.35 },
   { id: 'domicilio', modelo: 'domicilio', nombre: 'Domiciliario', frase: 'Trae el almuerzo de alguien y va tarde.', colores: ['#1c1d20', '#a11f22', '#c9cbcd'], mugre: 0.4 },
-  { id: 'buseta', modelo: 'buseta', nombre: 'Buseta', frase: 'Tabla en el parabrisas y "siga que atrás hay puesto".', colores: ['#ece6d6', '#e8e4da'], mugre: 0.45 },
+  { id: 'buseta', modelo: 'buseta', nombre: 'Buseta', frase: 'Tabla en el parabrisas y "siga que atrás hay puesto".', colores: ['#ece6d6', '#e2ae2c', '#9fbfa8'], mugre: 0.45 },
   { id: 'zonal', modelo: 'zonal', nombre: 'Zonal azul', frase: 'Une el barrio con todo lo demás.', colores: ['#2f6cab', '#2a65a5'], mugre: 0.3 },
   { id: 'amigo', modelo: 'amigo', nombre: 'Amigo fiel', frase: 'Palanca en el tablero y cuarenta años de paseos.', colores: ['#e9e2cf', '#9db9c6', '#b8402c', '#d9a52b', '#5e7350'], mugre: 0.4 },
   { id: 'ye', modelo: 'ye', nombre: 'Camioneta eléctrica', frase: 'Hace poco no había ninguna; ahora hay una en cada semáforo.', colores: ['#e6e7e8', '#1a1b1e', '#83888e', '#27426b', '#8c1c22'], mugre: 0.08 },
