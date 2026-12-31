@@ -6,12 +6,15 @@ import { LOURDES } from './lourdes.ts';
 import { MUSEO } from './museo-oro.ts';
 import { PALACIO } from './palacio.ts';
 import { inside, type Plan, type Ring } from './plano.ts';
+import { SANTANDER } from './santander.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });
+/** Los huecos de uno solo. */
+export const huecosDe = (plan: Plan, id: string): Ring[] => { const h = hitoDe(id), s = h && situar(plan, h); return s ? h.huecos.map((r) => r.map((p) => s.punto(...p))) : []; };
 export const huecosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.huecos);
 export const siembraDeHitos = (plan: Plan) => HITOS.flatMap((h) => siembraDe(plan, h));
 export const pradosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.prados ?? []);

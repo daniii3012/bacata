@@ -7,6 +7,7 @@ import { BRAZO_D, CANALES, CIERRA_D, CODO, CUBITO, HOMBRO, HUMERO, MANO_D, MUNEC
 import { andando, CARGA, EN_GRADA, haciendo, type Hacer } from './oficios-gente.ts';
 export type { Hacer } from './oficios-gente.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
+import { hitoDe } from '../mundo/hitos.ts';
 import { centroid, inside, Path, pisaVia, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 export const DE_PIE = 0, CUENTA = 1, SENTADO = 2, CONVERSA = 3;
@@ -256,7 +257,7 @@ export class Crowd {
   private strolls(add: (line: Ring, n: number, donde: string) => void) {
     const vias = this.plan.avenues.filter((a) => !['sendero', 'peatonal'].includes(a.tipo)), enCalle = (l: Ring) => { const p = new Path(l); for (let d = 0; d < p.length; d += 3) { const s = p.sample(d); if (vias.some((a) => pisaVia(a, s.x, s.y))) return true; } return false; };
     const next = seeded(515), cross = (ring: Ring, each: number, donde: string) => { const c = centroid(ring), size = Math.max(...ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))), n = Math.min(34, Math.ceil((size * size) / each)); for (let i = 0; i < n; i++) { const pick = () => { const p = ring[Math.floor(next() * ring.length)], q = ring[Math.floor(next() * ring.length)], u = next(), k = 0.45 + next() * 0.45; return [c[0] + (p[0] + (q[0] - p[0]) * u - c[0]) * k, c[1] + (p[1] + (q[1] - p[1]) * u - c[1]) * k] as [number, number]; }, a = pick(), b = pick(), d = pick(); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 8 && !enCalle([a, b, d, a])) add([a, b, d, a], 1, donde); } };
-    for (const g of this.plan.greens) if (g.tipo === 'plaza') cross(g.ring, 70, 'viejo'); else if (g.tipo === 'parque') cross(g.ring, 380, 'parque');
+    for (const g of this.plan.greens) if (hitoDe(g.id)) continue; else if (g.tipo === 'plaza') cross(g.ring, 70, 'viejo'); else if (g.tipo === 'parque') cross(g.ring, 380, 'parque');
     for (const p of this.plan.places) if (p.planta && p.categoria === 'plaza') { const a = (p.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, h] = [p.planta[0] / 2, p.planta[1] / 2]; cross(([[-w, -h], [w, -h], [w, h], [-w, h]] as Ring).map(([x, y]) => [p.pos[0] + x * c + y * s, p.pos[1] - x * s + y * c]), 90, 'viejo'); }
   }
   /** Qué hace quien se queda en su sitio: lo que le dijeron, o lo que pide la gente que tiene al lado. */

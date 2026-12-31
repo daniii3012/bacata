@@ -42,6 +42,7 @@ import { ALCANCES_COMERCIO } from './piezas/tendero.ts';
 import { ALCANCES_QUINTA, quintaBolivar } from './piezas/quinta-bolivar.ts';
 import { ALCANCES_CATEDRAL, primada } from './piezas/catedral.ts';
 import { ALCANCES_HITOS, hitos, PIEZAS_HITOS } from './piezas/hitos.ts';
+import { delParque } from './piezas/parque-santander.ts';
 import { ALCANCES_MONSERRATE, monserrate, vagonFunicular } from './piezas/monserrate.ts';
 import { ALCANCES_SANTAMARIA, santamaria } from './piezas/santamaria.ts';
 import { ALCANCES } from './piezas/vecindad.ts';
@@ -78,8 +79,8 @@ async function start() {
   for (const n of ['bolsa', 'maletin', 'coche', 'paraguas_cerrado']) kit.formas.set(`vec_${n}`, sueltas.get(n)!); for (const n of ['paloma', 'paloma_vuelo', 'copeton_vuelo', 'mirla_vuelo']) sueltas.set(n, kit.formas.get(n)!);
   const posa = (x: number, y: number) => { const libre = world.resolve(x, y, 0.3, t.height(x, y)); if (Math.hypot(libre.x - x, libre.y - y) > 0.02 || world.raso(x, y) !== undefined) return undefined; const s = world.at(x, y); return s === FIELD ? 'prado' : losa(s) ? (vereda(x, y) < 0.4 ? 'prado' : 'plaza') : s === BLOCK ? 'anden' : undefined; };
   const fauna = new Fauna(sueltas, (x, y) => (loma.suelo(x, y) ?? t.height(x, y)) + world.lift(x, y), posa), crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y, anden) => world.lift(x, y, Infinity, anden), fauna), vecinos: Quieto[] = [...barrios.flatMap((b) => b.gente()), ...ladera.gente, ...nacional.gente, ...sede.gente, ...toros.gente, ...cerro.gente, ...casona.gente, ...iglesia.gente, ...notables.gente, ...transmi.gente, ...terminal.gente, ...centro.gente, ...plaza.gente, ...escenas()]; crowd.rondar(transmi.rutas, 77, 'oficina'); crowd.rondar(terminal.rutas, 78, 'oficina'); crowd.rondar(centro.rutas, 79, 'oficina'); crowd.rondar(plaza.rutas, 80, 'casa'); crowd.rondar(cerro.rutas, 81, 'casa'); crowd.rondar(casona.rutas, 82, 'casa'); crowd.rondar(iglesia.rutas, 83, 'casa'); crowd.rondar(notables.rutas, 84, 'oficina'); for (const b of barrios) crowd.rondar(b.rutas(world)); crowd.rondar(nacional.rutas, 47); crowd.rondar(sede.rutas, 16); const detail = new Detail(plan, world, [...barrios.flatMap((b) => b.faroles()), ...city.faroles, ...ladera.faroles, ...emblema.faroles, ...nacional.faroles, ...sede.faroles, ...toros.faroles, ...cerro.faroles, ...casona.faroles, ...iglesia.faroles, ...notables.faroles, ...transmi.faroles, ...terminal.faroles, ...centro.faroles, ...plaza.faroles], semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
-  world.gente = crowd.cuerpos; fauna.comederos = MAIZ;
-  const ambiente = new Ambiente([...barrios.flatMap((b) => b.focos()), ...casona.focos]);
+  world.gente = crowd.cuerpos; const parque = delParque(plan); fauna.comederos = [...MAIZ, parque.maiz];
+  const ambiente = new Ambiente([...barrios.flatMap((b) => b.focos()), ...casona.focos, parque.agua]);
   drive.group.visible = false; drive.convoy.visible = false;
   const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });
   clothe(city.group);

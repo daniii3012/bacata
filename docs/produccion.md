@@ -276,6 +276,14 @@ Cada pieza de oro es una malla propia: discos repujados, narigueras, pectorales,
 
 Con esto quedan rehechos todos los hitos del encargo 6; lo que se corrigió está en su [respuesta](encargos/respuestas/06-hitos.md).
 
+## El Parque Santander, terminado
+
+La plaza que da la cara al Museo del Oro era una losa vacía. El real tiene su estatua, su fuente, bancas y árboles grandes ([Parque Santander](https://en.wikipedia.org/wiki/Santander_Park)); aquí todo eso se ordena sobre un solo eje. Desde la Séptima se ven, una detrás de otra, las letras de la ciudad, una escalinata, la fuente, Santander con su capa y el cofre de mármol del museo.
+
+El terreno cae más de cinco metros entre la carrera sexta y la Séptima, así que el ladrillo baja con la loma y en el centro se levanta una terraza a nivel, con muros que sirven de baranda. Se entra caminando por arriba o subiendo las gradas. A los lados hay cauchos, urapanes y nogales en sus alcorques, con bancas a la sombra.
+
+La gente hace lo que se hace en un parque del Centro: partidas de ajedrez con mirones, una lustrada en silla con toldo, la foto en las letras, maíz para las palomas, un tiple con corrillo, y quien se sienta en la fuente o en las gradas a ver pasar. Las medidas y los estorbos viven en `src/mundo/santander.ts`, el montaje en `src/piezas/parque-santander.ts` y las piezas propias (pedestal, fuente, letras, mesa y capa) en `piezas/hitos/santander.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

@@ -8,12 +8,13 @@ import type { Kit, Reparto } from './kit.ts';
 import { ALCANCES_LOURDES, lourdes } from './lourdes.ts';
 import { ALCANCES_MUSEO, museoDelOro } from './museo-oro.ts';
 import { ALCANCES_PALACIO, palacio } from './palacio.ts';
+import { ALCANCES_SANTANDER, parqueSantander } from './parque-santander.ts';
 import type { Pintura } from './pintura.ts';
 import { ALCANCES_TORRES_PARQUE, torresDelParque } from './torres-parque.ts';
 
-export const ALCANCES_HITOS = { ...ALCANCES_PALACIO, ...ALCANCES_CARMEN, ...ALCANCES_LOURDES, ...ALCANCES_TORRES_PARQUE, ...ALCANCES_ESTACION, ...ALCANCES_MUSEO };
-export const PIEZAS_HITOS = ['justicia', 'carmen', 'lourdes', 'torres', 'funicular', 'museo'];
+export const ALCANCES_HITOS = { ...ALCANCES_PALACIO, ...ALCANCES_CARMEN, ...ALCANCES_LOURDES, ...ALCANCES_TORRES_PARQUE, ...ALCANCES_ESTACION, ...ALCANCES_MUSEO, ...ALCANCES_SANTANDER };
+export const PIEZAS_HITOS = ['justicia', 'carmen', 'lourdes', 'torres', 'funicular', 'museo', 'santander'];
 export function hitos(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto): Montado {
-  const todos = [palacio, carmen, lourdes, torresDelParque, estacionBaja, museoDelOro].map((h) => h(plan, kit, pinta, reparto)), grupo = new THREE.Group(); grupo.name = 'hitos'; grupo.add(...todos.map((h) => h.grupo));
+  const todos = [palacio, carmen, lourdes, torresDelParque, estacionBaja, museoDelOro, parqueSantander].map((h) => h(plan, kit, pinta, reparto)), grupo = new THREE.Group(); grupo.name = 'hitos'; grupo.add(...todos.map((h) => h.grupo));
   return { grupo, faroles: todos.flatMap((h) => h.faroles), gente: todos.flatMap((h) => h.gente), techos: todos.flatMap((h) => h.techos), rutas: todos.flatMap((h) => h.rutas), mover: (dt, x, y) => { for (const h of todos) h.mover?.(dt, x, y); }, get ofrenda() { return todos.find((h) => h.ofrenda !== undefined)?.ofrenda; } };
 }
