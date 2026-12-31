@@ -1,13 +1,48 @@
 # Encargos en paralelo
 
-Dos frentes pueden avanzar a la vez que el resto del mundo, porque no tocan las mismas carpetas:
+Estos frentes avanzan a la vez que el resto del mundo, porque no tocan las mismas carpetas. Van en orden de efecto: el primero de la lista es el que más cambia la ciudad.
 
-| Encargo | Rama | Puerto para ver | Carpetas propias |
+| Encargo | Estado | Rama y nombre para el revisor | Carpetas propias |
 |---|---|---|---|
-| [1. Vehículos con detalle real](01-vehiculos.md) | `encargo/vehiculos` | 5231 | `herramientas/vehiculos/`, `src/vehiculos/`, `public/arte/vehiculos/`, `datos/vehiculos.json`, `docs/vehiculos.md` |
-| [2. Piezas del Centro republicano](02-centro-republicano.md) | `encargo/republicano` | 5232 | `piezas/republicana/`, `public/arte/piezas/republicana.glb`, `public/arte/piezas/centro.glb` |
+| [3. La casa de barrio](03-casa-de-barrio.md) | **Abierto, va primero** | `encargo/barrio` | `piezas/barrio/`, `public/arte/piezas/barrio.glb` |
+| [4. Ladrillo y conjunto](04-ladrillo.md) | Abierto | `encargo/ladrillo` | `piezas/ladrillo/`, `public/arte/piezas/ladrillo.glb` |
+| [5. Las casas inglesas](05-casa-inglesa.md) | Abierto | `encargo/inglesa` | `piezas/inglesa/`, `public/arte/piezas/inglesa.glb` |
+| [6. Los hitos](06-hitos.md) | Abierto | `encargo/hitos` | `piezas/hitos/` y un `glb` por lugar |
+| [7. Los oficios de la calle](07-oficios.md) | Abierto | `encargo/oficios` | `piezas/oficios/`, `public/arte/piezas/oficios.glb` |
+| [8. El comercio popular](08-comercio.md) | Abierto | `encargo/comercio` | `piezas/comercio/`, `public/arte/piezas/comercio.glb` |
+| [2. Centro republicano](02-centro-republicano.md) | Aprobado, con [dos retoques](respuestas/02-centro-republicano.md) | `encargo/republicano` | `piezas/republicana/`, `republicana.glb`, `centro.glb` |
+| [1. Vehículos](01-vehiculos.md) | Cerrado: los hace Dirección | — | — |
 
-Dirección lleva todo lo demás: calles, terreno, lugares, luz, mapa e integración.
+Dirección lleva todo lo demás: calles, terreno, luz, mapa, vehículos y el montaje de cada pieza en la ciudad.
+
+## Varios encargos seguidos
+
+**No hay que esperar entre uno y otro.** Al terminar un encargo se sube, se pone el estado en **para revisar** y se abre el siguiente en su propia rama, sacada de `main`:
+
+```bash
+git fetch origin && git switch -c encargo/ladrillo origin/main
+```
+
+**La calidad se cuida así:**
+
+1. **La primera subida** de cada encargo es corta y viene escrita al final de cada uno. Con ella Dirección corrige el rumbo temprano. Se sube y se sigue.
+2. **Antes de cada tanda** se leen las respuestas. Una corrección va siempre antes que lo nuevo.
+3. **Cada tanda se sube sola**, con sus capturas. Es mejor una tanda terminada que tres a medias.
+4. Dirección mira cada tanda dentro del mundo. Si no aguanta, vuelve con razones y no entra a la ciudad.
+
+Si hay dos personas, una empieza por el 3 y la otra por el 6. Un encargo es de una sola persona.
+
+## Antes de subir, mírate con estos ojos
+
+Son las razones por las que Dirección ha devuelto o corregido piezas:
+
+- **Se le cuentan los lados.** Volutas, arcos, tubos y ruedas a un metro de la cara. Dales tramos ahí y ahórralos en las rectas.
+- **Tiene cara genérica.** Si podría estar en cualquier ciudad, falta mirar más fotos de Bogotá.
+- **Todo está nuevo.** Falta el golpe, el óxido, el remiendo o la mancha donde de verdad caen.
+- **Costuras abiertas.** Entre tramos repetidos o entre partes de la misma pieza.
+- **Brilla lo que no manda.** Una manija no puede ser lo más claro de la puerta.
+- **La sencilla pierde la silueta** o pesa demasiado. Es la que más se ve.
+- **Se ve plana al sol de lado.** Si no da sombra, no tiene fondo suficiente.
 
 ## Antes de empezar
 
@@ -23,20 +58,20 @@ Lee, en este orden:
 Cada quien trabaja en **su propia copia del proyecto**. Nunca dos en la misma carpeta.
 
 ```bash
-git clone https://github.com/daniii3012/bacata.git bacata-vehiculos
+git clone https://github.com/daniii3012/bacata.git bacata-piezas
 ```
 
 ```bash
-cd bacata-vehiculos && git switch -c encargo/vehiculos && npm ci && npm run plano
+cd bacata-piezas && git switch -c encargo/barrio && npm ci && npm run plano
 ```
 
 ```bash
-npx vite --port 5231 --strictPort
+npx vite --port 5232 --strictPort
 ```
 
-Para el segundo encargo cambian el nombre de la carpeta, la rama y el puerto. Hace falta Node 22.18 o más nuevo. Las piezas del Centro necesitan además Blender 5.3.
+Quien ya tiene su copia la sigue usando y solo abre la rama nueva. Hacen falta Node 22.18 o más nuevo y Blender 5.3. Una segunda persona usa otra carpeta y el puerto 5233.
 
-El puerto 5219 está ocupado: es la copia de Dirección.
+Los puertos 5219 y 5220 están ocupados: son los de Dirección.
 
 ## Reglas
 
@@ -74,10 +109,10 @@ Tus notas empiezan siempre así:
 Para leer las respuestas sin salir de tu rama:
 
 ```bash
-git fetch origin && git show origin/main:docs/encargos/respuestas/01-vehiculos.md
+git fetch origin && git show origin/main:docs/encargos/respuestas/03-casa-de-barrio.md
 ```
 
-Míralas al empezar cada jornada y antes de pasar a la pieza siguiente.
+Si el archivo no existe todavía, no hay respuesta y puedes seguir. Mira también la del encargo anterior: ahí llegan los retoques.
 
 Si una duda no te frena, escoge la opción que creas mejor, anótala y sigue. Si te frena, avanza en otra pieza mientras llega la respuesta.
 
@@ -87,7 +122,7 @@ Si una duda no te frena, escoge la opción que creas mejor, anótala y sigue. Si
 2. Corre el revisor. Comprueba carpetas, commits, triángulos, medidas y peso:
 
    ```bash
-   npm run entrega -- vehiculos
+   npm run entrega -- barrio
    ```
 
 3. Corre `npm run tipos` y `npm test`.
@@ -95,11 +130,16 @@ Si una duda no te frena, escoge la opción que creas mejor, anótala y sigue. Si
 5. Sube tu rama:
 
    ```bash
-   git push -u origin encargo/vehiculos
+   git push -u origin encargo/barrio
    ```
 
 Dirección mira la rama, responde en `main` e integra cuando está aprobada. La revisión no es inmediata: conviene avisar que hay algo listo.
 
 Si no tienes permiso para subir, deja los commits hechos en tu copia y avisa en qué carpeta están.
 
-**La primera entrega es siempre una sola pieza terminada.** Con ella se acuerda el nivel. Las demás empiezan cuando esa esté aprobada.
+## Con qué se trabaja
+
+- **El taller** (`piezas/taller.py`) es de todos. Las ayudas de `piezas/republicana/oficio.py` se pueden importar desde otra carpeta. Si hace falta algo más, va en tu carpeta y se propone en las notas.
+- **Los materiales** crecieron. A los dieciocho de antes se suman `ladrillo`, `bloque`, `concreto`, `enchape` y `lamina`, con los números del 18 al 22. Ya están en el taller y en el juego.
+- **La textura va a escala real:** el ladrillo mide 25,5 × 6,8 cm con su junta y el enchape 20 × 20 cm.
+- **La muestra** se arma con `piezas/<encargo>/muestra.py`. La del Centro sirve de base.

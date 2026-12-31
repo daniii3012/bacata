@@ -1,12 +1,18 @@
-// Revisa una entrega antes de pedir que se integre. Uso: npm run entrega -- vehiculos | republicano [--todo]
+// Revisa una entrega antes de pedir que se integre. Uso: npm run entrega -- <encargo> [--todo]
 // Mira tres cosas: que solo toque sus carpetas, que los commits vayan limpios y que cada archivo cumpla el contrato.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Ficha } from '../src/vehiculos/formato.ts';
 
-const ENCARGOS: Record<string, { carpetas: string[]; revisa: (archivos: string[]) => void }> = {
-  vehiculos: { carpetas: ['herramientas/vehiculos/', 'src/vehiculos/', 'public/arte/vehiculos/', 'datos/vehiculos.json', 'docs/vehiculos.md', 'docs/encargos/notas/01-vehiculos'], revisa: vehiculos },
-  republicano: { carpetas: ['piezas/republicana/', 'public/arte/piezas/republicana.glb', 'public/arte/piezas/centro.glb', 'docs/encargos/notas/02-centro-republicano'], revisa: piezas },
+type Encargo = { carpetas: string[]; notas: string; revisa: (archivos: string[]) => void };
+/** Un encargo de piezas: su carpeta, sus archivos horneados y sus notas. */
+const familia = (carpeta: string, notas: string, ...glb: string[]): Encargo => ({ carpetas: [`piezas/${carpeta}/`, ...glb.map((n) => `public/arte/piezas/${n}.glb`), `docs/encargos/notas/${notas}`], notas, revisa: piezas });
+const ENCARGOS: Record<string, Encargo> = {
+  vehiculos: { carpetas: ['herramientas/vehiculos/', 'src/vehiculos/', 'public/arte/vehiculos/', 'datos/vehiculos.json', 'docs/vehiculos.md', 'docs/encargos/notas/01-vehiculos'], notas: '01-vehiculos', revisa: vehiculos },
+  republicano: familia('republicana', '02-centro-republicano', 'republicana', 'centro'),
+  barrio: familia('barrio', '03-casa-de-barrio', 'barrio'), ladrillo: familia('ladrillo', '04-ladrillo', 'ladrillo'), inglesa: familia('inglesa', '05-casa-inglesa', 'inglesa'),
+  hitos: familia('hitos', '06-hitos', 'catedral', 'carmen', 'monserrate', 'santamaria', 'torres', 'justicia', 'lourdes'),
+  oficios: familia('oficios', '07-oficios', 'oficios'), comercio: familia('comercio', '08-comercio', 'comercio'),
 };
 const VEHICULO = { a: 120_000, b: 6_000, c: 700, mega: 4.2 }, PIEZA = { a: 7_500, b: 1_500, mega: 5 };
 const fallas: string[] = [], avisos: string[] = [], [cual, ...resto] = process.argv.slice(2), encargo = ENCARGOS[cual];
@@ -55,6 +61,6 @@ function piezas(solo: string[]) {
   }
 }
 
-const notas = `docs/encargos/notas/${cual === 'vehiculos' ? '01-vehiculos' : '02-centro-republicano'}.md`; if (!existsSync(notas) || !cambios.includes(notas)) avisos.push(`${notas}: cuenta ahí qué hiciste y qué falta`);
+const notas = `docs/encargos/notas/${encargo.notas}.md`; if (!existsSync(notas) || !cambios.includes(notas)) avisos.push(`${notas}: cuenta ahí qué hiciste y qué falta`);
 for (const a of avisos) console.log(`Aviso  ${a}`); for (const f of fallas) console.log(`Falla  ${f}`);
 console.log(fallas.length ? `\n${fallas.length} por corregir.` : '\nLista para revisión.'); process.exit(fallas.length ? 1 : 0);

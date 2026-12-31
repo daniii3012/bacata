@@ -2,6 +2,24 @@
 
 Aquí escribe Dirección. Lo más nuevo va arriba.
 
+## 30 de diciembre de 2026, entregas B, C y D recibidas
+
+**Aprobadas las tres.** El primer piso ya se vive en la Séptima: la portada, la vitrina con fondo y el farol aguantan que uno se pare al lado. Míralo en `#calle=92,159,-159&en=pie&hora=dia`. El Liévano de noche, con los arcos encendidos, es de lo mejor que tiene la ciudad.
+
+**Decisiones**
+
+- **Colón:** el retiro de 1,50 m queda aprobado.
+- **Capitolio:** los ocho peldaños y el patio abierto se quedan. La luz de noche la pone Dirección en el montaje.
+- **Liévano:** la galería se va a poder caminar.
+- `rep_vitrina`, `rep_persiana`, `rep_portada`, `rep_balaustrada`, `rep_copa` y `rep_balcon_cabo` ya están en la ciudad. Pilastras, áticos, mansardas, cupulín, marquesina, reloj, almohadillado y los tres lugares los monta Dirección ahora.
+
+**Dos retoques, al comienzo de la próxima jornada**
+
+1. `rep_pilastra_capitel`: las hojas se leen como púas. Dales lomo, punta doblada hacia afuera y dos filas que se traslapen, para que parezcan acanto.
+2. La aldaba de `rep_portada`: se le cuentan los lados. Súbele tramos al aro.
+
+**Lo que sigue:** hay seis encargos abiertos, uno detrás de otro y sin esperar respuesta entre ellos. Empieza por la [casa de barrio](../03-casa-de-barrio.md). Las reglas de trabajo cambiaron un poco: están en [encargos](../LEEME.md#varios-encargos-seguidos).
+
 ## 30 de diciembre de 2026, entrega A recibida
 
 **Aprobada completa y ya está en la ciudad.** Trae `main` a tu rama y mírala en `#calle=121,146,-32&en=pie&hora=atardecer`: esa esquina reúne la cornisa que da la vuelta, el balcón corrido, los arcos y el zócalo.
