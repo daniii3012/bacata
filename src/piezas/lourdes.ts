@@ -1,5 +1,5 @@
 // La basílica de Lourdes de cerca: la torre de agujas sobre su plaza, las naves blancas y doradas, la girola y la capilla azul.
-import { CONVERSA, DE_PIE, SENTADO, type Quien } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien } from '../arte/gente.ts';
 import { ALTAR, ancho, ANTE, ARBOLES, BANCAS, BANCOS, CAPILLA, EJES, FAROLAS, G0, GRADAS, JARDINES, LOURDES, NAVE, PLAZA, PUERTAS, PUESTOS, REJAS, TRAMOS, VIRGEN } from '../mundo/lourdes.ts';
 import type { Plan } from '../mundo/plano.ts';
 import { adentro, Armado, grande } from './hito.ts';
@@ -65,10 +65,10 @@ export function lourdes(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto) 
 
   // Gente: en misa, frente a la Virgen y en la plaza, que casi nunca está sola.
   const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista', 'madre', 'abuela', 'ejecutiva', 'campesino'], uno = () => quien[Math.floor(a.azar() * quien.length)], puestos = new Set<string>();
-  for (let i = 0; i < 22; i++) { const s = a.azar() < 0.5 ? -1 : 1, fila = Math.floor(a.azar() * BANCAS.n), silla = Math.floor(a.azar() * 5), k = `${s}${fila}${silla}`; if (puestos.has(k)) continue; puestos.add(k); a.quieto(s * BANCAS.x + (silla - 2) * 0.64, BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, uno(), SENTADO, 0, true); }
+  for (let i = 0; i < 22; i++) { const s = a.azar() < 0.5 ? -1 : 1, fila = Math.floor(a.azar() * BANCAS.n), silla = Math.floor(a.azar() * 5), k = `${s}${fila}${silla}`; if (puestos.has(k)) continue; puestos.add(k); a.quieto(s * BANCAS.x + (silla - 2) * 0.64, BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, uno(), SENTADO, EN_BANCA, true); }
   for (const [x, f, X, F, q] of [[-0.8, -52.6, 0, -57, 'abuela'], [0.7, -53, 0, -57, 'madre'], [9.4, CAPILLA + 0.6, 14, CAPILLA, 'senora'], [-9.8, TRAMOS[1] + 1, -12, TRAMOS[1] + 1.9, 'abuelo'], [7.6, ANTE + 0.6, 5.4, ANTE, 'campesino'], [-1.6, 0.8, 0, 30, 'universitaria']] as [number, number, number, number, Quien][]) a.quieto(x, f, X, F, q, DE_PIE, undefined, f < -2);
   for (const [x, f, X, F, q, p] of [[3.4, 13.4, 4.4, 13.9, 'senora', CONVERSA], [4.4, 13.9, 3.4, 13.4, 'oficinista', CONVERSA], [-4.4, 25.4, 0, 0, 'artista', DE_PIE], [-3.2, 18.2, -4, 19, 'estudiante', CONVERSA], [-4, 19, -3.2, 18.2, 'universitaria', CONVERSA], [15.4, 14.3, 17.2, 14.5, 'madre', DE_PIE], [15.8, 25.2, 17.6, 25.5, 'estudiante', DE_PIE], [-15.4, 29.2, -17.6, 29.5, 'abuelo', DE_PIE]] as [number, number, number, number, Quien, number][]) a.quieto(x, f, X, F, q, p, suelo(x, f));
-  for (const [x, f, s] of BANCOS) if (a.azar() < 0.6) { const d = (a.azar() - 0.5) * 1.1; a.quieto(x + s * 0.02, f + d, x + s * 5, f + d, uno(), SENTADO, suelo(x, f)); }
+  for (const [x, f, s] of BANCOS) if (a.azar() < 0.6) { const d = (a.azar() - 0.5) * 1.1; a.quieto(x + s * 0.02, f + d, x + s * 5, f + d, uno(), SENTADO, suelo(x, f) + EN_BANCA); }
   a.techo(-NAVE.muro, NAVE.muro, G0, NAVE.pies, 10); a.techo(-NAVE.medio, NAVE.medio, G0 - 3, -11, 17); a.techo(-8, 8, G0 - 5, G0, 9.8); a.techo(-3.6, 3.6, VIRGEN.fondo, G0 - 5, 9.8);
   return a.cerrar(pinta, reparto);
 }

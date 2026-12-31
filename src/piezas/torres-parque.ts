@@ -1,6 +1,6 @@
 // Las Torres del Parque de cerca: los gajos piso por piso, sus balcones y terrazas, y la plaza de tablón que une los tres patios.
 import earcut from 'earcut';
-import { CONVERSA, DE_PIE, SENTADO, type Quien } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien } from '../arte/gente.ts';
 import { pisoDe } from '../mundo/hito.ts';
 import type { Plan, Point, Ring } from '../mundo/plano.ts';
 import { alturaDe, ALTA, angulo, ANTEPLAZA, BANCAS, DISCO, enSalida, FAROLAS, FUENTES, GAJO, MATERAS, MATEROS, MESAS, MUROS, NORTE, PASOS, PATIO, PIE, PISO, PLAZA, polar, PUESTOS, RI, RO, ROTONDA, SALIDAS, SUBIDA, SUELO, SUR, TEATRO, TORRES, TORRES_PARQUE, DIENTE, type Torre } from '../mundo/torres-parque.ts';
@@ -109,9 +109,9 @@ export function torresDelParque(plan: Plan, kit: Kit, pinta: Pintura, reparto: R
 
   // Gente: vecinos, visitas y el que lee al sol.
   const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista', 'madre', 'abuela', 'ejecutiva', 'roquero'], alguien = () => uno(quien);
-  for (const [x, f, g] of BANCAS) if (a.azar() < 0.62) { const e = (a.azar() - 0.5) * 1.1, u: Point = [Math.cos(g * RAD), -Math.sin(g * RAD)], m: Point = [Math.sin(g * RAD), Math.cos(g * RAD)], p: Point = [x + u[0] * e, f + u[1] * e]; a.quieto(p[0], p[1], p[0] + m[0] * 4, p[1] + m[1] * 4, alguien(), SENTADO, h(x, f)); }
+  for (const [x, f, g] of BANCAS) if (a.azar() < 0.62) { const e = (a.azar() - 0.5) * 1.1, u: Point = [Math.cos(g * RAD), -Math.sin(g * RAD)], m: Point = [Math.sin(g * RAD), Math.cos(g * RAD)], p: Point = [x + u[0] * e, f + u[1] * e]; a.quieto(p[0], p[1], p[0] + m[0] * 4, p[1] + m[1] * 4, alguien(), SENTADO, h(x, f) + EN_BANCA); }
   // En las gradas del teatrino siempre hay alguien.
-  for (const [k, g] of [[3, -52], [3, -49], [5, -20], [7, 12], [7, 16], [9, 34], [4, 55], [11, -34], [6, 62]]) { const p = polar(cB, TEATRO.r + (k + 0.45) * TEATRO.huella, g); a.quieto(p[0], p[1], cB[0], cB[1], alguien(), SENTADO, PLAZA + (k + 1) * TEATRO.alza - 0.28); }
+  for (const [k, g] of [[3, -52], [3, -49], [5, -20], [7, 12], [7, 16], [9, 34], [4, 55], [11, -34], [6, 62]]) { const p = polar(cB, TEATRO.r + (k + 0.45) * TEATRO.huella, g); a.quieto(p[0], p[1], cB[0], cB[1], alguien(), SENTADO, PLAZA + (k + 1) * TEATRO.alza - 0.78); }
   const par = (x: number, f: number, q: Quien, r: Quien) => { a.quieto(x, f, x + 0.8, f + 0.3, q, CONVERSA, h(x, f)); a.quieto(x + 0.8, f + 0.3, x, f, r, DE_PIE, h(x + 0.8, f + 0.3)); };
   par(-49, 12, 'oficinista', 'universitaria'); par(-21, -8, 'senora', 'abuelo'); par(3, -8, 'artista', 'estudiante'); par(14.6, 6.8, 'madre', 'senora'); par(10, -39, 'ejecutiva', 'oficinista'); for (const t of TORRES) { const g = angulo(t, t.bajos.indexOf('portal')), p = polar(t.c, RI - 1.1, g + 5), m = polar(t.c, 4, g); a.quieto(p[0], p[1], m[0], m[1], 'celador', DE_PIE, t.z); }
   return a.cerrar(pinta, reparto);

@@ -7,6 +7,8 @@ import { esDeTeja } from '../mundo/colonial.ts';
 import { centroid, inside, Path, pisaVia, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
 export const DE_PIE = 0, CUENTA = 1, SENTADO = 2, CONVERSA = 3;
+/** Cuánto baja, desde el piso, quien se sienta en una banca corriente: el asiento está a 46 cm y la cadera de la figura, a 92. */
+export const EN_BANCA = -0.46;
 export type Quien = 'estudiante' | 'universitaria' | 'abuelo' | 'senora' | 'oficinista' | 'artista' | 'cuentero' | 'viajera'
   | 'celador' | 'vendedora' | 'colegial' | 'colegiala' | 'obrero' | 'ejecutiva' | 'domiciliario' | 'reciclador' | 'abuela' | 'rapera' | 'roquero' | 'hincha' | 'deportista' | 'madre' | 'campesino';
 /** Alguien que no camina. `z` es la altura de los pies cuando no están en el suelo. */

@@ -25,6 +25,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La nave de Lourdes](docs/capturas/lourdes-nave.jpg) | ![La capilla azul de la Virgen](docs/capturas/lourdes-virgen.jpg) |
 | ![Las Torres del Parque desde la escalinata](docs/capturas/torres-escalinata.jpg) | ![El patio hundido de las Torres](docs/capturas/torres-patio.jpg) |
 | ![Las Torres detrás de La Santamaría](docs/capturas/torres-atardecer.jpg) | ![El teatrino de noche](docs/capturas/torres-noche.jpg) |
+| ![El Museo del Oro al atardecer](docs/capturas/museo-oro-atardecer.jpg) | ![El vestíbulo encendido de noche](docs/capturas/museo-oro-noche.jpg) |
+| ![La Ofrenda, con todo el oro prendido](docs/capturas/museo-oro-ofrenda.jpg) | ![La balsa en su sala](docs/capturas/museo-oro-balsa.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |

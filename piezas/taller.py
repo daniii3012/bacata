@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-MATERIALES = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'vidrio', 'hoja', 'luz', 'liso', 'agua', 'impreso', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina', 'esmalte', 'canteria', 'estuco', *(f'juego{i}' for i in range(26, 32)), 'vitral']
+MATERIALES = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'vidrio', 'hoja', 'luz', 'liso', 'agua', 'impreso', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina', 'esmalte', 'canteria', 'estuco', *(f'juego{i}' for i in range(26, 32)), 'vitral', 'oro', 'ofrenda', 'lumbre']
 IND = {n: i for i, n in enumerate(MATERIALES)}
 V = lambda x, f, z: Vector((x, -f, z))
 
@@ -162,7 +162,7 @@ class Pieza:
             for p in me.polygons: deCara[p.loop_start:p.loop_start + p.loop_total] = p.index
             if normales is not None: no = np.array([normales[i][:] for i in deCara], np.float32)
             luz = np.ones(len(co), np.float32)
-            if arbol and mat not in ('vidrio', 'luz', 'impreso', 'agua', 'vitral'):
+            if arbol and mat not in ('vidrio', 'luz', 'impreso', 'agua', 'vitral', 'lumbre'):
                 media = np.zeros_like(co); np.add.at(media, vi, no); media /= np.linalg.norm(media, axis=1, keepdims=True) + 1e-9
                 for i, (p, n) in enumerate(zip(co, media)):
                     n = Vector(n); o = Vector(p) + n * .004; tapado = usados = 0

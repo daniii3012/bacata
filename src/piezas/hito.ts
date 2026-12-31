@@ -10,7 +10,7 @@ import type { Material, Pintura } from './pintura.ts';
 import { losa } from './trazos.ts';
 
 export type Techo = { ring: Ring; z: number; abierto?: boolean };
-export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[] };
+export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[]; /** Lo que cambia con el tiempo, según dónde está quien camina. */ mover?(dt: number, x: number, y: number): void; /** Qué tan encendida va la Ofrenda para quien está adentro. */ readonly ofrenda?: number };
 export const grande = (cerca: number, lejos: number) => ({ cerca, lejos, sombra: true }), adentro = (cerca: number, lejos = 74) => ({ cerca, lejos, sombra: false });
 
 export class Armado implements Montado {

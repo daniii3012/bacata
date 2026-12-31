@@ -247,6 +247,14 @@ Tres torres de ladrillo que giran alrededor de una plaza y bajan en gradas, cada
 
 De paso cambiaron dos cosas en toda la ciudad. Las ventanas de noche ya no brillan todas igual: cada casa tiene su intensidad, su tono y a veces el azul de un televisor. Y los charcos solo se forman en lo llano; antes las calles en loma reflejaban el cielo como si fueran espejos.
 
+## El Museo del Oro, terminado
+
+Un cofre de mármol sin apenas ventanas que vuela quince metros sobre su plaza, encima de un vestíbulo de vidrio que de noche alumbra como una linterna. Se sube por las gradas, se cruza la puerta y adentro están la taquilla, la tienda y el café. La escalera de mármol se angosta a medida que sube, y por eso parece más larga de lo que es; arriba llega a una sala blanca de tres pisos de alto con el poporo en su nicho. De ahí se pasa a las cuatro salas oscuras: los metales, la gente que se vestía de oro, el vuelo y la balsa.
+
+En el centro está la Ofrenda, un cuarto redondo que recibe a oscuras. A los pocos segundos el oro empieza a encenderse desde la entrada, pieza por pieza, hasta rodear a quien está adentro, con un canto grave, semillas y agua que crecen con la luz. Se queda así un rato, se apaga y vuelve a empezar.
+
+Cada pieza de oro es una malla propia: discos repujados, narigueras, pectorales, tunjos, bastones de filigrana, caracoles, máscaras y la balsa con su cacique. El oro no refleja el cielo sino una sala con focos, así que brilla igual a cualquier hora. La idea del edificio sigue la de Germán Samper (la caja cerrada sobre la caja de vidrio, la escalera en perspectiva, el paso de lo blanco a lo oscuro), leída en [el boletín del Museo del Oro](https://publicaciones.banrepcultural.org/index.php/bmo/article/download/21730/21851/42924) y en [ArchDaily](https://www.archdaily.com/1003685/architecture-classics-gold-museum-german-samper). La planta, las medidas, el montaje de las salas y las piezas son una versión propia, y los textos de las fichas no se leen. Las medidas viven en `src/mundo/museo-oro.ts`, el montaje en `src/piezas/museo-oro.ts`, el edificio en `piezas/hitos/museo.py`, la orfebrería en `piezas/hitos/orfebre.py` y la prueba que lo camina en `pruebas/museo-oro.test.ts`.
+
 Con esto quedan rehechos todos los hitos del encargo 6; lo que se corrigió está en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso

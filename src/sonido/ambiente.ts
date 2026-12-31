@@ -1,6 +1,6 @@
 // Ambiente: todo lo que se oye se sintetiza aquí mismo, sin grabaciones. Agua, campanas, voces, tiple, copetones, grillos, pasos y motores.
 export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple'; x: number; y: number; z: number; alcance: number; fuerza?: number };
-export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean; /** Una bandada acaba de alzar vuelo. */ aletea?: number };
+export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean; /** Una bandada acaba de alzar vuelo. */ aletea?: number; /** Qué tan encendida va la Ofrenda, para quien está adentro. */ ofrenda?: number };
 type Puesto = { foco: Foco; nivel: GainNode; lado: StereoPannerNode; filtro: BiquadFilterNode; cerca: number };
 
 /** `zumba`: motor eléctrico, sin cambios de marcha y mudo cuando está quieto. */
@@ -45,13 +45,20 @@ export class Ambiente {
     let b = this.cuerdas.get(semitono); if (b) return b; const c = this.c!, f = 146.83 * 2 ** (semitono / 12), n = Math.round(c.sampleRate / f), largo = Math.round(c.sampleRate * 1.5); b = c.createBuffer(1, largo, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; for (let i = n; i < largo; i++) d[i] = (d[i - n] + (d[i - n + 1] ?? 0)) * 0.4975; for (let i = 0; i < largo; i++) d[i] *= Math.min(1, (largo - i) / (c.sampleRate * 0.1)); this.cuerdas.set(semitono, b); return b;
   }
 
-  private alas = 0;
+  private alas = 0; private canto?: { g: GainNode; f: BiquadFilterNode }; private golpeo = 0; private vez = 0;
+  /** La Ofrenda: un canto grave que crece con la luz, agua, semillas y un tambor lento. */
+  private ofrendar(t: number, nivel?: number) {
+    const c = this.c!; if (nivel === undefined) { this.canto?.g.gain.setTargetAtTime(0, t, 0.9); this.golpeo = t + 1.2; this.vez = 0; return; }
+    if (!this.canto) { const g = c.createGain(), f = c.createBiquadFilter(); g.gain.value = 0; f.type = 'lowpass'; f.Q.value = 3; f.connect(g); g.connect(this.fin); g.connect(this.eco); for (const [h, n, d] of [[73.4, 0.5, -4], [110, 0.42, 3], [146.8, 0.3, -2], [147.4, 0.24, 5], [220.4, 0.13, 2], [293, 0.07, -5]]) { const o = c.createOscillator(), v = c.createGain(), l = c.createOscillator(), m = c.createGain(); o.type = 'sawtooth'; o.frequency.value = h; o.detune.value = d; l.frequency.value = 0.09 + h * 0.0007; m.gain.value = n * 0.4; v.gain.value = n * 0.6; l.connect(m).connect(v.gain); o.connect(v).connect(f); o.start(); l.start(); } this.canto = { g, f }; }
+    this.canto.g.gain.setTargetAtTime(0.012 + 0.07 * nivel, t, 0.8); this.canto.f.frequency.setTargetAtTime(210 + 620 * nivel, t, 0.6);
+    while (this.golpeo < t + 0.25) { const s = Math.max(this.golpeo, t), i = this.vez++; if (i % 8 === 0) { this.golpe(this.fin, s, 82, 3, 0.5 * (0.3 + nivel), 0.7); this.golpe(this.eco, s, 82, 3, 0.4, 0.5); } if (nivel > 0.12) this.golpe(this.eco, s, 5200 + 1500 * Math.random(), 1.2, 0.02 + 0.05 * nivel * (i % 4 === 0 ? 1 : 0.5), 0.09); if (i % 3 === 0 && Math.random() < 0.5) { const n = c.createGain(); n.gain.value = 0.02 + 0.02 * nivel; n.connect(this.eco); const h = 900 + Math.random() * 1300; this.silbo(n, s, [[0, h, h * 1.7, 0.07]]); } this.golpeo = s + 0.27; }
+  }
   update(dt: number, o: Oyente) {
     const c = this.c; if (!c || c.state !== 'running' || !this.encendido) return; const t = c.currentTime, suave = (p: AudioParam, v: number, k = 0.15) => p.setTargetAtTime(v, t, k), vivo = o.activo ? 1 : 0;
     for (const p of this.puestos) { const dx = p.foco.x - o.x, dy = p.foco.y - o.y, d = Math.hypot(dx, dy, (p.foco.z - o.z) * 0.6), k = Math.max(0, 1 - d / p.foco.alcance), lado = Math.sin(Math.atan2(dx, dy) - o.rumbo); p.cerca = k; suave(p.nivel.gain, vivo * (p.foco.fuerza ?? 1) * k * k * (3 / (3 + d * 0.35))); suave(p.lado.pan, lado * Math.min(0.85, d / 9)); suave(p.filtro.frequency, 900 + 8500 * k); }
     suave(this.viento.gain, vivo * ((o.bajoTecho ? 0.01 : 0.035 + 0.02 * Math.sin(t * 0.21) + Math.max(0, o.z - 90) * 0.0004) + Math.min(0.1, Math.abs(o.velocidad) * 0.004)), 0.5); suave(this.rumor.gain, o.activo ? (o.bajoTecho ? 0.06 : 0.13) : 0.05, 0.6); suave(this.grillos.gain, vivo * (o.bajoTecho ? 0 : o.noche * 0.0035), 0.8);
     const m = MOTOR[o.medio], v = Math.abs(o.velocidad), marcha = m && (m.zumba ? m.base + v * m.sube : m.base + ((v * m.sube) % 46) + v * m.sube * 0.25); suave(this.motor.g.gain, m && o.activo ? m.nivel * (m.zumba ? Math.min(1, v / 3) * (0.5 + Math.min(1, v / 20)) : 0.45 + Math.min(1, v / 12)) : 0, 0.12); if (m && marcha) { suave(this.motor.a.frequency, marcha, 0.09); suave(this.motor.b.frequency, marcha * 0.502, 0.09); suave(this.motor.f.frequency, m.tono * (0.7 + Math.min(1.4, v / 14)), 0.1); } suave(this.rueda.gain, o.activo && o.medio !== 'pie' ? Math.min(0.06, v * 0.004) : 0);
-    if (!o.activo) return;
+    this.ofrendar(t, o.activo ? o.ofrenda : undefined); if (!o.activo) return;
     // Pasos.
     if (o.medio === 'pie' && o.velocidad > 0.4) { const n = Math.floor(o.recorrido / (0.62 + o.velocidad * 0.09)); if (n !== this.paso) { this.paso = n; const [tono, q, nivel] = o.piso === 'pasto' ? [900, 0.6, 0.05] : o.piso === 'piedra' ? [1500, 1.3, 0.075] : [1100, 1.1, 0.06], w = n % 2 ? 1.08 : 0.94; this.golpe(this.fin, t, tono * w, q, nivel, 0.07); this.golpe(this.fin, t, 170 * w, 1.6, nivel * 1.8, 0.09); if (o.bajoTecho) this.golpe(this.eco, t, tono, q, nivel, 0.06); } }
     // Voces: cada boca encadena sílabas y descansa.

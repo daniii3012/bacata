@@ -3,11 +3,12 @@ import { CARMEN } from './carmen.ts';
 import { ESTACION } from './estacion-baja.ts';
 import { siembraDe, situar, type Hito } from './hito.ts';
 import { LOURDES } from './lourdes.ts';
+import { MUSEO } from './museo-oro.ts';
 import { PALACIO } from './palacio.ts';
 import { inside, type Plan, type Ring } from './plano.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });

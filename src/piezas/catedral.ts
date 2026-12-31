@@ -1,7 +1,7 @@
 // La Catedral Primada de cerca: el frente de piedra con sus torres, las tres naves que se recorren, el altar, la casa del Cabildo y el Sagrario.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import { CONVERSA, DE_PIE, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
 import { ATRIO, BANCAS, catedral, CORO, EJES, MESA, NAVE, pisoEn, RONDAS, VECINOS } from '../mundo/catedral.ts';
 import { dado } from '../mundo/lote.ts';
 import type { Plan, Ring } from '../mundo/plano.ts';
@@ -57,7 +57,7 @@ export function primada(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto) 
 
   // Gente: en misa, rezando en las capillas y conversando en el atrio.
   const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista', 'madre', 'abuela', 'ejecutiva', 'campesino'], alguien = () => quien[Math.floor(azar() * quien.length)];
-  const pone = (x: number, f: number, X: number, F: number, que: Quien, pose: number, en = false) => { const p = q.punto(x, f), h = q.punto(X, F); gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien: que, pose, z: z + (pisoEn(x, f) ?? 0), ...(en ? { adentro: true } : {}) }); };
+  const pone = (x: number, f: number, X: number, F: number, que: Quien, pose: number, en = false) => { const p = q.punto(x, f), h = q.punto(X, F); gente.push({ x: p[0], y: p[1], turn: -Math.atan2(h[0] - p[0], h[1] - p[1]), quien: que, pose, z: z + (pisoEn(x, f) ?? 0) + (pose === SENTADO ? EN_BANCA : 0), ...(en ? { adentro: true } : {}) }); };
   const puestos = new Set<string>(); for (let i = 0; i < 26; i++) { const s = azar() < 0.5 ? -1 : 1, fila = 1 + Math.floor(azar() * (BANCAS.n - 1)), silla = Math.floor(azar() * 5); if (puestos.has(`${s}${fila}${silla}`)) continue; puestos.add(`${s}${fila}${silla}`); pone(s * BANCAS.x + (silla - 2) * 0.6, BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, alguien(), SENTADO, true); }
   for (const [x, f, X, F, a] of [[8.6, -34.4, 8.9, -37, 'abuela'], [-9.3, -34.2, -8.9, -37, 'senora'], [10.9, -17.6, 20, -17.8, 'madre'], [-10.7, -24.2, -20, -24, 'abuelo'], [-10.8, -11.4, -20, -11.6, 'campesino'], [0.8, -34.9, 0, -50, 'ejecutiva'], [2.6, -3, 0, -30, 'universitaria']] as [number, number, number, number, Quien][]) pone(x, f, X, F, a, DE_PIE, true);
   for (const [x, f, X, F, a, p] of [[-4.4, 5.7, -3.4, 6, 'estudiante', CONVERSA], [-3.3, 6, -4.4, 5.7, 'universitaria', CONVERSA], [14, 5.9, 14, 40, 'artista', DE_PIE], [21, 4.2, 22, 4.6, 'oficinista', CONVERSA], [22.1, 4.7, 21, 4.2, 'ejecutiva', CONVERSA], [-15.4, 5.8, -10, 40, 'abuelo', DE_PIE], [36.9, 3.8, 34.9, 0, 'senora', DE_PIE]] as [number, number, number, number, Quien, number][]) pone(x, f, X, F, a, p);

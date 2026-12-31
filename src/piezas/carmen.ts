@@ -1,5 +1,5 @@
 // El Santuario del Carmen de cerca: el frente a franjas con su torre, la plazoleta y las tres naves con sus altares.
-import { CONVERSA, DE_PIE, SENTADO, type Quien } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien } from '../arte/gente.ts';
 import { ALTAR, ARBOLES, BALCON, BANCAS, BANCOS, BRAZO, CARMEN, CRUCE, EJES, FAROLAS, GRADAS, NAVE, presbiterio, PUERTAS, PULPITO, RELLANO, TRAMOS } from '../mundo/carmen.ts';
 import type { Plan } from '../mundo/plano.ts';
 import { adentro, Armado, grande } from './hito.ts';
@@ -50,7 +50,7 @@ export function carmen(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto) {
 
   // Gente: en misa, rezando en las capillas y conversando afuera.
   const quien: Quien[] = ['senora', 'estudiante', 'abuelo', 'universitaria', 'artista', 'oficinista', 'madre', 'abuela', 'ejecutiva', 'campesino'], puestos = new Set<string>();
-  for (let i = 0; i < 20; i++) { const s = a.azar() < 0.5 ? -1 : 1, fila = Math.floor(a.azar() * BANCAS.n), silla = Math.floor(a.azar() * 4), k = `${s}${fila}${silla}`; if (puestos.has(k)) continue; puestos.add(k); a.quieto(s * BANCAS.x + (silla - 1.5) * 0.66, BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, quien[Math.floor(a.azar() * quien.length)], SENTADO, 0, true); }
+  for (let i = 0; i < 20; i++) { const s = a.azar() < 0.5 ? -1 : 1, fila = Math.floor(a.azar() * BANCAS.n), silla = Math.floor(a.azar() * 4), k = `${s}${fila}${silla}`; if (puestos.has(k)) continue; puestos.add(k); a.quieto(s * BANCAS.x + (silla - 1.5) * 0.66, BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, quien[Math.floor(a.azar() * quien.length)], SENTADO, EN_BANCA, true); }
   for (const [x, f, X, F, q] of [[9.9, -12.4, 13, -12.1, 'madre'], [-9.8, -19, -13, -19.1, 'abuelo'], [10, -25.6, 13, -26.1, 'senora'], [9.6, CRUCE + 0.5, 13, CRUCE, 'abuela'], [-9.5, CRUCE - 0.6, -13, CRUCE, 'campesino'], [1, -37, 0, -50, 'ejecutiva']] as [number, number, number, number, Quien][]) a.quieto(x, f, X, F, q, DE_PIE, undefined, true);
   for (const [x, f, X, F, q, p] of [[-2.2, 4.8, -2.6, 30, 'abuelo', DE_PIE], [1.4, 3.4, 2.4, 3.9, 'universitaria', CONVERSA], [2.4, 3.9, 1.4, 3.4, 'estudiante', CONVERSA]] as [number, number, number, number, Quien, number][]) a.quieto(x, f, X, F, q, p);
   for (const [x, f, X, F, q, p] of [[4.4, 17.6, 5.4, 18, 'senora', CONVERSA], [5.4, 18, 4.4, 17.6, 'oficinista', CONVERSA], [-4, 21.4, 0, 0, 'artista', DE_PIE]] as [number, number, number, number, Quien, number][]) a.quieto(x, f, X, F, q, p, suelo(x, f));

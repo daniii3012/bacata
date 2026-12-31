@@ -1,7 +1,7 @@
 // Ciudad Universitaria de cerca: la ciudad blanca con sus parasoles y galerías, la plaza con el mural del búho, las canchas, la reja y su gente.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import { CONVERSA, DE_PIE, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
 import type { Collider } from '../mundo/ciudad.ts';
 import { ACCESOS, adentro, aLinea, alCampus, alMundo, contorno, libre, OBRAS, OJOS, PASEOS, PICO, PLAZA, PLAZAS, recintoDe, SITIO, type Obra } from '../mundo/campus.ts';
 import { Path, seeded, type Plan, type Point, type Ring } from '../mundo/plano.ts';
@@ -182,7 +182,7 @@ export function campus(plan: Plan, kit: Kit, pinta: Pintura, reparto: Reparto, l
   });
 
   // Luces, bancas, pasarelas y chazas ------------------------------------------------
-  for (const p of PASEOS) if (p.alameda) { const l = new Path(p.linea); for (let d = 7; d < l.length - 4; d += 15) { const s = l.sample(d), q: Point = [s.x + s.dy * (p.ancho / 2 + 0.7), s.y - s.dx * (p.ancho / 2 + 0.7)]; poste(q); if (libre([s.x - s.dy * (p.ancho / 2 + 0.9), s.y + s.dx * (p.ancho / 2 + 0.9)], -0.3)) { const b: Point = [s.x - s.dy * (p.ancho / 2 + 0.75), s.y + s.dx * (p.ancho / 2 + 0.75)], k = giroDe(b, [b[0] + s.dx, b[1] + s.dy]); t1.poner('cam_banca', k.m(0, 0, 0)); for (const x of [-0.7, 0, 0.7]) fijos.push([...k.planta(x), 0.3]); if (azar() < 0.55) quieto(azar() < 0.5 ? 'estudiante' : 'universitaria', b, [s.x, s.y], SENTADO, k.piso); } } }
+  for (const p of PASEOS) if (p.alameda) { const l = new Path(p.linea); for (let d = 7; d < l.length - 4; d += 15) { const s = l.sample(d), q: Point = [s.x + s.dy * (p.ancho / 2 + 0.7), s.y - s.dx * (p.ancho / 2 + 0.7)]; poste(q); if (libre([s.x - s.dy * (p.ancho / 2 + 0.9), s.y + s.dx * (p.ancho / 2 + 0.9)], -0.3)) { const b: Point = [s.x - s.dy * (p.ancho / 2 + 0.75), s.y + s.dx * (p.ancho / 2 + 0.75)], k = giroDe(b, [b[0] + s.dx, b[1] + s.dy]); t1.poner('cam_banca', k.m(0, 0, 0)); for (const x of [-0.7, 0, 0.7]) fijos.push([...k.planta(x), 0.3]); if (azar() < 0.55) quieto(azar() < 0.5 ? 'estudiante' : 'universitaria', b, [s.x, s.y], SENTADO, k.piso + EN_BANCA); } } }
   for (const [u, v] of [[-26.8, -53], [26.8, -53], [-26.8, -15], [26.8, -15], [-13, -13.2], [13, -13.2], [6, 28], [-6, 28], [5, 47], [-5, 47], [3.4, -96], [-3.4, -96], [4, -131], [-4, -131]] as Point[]) poste([u, v], 0.9);
   for (const [a, b] of [[[0, 43], [0, 12]], [[0, -83], [0, -104]], [[31, -103], [63, -103]], [[-31, -103], [-63, -103]]] as [Point, Point][]) { const k = giroDe(a, b), n = Math.round(k.largo / 3); for (let i = 0; i < n; i++) { const q = k.planta((i + 0.5) * 3); t1.poner('cam_pasarela', new Marco(q, k.planta((i + 1.5) * 3), suelo(...q) + 0.2).m(0, 0, 0)); for (const s of [-0.92, 0.92]) fijos.push([...k.planta((i + 0.5) * 3, s), 0.12]); } }
   ([[-22, -19, '#c9473a'], [-17, -18, '#3f7f8f'], [23, -40, '#e0a13a'], [21, -48, '#3f8f5a'], [-23, -49, '#7a4f9c']] as [number, number, string][]).forEach(([u, v, c], i) => { const k = giroDe([u, v], [u + (u < 0 ? 0.4 : -0.4), v + (u < 0 ? -1 : 1)]); t1.poner('cam_chaza', k.m(0, 0.04, 0), { a: color(c), suerte: 0.3 + i * 0.1 }); fijos.push([...k.planta(0), 0.75]); quieto(i % 2 ? 'senora' : 'estudiante', alCampus(k.planta(0.1, -0.85)), alCampus(k.planta(0, 2)), DE_PIE); if (i !== 2) quieto('universitaria', alCampus(k.planta(0.2, 1.1)), alCampus(k.planta(0, 0)), DE_PIE); });

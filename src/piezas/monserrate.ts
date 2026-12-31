@@ -1,7 +1,7 @@
 // La cima de Monserrate de cerca: el santuario por dentro y por fuera, la plaza con su escalinata, la subida de piedra con el viacrucis, los puestos y las dos estaciones con sus vías.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
-import { CONVERSA, DE_PIE, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
+import { CONVERSA, DE_PIE, EN_BANCA, SENTADO, type Quien, type Quieto } from '../arte/gente.ts';
 import { dado } from '../mundo/lote.ts';
 import { ALTA, BANCAS, barandas, CASA, cima, ESCALINATA, EXPLANADA, funicular, GRADAS, JARDINERAS, NAVE, PASOS, PATIO, pisoEn, PLAZA, PRETILES, RONDAS, SUBIDA, TELE, teleferico, TERRAZA, VIACRUCIS } from '../mundo/monserrate.ts';
 import { inside, Path, type Plan, type Point, type Ring } from '../mundo/plano.ts';
@@ -80,10 +80,10 @@ export function monserrate(plan: Plan, kit: Kit, pinta: Pintura, reparto: Repart
   { const o = { masa: obra, reparto: tanda, faroles: [] } as unknown as Taller; for (let i = 0; i < 6; i++) cuerda(o, V(16, PLAZA + 3.1, -16 - i * 4), V(20.2, PLAZA + 3.1, -18 - i * 4), 0.35, { bombillos: 0.7, grueso: 0.02 }); for (const [a, b] of [[[-12.4, 8.6], [-21.6, 18]], [[12.6, 8.6], [5, 21.8]], [[12.6, 8.6], [33, 21.6]]] as [Point, Point][]) cuerda(o, V(a[0], PLAZA + 3.9, a[1]), V(b[0], PLAZA + 3.9, b[1]), 1, { bombillos: 1.1, grueso: 0.02 }); }
 
   // Gente: quien mira la ciudad, quien reza, quien llega cansado.
-  for (const f of [-3, -9.6, -15, -16.2, -24, -29.4, -35]) pone(-28.6 + azar() * 0.5, f, -60, f + azar() * 8 - 4, alguien(), azar() < 0.35 ? CONVERSA : DE_PIE); for (const f of [-4, -7.2, -20.7, -30.5]) pone(-27.5, f, -60, f, alguien(), SENTADO, -0.02);
-  for (let i = 0; i < 22; i++) { const s = azar() < 0.5 ? -1 : 1, fila = Math.floor(azar() * BANCAS.n); pone(s * (BANCAS.x + (azar() - 0.5) * 2.5), BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, alguien(), SENTADO, 0.0, true); }
+  for (const f of [-3, -9.6, -15, -16.2, -24, -29.4, -35]) pone(-28.6 + azar() * 0.5, f, -60, f + azar() * 8 - 4, alguien(), azar() < 0.35 ? CONVERSA : DE_PIE); for (const f of [-4, -7.2, -20.7, -30.5]) pone(-27.5, f, -60, f, alguien(), SENTADO, EN_BANCA);
+  for (let i = 0; i < 22; i++) { const s = azar() < 0.5 ? -1 : 1, fila = Math.floor(azar() * BANCAS.n); pone(s * (BANCAS.x + (azar() - 0.5) * 2.5), BANCAS.f - fila * BANCAS.paso - 0.02, 0, -60, alguien(), SENTADO, EN_BANCA, true); }
   pone(0.9, -39.4, 0, -46, 'abuela', DE_PIE, 0, true); pone(-0.8, -39.9, 0, -46, 'campesino', DE_PIE, 0, true); pone(2.4, -8.6, 0, -30, 'senora', DE_PIE, 0, true); for (const [x, f, X, F] of [[-6, 1.7, -5, 3], [-5, 2.8, -6, 1.7], [4, 9, 0, 0], [5, 9.6, 0, 0], [21, 12, 0, 0], [-3.4, 14, 0, -8], [-14, 19.6, -30, 40], [10.6, 20.4, 20, 60]]) pone(x, f, X, F, alguien(), azar() < 0.4 ? CONVERSA : DE_PIE); for (let i = 0; i < 5; i++) pone(-7 + i * 3.1, 1.62 + (i % 2) * 0.72, -4 + i, 30, alguien(), SENTADO, -0.47);
-  for (const [d, o] of [[4, 1.3], [17, -1.2], [25.5, 1.3], [37.4, -1.3]]) { const p = new Path(SUBIDA.eje).sample(d); pone(p.x + p.dy * o, p.y - p.dx * o, p.x + 8, p.y - 2, alguien(), DE_PIE); } pone(ALTA.x - 2.4, ALTA.f + 3.2, ALTA.x - 9, ALTA.f + 7, 'celador', DE_PIE); pone(ALTA.x - 1.0, ALTA.f + 1.6, ALTA.x - 9, ALTA.f + 4, alguien(), SENTADO, 0.0); pone(TELE.x - 1.6, TELE.f + 2.2, TELE.x - 9, TELE.f + 5, 'celador', DE_PIE);
+  for (const [d, o] of [[4, 1.3], [17, -1.2], [25.5, 1.3], [37.4, -1.3]]) { const p = new Path(SUBIDA.eje).sample(d); pone(p.x + p.dy * o, p.y - p.dx * o, p.x + 8, p.y - 2, alguien(), DE_PIE); } pone(ALTA.x - 2.4, ALTA.f + 3.2, ALTA.x - 9, ALTA.f + 7, 'celador', DE_PIE); pone(ALTA.x - 1.0, ALTA.f + 1.6, ALTA.x - 9, ALTA.f + 4, alguien(), SENTADO, EN_BANCA); pone(TELE.x - 1.6, TELE.f + 2.2, TELE.x - 9, TELE.f + 5, 'celador', DE_PIE);
   for (const r of RONDAS) rutas.push(r.map((p) => q.punto(...p)));
 
   // Cielos rasos y luces de las estaciones.

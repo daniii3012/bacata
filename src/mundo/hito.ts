@@ -18,7 +18,7 @@ export type Hito = {
   pisos: { loma?: number; en(x: number, f: number, crudo: Crudo): number | undefined }[];
   topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[]; /** Donde el bosque del cerro no siembra nada. */ claros?: Ring[];
   /** Macizos que se ven cuando las piezas ya no se dibujan: van metidos detrás de ellas. */ macizos?: Prisma[];
-  /** El barrio le pone su andén alrededor. */ anden?: boolean; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
+  /** El barrio le pone su andén alrededor. */ anden?: boolean | /** También abierto en los huecos, para pisos más bajos que la acera. */ 'calado'; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
 };
 
 export const caja = (x0: number, x1: number, f0: number, f1: number): Ring => [[Math.min(x0, x1), Math.min(f0, f1)], [Math.max(x0, x1), Math.min(f0, f1)], [Math.max(x0, x1), Math.max(f0, f1)], [Math.min(x0, x1), Math.max(f0, f1)]];
