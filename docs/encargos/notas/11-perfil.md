@@ -1,8 +1,36 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Azotea de la torre de prueba. Siguen las cinco torres.
+**Última entrega:** C1 · Colpatria. Siguen Avianca, BD Bacatá, Atrio y Avenida Chile.
 
 **Dudas:** ninguna pendiente.
+
+## C1 · Colpatria
+
+Apoyar el replanteo sobre el centro de la cara de 43 m y girar el conjunto 20°. La cornisa del basamento sale medio metro frente al cerramiento y el cuerpo retrocede a la terraza. Cada tramo del fuste resuelve dos crujías y lleva una línea fría y una ámbar en los nervios. El encendido de las oficinas queda a cargo del vidrio del juego. El pasamanos conserva su línea en la versión lejana.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/colpatria-conjunto.jpg) | ![Detalle](11-perfil/colpatria-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/colpatria-dia.jpg) | ![Montaje provisional de noche](11-perfil/colpatria-noche.jpg) |
+
+[Replanteo](../../../piezas/perfil/montaje.py) en 1.138 apoyos. La torre completa suma 509.492 triángulos de cerca y **39.650 de lejos**.
+
+[Versión sencilla a 300 m](11-perfil/colpatria-distancia.jpg) · [Frente y versión sencilla](11-perfil/colpatria-frente.jpg) · [Giro de 45°](11-perfil/colpatria-giro.jpg) · [Contraluz](11-perfil/colpatria-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `col_entrada` | — | 4.634 | 584 |
+| `col_zocalo` | — | 758 | 38 |
+| `col_terraza` | — | 44 | 12 |
+| `col_fuste` | — | 432 | 34 |
+| `col_retorno` | — | 44 | 12 |
+| `col_mirador` | — | 732 | 52 |
+| `col_cubierta` | — | 44 | 12 |
+
+[Archivo del juego](../../../public/arte/piezas/colpatria.glb) · [Fuente](../../../piezas/perfil/colpatria.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 7 piezas y pesa 408.796 bytes.
 
 ## B · Azotea de la torre de prueba
 

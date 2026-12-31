@@ -1,0 +1,58 @@
+"""Replanteos locales. Origen en el centro del frente de la planta a cota de calle.
+Cada fila es (nombre, x, salida, altura, giro en grados). Aplicar el giro del lugar al conjunto.
+"""
+from pathlib import Path
+import json
+
+DATOS={'colpatria':('col_',43,43,163,20)}
+
+
+def linea(i,u,w,d):
+    return ((u,0),(w/2,-d/2-u),(-u,-d),(-w/2,-d/2+u))[i]
+
+
+def vuelta(nombre,nx,nd,w,d,z,x=0,f=0,entrada=False,selector=None):
+    for i,n in enumerate((nx,nd,nx,nd)):
+        for j in range(n):
+            a,b=linea(i,((j+.5)/n-.5)*(d if i%2 else w),w,d)
+            key=nombre if selector is None else selector(i,j)
+            if entrada and i==0 and 2*j+1==n:
+                key='entrada'
+            yield key,x+a,f+b,z,i*90
+
+
+def colpatria():
+    yield from vuelta('zocalo',7,7,42,42,0,f=-.5,entrada=True)
+    yield 'terraza',0,0,6.37,0
+    for k in range(45):
+        yield from vuelta('fuste',6,6,36,36,6.8+3.4*k,f=-3.5)
+    for i in range(4):
+        x,f=linea(i,17.8,36,36)
+        yield 'retorno',x,f-3.5,6.8,90*i
+    yield from vuelta('mirador',6,6,36,36,159.8,f=-3.5)
+    yield 'cubierta',0,-3.5,162.71,0
+
+
+PLANES={'colpatria':colpatria}
+
+
+def replanteo(torre):
+    for k,x,f,z,a in PLANES[torre]():
+        yield DATOS[torre][0]+k,round(x,6),round(f,6),round(z,6),a
+
+
+def revisar(torre):
+    data=(Path(__file__).resolve().parents[2]/'public/arte/piezas'/(torre+'.glb')).read_bytes()
+    doc=json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
+    counts={m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}
+    piezas=list(replanteo(torre))
+    assert len(set(piezas))==len(piezas)
+    assert set(counts)=={k+s for k,*_ in piezas for s in ('_a','_b')}
+    near,far=[sum(counts[k+s] for k,*_ in piezas) for s in ('_a','_b')]
+    assert far<45000,far
+    return len(piezas),near,far
+
+
+if __name__=='__main__':
+    for nombre in PLANES:
+        print(nombre,*revisar(nombre))
