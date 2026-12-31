@@ -6,6 +6,7 @@ import { carrilera, follow, stops, type Line } from './lineas.ts';
 import { alturaEn, dentro, leerCuadras, local, mundo, parche, trazarCasa } from './cuadras.ts';
 import { buildTerrain, sample, type Relief } from './terreno.ts';
 import { ANCHO, esquinas, ladera as tallar, volumenes } from '../../src/mundo/macarena.ts';
+import { ID as QUINTA } from '../../src/mundo/quinta-bolivar.ts';
 import { orla } from './orla.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, PLAZA } from '../../src/mundo/campus.ts';
 import { HUELLA, predios } from '../../src/mundo/cable.ts';
@@ -150,7 +151,7 @@ export async function buildCity() {
   const entra = (p: Place): Point => { const f = p.frente ?? 0, g = ((p.giro + f) * Math.PI) / 180, fondo = p.planta![Math.round(f / 90) % 2 ? 0 : 1] / 2 + 4; return [p.pos[0] + Math.sin(g) * fondo, p.pos[1] + Math.cos(g) * fondo]; };
   // Las plazas de mercado y las torres se recorren por dentro o por debajo: todo su piso va a nivel.
   const parejo = (p: Place) => !!p.planta && (p.categoria === 'mercado' || p.categoria === 'torre') && p.id !== 'corabastos';
-  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia && !parejo(p)).map((p) => rectangle(p.pos, p.planta!, p.giro)).concat(deCable), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza' && !parejo(p)).map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)).concat(deCable), places.filter(parejo).map((p) => ({ predio: rectangle(p.pos, p.planta!, p.giro), entra: entra(p) })));
+  const terrain = buildTerrain(relief, roads.map(({ line, ancho, tipo }) => ({ line, width: ancho, grade: GRADE[tipo] ?? 0.1 })), rivers, places.filter((p) => p.planta && Math.min(...p.planta) >= 45 && !p.sobreVia && !parejo(p) && p.id !== QUINTA).map((p) => rectangle(p.pos, p.planta!, p.giro)).concat(deCable), places.filter((p) => p.planta && !p.sobreVia && p.categoria !== 'plaza' && !parejo(p) && p.id !== QUINTA).map((p) => rectangle(p.pos, p.categoria === 'cerro' ? [p.planta![0] + 12, p.planta![1] + 16] : p.planta!, p.giro)).concat(deCable), places.filter(parejo).map((p) => ({ predio: rectangle(p.pos, p.planta!, p.giro), entra: entra(p) })));
 
   // La sede de la Macarena no se apoya en una terraza: se talla la ladera para que el edificio baje con ella.
   { const antes = { ...terrain, heights: terrain.heights.slice() }, natural = (p: Point) => sample(antes, p); terrain.heights.forEach((_, i) => { terrain.heights[i] = tallar([terrain.x0 + (i % terrain.columns) * terrain.step, terrain.y0 + Math.floor(i / terrain.columns) * terrain.step], natural); }); }

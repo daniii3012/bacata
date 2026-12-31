@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
 import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
+import { ALTO_Z, BANO, CASA, COTA, enLote, ID as QUINTA, quinta, suelo as sueloDeLaQuinta, TAPIA, tapia, topes as topesDeLaQuinta } from './quinta-bolivar.ts';
 import { cima, funicular, ID as SANTUARIO, pisoEn as pisoEnCima, teleferico, topes as topesDeLaCima } from './monserrate.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { transmicable, type Aereo } from './cable.ts';
@@ -293,7 +294,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>(), carta = new Solid();
   for (const place of plan.places) {
-    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || esTorre(place) || esConjunto(place)) continue;
+    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id) || place.id === TOROS || place.id === QUINTA || esTorre(place) || esConjunto(place)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     // Portales, terminal del cable y plazas de mercado se arman por piezas: su volumen solo hace falta en la carta.
     const porPiezas = esTerminal(place) || esPlaza(place) || place.id === SANTUARIO, muros = placeWalls.length; let solid = porPiezas ? carta : zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
@@ -313,7 +314,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
     for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
   }
-  toros(plan, extra, colliders); santuario(plan, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
+  toros(plan, extra, colliders); santuario(plan, colliders); casona(plan, carta, colliders); volumenes(plan, extra, colliders); greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   { const mesh = new THREE.Mesh(carta.geometry(), material); mesh.name = 'lugares'; mesh.visible = false; group.add(mesh); }
   return group;
@@ -330,6 +331,16 @@ function toros(plan: Plan, solid: Solid, colliders: Collider[]) {
 function santuario(plan: Plan, colliders: Collider[]) {
   const q = cima(plan); if (!q) return; const centro = q.punto(-10, -3); colliders.push(...topesDeLaCima(q));
   plan.terrain.parches.push({ alza: 0, en(x, y) { if (Math.abs(x - centro[0]) > 82 || Math.abs(y - centro[1]) > 82) return undefined; const h = pisoEnCima(...q.local([x, y])); return h === undefined ? undefined : q.z + h; } });
+}
+
+/** Quinta de Bolívar: lo que se pisa y lo que frena; el volumen es solo para la carta. */
+function casona(plan: Plan, carta: Solid, colliders: Collider[]) {
+  const q = quinta(plan); if (!q) return; const s = sueloDeLaQuinta(plan), C = CASA, aro = (x0: number, x1: number, f0: number, f1: number): Ring => [q.punto(x0, f0), q.punto(x0, f1), q.punto(x1, f1), q.punto(x1, f0)];
+  colliders.push(...topesDeLaQuinta(plan).map((t) => ({ ring: t.ring.map((p) => q.punto(...p)), top: COTA + t.top, ...(t.base === undefined ? {} : { base: COTA + t.base }) })));
+  plan.terrain.parches.push({ alza: 0, en(x, y) { const p = q.local([x, y]); return enLote(...p) ? COTA + s.en(...p) : undefined; } });
+  const casa = (r: Ring, z: number, alto: number, techo: number, muro = '#f3e4bd') => { const a = r.reduce((v, p, i) => v + p[0] * r[(i + 1) % 4][1] - r[(i + 1) % 4][0] * p[1], 0) > 0 ? r : [...r].reverse(); carta.walls(a, z - 2, z + alto, tone(muro)); carta.hip(a, z + alto, techo, tone('#b05a3c')); };
+  casa(aro(-C.corredor, C.corredor, C.fondo, C.frente), COTA, 3, 2.4); for (const e of [-1, 1]) casa(e < 0 ? aro(-C.muro, -C.ala, C.fin, C.fondo) : aro(C.ala, C.muro, C.fin, C.fondo), COTA, 3, 1.4, '#e6ac93'); casa(aro(-C.comedor, C.comedor, C.fin, C.atras), COTA, 3.9, 1.7); casa(aro(BANO.x - 3.1, BANO.x + 3.1, BANO.f - BANO.fondo, BANO.f), COTA + ALTO_Z, 3.5, 1);
+  for (const p of tapia(plan)) { const l = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), g = TAPIA.grueso / 2, n: Point = [((p.b[1] - p.a[1]) / l) * g, (-(p.b[0] - p.a[0]) / l) * g], r = ([[p.a[0] + n[0], p.a[1] + n[1]], [p.b[0] + n[0], p.b[1] + n[1]], [p.b[0] - n[0], p.b[1] - n[1]], [p.a[0] - n[0], p.a[1] - n[1]]] as Ring).map((o) => q.punto(...o)), a = r.reduce((v, o, i) => v + o[0] * r[(i + 1) % 4][1] - r[(i + 1) % 4][0] * o[1], 0) > 0 ? r : [...r].reverse(); carta.walls(a, COTA + p.pie, COTA + p.z, tone('#f7f1e3')); carta.cap(a, COTA + p.z, tone('#b05a3c')); }
 }
 
 function greenhouses(plan: Plan, solid: Solid) {

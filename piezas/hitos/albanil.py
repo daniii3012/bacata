@@ -8,7 +8,8 @@ from sitio import I, K, M, S, T, V, box, strip, sweep
 
 CAL, HUESO, ARENISCA, ZOCALO = '#f6f1e6', '#e9dfcb', '#dcbd84', '#c9b48f'
 VINO, SOMBRA = '#6b2519', '#2b2622'
-BARROS = ('#b85f3f', '#a94f33', '#c4714e', '#9d472f', '#b2563a')
+# La textura ya trae el rojo del barro: aquí solo va cuánto se tostó cada teja.
+BARROS = ('#ffe2bd', '#eccaa2', '#fff0d8', '#dcb58e', '#f6d6ae')
 
 
 def contorno(x, z, w, h, arco=False, t=0., n=14):
@@ -22,14 +23,45 @@ def contorno(x, z, w, h, arco=False, t=0., n=14):
 
 def tapia(p, m, x0, x1, z0, z1, g, vanos=(), c=CAL, f=0., n=14):
     """Muro con su cara de afuera en `f` y grueso `g`. Cada vano es (x, z, ancho, alto[, arco])."""
-    cortes = sorted({z0, z1, *[q for _, z, _, h, *_ in vanos for q in (z, z+h) if z0 < q < z1]})
-    for lo, hi in zip(cortes, cortes[1:]):
-        borde = x0
-        for x, z, w, h, *_ in sorted(vanos)+[(x1, z0, 0, z1-z0)]:
-            if z <= (lo+hi)/2 < z+h:
-                if x-w/2 > borde+.001:
-                    box(p, m, (x-w/2+borde)/2, f-g/2, (lo+hi)/2, x-w/2-borde, g, hi-lo, c, 0)
-                borde = max(borde, x+w/2)
+    # Una sola malla cosida: así ninguna junta se nota en la sombra ni en la mancha del pañete.
+    aire = [] if p.sencilla else [.32]
+    def reglas(lo, hi, bordes):
+        fijos = sorted({lo, hi, *[q for q in bordes if lo < q < hi]})
+        sueltos = [q+s*d for q in fijos for d in aire for s in S]
+        out = list(fijos)
+        for q in sorted(sueltos):
+            if lo < q < hi and min(abs(q-r) for r in out) > .16:
+                out.append(q)
+        out.sort()
+        if p.sencilla:
+            return out
+        # Ningún paño pasa de 1,3 m: así la sombra de un rincón no se riega por toda la pared.
+        fin = []
+        for a, b in zip(out, out[1:]):
+            k = max(1, round((b-a)/1.3))
+            fin += [a+(b-a)*i/k for i in range(k)]
+        return fin+[out[-1]]
+    xs = reglas(x0, x1, [q for x, _, w, *_ in vanos for q in (x-w/2, x+w/2)])
+    zs = reglas(z0, z1, [q for _, z, _, h, *_ in vanos for q in (z, z+h)])
+    lleno = lambda i, j: 0 <= i < len(xs)-1 and 0 <= j < len(zs)-1 and not any(
+        abs((xs[i]+xs[i+1])/2-x) < w/2 and z <= (zs[j]+zs[j+1])/2 < z+h for x, z, w, h, *_ in vanos)
+    pts, idx, caras = [], {}, []
+    def v(i, j, k):
+        if (i, j, k) not in idx:
+            idx[i, j, k] = len(pts)
+            pts.append((xs[i], f-g*k, zs[j]))
+        return idx[i, j, k]
+    for i in range(len(xs)-1):
+        for j in range(len(zs)-1):
+            if not lleno(i, j):
+                continue
+            for k in (0, 1):
+                caras.append((v(i, j, k), v(i+1, j, k), v(i+1, j+1, k), v(i, j+1, k)))
+            for (di, dj), (p0, p1) in {(-1, 0): ((i, j), (i, j+1)), (1, 0): ((i+1, j), (i+1, j+1)), (0, -1): ((i, j), (i+1, j)), (0, 1): ((i, j+1), (i+1, j+1))}.items():
+                if not lleno(i+di, j+dj):
+                    caras.append((v(*p0, 0), v(*p1, 0), v(*p1, 1), v(*p0, 1)))
+    if caras:
+        p.malla(m, pts, caras, color=c, suave=30)
     for x, z, w, h, *arco in vanos:
         if arco and arco[0]:
             r, y, k = w/2, z+h-w/2, 4 if p.sencilla else n//2

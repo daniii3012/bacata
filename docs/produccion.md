@@ -213,6 +213,10 @@ Es el primer hito del encargo 6 que entra a la ciudad. Se entra caminando por la
 
 La cima se camina completa: el sendero llega a la escalera de piedra con el viacrucis, de ahí a la plaza, por la escalinata al pórtico y por la nave hasta el altar. Hay corredor de puestos, mirador con catalejos y dos estaciones. El funicular sube por su propia vía, con viaducto donde la montaña se abre, y el teleférico cuelga de tres torres. Las medidas viven en `src/mundo/monserrate.ts`, el montaje en `src/piezas/monserrate.ts` y las piezas en `piezas/hitos/monserrate.py`. Falta la estación de abajo, que sigue siendo un volumen sencillo.
 
+## La Quinta de Bolívar, terminada
+
+Se llega por la plazoleta de la fuente, se cruza la portada de piedra y un camino empedrado sube entre jardines hasta la casa. Por dentro se recorren el salón, la alcoba, el despacho, la cocina y el comedor; detrás están el patio del aljibe, los cañones, la alberca y la escalera al mirador. El jardín es una sola superficie que se amolda a la ladera y a los muros. Las medidas viven en `src/mundo/quinta-bolivar.ts`, el montaje en `src/piezas/quinta-bolivar.ts` y las piezas en `piezas/hitos/quinta.py`.
+
 Los otros hitos del encargo 6 los corrige Dirección con lo anotado en su [respuesta](encargos/respuestas/06-hitos.md).
 
 ## Encargo en curso

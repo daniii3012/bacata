@@ -5,6 +5,7 @@ import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, OJOS, PASEOS, PLAZA
 import { desniveles, type Desnivel } from '../mundo/desniveles.ts';
 import { AUDITORIO, esquinas, HONDO, pisos, VANOS } from '../mundo/macarena.ts';
 import { laderas, type Laderas } from '../mundo/laderas.ts';
+import { ACERA_F, ALTO, ANDEN, CALLEJON, CAMINO, CASA, CONTORNO, espalda, GRADAS as PELDANOS, LOTE, MIRADOR, PLAZOLETA, quinta, TAPIA } from '../mundo/quinta-bolivar.ts';
 import { ALTA, cima, EXPLANADA, GRADAS, NAVE, PASOS, PATIO, TELE, TERRAZA } from '../mundo/monserrate.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 
@@ -53,6 +54,8 @@ export class SolidWorld {
       this.stroke(eje, CALZADA, STREET); for (const a of ACCESOS) this.stroke(a.linea.map(alMundo), a.ancho, STREET);
     }
     for (const v of this.loma.vias) for (const m of v.miradores) this.paint(m.anillo, PLAZA);
+    { const q = quinta(plan), caja = (x0: number, x1: number, f0: number, f1: number): Ring => [[x0, f0], [x1, f0], [x1, f1], [x0, f1]]; if (q) { const pinta = (r: Ring, que: number) => this.paint(r.map((p) => q.punto(...p)), que), L = LOTE, T = TAPIA; pinta(CONTORNO, BLOCK); pinta([[T.x0 + 0.8, T.f1 - 0.8], [T.x1 - 0.8, T.f1 - 0.8], [T.x1 - 0.8, espalda(T.x1) + 1.2], [T.x0 + 0.8, espalda(T.x0) + 1.2]], FIELD); for (const [a, b] of [[T.x0, PLAZOLETA.x0], [PLAZOLETA.x1, T.x1]]) pinta(caja(a, b, T.f1, ACERA_F), FIELD);
+      const C = CASA, m = CAMINO.medio + 0.4, w = CALLEJON + 0.3; for (const r of [caja(PLAZOLETA.x0, PLAZOLETA.x1, T.f1, L.f1), caja(-m, m, ANDEN.f1, T.f1 + 1), caja(-w, w, ALTO.f0, ANDEN.f0 + 0.3), caja(ALTO.x0 - 0.4, ALTO.x1 + 0.3, ALTO.f1 - 0.5, C.fin), ...PELDANOS.map((g) => { const [cx, cf] = [0, 1].map((e) => g.ring.reduce((v, p) => v + p[e], 0) / 4); return g.ring.map((p): Point => { const d = Math.hypot(p[0] - cx, p[1] - cf) || 1; return [p[0] + ((p[0] - cx) / d) * 0.55, p[1] + ((p[1] - cf) / d) * 0.55]; }); }), Array.from({ length: 12 }, (_, i): Point => [MIRADOR.x + (MIRADOR.r + 0.4) * Math.cos(i * 0.5236), MIRADOR.f + (MIRADOR.r + 0.4) * Math.sin(i * 0.5236)])]) pinta(r, PLAZA); } }
     { const q = cima(plan), caja = (o: { x: number; f: number; largo: number; ancho: number }): Ring => [[o.x - o.largo, o.f], [o.x, o.f], [o.x, o.f + o.ancho], [o.x - o.largo, o.f + o.ancho]]; if (q) for (const r of [TERRAZA, EXPLANADA, PATIO, [[-14.5, NAVE.fin - 11], [11.7, NAVE.fin - 11], [11.7, 1], [-14.5, 1]] as Ring, ...GRADAS.map((g) => g.ring), ...PASOS.map((p) => p.ring), caja(ALTA), caja(TELE)]) this.paint(r.map((p) => q.punto(...p)), PLAZA); }
     // La sede de la Macarena: nada de pasto bajo sus pisos.
     for (const p of pisos()) this.paint(esquinas(p.t), PLAZA); for (const v of VANOS) this.paint(esquinas([v.x0, v.x1, v.frente - 4, v.frente + HONDO]), PLAZA); this.paint(esquinas(AUDITORIO.t), PLAZA);

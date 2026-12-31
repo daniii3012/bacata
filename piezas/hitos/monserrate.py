@@ -10,10 +10,10 @@ from sitio import *
 from tallas import angel, arrodillado, caido, cargando, doliente, soldado, talla
 
 NAME, PREFIX, PITCH = 'monserrate', 'mon_', (60, 60)
-LIMITES = dict(templo=(64000, 10500), torre=(26000, 5500), casa=(20000, 4000), nave=(82000, 14000), paso_a=(16000, 1500), paso_b=(16000, 1500), alta=(30000, 5000), tele=(30000, 5500), vagon=(4000, 2000))
+LIMITES = dict(templo=(86000, 13500), torre=(35000, 7000), casa=(42000, 7000), nave=(111000, 18000), paso_a=(26000, 2500), paso_b=(26000, 2500), alta=(52000, 8000), tele=(52000, 8000), vagon=(5000, 2500))
 SIN_PISO = ('templo', 'torre', 'casa', 'arana', 'alta', 'tele')
 ALCANCE = dict(templo=1.3, torre=1.2, casa=1.1, nave=1.3)
-PESO = 16_000_000
+PESO = 18_500_000
 PLAZA = -3.06
 # Cuerpo alto, pasillos, largo hasta el ábside y vanos.
 ALTO, BAJO, FRENTE, FONDO, VANO = 6.3, 9.9, -6.5, -45.3, 4.6
@@ -518,7 +518,8 @@ def nave(p):
         box(p, U_, (a+b)/2, .05, RASO-.1, b-a, .14, .18, NERVIO, .02)
         p.mover()
     # Contrafrente: la puerta y las cinco luces vistas desde adentro, y el coro.
-    p.mover(0, n0, 0, giro=180)
+    # Cuatro centímetros por delante del muro de la fachada, para que no compartan plano.
+    p.mover(0, n0-.04, 0, giro=180)
     tapia(p, U_, -DENTRO, DENTRO, 0, RASO+.02, .2, [(0, 0, 2.9, 4.0)], CREMA)
     tapia(p, U_, -ANCHO, ANCHO, RASO+.02, 11.6, .2, [((i-2)*1.62, 9.15, 1.3, 1.95) for i in range(5)], CREMA)
     for i in range(5):
