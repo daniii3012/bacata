@@ -41,7 +41,7 @@ def tabla(pts, v):
 
 
 def filas(f):
-    """`f` trae: ancho (medio), z_lado, w_lado, planta de bómper/cara y cola, `bajas`, `filo`, `base`, `capo`, `baul`, `altas`, `techo`."""
+    """`f` trae: ancho (medio), z_lado, w_lado, planta de bómper/cara y cola, `bajas`, `filo`, `base`, `capo`, `baul`, `altas`, `techo` y, si se quiere, `vuela`: cuánto entra el lomo del techo adelante y atrás."""
     pliegue = f.get('pliegue', 3)
     salida = []
     for xs, zf, yf, y0, y1, zr, yr, forma, corre in f['bajas']:
@@ -93,6 +93,13 @@ def filas(f):
             fila.append((x * xs / xs0, yr, zr - dz * mezcla(1.0, f.get('recta_cola', 1.35), t)))
         salida.append(fila)
     riel = salida[-1]
+    if 'vuela' in f:  # el techo arranca después del parabrisas y termina antes del portón, sin escalón
+        a, b = f['vuela']
+        z0, z1, z2, z3 = riel[0][2], riel[10][2], riel[16][2], riel[-1][2]
+        donde = lambda j, k: mezcla(z0 + a * k, z1, j / 10) if j <= 10 else mezcla(z2, z3 - b * k, (j - 16) / 4) if j >= 16 else riel[j][2]
+        for k, u in ((0.42, 0.58), (1.0, 0.0)):
+            salida.append([(p[0] * u, mezcla(p[1], f['techo'](donde(j, k)), 0.74 if u else 1.0), donde(j, k)) for j, p in enumerate(riel)])
+        return salida
     lomo = [(0.0, f['techo'](pz), pz) for _, _, pz in riel]
     salida.append([(px * 0.58, mezcla(py, f['techo'](pz), 0.74), pz + (0.014 if j < 8 else 0.0)) for j, (px, py, pz) in enumerate(riel)])
     salida.append(lomo)

@@ -18,4 +18,5 @@ export default [
   carro({ id: 'compacto', nombre: 'Compacto', largo: 3.495, ancho: 1.595, alto: 1.48, ejes: [0.655, 3.025], llanta: [0.282, 0.165, 0.183], via: 0.690, arco: 0.324 }),
   carro({ id: 'sedan', nombre: 'Sedán', largo: 4.25, ancho: 1.74, alto: 1.525, ejes: [0.795, 3.425], llanta: [0.308, 0.185, 0.193], via: 0.752, arco: 0.35 }),
   carro({ id: 'campero', nombre: 'Campero', largo: 4.315, ancho: 1.822, alto: 1.69, ejes: [0.822, 3.495], llanta: [0.345, 0.215, 0.212], via: 0.785, arco: 0.405 }),
+  carro({ id: 'amigo', nombre: 'Amigo fiel', largo: 3.668, ancho: 1.485, alto: 1.55, ejes: [0.66, 3.085], llanta: [0.29, 0.142, 0.17], via: 0.640, arco: 0.335 }),
 ];

@@ -22,7 +22,13 @@ const VERTICE: [string, string] = [`
   #endif`];
 const CABEZA = `
   varying vec4 vToque, vTinte, vEstado; varying vec3 vTono, vCara, vSitio;
-  vec4 vDato = vec4(1.), vA = vec4(0.), vPropio = vec4(1.); float pHoja = 0., pAspero = .5, pMetal = 0.; vec3 pLuz = vec3(0.);`;
+  vec4 vDato = vec4(1.), vA = vec4(0.), vPropio = vec4(1.); float pHoja = 0., pAspero = .5, pMetal = 0., pGota = 0.; vec3 pLuz = vec3(0.);
+  vec4 suertes(vec2 p) { return fract(sin(vec4(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)), dot(p, vec2(71.7, 97.3)))) * 43758.5453); }
+  /** Altura del agua en cada punto: gotas redondas de dos tamaños, sueltas y cada una en su celda. */
+  float gotas(vec2 p, float celda, float cuantas) {
+    vec2 q = p / celda, w = fract(q) - .5; float cerca = 1. - smoothstep(.16, .42, max(fwidth(q.x), fwidth(q.y))); if (cerca <= 0.) return 0.;
+    vec4 r = suertes(floor(q)); float radio = mix(.16, .40, r.z * r.z) * step(r.w, cuantas); if (radio <= 0.) return 0.;
+    float e = length(w - (r.xy - .5) * (1. - 2.2 * radio)) / radio; return e < 1. ? sqrt(1. - e * e) * radio * celda * .5 * cerca : 0.; }`;
 /** `vTinte`: color de la pintura y mugre. `vEstado`: freno, direccional (−1, 0, 1), luces y suerte. */
 const CUERPO = `
   { int f = int(vToque.r * 255. + .5); float ao = vToque.g, suerte = vEstado.a; vDato = vec4(ao, 0., 0., 0.); vec3 V = normalize(cameraPosition - vWorld), N = normalize(vCara + V * 1e-4); if (!gl_FrontFacing) N = -N;
@@ -57,8 +63,10 @@ const CUERPO = `
       // El barro sube desde las llantas; el polvo se queda en lo que mira al cielo; el agua escurre por debajo de las ventanas.
       float alto = s.y + (G.g - .5) * .55, barro = smoothstep(.95, .12, alto) * (.35 + .65 * F.r), polvo = smoothstep(.55, 1., N.y) * smoothstep(.35, .75, G.r), chorro = smoothstep(.56, .8, grano(vec2(lado.x * .9 + suerte, lado.y * .05)).g) * smoothstep(.2, 0., abs(N.y));
       float k = mugre * (barro * .85 + polvo * .3 + chorro * .28) * (f == 2 ? .5 : 1.); k = max(k, mugre * smoothstep(.55, .15, ao) * .35); c = mix(c, vec3(.17, .14, .11) * (.7 + .6 * F.g), clamp(k, 0., .82)); pAspero = mix(pAspero, .93, clamp(k * 1.25, 0., 1.)); pMetal *= 1. - k; }
-    // Lluvia: gotas que brillan sobre lo pintado.
-    if (lata && N.y > .3) pAspero = mix(pAspero, .12, uWet * smoothstep(.5, .7, F.b) * .6);
+    // Lluvia: gotas de relieve sobre la lata y el vidrio; de lejos solo queda la pintura más lustrosa.
+    if (lata || f == 2 || f == 13) {
+      float mira = smoothstep(-.35, .55, N.y), agua = uWet * mira; pAspero *= 1. - .25 * agua;
+      pGota = max(gotas(lado, .013, agua * .62), gotas(lado + 3.7, .0062, agua * .5)); if (pGota > 0.) { pAspero = .24; c *= .93; } }
     diffuseColor.rgb = c * mix(vec3(.62, .55, .6), vec3(1.), smoothstep(.0, .7, ao)); }`;
 
 export type Materia = { cuerpo: THREE.MeshStandardMaterial; vidrio: THREE.MeshStandardMaterial; letras: THREE.MeshStandardMaterial };
@@ -70,6 +78,9 @@ export function materia(pinta: Pintura, avisos: THREE.Texture): Materia {
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERTICE[0]}${nombre === 'letras' ? '\nattribute vec3 aviso; varying vec3 vAviso;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERTICE[1]}${nombre === 'letras' ? '\nvAviso = aviso;' : ''}`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}\n${CABEZA}${nombre === 'letras' ? '\nvarying vec3 vAviso; uniform sampler2D tAvisos;' : ''}`).replace('#include <color_fragment>', nombre === 'letras' ? cola : `${CUERPO}\n${cola}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = pAspero;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pMetal;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += pLuz;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1), dx = dFdx(pGota), dy = dFdy(pGota);
+            if (abs(dx) + abs(dy) > 0.) normal = normalize(abs(det) * normal - sign(det) * (dx * r1 + dy * r2)); }`)
         // La luz de los interiores no se toma del cielo: solo el reflejo.
         .replace('#include <lights_fragment_maps>', 'vec3 sinCielo = irradiance;\n#include <lights_fragment_maps>\n irradiance = sinCielo;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${LUZ}`);
     };
