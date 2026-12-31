@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** B · Árboles del cerro y la sabana. Queda la vegetación baja.
+**Última entrega:** C · Páramo, quebrada, humedal y antejardín. Las 28 piezas de flora quedan para revisar.
 
 **Dudas:** ninguna pendiente.
+
+## C · Páramo, quebrada, humedal y antejardín
+
+Los frailejones miden 0,60, 1,40 y 2,40 m, con falda seca y hojas plateadas. El chusque abre el arco en X positivo. Junco y buchón se siembran a paso de 1,50 m, con el origen en la lámina de agua. El seto se encadena por X cada 1,50 m. Las raíces levantan las losetas de un cuadro de 1,80 m. El andén combina las tres tallas con helecho, novio, agapanto, hortensia y seto. Al decidir la distancia de cambio conviene mirar primero los perfiles de la lámina frontal, sobre todo en los árboles de copa abierta.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](09-arboles/c-conjunto.jpg) | ![Detalle](09-arboles/c-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](09-arboles/c-dia.jpg) | ![Montaje provisional de noche](09-arboles/c-noche.jpg) |
+
+[Frente y versión sencilla](09-arboles/c-frente.jpg) · [Giro de 45°](09-arboles/c-giro.jpg) · [Contraluz](09-arboles/c-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `flo_frailejon_1` | — | 562 | 116 |
+| `flo_frailejon_2` | — | 690 | 116 |
+| `flo_frailejon_3` | — | 679 | 116 |
+| `flo_chusque` | — | 2.122 | 160 |
+| `flo_helecho` | — | 1.392 | 100 |
+| `flo_junco` | — | 886 | 108 |
+| `flo_buchon` | — | 943 | 108 |
+| `flo_seto` | — | 2.219 | 176 |
+| `flo_hortensia` | — | 658 | 112 |
+| `flo_agapanto` | — | 474 | 68 |
+| `flo_novio` | — | 653 | 112 |
+| `flo_raices` | — | 788 | 160 |
+
+[Archivo del juego](../../../public/arte/piezas/flora.glb) · [Fuente](../../../piezas/flora/flora.blend) · [Muestra](../../../piezas/flora/muestra.py). En esta subida el archivo del juego reúne 28 piezas y pesa 4.405.668 bytes.
 
 ## B · Árboles del cerro y la sabana
 

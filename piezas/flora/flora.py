@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from obra import bake,piece
 from ramas import tree
+from bajo import LOW
 from cerro import conifer,palm
 
 ASH=('#395142','#57835a','#a5be60')
@@ -37,5 +38,6 @@ def build(p,a):
 
 parts=[piece('flo_'+key,lambda p,a=a:build(p,a),pared=False,piso=False,alcance=.83)
        for key,a in TREES.items()]
+parts.extend(piece('flo_'+key,fn,pared=False,piso=False,alcance=.18) for key,fn in LOW.items())
 if __name__=='__main__':
     bake('flora',parts,lambda n:(10000,600) if n[4:] in TREES else (2500,200),pitch=(13,22))

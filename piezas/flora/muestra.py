@@ -22,6 +22,14 @@ if tag=='b':
     names=['pino','palma_cera','sauce']
     t.vista=(0,8.58,31.77,-5,30.64,3.548)
     t.ojo=(0,7.726,29.114,11,27.383,1.811)
+if tag=='c':
+    names=['cerezo','sietecueros','palma_yuca']
+    for i,key in enumerate(['frailejon_3','frailejon_2','frailejon_1','helecho','novio','agapanto','hortensia','seto']):
+        t.poner(key,(i-3.5)*1.071,0,1.39)
+    t.gente=[(-1.995,0,2.163,79)]
+    t.vista=(0,2.33,18.721,-4,19.56,2.11)
+    t.ojo=(1.81,.835,4.374,7,4.229,1.348)
+    t.noche=(.194,1.351,14.922,8,13.014,1.682)
 for i,name in enumerate(names):
     t.poner(name,(i-1)*6.47,0,.036,12*i)
 t.ver(tag)
