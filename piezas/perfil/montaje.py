@@ -57,6 +57,33 @@ def avianca():
 PLANES['avianca']=avianca
 
 
+DATOS['bacata']=('bac_',51,46,177,20)
+
+
+def bacata():
+    for i in range(4):
+        n=6 if i%2 else 7
+        for j in range(n):
+            x,f=linea(i,6*(j-(n-1)/2),51,46)
+            yield 'entrada' if not i and j==3 else 'local',x,f,0,i*90
+            yield 'galeria',x,f,6.8,i*90
+    for x in (-23.25,23.25):
+        for f in (0,-41):
+            yield 'nucleo',x,f,0,0
+    yield 'placa',0,0,9.984,0
+    for x,f,n,start,stop in [(-11.4,-3,4,0,42),(-14.4,-3,3,42,49),(13.2,-19,3,0,34)]:
+        def tipo(i,j):
+            if i%2 or (j==0 and i==2) or k%11==8:
+                return 'vidrio'
+            return 'habitado' if (k*7+j*3+i)%9 in (3,4) else 'balcon'
+        for k in range(start,stop):
+            yield from vuelta('vidrio',n,4,n*6,24,10.4+k*3.4,x,f,selector=tipo)
+        yield 'techo_alto' if n==4 else 'techo_bajo',x,f,10.4+stop*3.4-.215,0
+
+
+PLANES['bacata']=bacata
+
+
 def replanteo(torre):
     for k,x,f,z,a in PLANES[torre]():
         yield DATOS[torre][0]+k,round(x,6),round(f,6),round(z,6),a
@@ -71,6 +98,14 @@ def revisar(torre):
     assert set(counts)=={k+s for k,*_ in piezas for s in ('_a','_b')}
     near,far=[sum(counts[k+s] for k,*_ in piezas) for s in ('_a','_b')]
     assert far<45000,far
+    world=json.loads((Path(__file__).resolve().parents[2]/'datos/lugares.json').read_text())
+    lugar=next(r for r in world if r['id']==('avenida-chile' if torre=='chile' else torre))
+    assert DATOS[torre][1:]==(*lugar['planta'],lugar['alto'],lugar['giro'])
+    top={m['name']:doc['accessors'][m['primitives'][0]['attributes']['POSITION']]['max'][1]
+         for m in doc['meshes']}
+    for lod in ('_a','_b'):
+        h=max(z+top[k+lod] for k,x,f,z,a in piezas)
+        assert abs(h-lugar['alto'])<.005,(torre,lod,h)
     return len(piezas),near,far
 
 

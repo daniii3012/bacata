@@ -1,8 +1,39 @@
 **Estado:** para revisar
 
-**Última entrega:** C2 · Avianca. Siguen BD Bacatá, Atrio y Avenida Chile.
+**Última entrega:** C3 · BD Bacatá. Siguen Atrio y Avenida Chile.
 
 **Dudas:** ninguna pendiente.
+
+## C3 · BD Bacatá
+
+Los dos cuerpos se desplazan en planta y dejan un corte de luz entre sí. En la crujía habitada asoman una jardinera y una manta junto al pasamanos. Los locales cuelgan marquesinas de metal bajo la galería continua. El replanteo ya contrasta el alto de ambos niveles de detalle y los datos de planta y giro con la ficha del lugar.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](11-perfil/bacata-conjunto.jpg) | ![Detalle](11-perfil/bacata-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](11-perfil/bacata-dia.jpg) | ![Montaje provisional de noche](11-perfil/bacata-noche.jpg) |
+
+[Replanteo](../../../piezas/perfil/montaje.py) en 1.306 apoyos. La torre completa suma 816.208 triángulos de cerca y **31.426 de lejos**.
+
+[Versión sencilla a 300 m](11-perfil/bacata-distancia.jpg) · [Frente y versión sencilla](11-perfil/bacata-frente.jpg) · [Giro de 45°](11-perfil/bacata-giro.jpg) · [Contraluz](11-perfil/bacata-silueta.jpg). En el frente, la pieza completa va a la izquierda de su pareja. Las láminas siguen el orden de la tabla por filas.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `bac_entrada` | — | 4.634 | 584 |
+| `bac_local` | — | 1.066 | 50 |
+| `bac_nucleo` | — | 748 | 36 |
+| `bac_galeria` | — | 472 | 32 |
+| `bac_placa` | — | 44 | 12 |
+| `bac_vidrio` | — | 428 | 20 |
+| `bac_balcon` | — | 780 | 28 |
+| `bac_habitado` | — | 1.522 | 28 |
+| `bac_techo_alto` | — | 44 | 12 |
+| `bac_techo_bajo` | — | 44 | 12 |
+
+[Archivo del juego](../../../public/arte/piezas/bacata.glb) · [Fuente](../../../piezas/perfil/bacata.blend) · [Muestra](../../../piezas/perfil/muestra.py). En esta subida el archivo del juego reúne 10 piezas y pesa 587.472 bytes.
 
 ## C2 · Avianca
 
@@ -144,3 +175,7 @@ En planta de 43 × 43 m, giro exterior de 20°. El basamento de dos pisos sube a
 ## Ritmo · Avianca
 
 Planta de 38 × 38 m a 20°. Un núcleo de 18 m recibe la puerta, remetida 10 m. Cuatro apoyos de 4 m en las esquinas dejan 30 m libres entre ejes interiores, cinco paños de 6 m. Desde el dintel de 6,80 m cuento 37 pisos de 3,40 m hasta 132,60 y una corona oscura de 1,40 m. El basamento de vidrio queda en sombra bajo los diez metros de vuelo.
+
+## Ritmo · BD Bacatá
+
+51 × 46 m, giro de 20°. El basamento de tres pisos remata a 10,40 m. Hacia la calle, volumen de 24 × 24 m con 42 niveles y un remate de siete niveles retranqueado una crujía. Al fondo, volumen de 18 × 24 m con 34 niveles. El módulo de 6 m permite quitar y devolver balcones sin cortar un paño de vidrio. Las dos alturas quedan en 177 y 126 m.

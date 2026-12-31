@@ -108,3 +108,65 @@ def avi_cap(p):
 
 PARTES['avianca']=dict(entrada=lobby,fondo=arcade,pie=avi_base,columna=avi_pillar,pantalla=screen,
                        transferencia=slab(38,38,.637,C,'#72685e'),corona=avi_cap)
+
+def stair(p):
+    box(p,C,0,-2.5,5.103,4.5,5,10.206,'#9e8e7b')
+    for s in S:
+        box(p,I,0,-2.5+s*2.498,5.133,.49,.146,10.204,INK)
+        if not p.sencilla:
+            for i in range(7):
+                box(p,K,0,-2.5+s*2.513,1.313+i*1.356,4.506,.082,.08,LIME)
+
+
+def blue(p):
+    for x in (-1.5,1.5):
+        lite(p,x,-.186,.14,3,3.26,'#85b3b8' if x>0 else '#aac6cb')
+    box(p,I,0,-.107,.211,6,.214,.422,'#506673')
+    if p.sencilla:
+        for x in (-2.95,0):
+            p.lamina(I,(x,-.14,1.895),.099,2.982,color=INK)
+        return
+    for j in range(6):
+        box(p,I,j-2.96,-.138,1.864,.081,.147,3.072,ALU)
+    box(p,I,0,-.129,2.574,6,.124,.061,ALU)
+    rain(p,6,0,.414)
+
+
+def balcony(used):
+    def build(p):
+        lite(p,0,-.184,.137,6,3.263,'#acc3cb')
+        box(p,C,0,.452,.097,6,1.492,.194,LIME)
+        box(p,I,0,1.147,1.251,6,.079,.065,INK)
+        lite(p,0,1.141,.25,6,.982,'#96b1bc')
+        if not p.sencilla:
+            for j in range(6):
+                box(p,I,j-2.96,1.157,.74,.053,.064,1.097,ALU)
+                box(p,I,j-2.97,-.14,1.789,.067,.152,3.222,INK)
+            for s in S:
+                box(p,I,2.967*s,.512,.738,.066,1.273,1.1,'#60777b')
+            rain(p,6,1.198,.191)
+            if used:
+                plant(p,1.785,.428)
+                box(p,'tela',-.941,1.163,.956,1.311,.11,.726,'#ac785d',.028)
+                for j in range(6):
+                    box(p,'tela',-1.531+j*.219,1.21,.936,.09,.061,.596,'#d8b080',.016)
+    return build
+
+
+def shop(p):
+    arcade(p)
+    box(p,I,0,.34,3.68,6,1.516,.172,'#425666')
+    if not p.sencilla:
+        for u in (-2,0,2):
+            box(p,G,u,.618,3.582,.937,.196,.041,'#fff0c6')
+            box(p,I,u,.811,4.232,.043,.049,1.632,ALU,cabeceo=37)
+
+
+def gallery(p):
+    blue(p)
+    box(p,I,0,-.117,3.465,6,.294,.27,INK)
+
+
+PARTES['bacata']=dict(entrada=lobby,local=shop,nucleo=stair,galeria=gallery,placa=slab(51,46,.416),
+                      vidrio=blue,balcon=balcony(False),habitado=balcony(True),
+                      techo_alto=slab(24,24,.215),techo_bajo=slab(18,24,.215))
