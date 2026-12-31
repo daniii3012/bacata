@@ -65,13 +65,13 @@ async function start() {
   // Luz y cielo -------------------------------------------------------------
   const sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight(); scene.add(sun, sun.target, ambient);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 1024 : 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12;
-  const dome = skyDome(); scene.add(dome);
+  lens.sol = sun; const dome = skyDome(); scene.add(dome);
   let theme: Theme = 'dia', mode: Mode = 'mapa';
   const light = (next: Theme) => {
     theme = next; const k = THEMES[next]; document.body.dataset.hora = next;
     air.uSky.value.set(k.sky); air.uHaze.value.set(k.haze); air.uGlow.value.set(k.glow); air.uSunTone.value.set(k.sun); air.uNight.value = k.night; air.uWet.value = k.wet; air.uClouds.value = k.clouds; air.uSun.value.set(...k.sunAt).normalize();
     sun.color.set(k.sun); sun.intensity = k.sunPower; ambient.color.set(k.ambient); ambient.groundColor.set(k.ground); ambient.intensity = k.ambientPower;
-    Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation }); lens.look.shade.set(k.shade); lens.look.light.set(k.light);
+    Object.assign(lens.look, { exposure: k.exposure, bloom: k.bloom, split: k.split, saturation: k.saturation, haces: k.haces }); air.uRebote.value = k.rebote; lens.look.shade.set(k.shade); lens.look.light.set(k.light);
     carta.tema(next); renderer.setClearColor(carta.cielo); pinta.cielo(); haze(); for (const b of $('horas').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.hora === next)); dirty = 3;
   };
   const haze = () => { air.uThick.value = THEMES[theme].thick * ({ mapa: 0.1, sobrevuelo: 0.55, recorrer: 1 } as Record<string, number>)[mode]; lens.look.contact = mode === 'mapa' ? 0.75 : 1; };
@@ -226,7 +226,7 @@ async function start() {
       if (!pintado) { ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: 0, medio: 'pie', velocidad: 0, recorrido: 0, piso: 'anden', noche: air.uNight.value, gente: 0, bajoTecho: false, activo: false }); requestAnimationFrame(frame); return; }
     } else if (mode === 'recorrer') {
       drive.update(dt, input()); drive.aim(camera, dt); rodar(() => { traffic.update(dt, drive, drive); drive.dibujar(flota); detail.dibujar(flota); });
-      sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
+      air.uPiso.value = drive.z; sun.position.copy(drive.group.position).addScaledVector(sunAt, 600); sun.target.position.copy(drive.group.position);
       const s = Math.sin(drive.heading), c = Math.cos(drive.heading), lit = drive.vehicle.manejo !== 'pie' && drive.vehicle.id !== 'cable', nose = Math.min(9, drive.vehicle.wheelbase * 0.8 + 0.6); air.uHead.value.set(drive.x + s * nose, drive.z + 0.9, -(drive.y + c * nose), lit ? 1 : 0); air.uHeadWay.value.set(s, -0.07, -c).normalize();
       if (tick % 6 === 0) { report(); ofrecer(); }
     } else {

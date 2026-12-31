@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 
 export type Theme = 'dia' | 'atardecer' | 'noche';
-type Mood = { nombre: string; sky: string; haze: string; glow: string; sun: string; sunPower: number; ambient: string; ground: string; ambientPower: number; night: number; thick: number; wet: number; clouds: number; exposure: number; bloom: number; shade: string; light: string; split: number; saturation: number; sunAt: [number, number, number] };
+type Mood = { nombre: string; sky: string; haze: string; glow: string; sun: string; sunPower: number; ambient: string; ground: string; ambientPower: number; night: number; thick: number; wet: number; clouds: number; exposure: number; bloom: number; shade: string; light: string; split: number; saturation: number; /** Luz de segunda mano entre muros, y fuerza de los rayos en el aire. */ rebote: number; haces: number; sunAt: [number, number, number] };
 export const THEMES: Record<Theme, Mood> = {
-  dia: { nombre: 'Día', sky: '#4d8fc4', haze: '#b9d2da', glow: '#ffe6bd', sun: '#ffeccb', sunPower: 4.6, ambient: '#b7c8d6', ground: '#a8855f', ambientPower: 1.5, night: 0, thick: 0.00042, wet: 0.1, clouds: 0.55, exposure: 1, bloom: 0.55, shade: '#37506e', light: '#ffeed2', split: 0.2, saturation: 1.1, sunAt: [-0.62, 0.6, 0.5] },
-  atardecer: { nombre: 'Atardecer', sky: '#5b6ea6', haze: '#e0a184', glow: '#ff9f58', sun: '#ffa35e', sunPower: 5.2, ambient: '#8a97d6', ground: '#9a6450', ambientPower: 1.45, night: 0.4, thick: 0.0007, wet: 0.62, clouds: 0.45, exposure: 1.06, bloom: 0.95, shade: '#39356f', light: '#ffd9ae', split: 0.42, saturation: 1.18, sunAt: [-0.92, 0.25, 0.3] },
-  noche: { nombre: 'Noche', sky: '#0b1733', haze: '#26335c', glow: '#6377a8', sun: '#a9bfe8', sunPower: 0.75, ambient: '#7487b5', ground: '#4a4048', ambientPower: 0.62, night: 1, thick: 0.0007, wet: 0.85, clouds: 0.4, exposure: 1.2, bloom: 1.25, shade: '#27335c', light: '#ffe4c2', split: 0.22, saturation: 1.05, sunAt: [0.45, 0.7, 0.35] },
+  dia: { nombre: 'Día', sky: '#4d8fc4', haze: '#b9d2da', glow: '#ffe6bd', sun: '#ffeccb', sunPower: 4.6, ambient: '#b7c8d6', ground: '#a8855f', ambientPower: 1.5, night: 0, thick: 0.00042, wet: 0.1, clouds: 0.55, exposure: 1, bloom: 0.55, shade: '#37506e', light: '#ffeed2', split: 0.2, saturation: 1.1, rebote: 0.2, haces: 0.34, sunAt: [-0.62, 0.6, 0.5] },
+  atardecer: { nombre: 'Atardecer', sky: '#5b6ea6', haze: '#e0a184', glow: '#ff9f58', sun: '#ffa35e', sunPower: 5.2, ambient: '#8a97d6', ground: '#9a6450', ambientPower: 1.45, night: 0.4, thick: 0.0007, wet: 0.62, clouds: 0.45, exposure: 1.06, bloom: 0.95, shade: '#39356f', light: '#ffd9ae', split: 0.42, saturation: 1.18, rebote: 0.26, haces: 1.15, sunAt: [-0.92, 0.25, 0.3] },
+  noche: { nombre: 'Noche', sky: '#0b1733', haze: '#26335c', glow: '#6377a8', sun: '#a9bfe8', sunPower: 0.75, ambient: '#7487b5', ground: '#4a4048', ambientPower: 0.62, night: 1, thick: 0.0007, wet: 0.85, clouds: 0.4, exposure: 1.2, bloom: 1.25, shade: '#27335c', light: '#ffe4c2', split: 0.22, saturation: 1.05, rebote: 0.02, haces: 0.12, sunAt: [0.45, 0.7, 0.35] },
 };
 
 export const GROUND = {

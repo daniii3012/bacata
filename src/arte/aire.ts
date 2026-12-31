@@ -4,7 +4,7 @@ import * as THREE from 'three';
 /** Uniformes comunes a todos los materiales del mundo. */
 export const air = {
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunTone: { value: new THREE.Color('#ffe9c4') }, uHaze: { value: new THREE.Color('#cfdde0') }, uGlow: { value: new THREE.Color('#ffe2b4') }, uSky: { value: new THREE.Color('#5f9ac4') },
-  uThick: { value: 0.0005 }, uBase: { value: 0 }, uWet: { value: 0.2 }, uClouds: { value: 0.5 }, uTime: { value: 0 }, uNight: { value: 0 }, uGrain: { value: null as THREE.Texture | null }, /** Lámparas cercanas: dónde están y con qué fuerza alumbran. */ uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, -9e3, 0, 0)) }, uHead: { value: new THREE.Vector4(0, -9e3, 0, 0) }, uHeadWay: { value: new THREE.Vector3(0, 0, -1) }, uEye: { value: new THREE.Vector3(0, 9e9, 0) },
+  uThick: { value: 0.0005 }, uBase: { value: 0 }, uWet: { value: 0.2 }, uClouds: { value: 0.5 }, uTime: { value: 0 }, uNight: { value: 0 }, uGrain: { value: null as THREE.Texture | null }, /** Altura del piso donde está quien camina, y cuánto entibia una pared al sol a la de enfrente. */ uPiso: { value: 0 }, uRebote: { value: 0 }, /** Lámparas cercanas: dónde están y con qué fuerza alumbran. */ uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, -9e3, 0, 0)) }, uHead: { value: new THREE.Vector4(0, -9e3, 0, 0) }, uHeadWay: { value: new THREE.Vector3(0, 0, -1) }, uEye: { value: new THREE.Vector3(0, 9e9, 0) },
 };
 
 /** Textura de ruido que se repite: R manchas grandes, G medianas, B grano, A grietas. */
@@ -42,9 +42,12 @@ export function dress(material: THREE.Material) {
     if (!shader.fragmentShader.includes('varying vec3 vWorld;')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;');
     if (!shader.fragmentShader.includes('uniform sampler2D uGrain')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSun, uHaze, uGlow, uSunTone; uniform float uThick, uBase, uClouds, uAirTime, uDark; uniform vec4 uLamps[16]; uniform vec4 uHead; uniform vec3 uHeadWay;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSun, uHaze, uGlow, uSunTone; uniform float uPiso, uRebote, uThick, uBase, uClouds, uAirTime, uDark; uniform vec4 uLamps[16]; uniform vec4 uHead; uniform vec3 uHeadWay;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        { float sombra = smoothstep(.42, .62, grano(vWorld.xz * .00052 + uAirTime * .0011).r); reflectedLight.directDiffuse *= 1. - sombra * uClouds; }
+        { float sombra = smoothstep(.42, .62, grano(vWorld.xz * .00052 + uAirTime * .0011).r); reflectedLight.directDiffuse *= 1. - sombra * uClouds;
+          // Luz de segunda mano: la pared al sol entibia a la de enfrente, y el piso a lo que tiene encima.
+          vec3 nm = inverseTransformDirection(normal, viewMatrix); float bajo = exp(-max(vWorld.y - uPiso, 0.) / 17.), espalda = max(-dot(normalize(uSun.xz + 1e-4), nm.xz), 0.) * mix(.35, 1., bajo), panza = (.5 - .5 * nm.y) * bajo * max(uSun.y, .12);
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * uSunTone * vec3(1., .84, .66) * (espalda + panza * .8) * uRebote * (1. - sombra * uClouds * .8); }
         // De noche alumbran los postes cercanos y las farolas de quien maneja.
         if (uDark > .05) { float lumbre = 0.; for (int i = 0; i < 16; i++) { vec3 L = uLamps[i].xyz - vWorld; float d = dot(L, L); if (d < 784.) { float fade = 1. - d / 784.; vec3 l = normalize((viewMatrix * vec4(L, 0.)).xyz); lumbre += uLamps[i].w * fade * fade / (1. + d * mix(.3, .05, uLamps[i].w)) * (max(dot(normal, l), 0.) * .85 + .15); } }
           reflectedLight.directDiffuse += diffuseColor.rgb * mix(vec3(1., .5, .2), vec3(1., .66, .36), min(lumbre, 1.)) * uDark * 2.1 * lumbre / (1. + lumbre * .32);
