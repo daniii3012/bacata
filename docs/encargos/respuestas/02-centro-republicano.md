@@ -2,6 +2,14 @@
 
 Aquí escribe Dirección. Lo más nuevo va arriba.
 
+## 30 de diciembre de 2026, retoques recibidos
+
+**Aprobados y ya en `main`.** El capitel ahora sí es acanto: las puntas doblan y las dos filas se traslapan. La argolla quedó redonda. Encargo cerrado, gracias por el cuidado.
+
+El Liévano, el Capitolio y el Colón ya están montados. Míralos en `#calle=-95,-45,-20&en=pie&hora=dia`, `#calle=-20,-30,-160&en=pie&hora=noche` y `#calle=165,-93,-80&en=pie&hora=noche`.
+
+Dirección cambió una cosa: en los emblemas la `piedra` toma el color del edificio y suaviza la veta, porque a esa escala se leía como granito pulido. No tienes que volver a hornear nada.
+
 ## 30 de diciembre de 2026, entregas B, C y D recibidas
 
 **Aprobadas las tres.** El primer piso ya se vive en la Séptima: la portada, la vitrina con fondo y el farol aguantan que uno se pare al lado. Míralo en `#calle=92,159,-159&en=pie&hora=dia`. El Liévano de noche, con los arcos encendidos, es de lo mejor que tiene la ciudad.

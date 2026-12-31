@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { People } from '../arte/gente.ts';
 import type { Collider } from './ciudad.ts';
+import { emblemasDe, esEmblema, pisoDe } from './emblemas.ts';
 import { Solid, tone, type Facade } from './malla.ts';
 import { inside, Path, type Place, type Plan, type Point, type Ring } from './plano.ts';
 
@@ -132,18 +133,6 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
     for (const y of [-10.4, -3.7, 3.7, 10.4]) k.column(-X + f + 0.3, y, 0.55, 14, C.paper); atrio(k, w, d);
     k.cylinder(X * 0.36, 0, 6, 6, s, 20, 0, 16).dome(X * 0.36, 0, 6.3, 26, C.dark, 1, 18).cylinder(X * 0.36, 0, 1.2, 2.4, s, 32, 0, 8).cone(X * 0.36, 0, 1.4, 2, 34.4, C.dark);
     for (const face of [0, 2] as const) for (let i = 0; i < 6; i++) k.opening(face, (face ? -1 : 1) * (-X + 16 + i * ((w - 26) / 5)), d / 2 - 1, 2.6, 1.8, 4.6, C.paper, '#33424a');
-  },
-  // Capitolio: columnata abierta hacia la plaza entre dos cuerpos con ventanas altas.
-  capitolio: (k, w, d, h) => {
-    const s = C.stone, H = h * 0.8; for (const x of [-1, 1]) { k.box(x * w * 0.34, 0, w * 0.32, d, H, s).box(x * w * 0.34, 0, w * 0.33, d + 1.2, 1, C.paper, H); for (let i = 0; i < 5; i++) for (const [z, t] of [[1.4, 4.4], [H * 0.55, 3.8]]) for (const face of [0, 2] as const) k.opening(face, (face ? -1 : 1) * (x * w * 0.34 + (i - 2) * w * 0.06), d / 2, z, 1.7, t, C.paper, '#33424a', false); }
-    k.box(0, -d * 0.14, w * 0.37, d * 0.62, H, s).box(0, d * 0.36, w * 0.37, d * 0.26, 1.1, s).box(0, d * 0.36, w * 0.37, d * 0.28, H * 0.2, s, H * 0.82).box(0, d * 0.36, w * 0.38, d * 0.3, 0.9, C.paper, H * 1.01).box(0, 0, w * 0.2, d * 0.4, h * 0.12, s, H);
-    for (const y of [d * 0.46, d * 0.33]) k.row(6, w * 0.066, (x) => k.column(x, y, 1.05, H * 0.82 - 1.1, C.paper, 1.1)); for (let i = 0; i < 5; i++) k.box(0, d * 0.5 + 2.2 - i * 0.5, w * 0.37, 1, 0.22 * (i + 1), '#c9bc9f'); for (let i = -1; i <= 1; i++) k.opening(2, i * w * 0.1, d * 0.17, 1.1, 2.6, 6, C.paper, '#4a2f1f');
-  },
-  // Palacio Liévano: portales de arco en el primer piso y mansarda gris.
-  'palacio-lievano': (k, w, d, h) => {
-    const H = h * 0.72, n = 15, step = d / n; k.box(0, 0, w, d, H, C.stone).box(0, 0, w + 1, d + 1, 0.7, C.paper, H).box(0, 0, w + 0.5, d + 0.4, 0.5, C.paper, 5.6).taper(rect(0, 0, w + 0.6, d + 0.6), H + 0.7, [[0.9, h * 0.2], [0.86, h * 0.24]], '#575c63').box(0, 0, w * 0.84, d * 0.85, 0.4, '#6d7075', h * 0.94);
-    for (let i = 0; i < n; i++) { const y = (i - (n - 1) / 2) * step; k.opening(1, y, w / 2, 0.1, step * 0.66, 5, C.paper).opening(1, y, w / 2, 6.8, 1.5, 3, C.paper, '#33424a', false).opening(3, -y, w / 2, 1, 1.5, 3, C.paper, '#33424a', false).opening(3, -y, w / 2, 6.8, 1.5, 3, C.paper, '#33424a', false); if (i % 2 === 0) k.box(w / 2 - 1.2, y, 1.6, 1.9, 2.4, C.paper, H + 0.7).opening(1, y, w / 2 - 0.4, H + 1.1, 0.9, 1.7, C.paper, '#33424a'); }
-    for (const y of [-d / 2 + 4, 0, d / 2 - 4]) k.taper(rect(0, y, w + 1, 8), H + 0.7, [[0.78, h * 0.22], [0.5, h * 0.34]], '#4b5057');
   },
   'palacio-justicia': (k, w, d, h) => { k.box(0, 0, w, d, h * 0.7, '#d5bd8f', 0, 2).box(0, 2, w * 0.72, d * 0.7, h * 0.3, '#d5bd8f', h * 0.7, 2).box(0, -d / 2 - 1, w * 0.3, 3, h * 0.55, '#c9b083'); },
   'casa-narino': (k, w, d, h) => { k.box(0, 0, w, d * 0.7, h * 0.72, C.paper, 0, 1, C.teja).box(0, d * 0.38, w * 0.34, 8, h * 0.8, C.paper).row(6, 4, (x) => k.cylinder(x, d * 0.48, 0.8, h * 0.62, C.white, 0, 0, 8)); },
@@ -304,7 +293,7 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
   const group = new THREE.Group(), t = plan.terrain;
   const zones = new Map<string, Solid>();
   for (const place of plan.places) {
-    if (plan.cuadras.some((q) => inside(place.pos, q.contorno))) continue;
+    if (plan.cuadras.some((q) => inside(place.pos, q.contorno)) || esEmblema(place.id)) continue;
     const key = `${Math.floor(place.pos[0] / 900)},${Math.floor(place.pos[1] / 900)}`;
     let solid = zones.get(key); if (!solid) zones.set(key, (solid = new Solid()));
     // Se apoya en el punto más alto de su huella; los muros bajan hasta cubrir el desnivel.
@@ -318,6 +307,11 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6);
   }
   const extra = new Solid();
+  // El Liévano, el Capitolio y el Colón se levantan con piezas: aquí van lo que se pisa, lo que estorba y los volúmenes de atrás.
+  for (const e of emblemasDe(plan)) {
+    t.parches.push(pisoDe(e, (x, y) => t.crudo(x, y))); for (const [x0, x1, f0, f1, tope, base] of e.bultos) colliders.push({ ring: e.anillo(x0, x1, f0, f1), top: e.z + tope, ...(base === undefined ? {} : { base: e.z + base }) });
+    for (const c of e.cuerpos) { const ring = e.anillo(c.x - c.ancho / 2, c.x + c.ancho / 2, c.hasta, c.desde); extra.walls(ring, e.z + c.z0 - (c.z0 ? 0 : 5), e.z + c.z1, tone(c.color), 0, 0.31, e.z, c.z1); if (c.aguas) extra.hip(ring, e.z + c.z1, c.aguas, tone(c.techo ?? c.color)); else extra.cap(ring, e.z + c.z1, tone(c.techo ?? c.color, 0.95)); }
+  }
   greenhouses(plan, extra); cables(plan, extra); waterfall(plan, group); group.add(statue(plan));
   for (const solid of [...zones.values(), extra]) if (!solid.empty) { const mesh = new THREE.Mesh(solid.geometry(), material); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'lugares'; group.add(mesh); }
   return group;

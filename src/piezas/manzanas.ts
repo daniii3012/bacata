@@ -11,7 +11,7 @@ import { edificiosDe, esRepublicano, type Edificio } from '../mundo/republicano.
 import type { Plan } from '../mundo/plano.ts';
 import { levantar } from './casa.ts';
 import { franja, tender, type Taller } from './cuadra.ts';
-import { deLejos, levantarEdificio } from './edificio.ts';
+import { deLejos, levantarEdificio, remateLejano } from './edificio.ts';
 import { color, Marco, Masa, Tanda, type Kit, type Lista, type Reparto } from './kit.ts';
 import { cuerda, fachada, hueco, lamina, plantar } from './lugar.ts';
 import { PLACAS, type Lamina } from './pintadas.ts';
@@ -39,7 +39,7 @@ export class Manzanas {
     });
     // Centro republicano: mismas reglas de cercanía, otra manera de construir.
     this.vivas.push(...agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), edificios, esRepublicano).map((m): Viva => {
-      const obras = edificiosDe(m, edificios, suelo), s = new Solid(); for (const e of obras) raise(s, { ...plan.buildings[0], ring: e.anillo, base: e.piso, height: e.alto, roof: 'plana', tint: e.semilla }, m.tipologia, tone(deLejos(e)), e.muro !== 'ladrillo');
+      const obras = edificiosDe(m, edificios, suelo), s = new Solid(); for (const e of obras) raise(s, { ...plan.buildings[0], ring: e.anillo, base: e.piso, height: e.alto, roof: 'plana', tint: e.semilla }, m.tipologia, tone(deLejos(e)), e.muro !== 'ladrillo'), remateLejano(s, e);
       const lejos = new THREE.Mesh(s.empty ? new THREE.BufferGeometry() : s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; if (obras.length) this.grupo.add(lejos); return { m, casas: [], edificios: obras, lejos, gente: [] };
     }));
     // Los lugares sueltos del barrio llevan el mismo andén, y los que son casonas se levantan igual que las casas.

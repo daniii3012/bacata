@@ -4,13 +4,13 @@ Estos frentes avanzan a la vez que el resto del mundo, porque no tocan las misma
 
 | Encargo | Estado | Rama y nombre para el revisor | Carpetas propias |
 |---|---|---|---|
-| [3. La casa de barrio](03-casa-de-barrio.md) | **Abierto, va primero** | `encargo/barrio` | `piezas/barrio/`, `public/arte/piezas/barrio.glb` |
+| [3. La casa de barrio](03-casa-de-barrio.md) | **Muestra aprobada**, [siguen A, B y C](respuestas/03-casa-de-barrio.md) | `encargo/barrio` | `piezas/barrio/`, `public/arte/piezas/barrio.glb` |
 | [4. Ladrillo y conjunto](04-ladrillo.md) | Abierto | `encargo/ladrillo` | `piezas/ladrillo/`, `public/arte/piezas/ladrillo.glb` |
 | [5. Las casas inglesas](05-casa-inglesa.md) | Abierto | `encargo/inglesa` | `piezas/inglesa/`, `public/arte/piezas/inglesa.glb` |
 | [6. Los hitos](06-hitos.md) | Abierto | `encargo/hitos` | `piezas/hitos/` y un `glb` por lugar |
 | [7. Los oficios de la calle](07-oficios.md) | Abierto | `encargo/oficios` | `piezas/oficios/`, `public/arte/piezas/oficios.glb` |
 | [8. El comercio popular](08-comercio.md) | Abierto | `encargo/comercio` | `piezas/comercio/`, `public/arte/piezas/comercio.glb` |
-| [2. Centro republicano](02-centro-republicano.md) | Aprobado, con [dos retoques](respuestas/02-centro-republicano.md) | `encargo/republicano` | `piezas/republicana/`, `republicana.glb`, `centro.glb` |
+| [2. Centro republicano](02-centro-republicano.md) | [Cerrado y montado](respuestas/02-centro-republicano.md) | `encargo/republicano` | `piezas/republicana/`, `republicana.glb`, `centro.glb` |
 | [1. Vehículos](01-vehiculos.md) | Cerrado: los hace Dirección | — | — |
 
 Dirección lleva todo lo demás: calles, terreno, luz, mapa, vehículos y el montaje de cada pieza en la ciudad.
@@ -140,6 +140,6 @@ Si no tienes permiso para subir, deja los commits hechos en tu copia y avisa en 
 ## Con qué se trabaja
 
 - **El taller** (`piezas/taller.py`) es de todos. Las ayudas de `piezas/republicana/oficio.py` se pueden importar desde otra carpeta. Si hace falta algo más, va en tu carpeta y se propone en las notas.
-- **Los materiales** crecieron. A los dieciocho de antes se suman `ladrillo`, `bloque`, `concreto`, `enchape` y `lamina`, con los números del 18 al 22. Ya están en el taller y en el juego.
+- **Los materiales** crecieron. A los dieciocho de antes se suman `ladrillo`, `bloque`, `concreto`, `enchape` y `lamina`, con los números del 18 al 22. Ya están en el taller y en el juego. El 23 es `esmalte`: pintura sobre lámina, con el tinte A igual que `pintada`. Al gastarse salta y muestra óxido. Va en ventanas, puertas, rejas y persianas metálicas; `pintada` queda solo para madera. El 24 es `canteria`: piedra labrada clara y pareja, para molduras; `piedra` queda para muros rústicos.
 - **La textura va a escala real:** el ladrillo mide 25,5 × 6,8 cm con su junta y el enchape 20 × 20 cm.
 - **La muestra** se arma con `piezas/<encargo>/muestra.py`. La del Centro sirve de base.

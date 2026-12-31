@@ -10,7 +10,7 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-MATERIALES = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'vidrio', 'hoja', 'luz', 'liso', 'agua', 'impreso', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina']
+MATERIALES = ['panete', 'pintada', 'madera', 'teja', 'piedra', 'empedrado', 'laja', 'tablon', 'adobe', 'hierro', 'tela', 'tierra', 'vidrio', 'hoja', 'luz', 'liso', 'agua', 'impreso', 'ladrillo', 'bloque', 'concreto', 'enchape', 'lamina', 'esmalte', 'canteria']
 IND = {n: i for i, n in enumerate(MATERIALES)}
 V = lambda x, f, z: Vector((x, -f, z))
 

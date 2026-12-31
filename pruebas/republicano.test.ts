@@ -28,3 +28,10 @@ test('todo edificio con calle tiene una entrada y una sola portada', () => {
 test('el balcón corrido tiene puerta en cada módulo y cabe en su muro', () => { let n = 0; for (const { e, l } of calles) for (const c of l.corridos) { n++; assert.ok(c.x > -0.01 && c.x + c.n * l.paso < l.largo + 0.01, `${e.id}: balcón corrido por fuera`); assert.equal(l.vanos.filter((v) => v.piso === 1 && v.pieza === 'rep_puerta_balcon' && v.x > c.x && v.x < c.x + c.n * l.paso).length, c.n, `${e.id}: puerta sin balcón`); } assert.ok(n > 80, `solo hay ${n}`); });
 test('ningún frontón queda debajo de un balcón', () => { for (const { e, l } of calles) for (const [x, z] of l.balcones) assert.ok(!l.vanos.some((v) => v.pieza === 'rep_ventana_fronton' && Math.abs(v.x - x) < 1 && v.z < z && v.z + HUECOS[v.pieza][1] > z - 1.6), `${e.id}: frontón contra balcón`); });
 test('el piso de cada edificio acompaña su calle', () => { let mal = 0; for (const e of todos) { const l = e.lados[e.principal]; if (l.clase !== 'calle') continue; const c = suelo((l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2); if (Math.abs(c - e.piso) > 2.6) mal++; } assert.ok(mal / todos.length < 0.03, `${mal} edificios enterrados o en el aire`); });
+test('las mansardas van entre medianeras y los cupulines en esquinas rectas', () => {
+  let m = 0, c = 0; for (const e of todos) {
+    if (e.corona === 'mansarda') { m++; assert.equal(e.lados.filter((l) => l.clase === 'calle').length, 1, `${e.id}: mansarda en esquina`); assert.ok(e.lados[e.principal].largo > 8); }
+    if (e.cupulin !== undefined) { c++; const a = e.lados[e.cupulin], b = e.lados[(e.cupulin + 1) % e.lados.length]; assert.ok(a.clase === 'calle' && b.clase === 'calle' && a.largo > 7 && b.largo > 7, `${e.id}: cupulín sin esquina`); }
+  }
+  assert.ok(m > 40 && c > 60, `${m} mansardas y ${c} cupulines`);
+});
