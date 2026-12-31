@@ -30,6 +30,7 @@ def glass(p,x,z,w,h,f=0):
 
 def lobby(p):
     wall(p,8.6,19.2,2,BEIGE)
+    courses(p,8.6,19.2,0,BEIGE)
     for j in range(4):
         glass(p,0,1.314+j*4.61,7.839,3.192)
         wall(p,8.6,.971,1.134,STONE,z=.302+4.61*j,f=.674)
@@ -41,6 +42,7 @@ def lobby(p):
 
 def entry(p):
     wall(p,8.6,6.829,1.226,STONE)
+    courses(p,8.6,6.829,0,STONE)
     glass(p,0,.087,7.436,5.741)
     for s in S:
         x = s*1.873
@@ -56,9 +58,13 @@ def entry(p):
 
 
 def bay(p,w,small=False):
-    wall(p,w,20.4,2.711,STONE)
+    # Los extremos de las alas tienen 1,142 m de machón hasta el primer vano.
+    side = w==7.75
+    width = w-.078 if side else w
+    wall(p,width,20.4,.937 if side else 1.136,STONE,b=0)
+    courses(p,width,20.4,0,STONE)
     for z in (0,1.861,18.927):
-        band(p,w,z,.846,BEIGE,f=.468)
+        band(p,width,z,.846,BEIGE,f=.468)
     for i in range(4):
         z = 3.067+i*4.103
         if small:
@@ -81,6 +87,22 @@ def cornice(p):
         band(p,8.6,z,h,c,f=1.423)
     for j in range(4):
         wall(p,2.12,1.933,.213,STONE,x=(j-1.5)*2.15,z=.534,f=1.072)
+
+
+def corner(p):
+    """El eje es el vértice de la planta. Dos alas de 90 cm a inglete."""
+    def turn(profile,tint):
+        rows = [[(-.9,d,z) for d,z in profile],
+                [(d,d,z) for d,z in profile],[(d,-.9,z) for d,z in profile]]
+        sweep(p,rows,tint,(1,),K)
+    turn([(-.06,.004),(1.09,.004),(1.09,3.592),(-.06,3.592)],STONE)
+    for z,h,tint in [(0,.472,BEIGE),(2.552,.17,BEIGE),(2.836,.764,STONE)]:
+        profile=[(.541,z),(1.458,z),(1.458,z+h),(.541,z+h)]
+        if not p.sencilla:
+            profile=[(.541,z),(1.16,z),(1.16,z+.22*h),(1.099,z+.22*h),
+                     (1.099,z+.67*h),(1.187,z+.67*h),(1.187,z+.8*h),
+                     (1.458,z+.8*h),(1.458,z+h),(.541,z+h)]
+        turn(profile,tint)
 
 
 def roof(p):
@@ -116,4 +138,4 @@ def steps(p):
 
 PARTS = dict(pilar=pier,galeria=lobby,puerta=entry,ala=lambda p:bay(p,8.6),
              costado=lambda p:bay(p,7.75,True),fondo=lambda p:bay(p,8.6,True),
-             cornisa=cornice,cobre=roof,lucerna=sky,gradas=steps)
+             cornisa=cornice,cobre=roof,lucerna=sky,gradas=steps,esquina=corner)

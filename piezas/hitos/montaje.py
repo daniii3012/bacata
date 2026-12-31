@@ -131,6 +131,8 @@ def justicia():
     for i in range(10):
         yield 'jus_pilar',8.6*(i-4.5),-1.965,1.2,0
     for s in (-1,1):
+        yield 'jus_esquina',64.5*s,0,20.4,0 if s>0 else -90
+        yield 'jus_esquina',64.5*s,-62,20.4,90 if s>0 else 180
         for j in range(8):
             yield 'jus_costado',s*64.5,-7.75*(j+.5),0,90*s
         for j in range(7):

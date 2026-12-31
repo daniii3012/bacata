@@ -1,8 +1,40 @@
 **Estado:** para revisar
 
-**Última entrega:** Corrección 4 · Santuario del Carmen. Sigue el Palacio de Justicia.
+**Última entrega:** Corrección 5 · Palacio de Justicia. Sigue Lourdes.
 
 **Dudas:** ninguna pendiente.
+
+## Corrección 5 · Palacio de Justicia
+
+Añadir `jus_esquina` en las cuatro filas nuevas del replanteo a 20,40 m. Cada retorno cubre los 90 cm restantes y une los tres perfiles a inglete. Acorté el costado a 93,7 cm de fondo y retiré los extremos para que no alcancen las ventanas del ala. Las juntas del aplacado tienen 1 cm de profundidad en el primer piso. La vista de día muestra la esquina desde la plaza.
+
+| Sol lateral y escala | Desde el andén |
+| --- | --- |
+| ![Conjunto](06-hitos/ajuste-justicia-conjunto.jpg) | ![Detalle](06-hitos/ajuste-justicia-detalle.jpg) |
+
+| Prueba en la ciudad de día | De noche |
+| --- | --- |
+| ![Montaje provisional de día](06-hitos/ajuste-justicia-dia.jpg) | ![Montaje provisional de noche](06-hitos/ajuste-justicia-noche.jpg) |
+
+Sol rasante · [Izquierda](06-hitos/ajuste-justicia-izquierda.jpg) · [Derecha](06-hitos/ajuste-justicia-derecha.jpg) · [Fondo](06-hitos/ajuste-justicia-fondo.jpg)
+
+[Frente](06-hitos/ajuste-justicia-frente.jpg) · [Tres cuartos](06-hitos/ajuste-justicia-giro.jpg) · [Costado y espalda](06-hitos/ajuste-justicia-espalda.jpg) · [Sencillas a contraluz a 300 m](06-hitos/ajuste-justicia-silueta.jpg). [Replanteo](../../../piezas/hitos/montaje.py) en 118 apoyos. El montaje suma 263.862 triángulos de cerca y 30.958 de lejos.
+
+| Pieza | Vano en m | Triángulos de cerca | De lejos |
+| --- | --- | ---: | ---: |
+| `jus_pilar` | — | 1.056 | 72 |
+| `jus_galeria` | — | 3.204 | 452 |
+| `jus_puerta` | — | 2.514 | 338 |
+| `jus_ala` | — | 5.856 | 808 |
+| `jus_costado` | — | 4.440 | 464 |
+| `jus_fondo` | — | 4.440 | 464 |
+| `jus_cornisa` | — | 748 | 96 |
+| `jus_cobre` | — | 2.520 | 72 |
+| `jus_lucerna` | — | 1.628 | 444 |
+| `jus_gradas` | — | 704 | 96 |
+| `jus_esquina` | — | 188 | 80 |
+
+[Archivo del juego](../../../public/arte/piezas/justicia.glb) · [Fuente](../../../piezas/hitos/justicia.blend) · [Muestra](../../../piezas/hitos/muestra.py). En esta subida el archivo del juego reúne 11 piezas y pesa 1.856.872 bytes.
 
 ## Corrección 4 · Santuario del Carmen
 
