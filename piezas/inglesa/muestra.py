@@ -12,7 +12,7 @@ t.anden(22,4.83)
 t.arbol(8.964,0,3.08,1.32)
 t.gente = [(-1.534,0,3.346,49)]
 t.vista = (-.057,4.46,21.5,14,28,1.71)
-t.ojo = (-3.575,3.882,10.761,-11,9.822,1.73)
+t.ojo = (-.637,2.324,7.312,18,6.182,1.66)
 t.noche = (0,4.698,19.812,3,11.319,2.092)
 a = radians(50)
 for s in (-1, 1):
@@ -22,9 +22,25 @@ for s in (-1, 1):
     holes = []
     for i in range(2):
         z = 3.1*i
-        put('ventana',y,z+.806)
-        holes.append((y,z+.806,1.2,1.5))
-        put('mirador',x,z)
+        if not i:
+            put('puerta',y,0)
+            holes.append((y,0,1.1,2.4))
+            put('porche',y,0)
+            if s>0:
+                put('garaje',x,0)
+                holes.append((x,0,2.6,2.3))
+            else:
+                put('mirador',x,0)
+        elif s<0:
+            put('ventana_triple',y,z+.866)
+            holes.append((y,z+.866,2.4,1.5))
+            put('mirador',x,z)
+        else:
+            put('ventana_redonda',y,z+1.266,.071)
+            put('ventana',x,z+.861)
+            holes.append((x,z+.861,1.2,1.5))
+            for j in (-1,1):
+                put('entramado' if j<0 else 'entramado_aspa',x+1.62*j,z,.012)
     t.muro('ladrillo',s*4,0,0,8,6.2,holes,color)
     c('ladrillo',s*7.86,3.1,-.31,.28,6.2,7.787,color)
     put('hastial',x,6.2)

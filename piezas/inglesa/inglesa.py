@@ -95,6 +95,126 @@ def gable(p):
 PIEZAS = [piece('ing_ventana',lambda p: casement(p,1.2,2),(1.2,1.5)),
           piece('ing_mirador',bay),piece('ing_hastial',gable)]
 
+def eye(p):
+    n = 20 if p.sencilla else 56
+    pts = [(.403*cos(i*2*pi/n),-.059,.4+.403*sin(i*2*pi/n)) for i in range(n)]
+    p.malla(V, pts, [tuple(range(n))])
+    me = p.partes[-1][0]
+    for i, v in enumerate(me.loops):
+        x, y, z = me.vertices[v.vertex_index].co
+        me.uv_layers[0].data[i].uv = (.5+x/.81,z/.81)
+    profile = [(.393,0),(.517,0),(.517,.174),(.393,.174),(.393,0)]
+    p.torno(K,(0,-.117,.4),profile,36 if p.sencilla else n,cabeceo=90,tapas=False,color=CREAM)
+    if not p.sencilla:
+        p.torno(D,(0,-.069,.4),[(.348,0),(.408,0),(.408,.098),(.348,.098),(.348,0)],
+                n,cabeceo=90,tapas=False)
+        for j in range(12):
+            a = pi*j/6
+            rail(p,K,(.409*sin(a),.059,.4+.409*cos(a)),(.508*sin(a),.059,.4+.508*cos(a)),.015,'#b6a282')
+    for j in range(2):
+        box(p,D,0,-.012,.4,.057,.081,.806,ladeo=90*j)
+
+
+def door(p):
+    def head(x):
+        return 2.396-.881*x*x
+
+    n = 10 if p.sencilla else 40
+    xs = [1.1*(j/n-.5) for j in range(n+1)]
+    p.placa(M,(0,-.182,0),[(-.55,0),(.55,0)]+[(x,head(x)) for x in xs[::-1]],.105,color=WOOD)
+    p.placa(B,(0,-.162,0),[(x,head(x)) for x in xs]+[(.55,2.4),(-.55,2.4)],.163,color=RUST,bisel=0)
+    for s in S:
+        box(p,K,s*.628,-.022,1.073,.156,.231,2.146,CREAM)
+        box(p,K,s*.628,.018,.155,.209,.273,.31,'#e6cfab')
+    sweep(p,[[(x*k,f,head(x)+h) for k,f,h in [(1,-.093,0),(1,.104,0),(1.036,.126,.05),
+          (1.286,.096,.168),(1.286,-.092,.168)]] for x in xs],CREAM,(1,2),K)
+    box(p,K,0,.056,2.451,.202,.204,.266,CREAM,.014)
+    if not p.sencilla:
+        for j in range(9):
+            x = (j-4)*.12
+            h = head(abs(x)+.059)
+            box(p,M,x,-.066,h/2,.119,.035,h,['#985533','#a2613d','#8e5033'][j%3],.005)
+        for z in (.343,1.919):
+            box(p,I,-.26,-.026,z,.564,.049,.061)
+            for j in range(4):
+                disc(p,I,-.455+.128*j,0,z,.016,.013,'#695543',12)
+    frame(p,I,0,-.022,1.449,.267,.236,.032,.088)
+    box(p,L,0,-.046,1.563,.228,.04,.193,'#1a1615')
+    for k in (-1,0,1):
+        rail(p,I,(k*.056,0,1.469),(k*.056,0,1.657),.015)
+    disc(p,I,.371,-.042,1.003,.082,.103,'#a48453',32)
+    disc(p,I,0,-.045,1.251,.049,.11,'#ad8454',28)
+    n = 12 if p.sencilla else 44
+    p.tubo(I,[(.092*cos(i*2*pi/n),.054,1.155+.102*sin(i*2*pi/n)) for i in range(n)],
+           .014,8,cerrado=True,color='#b19150')
+    box(p,I,0,-.025,.723,.308,.049,.069,'#978762')
+    box(p,K,0,.102,.026,1.205,.404,.052,CREAM)
+
+
+def porch(p):
+    for s in S:
+        x = .946*s
+        box(p,K,x,.996,.334,.263,.267,.668,CREAM)
+        box(p,K,x,.996,.668,.319,.322,.094,CREAM)
+        box(p,D,x,.996,1.637,.158,.166,1.918)
+        box(p,D,x,.55,2.528,.161,1.304,.161)
+        strip(p,D,x,1.987,s*.486,2.525,.996,.111,.116)
+        strip(p,D,0,3.327,s*1.188,2.364,1.109,.142,.11)
+        box(p,T,.607*s,.553,2.921,1.61,1.383,.129,'#ab674d',.017,ladeo=s*39)
+        if not p.sencilla:
+            for z in (.745,2.383):
+                box(p,D,x,.996,z,.194,.197,.077)
+            for j in range(6):
+                box(p,T,s*(j+.5)*.204,.553,3.388-j*.165,.251,1.407,.042,
+                    '#c08d72',ladeo=s*39)
+    p.placa(U,(0,.896,2.469),[(-1.011,0),(1.011,0),(0,.837)],.121)
+    box(p,D,0,1.069,2.517,2.152,.16,.164)
+    box(p,D,0,1.047,2.929,.105,.088,.808)
+    rail(p,T,(0,-.116,3.463),(0,1.267,3.463),.139,'#b77b59',18)
+
+
+def garage(p):
+    for s in S:
+        x = s*.65
+        box(p,M,x,-.158,.793,1.299,.169,1.583,WOOD)
+        p.mover(x,-.124,1.556)
+        diamond(p,1.281,.73)
+        p.mover()
+        frame(p,D,x,-.037,0,1.293,2.3,.116,.097)
+        for z in (.218,1.494):
+            box(p,M,x,-.019,z,1.122,.092,.148,'#874325')
+        strip(p,M,x-s*.518,.269,x+s*.518,1.473,-.028,.107,.074,'#a25933')
+        for j in range(1 if p.sencilla else 7):
+            box(p,M,x+.151*(j-3),-.056,.855,.146,.041,1.206,'#a06441')
+        for j in (-1,0,1):
+            box(p,D,x+j*.281,.012,1.9,.043,.077,.631)
+        rail(p,I,(s*.081,.078,.838),(s*.081,.078,1.107),.043,'#776242',12)
+        for z in (.867,1.078):
+            disc(p,I,s*.081,.008,z,.042,.071,'#8e7546',14)
+    box(p,K,0,.044,2.392,2.995,.215,.184,CREAM)
+
+
+def timber(p, cross):
+    box(p,U,0,-.052,1.55,1.5,.106,3.1)
+    for s in S:
+        box(p,D,s*.69,.051,1.55,.12,.122,3.1)
+        box(p,D,0,.052,1.55+s*1.47,1.287,.137,.16)
+        for j in range(2):
+            z = .154+1.396*j
+            strip(p,D,.611*s,z,(-.611 if cross else 0)*s,z+1.388,.056+.006*s,.117,.112)
+            if not p.sencilla:
+                disc(p,M,.54*s,.116,z+.094,.028,.016,WOOD)
+    box(p,D,0,.072,1.55,1.283,.137,.136)
+    if not cross:
+        box(p,D,0,.058,1.55,.113,.126,2.796)
+
+
+PIEZAS += [piece('ing_ventana_triple',lambda p: casement(p,2.4,3),(2.4,1.5)),
+           piece('ing_ventana_redonda',eye,(.8,.8)), piece('ing_puerta',door,(1.1,2.4)),
+           piece('ing_porche',porch), piece('ing_garaje',garage,(2.6,2.3)),
+           piece('ing_entramado',lambda p: timber(p,False)),piece('ing_entramado_aspa',lambda p: timber(p,True))]
+
+
 if __name__ == '__main__':
     bake('inglesa', PIEZAS, lambda n: (7500,400 if n.startswith('ing_ventana') else 1500),
          columns=4, pitch=(5.75,4.2))
