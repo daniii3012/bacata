@@ -1,0 +1,25 @@
+"""Pruebas de repetición. El primer plano se cuenta desde la acera de enfrente."""
+import sys,json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from montar import Prueba
+import montaje
+
+tag=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'muestra'
+t=Prueba('estaciones','10-estaciones','est_')
+t.reparto=['universitaria','oficinista','senora','estudiante']
+t.pintura='#b52c25'
+t.gente=[(-26,.95,.919,35),(-10.71,.95,.827,7),(5.42,.95,.227,-31),(18.22,.95,.766,42)]
+t.vista=(0,2.44,72,12,82,6.312)
+t.ojo=(-28.166,2.112,9.18,-47,8.447,2.32)
+t.noche=(-9,2.132,51.281,14,32.167,1.762)
+t.anden(75,1.83,-.019)
+rows=list(montaje.bus(tag=='muestra'))
+data=(Path(__file__).resolve().parents[2]/'public/arte/piezas/estaciones.glb').read_bytes()
+doc=json.loads(data[20:20+int.from_bytes(data[12:16],'little')])
+counts={m['name']:doc['accessors'][m['primitives'][0]['indices']]['count']//3 for m in doc['meshes']}
+t.triangulos=sum(counts[name+'_b'] for name,*_ in rows)
+assert t.triangulos<15000
+for name,x,f,z,a in rows:
+    t.poner(name[4:],x,z,f,a)
+t.ver(tag)
