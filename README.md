@@ -14,12 +14,14 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![El callejón de noche](docs/capturas/chorro-callejon-noche.jpg) | ![Ciudad Bolívar desde el cable](docs/capturas/transmicable.jpg) |
 | ![Mapa](docs/capturas/mapa.jpg) | ![Metro sobre la avenida de la Hortúa](docs/capturas/metro.jpg) |
 | ![La Séptima en Chapinero](docs/capturas/septima-dia.jpg) | ![La 80 de noche](docs/capturas/ochenta-noche.jpg) |
+| ![La Jiménez en el Centro](docs/capturas/jimenez-dia.jpg) | ![La Séptima peatonal de noche](docs/capturas/septima-peatonal-noche.jpg) |
+| ![La Catedral desde la Plaza de Bolívar](docs/capturas/plaza-atardecer.jpg) | ![El sol entrando al Chorro](docs/capturas/chorro-atardecer.jpg) |
 | ![La Circunvalar, entre el muro de piedra y la ciudad](docs/capturas/circunvalar-dia.jpg) | ![La tarde desde el Mirador de los Pinos](docs/capturas/circunvalar-atardecer.jpg) |
 | ![Chapinero de noche](docs/capturas/chapinero-noche.jpg) | ![Vía a La Calera](docs/capturas/via-calera.jpg) |
 
 ## Estado
 
-La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. Por las avenidas ya rueda el **tránsito bogotano**: busetas, zonales azules, articulados con fuelle, taxis zapatico, amigos fieles, motos y domiciliarios. Uno se sube a cualquiera que esté parqueado. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
+La ciudad completa existe y se recorre en once medios de transporte. El **Chorro de Quevedo** ya tiene el detalle que tendrá todo lo demás: fachadas por piezas, gente, sonido y cuatro sitios a los que se puede entrar. Con esas mismas piezas se levantan ya **La Candelaria, Egipto, Usaquén, Usme y La Calera**: más de mil casas, cada una distinta. El **Centro** y las fachadas viejas de Chapinero tienen ya sus edificios republicanos: vitrinas, balcones de hierro, portadas y cornisas en otros mil edificios. Por las avenidas ya rueda el **tránsito bogotano**: busetas, zonales azules, articulados con fuelle, taxis zapatico, amigos fieles, motos y domiciliarios. Uno se sube a cualquiera que esté parqueado. El resto de la ciudad todavía es más sencillo y se va subiendo por zonas. El plan está en [construcción del mundo](docs/construccion-del-mundo.md).
 
 Está pensada para computador. En celular hoy abre, pero no se prueba ni se promete.
 

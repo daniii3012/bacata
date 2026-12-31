@@ -75,7 +75,7 @@ export class SolidWorld {
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 3 || !h.tablero(x, y, 0.3)) continue; const g = this.plan.terrain.height(x, y); if (z < g - 2.6) return g - h.grueso(u); }
     return Infinity;
   }
-  private suave(x: number, y: number) { return this.plan.terrain.parches.some((p) => p.en(x, y) !== undefined) ? 0 : LIFT[this.at(x, y)]; }
+  private suave(x: number, y: number) { const p = this.plan.terrain.parches.find((q) => q.en(x, y) !== undefined); return p ? (p.alza ?? 0) : LIFT[this.at(x, y)]; }
   at(x: number, y: number) {
     const c = Math.floor((x - this.plan.limits[0]) / FINE), r = Math.floor((y - this.plan.limits[1]) / FINE);
     return c < 0 || r < 0 || c >= this.columns || r >= this.rows ? WATER : this.surface[r * this.columns + c];

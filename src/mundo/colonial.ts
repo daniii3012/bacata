@@ -72,10 +72,10 @@ export function encoger(r: Ring, d: number): Ring {
 /** Barrio de la manzana que un punto tiene más cerca: sirve para los lugares, que no están en ninguna. */
 export function vecino<T extends { rings: Ring[] }>(p: Point, bloques: T[]): T { let d = Infinity, m = bloques[0]; for (const b of bloques) { const [x, y] = b.rings[0][0]; if (Math.hypot(x - p[0], y - p[1]) > 400) continue; const e = alBorde(p, b.rings[0]).d; if (e < d) { d = e; m = b; } } return m; }
 
-/** Reparte los edificios de teja entre sus manzanas. */
-export function agrupar(bloques: { ring: Ring; barrio: string; tipologia: string; autor?: boolean }[], edificios: (Edificio & { barrio: string; autor?: unknown })[]): Manzana[] {
+/** Reparte los edificios de una clase, por defecto los de teja, entre sus manzanas. */
+export function agrupar(bloques: { ring: Ring; barrio: string; tipologia: string; autor?: boolean }[], edificios: (Edificio & { barrio: string; autor?: unknown })[], cuales = esDeTeja): Manzana[] {
   const lista: Manzana[] = [], celdas = new Map<string, Manzana[]>(), P = 60;
-  bloques.forEach((b, id) => { if (b.autor || !esDeTeja(b.tipologia)) return; const c = centro(b.ring), m: Manzana = { id, barrio: b.barrio, tipologia: b.tipologia, ring: limpiar(b.ring), edificios: [], centro: c, radio: Math.max(...b.ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; lista.push(m); const xs = b.ring.map((p) => p[0]), ys = b.ring.map((p) => p[1]); for (let x = Math.floor(Math.min(...xs) / P); x <= Math.floor(Math.max(...xs) / P); x++) for (let y = Math.floor(Math.min(...ys) / P); y <= Math.floor(Math.max(...ys) / P); y++) { const k = `${x},${y}`; (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(m); } });
+  bloques.forEach((b, id) => { if (b.autor || !cuales(b.tipologia)) return; const c = centro(b.ring), m: Manzana = { id, barrio: b.barrio, tipologia: b.tipologia, ring: limpiar(b.ring), edificios: [], centro: c, radio: Math.max(...b.ring.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1]))) }; lista.push(m); const xs = b.ring.map((p) => p[0]), ys = b.ring.map((p) => p[1]); for (let x = Math.floor(Math.min(...xs) / P); x <= Math.floor(Math.max(...xs) / P); x++) for (let y = Math.floor(Math.min(...ys) / P); y <= Math.floor(Math.max(...ys) / P); y++) { const k = `${x},${y}`; (celdas.get(k) ?? celdas.set(k, []).get(k)!).push(m); } });
   edificios.forEach((e, i) => { if (e.autor) return; const c = centro(e.ring); (celdas.get(`${Math.floor(c[0] / P)},${Math.floor(c[1] / P)}`) ?? []).find((m) => m.barrio === e.barrio && dentro(c, m.ring))?.edificios.push(i); });
   return lista;
 }

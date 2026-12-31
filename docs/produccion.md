@@ -158,14 +158,14 @@ Las partes 1, 2, 3 y 6 pueden ir a la vez. La 4 empieza con las primeras cinco p
 
 **Listas:** la 26 hundida, los deprimidos y la Circunvalar, con su muro de piedra, la baranda y dos miradores. El [catálogo de vías](vias.md) dice qué falta en las demás.
 
-## Siguiente encargo
+## Encargo en curso
 
-**El Centro republicano.** Las casas ya están; faltan los edificios que las rodean:
+**El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral tiene su atrio con gradas. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
 
 | Parte | Frente | Contenido |
 |---|---|---|
-| 1 | Piezas | Familia republicana: ventana con frontón, balcón de hierro, cornisa, pilastra, portada y mansarda |
+| 1 | Piezas | Lo que falta de la familia republicana. Ya están la ventana con frontón, el balcón de hierro y la cornisa |
 | 2 | Lugares | Teatro Colón, Catedral, Capitolio, Palacio Liévano, Santuario del Carmen y Egipto |
-| 3 | Plano | Reglas para armar las manzanas republicanas y la Séptima peatonal |
+| 3 | Plano | Mobiliario y vida de la Séptima peatonal. Las reglas de las manzanas ya están |
 | 4 | Interiores | Patio y salas del Museo Botero, para entrar caminando |
 | 5 | Sonido | Voces para tres pregones |

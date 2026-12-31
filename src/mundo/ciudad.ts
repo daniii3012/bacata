@@ -4,6 +4,7 @@ import { landmarks } from './lugares.ts';
 import { metro } from './metro.ts';
 import { Drape, Solid, tone, type Facade } from './malla.ts';
 import { esDeTeja, vecino } from './colonial.ts';
+import { ANTETECHO, esRepublicano } from './republicano.ts';
 import { CEBRA, libres, LINEA, trozo } from './cruces.ts';
 import { crucesDe, desniveles } from './desniveles.ts';
 import { area, centroid, inside, Path, pisaVia, seeded, type Building, type Plan, type Point, type Ring } from './plano.ts';
@@ -109,7 +110,7 @@ function ground(plan: Plan) {
   for (const a of plan.avenues) {
     const half = a.ancho / 2;
     if (a.tipo === 'sendero') { tierra.huella(a.line, a.ancho, 0.06); continue; }
-    if (a.tipo === 'peatonal') { avenues.ribbon(a.line, -half, half, tone('#c2a184'), 0.03); marks.ribbon(a.line, -1.1, 1.1, tone(a.id === 'eje-ambiental' ? GROUND.water : '#a9583f'), 0.04, a.id === 'eje-ambiental' ? undefined : [5, 5]); continue; }
+    if (a.tipo === 'peatonal') { /* El adoquín llega hasta los andenes, que se dibujan encima. */ avenues.ribbon(a.line, -half - 4, half + 4, tone('#c2a184'), 0.03); marks.ribbon(a.line, -1.1, 1.1, tone(a.id === 'eje-ambiental' ? GROUND.water : '#a9583f'), 0.04, a.id === 'eje-ambiental' ? undefined : [5, 5]); continue; }
     if (a.tipo !== 'rural') { const entero = new Path(a.line); for (const [de, hasta] of aNivel(a.id, [[0, entero.length]])) avenues.ribbon(trozo(entero, de, hasta), -half, half, tone(GROUND.avenue), 0.02); } else avenues.ribbon(a.line, -half, half, tone(GROUND.avenue), 0.02);
     if (a.tipo === 'rural') { marks.ribbon(a.line, -0.16, 0.16, tone(GROUND.yellow), 0.04, [6, 8]); for (const s of [-half + 0.7, half - 0.7]) marks.ribbon(a.line, s - 0.1, s + 0.1, tone(GROUND.line), 0.04); continue; }
     const path = new Path(a.line), pasos = red.pasos.get(a.id) ?? [], inicio = a.tipo === 'troncal' ? 7.6 : a.ancho >= 20 ? 1.2 : 0;
@@ -210,9 +211,9 @@ export function traits(b: Building, type: string) {
   const hsl = new THREE.Color().setRGB(...wall).getHSL({ h: 0, s: 0, l: 0 }), brick = !['colonial', 'pueblo'].includes(type) && hsl.h > 0.015 && hsl.h < 0.075 && hsl.s > 0.28;
   return { next, wall, roof, kind, seed: next(), plaster: !brick };
 }
-/** `muro` cambia el color que le tocaría por suerte. */
-export function raise(solid: Solid, b: Building, type: string, muro?: [number, number, number]) {
-  const { next, wall: suerte, roof, kind, seed, plaster } = traits(b, type), foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
+/** `muro` cambia el color que le tocaría por suerte y `liso` dice si va pañetado o en ladrillo. */
+export function raise(solid: Solid, b: Building, type: string, muro?: [number, number, number], liso?: boolean) {
+  const { next, wall: suerte, roof, kind, seed, plaster: suyo } = traits(b, type), plaster = liso ?? suyo, foot = b.base - 0.6, top = b.base + b.height, center = centroid(b.ring), wall = muro ?? suerte;
   const shrink = (k: number): Ring => b.ring.map((p) => [center[0] + (p[0] - center[0]) * k, center[1] + (p[1] - center[1]) * k]);
   if (b.roof === 'teja' || b.roof === 'aguda') { solid.walls(b.ring, foot, top, wall, kind, seed, b.base, b.height, plaster); const reach = Math.min(...b.ring.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1]))); solid.hip(shrink(1 + 0.62 / reach), top - 0.12, b.roof === 'teja' ? 0.42 : 0.85, roof, b.roof === 'aguda' ? 0.8 : 0.2); return; }
   if (b.roof === 'escalonada' && b.height > 14) {
@@ -234,6 +235,8 @@ function buildings(plan: Plan, material: THREE.Material, colliders: Collider[]) 
     if (b.autor) { if (!plan.cuadras[b.autor[0]].lotes[b.autor[1]].entrar) colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
     // Los barrios de teja los levanta `piezas/manzanas.ts`, manzana por manzana.
     if (esDeTeja(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height }); continue; }
+    // El Centro republicano también: su primer piso es más alto y remata en antetecho.
+    if (esRepublicano(plan.districts[b.district].tipologia)) { colliders.push({ ring: b.ring, top: b.base + b.height + 0.7 + ANTETECHO }); continue; }
     const key = `${Math.floor(b.ring[0][0] / TILE)},${Math.floor(b.ring[0][1] / TILE)}`;
     let solid = tiles.get(key);
     if (!solid) tiles.set(key, (solid = new Solid()));

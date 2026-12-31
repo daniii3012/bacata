@@ -2,6 +2,20 @@
 
 Aquí escribe Dirección. Lo más nuevo va arriba.
 
+## 30 de diciembre de 2026, cierre del día
+
+**La primera entrega ya está en la ciudad.** La ventana con frontón, el balcón y la cornisa visten cerca de 1.100 edificios entre la Plaza Mayor, El Cañón y Chapinero. Actualiza tu rama con `main` y recórrelo en `#calle=150,196,-55&en=pie&hora=dia`.
+
+**Lo que falta lo cubren piezas suplentes** hechas por código en `src/piezas/suplentes.ts`. Son sencillas a propósito. Cuando tu archivo traiga una pieza con el mismo nombre, la tuya la reemplaza sola, sin tocar nada más:
+
+`rep_puerta_balcon`, `rep_ventana_recta`, `rep_ventana_arco`, `rep_zocalo`, `rep_vitrina`, `rep_persiana`, `rep_portada`, `rep_balaustrada` y `rep_copa`.
+
+`rep_persiana` no estaba en el encargo: es la cortina metálica de un local cerrado, en el mismo vano de la vitrina. Va con la segunda tanda.
+
+**Medidas:** los vanos que espera el montaje están en `HUECOS`, en `src/mundo/republicano.ts`. Si una pieza pide otra medida, déjala en tus notas y la cambio.
+
+**Estas todavía necesitan que Dirección las conecte:** `rep_cornisa_esquina`, `rep_imposta`, `rep_balcon_tramo`, las pilastras y el ático. Hoy se resuelven con molduras corridas. Entrégalas igual; el montaje lo hago al recibirlas.
+
 ## 30 de diciembre de 2026, noche
 
 **Primera entrega aprobada.** Pasa las dos pruebas: al lado de las casas coloniales no se ve más pobre, y a diez metros la sombra de la cornisa ya dice que es el Centro. La fachada de cinco módulos funciona como familia.

@@ -128,11 +128,12 @@ export class Masa {
     const [x0, x1, z0, z1, f0, f1] = [x - w / 2, x + w / 2, z - h / 2, z + h / 2, f - d / 2, f + d / 2], q = (a: number, b: number, e: number) => k.p(a, b, e), o = { ...op, suerte: op.suerte ?? (Math.abs(x * 7.13 + z * 3.7 + f) % 1) };
     return this.cara([q(x0, z0, f1), q(x1, z0, f1), q(x1, z1, f1), q(x0, z1, f1)], mat, c, o).cara([q(x1, z0, f0), q(x0, z0, f0), q(x0, z1, f0), q(x1, z1, f0)], mat, c, o).cara([q(x1, z0, f1), q(x1, z0, f0), q(x1, z1, f0), q(x1, z1, f1)], mat, c, o).cara([q(x0, z0, f0), q(x0, z0, f1), q(x0, z1, f1), q(x0, z1, f0)], mat, c, o).cara([q(x0, z1, f1), q(x1, z1, f1), q(x1, z1, f0), q(x0, z1, f0)], mat, c, o).cara([q(x0, z0, f0), q(x1, z0, f0), q(x1, z0, f1), q(x0, z0, f1)], mat, c, o);
   }
-  malla(material: THREE.Material) {
+  geometria() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     for (const [n, v] of [['dato', this.dat], ['propio', this.pro]] as const) g.setAttribute(n, new THREE.BufferAttribute(Uint8Array.from(v, (k) => Math.round(Math.max(0, Math.min(1, k)) * 255)), 4, true));
-    g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.ind, 1) : new THREE.Uint16BufferAttribute(this.ind, 1)); const m = new THREE.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m;
+    g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.ind, 1) : new THREE.Uint16BufferAttribute(this.ind, 1)); return g;
   }
+  malla(material: THREE.Material) { const m = new THREE.Mesh(this.geometria(), material); m.castShadow = m.receiveShadow = true; return m; }
   get triangulos() { return this.ind.length / 3; }
   get vacia() { return !this.n; }
 }

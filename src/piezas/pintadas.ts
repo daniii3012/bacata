@@ -4,7 +4,7 @@ import { NEGOCIOS } from '../mundo/colonial.ts';
 import { dado } from '../mundo/lote.ts';
 
 type G = OffscreenCanvasRenderingContext2D; type Zona = [number, number, number, number];
-const ANCHO = 4096, ALTO = 4096, TAU = Math.PI * 2;
+const ANCHO = 4096, ALTO = 5024, TAU = Math.PI * 2;
 /** Dónde queda cada pintada en el lienzo, en píxeles: x, y, ancho, alto. */
 const ZONAS: Record<string, Zona> = { cerros: [0, 0, 2048, 880], paramo: [0, 880, 2048, 880], copeton: [2048, 0, 2048, 880] };
 type Aviso = { texto: string; lema: string; fondo: string; letra: string; sombra: string; estilo: 'curva' | 'recto' | 'fino'; dibujo?: (g: G, x: number, y: number, s: number) => void };
@@ -114,6 +114,14 @@ const DE_BARRIO: [string, string, string[], Aviso['estilo'], Aviso['dibujo']?][]
   ['Los Abuelos', 'tamal tolimense y santafereño', OCRE, 'curva', totuma], ['El Ala', 'sombreros y ruanas', CREMA, 'fino', sombrero], ['La Aguja', 'discos usados · cambio y compro', NEGRO, 'curva', disco], ['El Estudiante', 'fotocopias · tesis · empastes', AZUL, 'recto', libro], ['La Colación', 'dulces santafereños', ['#e87f86', '#fff6dc', '#8c2c3c'], 'curva', ramo], ['La Plazuela', 'empanadas calientes', OCRE, 'recto', pan],
   ['El Telar', 'artesanías de lana virgen', ROJO, 'fino', sombrero], ['La Nieve', 'lavandería al peso', AGUA, 'recto'], ['La Llave', 'cerrajería · 24 horas', OCRE, 'recto', llave], ['El Taco', 'billares y cerveza fría', VERDE, 'recto'], ['Donde Toña', 'miscelánea · recargas', ROJO, 'curva'], ['La Tinaja', 'casa cultural · entrada libre', MORADO, 'fino', mascara],
 ];
+/** Comercio del Centro republicano: cada uno se guarda como `centro-n`. */
+const DEL_CENTRO: [string, string, string[], Aviso['estilo'], Aviso['dibujo']?][] = [
+  ['El Cóndor', 'almacén de paños', VERDE, 'recto'], ['Óptica Lumen', 'examen y montura', AZUL, 'fino'], ['Droguería El Águila', 'fórmulas y perfumería', CREMA, 'recto'], ['Librería Minerva', 'libros nuevos y leídos', NEGRO, 'fino', libro], ['Esmeraldas del Oriente', 'talla y engaste', VERDE, 'fino', gema], ['Café Tranvía', 'tinto a toda hora', ROJO, 'curva', pocillo],
+  ['Billares Londres', 'segundo piso', NEGRO, 'recto'], ['Casa Bachué', 'pianos, tiples y bandolas', OCRE, 'fino', tiple], ['Notaría del Centro', 'autenticaciones', CREMA, 'recto'], ['El Virrey', 'almuerzo ejecutivo', ROJO, 'fino', totuma], ['Pastelería Viena', 'tortas y milhojas', ['#e8c7b4', '#6d2b2a', '#fff3e2'], 'curva', pan], ['Telas La Lanzadera', 'por metro y por retazo', MORADO, 'recto'],
+  ['Calzado Berlín', 'cuero nacional', CREMA, 'recto'], ['Cigarrería Capitolio', 'rancho y licores', VERDE, 'recto'], ['Foto Luz', 'documento al minuto', NEGRO, 'curva'], ['Marroquinería El Toro', 'maletas y correas', ['#5a3420', '#f3d7a0', '#24130a'], 'recto'], ['El Yunque', 'ferretería · llaves', AZUL, 'recto', llave], ['Discos Candileja', 'boleros y porros', MORADO, 'curva', disco],
+  ['Relojería Suiza', 'pilas y pulsos', CREMA, 'fino', reloj], ['La Fortuna', 'loterías y chance', OCRE, 'curva'], ['Pulgarcito', 'juguetería', ROJO, 'curva', ramo], ['Sombrerería Real', 'fieltro y paja', NEGRO, 'fino', sombrero], ['Salón Imperial', 'onces santafereñas', VERDE, 'curva', pocillo], ['Tipografía Andina', 'tarjetas y sellos', AZUL, 'recto', libro],
+  ['Peluquería Venecia', 'navaja y colonia', AGUA, 'curva'], ['Café Pentagrama', 'música en vivo', NEGRO, 'curva', pocillo], ['Bazar Oriental', 'lámparas y porcelana', ROJO, 'fino', vela], ['Filatelia Correo', 'estampillas · monedas', AZUL, 'fino'], ['Ópera Cine', 'función continua', MORADO, 'recto', mascara], ['Restaurante La Pola', 'ajiaco y puchero', OCRE, 'fino', totuma],
+];
 /** Nombres de calle a la manera colonial. */
 export const PLACAS: Record<string, string[]> = {
   candelaria: ['Calle de la Fatiga', 'Calle del Coliseo', 'Calle de la Rosa', 'Calle del Sol', 'Calle de las Béjares', 'Calle de la Esperanza', 'Calle del Divorcio', 'Calle de la Moneda'],
@@ -136,5 +144,6 @@ export async function pintadas(): Promise<{ textura: THREE.Texture; laminas: Map
   // Mitad de abajo: los avisos y las placas de los barrios de teja.
   DE_BARRIO.forEach(([texto, lema, [fondo, letra, sombra], estilo, dibujo], i) => en(NEGOCIOS[i], [(i % 6) * 682, 2048 + Math.floor(i / 6) * 192, 678, 188], (h, z) => aviso(h, z, { texto, lema, fondo, letra, sombra, estilo, dibujo })));
   Object.entries(PLACAS).flatMap(([b, l]) => l.map((n) => [n, DONDE[b]])).forEach(([n, d], i) => en(n, [(i % 6) * 682, 3204 + Math.floor(i / 6) * 284, 678, 280], (h, z) => placa(h, z, n, d)));
+  DEL_CENTRO.forEach(([texto, lema, [fondo, letra, sombra], estilo, dibujo], i) => en(`centro-${i}`, [(i % 6) * 682, 4060 + Math.floor(i / 6) * 192, 678, 188], (h, z) => aviso(h, z, { texto, lema, fondo, letra, sombra, estilo, dibujo })));
   const textura = new THREE.CanvasTexture(lienzo); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8; textura.generateMipmaps = true; textura.minFilter = THREE.LinearMipmapLinearFilter; return { textura, laminas };
 }

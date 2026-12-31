@@ -24,6 +24,7 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 | `public/arte/` | Piezas y materiales ya hechos, listos para cargar |
 | `src/piezas/` | Armado de casas: cuadras de autor, manzanas de teja, pisos, interiores, murales y reparto de piezas |
 | `src/mundo/colonial.ts` | Convierte los edificios del plano en casas con ficha. No dibuja, así que se puede probar sin navegador |
+| `src/mundo/republicano.ts` | Lo mismo para el Centro: decide pisos, vanos, portada, balcones y remate de cada edificio |
 | `src/vehiculos/` | Lectura, materiales, postura y dibujo de toda la flota, y la vitrina |
 | `src/arte/` | Luz, aire, materiales, árboles, gente y detalle cercano |
 | `src/calle/` | Conducción, choques, tránsito, cabinas y minimapa |
@@ -52,7 +53,12 @@ El mismo plano produce siempre la misma ciudad, así que cualquiera puede regene
 - **Cruces:** `src/mundo/cruces.ts` dice dónde se encuentran dos avenidas y a quién le toca. De ahí salen los semáforos, la cebra, el corte del separador y las paradas del tránsito.
 - **Materiales:** en la ciudad se calculan a partir de la posición. En las cuadras de autor y los barrios de teja son texturas pintadas por programa. En ningún caso hay fotos.
 - **Mapa:** `src/mapa/carta.ts` vuelve a dibujar la ciudad como mapa, con las mismas formas del mundo y una paleta corta por hora: manzanas claras, avenidas marcadas, verdes y agua planos, y color solo en los lugares. El 2D es la misma hoja aplanada. El aspecto pintado queda para cuando se recorre.
-- **Imagen final:** sombra de contacto, resplandor, tono y viñeta se aplican al cuadro completo.
+- **Centro republicano:** `src/mundo/republicano.ts` convierte cada edificio del plano en una fachada con ficha y `src/piezas/edificio.ts` la levanta: muro con los huecos abiertos, sillares, impostas, piezas, avisos, cornisa y azotea. De lejos queda el casco sencillo.
+- **Piezas suplentes:** las que faltan por modelar las hace `src/piezas/suplentes.ts` con el mismo nombre. Apenas `republicana.glb` trae la modelada, la suplente se retira sola.
+- **Atrios:** un lugar puede apoyarse en su frente y dejar que la loma suba por detrás. La Catedral lo hace: `src/mundo/lugares.ts` dibuja las gradas y le presta al terreno un piso caminable.
+- **Luz rebotada:** `src/arte/lente.ts` toma el color de lo que hay alrededor de cada punto y se lo suma, así un muro naranja calienta el andén. En el mismo paso sale la sombra de los rincones.
+- **Rayos de sol:** la neblina se ilumina donde le llega el sol y queda oscura donde lo tapa un edificio. De noche hacen lo mismo los faroles. La fuerza de cada hora está en `src/mundo/tema.ts`.
+- **Imagen final:** la sombra de contacto, el rebote, los rayos, el resplandor, el tono y la viñeta se aplican al cuadro completo.
 
 ## Rendimiento
 

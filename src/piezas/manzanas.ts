@@ -1,4 +1,4 @@
-// Manzanas: los barrios de teja con el detalle del Chorro. Cada manzana se levanta por ratos cuando alguien se acerca y se suelta al alejarse.
+// Manzanas: los barrios de teja y el Centro republicano con el detalle del Chorro. Cada manzana se levanta por ratos cuando alguien se acerca y se suelta al alejarse.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
 import { CONVERSA, DE_PIE, type Quien, type Quieto } from '../arte/gente.ts';
@@ -7,9 +7,11 @@ import { raise } from '../mundo/ciudad.ts';
 import { agrupar, ANDEN, casasDe, casona, CASONAS, encoger, esDeTeja, vecino, type Manzana } from '../mundo/colonial.ts';
 import { alBorde, dado, dentro, type Casa, type Point, type Ring } from '../mundo/lote.ts';
 import { Solid, tone } from '../mundo/malla.ts';
+import { edificiosDe, esRepublicano, type Edificio } from '../mundo/republicano.ts';
 import type { Plan } from '../mundo/plano.ts';
 import { levantar } from './casa.ts';
 import { franja, tender, type Taller } from './cuadra.ts';
+import { deLejos, levantarEdificio } from './edificio.ts';
 import { color, Marco, Masa, Tanda, type Kit, type Lista, type Reparto } from './kit.ts';
 import { cuerda, fachada, hueco, lamina, plantar } from './lugar.ts';
 import { PLACAS, type Lamina } from './pintadas.ts';
@@ -24,7 +26,7 @@ const TRAZA: Record<string, { calle: string; andenes: [Material, string][]; cuer
   'usme-pueblo': { calle: '#cdbfa8', andenes: [['tablon', '#c99474']], cuerdas: 0.1 }, 'la-calera': { calle: '#d8ccb9', andenes: [['laja', '#d9cfbe'], ['tablon', '#cf9f80']], cuerdas: 0.1 },
 };
 const VECINOS: Quien[] = ['senora', 'abuelo', 'estudiante', 'universitaria', 'artista', 'oficinista'];
-type Viva = { m: Manzana; /** Piso de un lugar suelto: sin solares ni tierra. */ atrio?: boolean; casas: Casa[]; lejos: THREE.Mesh; cerca?: THREE.Group; /** Tandas de piezas entregadas al reparto. */ partes?: string[]; taller?: Taller; obra?: Generator<void>; gente: Quieto[] };
+type Viva = { m: Manzana; /** Piso de un lugar suelto: sin solares ni tierra. */ atrio?: boolean; casas: Casa[]; /** Fachadas del Centro: su andén y su calle los pone la ciudad. */ edificios?: Edificio[]; lejos: THREE.Mesh; cerca?: THREE.Group; /** Tandas de piezas entregadas al reparto. */ partes?: string[]; taller?: Taller; obra?: Generator<void>; gente: Quieto[] };
 
 export class Manzanas {
   readonly grupo = new THREE.Group(); /** Obstáculos, luces y vecinos de lo que está levantado. */ fijos: [number, number, number][] = []; faroles: Farol[] = []; gente: Quieto[] = [];
@@ -35,6 +37,11 @@ export class Manzanas {
       const casas = casasDe(m, edificios, suelo), s = new Solid(); for (const i of m.edificios) { const b = plan.buildings[i], suya = casas.find((c) => dentro(c.anillo.reduce((q, p) => [q[0] + p[0] / c.anillo.length, q[1] + p[1] / c.anillo.length] as Point, [0, 0] as Point), b.ring)); raise(s, b, m.tipologia, suya && tone(suya.lote.muro)); }
       const lejos = new THREE.Mesh(s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; this.grupo.add(lejos); return { m, casas, lejos, gente: [] };
     });
+    // Centro republicano: mismas reglas de cercanía, otra manera de construir.
+    this.vivas.push(...agrupar(plan.blocks.map((b) => ({ ring: b.rings[0], barrio: D[b.district].id, tipologia: D[b.district].tipologia, autor: b.autor })), edificios, esRepublicano).map((m): Viva => {
+      const obras = edificiosDe(m, edificios, suelo), s = new Solid(); for (const e of obras) raise(s, { ...plan.buildings[0], ring: e.anillo, base: e.piso, height: e.alto, roof: 'plana', tint: e.semilla }, m.tipologia, tone(deLejos(e)), e.muro !== 'ladrillo');
+      const lejos = new THREE.Mesh(s.empty ? new THREE.BufferGeometry() : s.geometry(), fachadas); lejos.castShadow = lejos.receiveShadow = true; lejos.name = 'edificios'; if (obras.length) this.grupo.add(lejos); return { m, casas: [], edificios: obras, lejos, gente: [] };
+    }));
     // Los lugares sueltos del barrio llevan el mismo andén, y los que son casonas se levantan igual que las casas.
     plan.places.forEach((l, i) => {
       if (!l.planta || l.categoria === 'plaza' || plan.cuadras.some((q) => dentro(l.pos, q.contorno))) return; const barrio = D[vecino(l.pos, plan.blocks).district]; if (!esDeTeja(barrio.tipologia)) return;
@@ -71,8 +78,9 @@ export class Manzanas {
     // Se entrega por pedazos: una manzana entera de un golpe se siente como un tirón.
     const cerca = new THREE.Group(), tandas: Tanda[] = [], cierra = () => { if (!o.masa.vacia) { const x = o.masa.malla(this.pinta.material); x.name = `manzana ${m.id}`; cerca.add(x); } o.masa = new Masa(); };
     for (const c of casas) { levantar(c, { id: `m${m.id}` }, suelo, o.masa, o.reparto); yield; fachada(o, c); yield; if (o.masa.tamano > 9000) { cierra(); yield; } if (o.reparto.copias > 5000) { tandas.push(o.reparto); o.reparto = new Tanda(this.kit); } }
-    this.andenes(v, { masa: piso, suelo: (x, y) => t.height(x, y) }); yield; if (!v.atrio) this.solares(m, o); yield; this.calle(m, o); yield;
-    cierra(); yield; const bajo = piso.malla(this.pinta.suelo); bajo.castShadow = false; cerca.add(bajo); tandas.push(o.reparto); o.reparto = new Tanda(this.kit); yield;
+    for (const e of v.edificios ?? []) { yield* levantarEdificio(o, e); if (o.masa.tamano > 9000) { cierra(); yield; } }
+    if (!v.edificios) { /* Bajo un atrio el andén sigue el terreno y queda tapado. */ this.andenes(v, { masa: piso, suelo: (x, y) => (v.atrio ? t.crudo(x, y) : t.height(x, y)) }); yield; if (!v.atrio) this.solares(m, o); yield; this.calle(m, o); yield; }
+    cierra(); yield; if (!piso.vacia) { const bajo = piso.malla(this.pinta.suelo); bajo.castShadow = false; cerca.add(bajo); } tandas.push(o.reparto); o.reparto = new Tanda(this.kit); yield;
     const lotes: [string, Lista][] = []; for (const [i, q] of tandas.entries()) { lotes.push([`m${m.id}-${i}`, this.piezas.preparar(q)]); yield; }
     v.partes = lotes.map(([id, l]) => (this.piezas.poner(id, l), id)); v.taller = o; v.cerca = cerca; v.lejos.visible = false; this.grupo.add(cerca);
     v.gente = o.gente.map((g): Quieto => ({ x: g.p[0], y: g.p[1], turn: -Math.atan2(g.mira[0] - g.p[0], g.mira[1] - g.p[1]), quien: g.quien, pose: g.pose, z: g.z }));

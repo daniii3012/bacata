@@ -9,6 +9,7 @@ import { traits } from '../mundo/ciudad.ts';
 import { placeWalls } from '../mundo/lugares.ts';
 import { bay, wallsOf } from '../mundo/malla.ts';
 import { esDeTeja } from '../mundo/colonial.ts';
+import { esRepublicano } from '../mundo/republicano.ts';
 import { area, centroid, Path, seeded, type Building, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import { vestir } from '../vehiculos/catalogo.ts';
 import type { Flota, Traje } from '../vehiculos/flota.ts';
@@ -109,7 +110,7 @@ export class Detail {
     for (const [name, make] of Object.entries(PIECES)) this.mesh(name, new THREE.InstancedMesh(merge(make()), bodywork, ROOM[name] ?? 160));
     for (const [name, map, glow, room] of [['aviso', shopSigns(), 0.4, 150], ['mural', murals(), 0.05, 40]] as const) { const g = new THREE.PlaneGeometry(1, 1), crop = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4); g.setAttribute('crop', crop); this.crops.set(name, crop); this.mesh(name, new THREE.InstancedMesh(g, printed(map, glow), room)); }
     const push = <T>(m: Map<string, T[]>, k: string, v: T) => void (m.get(k) ?? m.set(k, []).get(k)!).push(v), key = (x: number, y: number) => `${Math.floor(x / 40)},${Math.floor(y / 40)}`;
-    for (const b of plan.buildings) if (!b.autor && !esDeTeja(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
+    for (const b of plan.buildings) if (!b.autor && !esDeTeja(plan.districts[b.district].tipologia) && !esRepublicano(plan.districts[b.district].tipologia)) push(this.houses, key(...centroid(b.ring)), b);
     // Cada manzana aparece en todas las celdas que toca su borde.
     plan.blocks.forEach((b, i) => { if (b.autor) return; const seen = new Set<string>(), r = b.rings[0]; r.forEach((p, k) => { const q = r[(k + 1) % r.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 30); for (let s = 0; s <= n; s++) seen.add(key(p[0] + ((q[0] - p[0]) * s) / Math.max(1, n), p[1] + ((q[1] - p[1]) * s) / Math.max(1, n))); }); for (const k of seen) push(this.kerbs, k, i); });
     const casas = plan.blocks.flatMap((b, i) => (!b.autor && plan.districts[b.district].tipologia === 'casa' ? [i] : [])), desde = Math.floor(casas.length * 0.618); this.gris = casas.find((n, i) => i >= desde && this.aparcar(n).length > 2) ?? -1;
@@ -131,7 +132,7 @@ export class Detail {
       if (this.world.roof(...off(1.1)) > b.base + 2) continue;
       const street = [3, 5, 7].some((d) => this.world.at(...off(d)) !== 3), [cw, ch] = bay(k.kind, w.luck, w.size, Math.max(1, b.height)), columns = Math.round(w.size / cw), floors = Math.min(7, Math.round(b.height / ch)), o = OPENINGS[k.kind], put = (name: string, at: [number, number, number], size?: [number, number, number], color?: string, crop?: number[]) => this.put(scene, name, f, at, size, color, crop), H = b.height;
       // Remate: alero de teja, cornisa o borde de placa.
-      if (!sloped) { put('bloque', [w.size / 2, H + 0.72, 0.05], [w.size + 0.2, 0.12, 0.42], pale); if (type === 'republicano') put('bloque', [w.size / 2, H - 0.1, 0.16], [w.size + 0.3, 0.3, 0.42], pale); } else put('bloque', [w.size / 2, H - 0.07, 0.24], [w.size + 0.3, 0.1, 0.5], '#5d4433');
+      if (!sloped) { put('bloque', [w.size / 2, H + 0.72, 0.05], [w.size + 0.2, 0.12, 0.42], pale); } else put('bloque', [w.size / 2, H - 0.07, 0.24], [w.size + 0.3, 0.1, 0.5], '#5d4433');
       if (k.kind === 2 || k.kind === 5) for (let j = 1; j < floors; j++) put('bloque', [w.size / 2, j * ch + 0.02, 0.05], [w.size, k.kind === 2 ? 0.2 : 0.13, 0.2], k.kind === 2 ? wall : pale);
       if (type === 'colonial' || type === 'pueblo') put('bloque', [w.size / 2, 0.42, 0.02], [w.size, 0.86, 0.06], ['#3f6b62', '#7a3a2c', '#4d5a6e', '#8a6a3c'][Math.floor(k.seed * 4)]);
       if (next() < 0.7) put('bloque', [w.size - 0.18, H / 2, 0.07], [0.1, H, 0.1], sloped ? '#6d5a44' : '#b6b0a2');
@@ -151,7 +152,7 @@ export class Detail {
         else if (k.kind === 3 && j < 7) put('bloque', [i * cw, (j + 0.5) * ch, 0.07], [0.07, ch, 0.16], dark);
       }
       // Murales sobre muros largos del primer piso.
-      if (!painted && street && w.size > 7 && (type === 'bodega' ? next() < 0.7 : ['comercio', 'popular', 'republicano'].includes(type) && next() < 0.07)) { painted = true; const wide = Math.min(w.size - 1, 13), tall = Math.min(wide / 2, H * 0.62), n = Math.floor(next() * 6); put('mural', [w.size / 2, tall / 2 + 0.25, type === 'bodega' ? 0.05 : 0.32], [wide, tall, 1], white, [(n % 2) / 2, 1 - (Math.floor(n / 2) + 1) / 3, 0.5, 1 / 3]); if (type !== 'bodega') put('bloque', [w.size / 2, tall / 2 + 0.25, 0.14], [wide + 0.1, tall + 0.1, 0.32], pale); }
+      if (!painted && street && w.size > 7 && (type === 'bodega' ? next() < 0.7 : ['comercio', 'popular'].includes(type) && next() < 0.07)) { painted = true; const wide = Math.min(w.size - 1, 13), tall = Math.min(wide / 2, H * 0.62), n = Math.floor(next() * 6); put('mural', [w.size / 2, tall / 2 + 0.25, type === 'bodega' ? 0.05 : 0.32], [wide, tall, 1], white, [(n % 2) / 2, 1 - (Math.floor(n / 2) + 1) / 3, 0.5, 1 / 3]); if (type !== 'bodega') put('bloque', [w.size / 2, tall / 2 + 0.25, 0.14], [wide + 0.1, tall + 0.1, 0.32], pale); }
     }
     if (b.roof === 'terraza' || (b.roof === 'plana' && b.height < 24)) { const c = centroid(b.ring), at = (p: Point, u: number): Frame => ({ x: c[0] + (p[0] - c[0]) * u, y: c[1] + (p[1] - c[1]) * u, z: b.base + b.height, dx: 1, dy: 0 }); if (next() < 0.75) this.put(scene, 'tanque', at(b.ring[1 % b.ring.length], 0.55), [0, 0, 0], [1.1, 1.1, 1.1], next() < 0.6 ? '#1f2224' : '#2a5f8c'); if (next() < 0.5) this.put(scene, 'antena', at(b.ring[0], 0.6), [0, 0, 0]); if (['popular', 'ladera', 'casa'].includes(type) && next() < 0.5) this.put(scene, 'ropa', at(b.ring[2 % b.ring.length], 0.4), [0, 0, 0], [1, 1, 1], white, undefined, next() * 3); }
     return { scene, solid, people, lamps: [] };

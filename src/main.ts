@@ -23,6 +23,7 @@ import { circunvalar } from './piezas/circunvalar.ts';
 import { Barrio } from './piezas/cuadra.ts';
 import { Kit, Reparto } from './piezas/kit.ts';
 import { Manzanas } from './piezas/manzanas.ts';
+import { completar } from './piezas/suplentes.ts';
 import { pintadas } from './piezas/pintadas.ts';
 import { pintura } from './piezas/pintura.ts';
 import { Ambiente } from './sonido/ambiente.ts';
@@ -36,7 +37,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Mode = 'mapa' | 'recorrer' | 'sobrevuelo';
 
 async function start() {
-  const piezas = new Kit().cargar('colonial', 'menudo', 'chorro'), [plan] = await Promise.all([loadPlan(), cargarGente()]), t = plan.terrain;
+  const piezas = new Kit().cargar('colonial', 'menudo', 'chorro', 'republicana').then((k) => (completar(k), k)), [plan] = await Promise.all([loadPlan(), cargarGente()]), t = plan.terrain;
   const canvas = $<HTMLCanvasElement>('escena');
   air.uGrain.value = grain();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }), lens = new Lens(renderer);
@@ -45,7 +46,7 @@ async function start() {
   const city = await buildCity(plan, (share, text) => { $<HTMLProgressElement>('carga-barra').value = share; $('carga-texto').textContent = text; }, { treeShare: mobile ? 0.4 : 1 });
   scene.add(city.group);
   const [pinta, { textura, laminas }, kit] = await Promise.all([pintura(renderer, { color: 512, relieve: 1024 }), pintadas(), piezas]); pinta.impreso.value = textura;
-  const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 } }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto);
+  const tejado = { cerca: 18, lejos: 90, sombra: false }, reparto = new Reparto(kit, pinta.material, { tejas: tejado, tejas_filo: tejado, teja_una: { ...tejado, lejos: 60 }, caballete: tejado, arbol: { cerca: 36, lejos: 260 }, buganvilla: { cerca: 28, lejos: 150 }, hiedra: { cerca: 28, lejos: 150 }, ...Object.fromEntries(['rep_ventana_fronton', 'rep_ventana_recta', 'rep_ventana_arco', 'rep_puerta_balcon', 'rep_zocalo', 'rep_vitrina', 'rep_persiana', 'rep_portada'].map((n) => [n, { cerca: 20, lejos: 85 }])), rep_balcon: { cerca: 20, lejos: 110 }, rep_cornisa: { cerca: 24, lejos: 130 } }), manzanas = new Manzanas(plan, kit, pinta, city.facades, laminas, reparto);
   const barrios = plan.cuadras.map((q) => new Barrio(plan, q, kit, pinta, city.facades, laminas, reparto)); const loma = laderas(plan), ladera = circunvalar(plan, kit, pinta, reparto); scene.add(reparto.grupo, manzanas.grupo, ladera.grupo, ...barrios.map((b) => b.grupo)); city.colliders.push(...barrios.flatMap((b) => b.choques()));
   const world = new SolidWorld(plan, city.colliders), drive = new Drive(plan, world), flota = new Flota(materia(pinta, avisos(RUTAS, BARRIO))), semaforos = new Semaforos(plan), traffic = new Traffic(plan, flota, semaforos, mobile ? 0.45 : 1), minimap = new Minimap(plan, $<HTMLCanvasElement>('minimapa'));
   manzanas.conocer(world); world.fijos = [...barrios.flatMap((b) => b.fijos()), ...ladera.fijos]; world.techos = barrios.flatMap((b) => b.techos());

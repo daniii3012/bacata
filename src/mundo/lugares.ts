@@ -96,6 +96,28 @@ const tower = (k: Kit, w: number, d: number, h: number, color: string, facade: F
 const deck = (k: Kit) => { k.cylinder(0, 0, 5, 0.6, C.wood, 0.4, 0, 12); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; k.box(Math.cos(a) * 4.7, Math.sin(a) * 4.7, 0.2, 0.2, 1.1, C.dark, 1); } };
 const wheel = (k: Kit, x: number, y: number, r: number, color: string) => { const hub = r + 5; for (const s of [-2, 2]) { k.beam([x - r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white).beam([x + r * 0.5, y + s, 0], [x, y + s, hub], 0.5, C.white); } const n = 18; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; const p: [number, number, number] = [x + Math.cos(a) * r, y, hub + Math.sin(a) * r]; k.beam(p, [x + Math.cos(b) * r, y, hub + Math.sin(b) * r], 0.45, color); if (i % 2 === 0) k.beam([x, y, hub], p, 0.16, C.white); k.box(p[0], y, 2.2, 2.4, 2.2, [C.red, C.yellow, C.green, '#4f86b8'][i % 4], p[2] - 2.6); } };
 
+/** Atrio de la Catedral: explanada a la altura de las puertas y gradas que se pierden en la loma de la Plaza. Medidas en metros del mundo. */
+const ATRIO = { vuelo: 6, huella: 0.36, alza: 0.155, gradas: 15 };
+const atrio = (k: Kit, w: number, d: number) => {
+  const e = k.place.escala ?? 1, { vuelo, huella, alza, gradas } = ATRIO, x0 = -w / 2 - vuelo / e, m = d / 2 + 1.5, t = huella / e, r = alza / e, hondo = -3 / e, tono = '#b7aa92';
+  const x1 = -w / 2 + 2; k.box((x0 + x1) / 2, 0, x1 - x0, d + 3, 0.02, tono);
+  for (let i = 0; i < gradas; i++) {
+    const x = x0 - i * t, z = -i * r, luz = 0.97 + 0.05 * Math.sin(i * 2.3);
+    k.cara([[x, m, z], [x, -m, z], [x, -m, z - r], [x, m, z - r]], tono, 0.8).cara([[x - t, -m, z - r], [x, -m, z - r], [x, m, z - r], [x - t, m, z - r]], tono, luz);
+    k.cara([[x - t, -m, hondo], [x, -m, hondo], [x, -m, z - r], [x - t, -m, z - r]], tono, 0.86).cara([[x, m, hondo], [x - t, m, hondo], [x - t, m, z - r], [x, m, z - r]], tono, 0.86);
+  }
+};
+/** El piso que se camina sobre ese atrio. */
+const pisoDelAtrio = (place: Place, z: number, terreno: Plan['terrain']) => {
+  const a = (place.giro * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), [w, d] = place.planta!, m = d / 2 + 1.5 * (place.escala ?? 1), borde = -w / 2 - ATRIO.vuelo, pie = borde - ATRIO.gradas * ATRIO.huella;
+  // La losa de la Plaza va 24 cm sobre el terreno: con la misma alza, la primera grada empalma sin escalón invisible.
+  const alza = 0.24; return { alza, en(x: number, y: number) {
+    const X = x - place.pos[0], Y = y - place.pos[1]; if (Math.abs(X) + Math.abs(Y) > w + d) return undefined;
+    const u = X * c - Y * s, v = X * s + Y * c; if (u < pie || u > -w / 2 + 7 || Math.abs(v) > m) return undefined;
+    const h = z + 0.03 - (Math.max(0, borde - u) / ATRIO.huella) * ATRIO.alza - alza; return h > terreno.crudo(x, y) ? h : undefined;
+  } };
+};
+
 const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> = {
   'plaza-bolivar': (k) => { k.box(0, 0, 9, 9, 1.4, C.stone).box(0, 0, 3.4, 3.4, 3, C.stone, 1.4).box(0, 0, 4.2, 4.2, 0.4, C.stone, 4.4); },
   // Catedral: frente al occidente con tres portadas, dos torres de campanas y cúpula sobre el crucero.
@@ -107,7 +129,7 @@ const HEROES: Record<string, (k: Kit, w: number, d: number, h: number) => void> 
       for (const face of [0, 1, 2, 3] as const) { const u = [-X + 5.4, y, X - 5.4, -y][face], out = [-y, -X + 5.4, y, X - 5.4][face]; k.opening(face, u, out + 4.3, 17.4, 2.5, 6, C.paper); if (face === 3) k.opening(3, u, out + 5, 0.3, 2.5, 5, C.paper, '#4a2f1f').opening(3, u, out + 5, 8.6, 1.7, 3.6, C.paper, '#33424a'); }
     }
     for (const y of [-7, 0, 7]) k.opening(3, -y, X - 1 - f, 0.3, y ? 2.6 : 3.6, y ? 5.2 : 7, C.paper, '#4a2f1f'); for (const y of [-7, 7]) k.opening(3, -y, X - 1 - f, 8.4, 1.8, 3.6, C.paper, '#33424a'); k.opening(3, 0, X - 1 - f, 9, 2.4, 4, C.paper, '#33424a');
-    for (const y of [-10.4, -3.7, 3.7, 10.4]) k.column(-X + f + 0.3, y, 0.55, 14, C.paper); k.box(-X - 2, 0, 5, d + 3, 0.5, '#b7aa92');
+    for (const y of [-10.4, -3.7, 3.7, 10.4]) k.column(-X + f + 0.3, y, 0.55, 14, C.paper); atrio(k, w, d);
     k.cylinder(X * 0.36, 0, 6, 6, s, 20, 0, 16).dome(X * 0.36, 0, 6.3, 26, C.dark, 1, 18).cylinder(X * 0.36, 0, 1.2, 2.4, s, 32, 0, 8).cone(X * 0.36, 0, 1.4, 2, 34.4, C.dark);
     for (const face of [0, 2] as const) for (let i = 0; i < 6; i++) k.opening(face, (face ? -1 : 1) * (-X + 16 + i * ((w - 26) / 5)), d / 2 - 1, 2.6, 1.8, 4.6, C.paper, '#33424a');
   },
@@ -290,7 +312,9 @@ export function landmarks(plan: Plan, material: THREE.Material, colliders: Colli
     const probe = new Kit(solid, place, 0, []);
     // En los predios grandes el terreno puede subir por la mitad: se mira cada quince metros.
     const nx = Math.max(2, Math.ceil((w * e) / 15)), ny = Math.max(2, Math.ceil((d * e) / 15)), pisos = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => t.height(...probe.at([((i % (nx + 1)) / nx - 0.5) * w, (Math.floor(i / (nx + 1)) / ny - 0.5) * d]))), orden = [...pisos].sort((p, q) => p - q), z = (Math.min(w, d) * e >= 45 && orden[Math.floor(orden.length * 0.85)] - orden[0] < 2.5 ? orden[Math.floor(orden.length * 0.85)] : orden[orden.length - 1]) + (place.categoria === 'cerro' ? 0 : 0.16);
-    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : z, colliders, Math.max(3, z - orden[0] + 1));
+    // La Catedral se apoya en su frente, a la altura de la Plaza, y la loma sube por los costados.
+    const frente = place.id === 'catedral-primada' ? Math.max(...[-0.5, -0.25, 0, 0.25, 0.5].map((v) => t.crudo(...probe.at([-w / 2 - ATRIO.vuelo / e, v * d])))) + 1.35 : undefined; if (frente !== undefined) t.parches.push(pisoDelAtrio(place, frente, t));
+    const kit = new Kit(solid, place, place.id === 'plaza-bolivar' ? t.height(0, 0) + 0.1 : (frente ?? z), colliders, Math.max(3, z - orden[0] + 1));
     (HEROES[place.id] ?? (place.planta ? BY_KIND[place.categoria] : undefined))?.(kit, w, d, place.alto ? place.alto / e : 6);
   }
   const extra = new Solid();
