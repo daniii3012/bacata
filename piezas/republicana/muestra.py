@@ -17,7 +17,7 @@ from fachada import ART, FACADE
 from taller import MATERIALES, hexa
 
 NOTES = ART.parents[2] / 'docs/encargos/notas/02-centro-republicano'
-WINDOW, BALCONY, CORNICE = [name for name, *_ in FACADE]
+WINDOW, BALCONY, CORNICE = [name for name, *_ in FACADE[:3]]
 MATERIALS = {}
 # Color de muestra. En la ciudad estos dos tintes vienen de la casa.
 PAINT, PLASTER = '#28565b', '#d69864'
@@ -64,7 +64,7 @@ def surface(kind, tint='#ffffff', vertex=False):
     else:
         base = node('ShaderNodeRGB').outputs[0]
         base.default_value = (*linear(tint), 1)
-    scale = {'panete': 3, 'pintada': 1.6, 'hierro': .8, 'piedra': 2, 'laja': 2.9}
+    scale = {'panete': 3, 'pintada': 1.6, 'madera': 1.6, 'hierro': .8, 'piedra': 2, 'laja': 2.9}
     if kind in scale:
         uv = node('ShaderNodeTexCoord')
         mapping = node('ShaderNodeVectorMath')
@@ -111,12 +111,12 @@ def paint(mesh, person=False):
             out.data[i].color = (*(v ** 2.2 * t * k for v, t in zip((r, g, b), linear(tint))), 1)
 
 
-def library(with_person):
-    for name in (('republicana', 'personas') if with_person else ('republicana',)):
+def library(with_person, stem='republicana'):
+    for name in ((stem, 'personas') if with_person else (stem,)):
         bpy.ops.import_scene.gltf(filepath=str(ART / (name + '.glb')))
     meshes = {}
     for obj in list(bpy.context.scene.objects):
-        if obj.name == 'universitaria_a' or obj.name.startswith('rep_'):
+        if obj.name == 'universitaria_a' or obj.name.startswith(('rep_', 'cen_')):
             meshes[obj.name] = obj.data
             paint(obj.data, obj.name == 'universitaria_a')
         bpy.data.objects.remove(obj, do_unlink=True)

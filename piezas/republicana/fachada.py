@@ -1,4 +1,4 @@
-"""Primera muestra del Centro. Ejecútese con blender -b -P piezas/republicana/fachada.py.
+"""Fachadas del Centro. Ejecútese con blender -b -P piezas/republicana/fachada.py.
 
 Añadir -- fuente para guardar también el .blend de trabajo.
 Metros. X corre por el muro, f sale a la calle (−Y) y Z sube. Las secciones
@@ -8,84 +8,10 @@ from math import cos, pi, sin
 from pathlib import Path
 import sys
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from taller import Pieza, escribir, hexa
-
-ART = HERE.parents[1] / 'public' / 'arte' / 'piezas'
-STONE, PAINT, IRON = 'piedra', 'pintada', 'hierro'
-LIGHT, HONEY, RECESS = '#fffaf1', '#f7e4c7', '#cfbaa5'
-BLACK, BRONZE = '#a2b2bf', '#bc884c'
-SIDES = (-1, 1)
-
-
-def sweep(p, sections, color, wear=()):
-    """Une secciones homólogas, con tapas a escuadra. Marca solo los filos expuestos."""
-    n = len(sections[0])
-    points = [pt for row in sections for pt in row]
-    faces = []
-    for offset in range(0, len(points) - n, n):
-        for i in range(n):
-            a, b = offset + i, offset + (i + 1) % n
-            faces.append((a, b, b + n, a + n))
-    faces += [tuple(reversed(range(n))), tuple(range(len(points) - n, len(points)))]
-    p.malla(STONE, points, faces, color=color, suave=28, veta='x')
-    marks = p.partes[-1][4]
-    for i in wear:
-        marks[i:-2:n] = 1
-
-
-def course(p, z, width, profile, color=LIGHT, wear=(), inset=0):
-    """Hilada corrida. El retranqueo lateral de cada capa vale cero en los tramos."""
-    max_f = max(f for f, _ in profile)
-    sweep(p, [[(s * (width / 2 - inset * (max_f - f)), f, z + h)
-               for f, h in profile] for s in SIDES], color, wear)
-
-
-def leaf(p, x, f, z, dx, dz, width, relief, color=LIGHT, mat=STONE):
-    """Hoja lanceolada tallada en dos planos a cada lado de una nervadura."""
-    length = (dx * dx + dz * dz) ** .5
-    a, b = -dz * width / length, dx * width / length
-    points = [(x, f, z), (x + dx, f + relief * .25, z + dz)]
-    faces = []
-    for u, k in ((.30, .72), (.68, 1)):
-        for side, h in ((-1, 0), (0, k), (1, 0), (0, -.24)):
-            points.append((x + u * dx + a * side * k, f + h * relief, z + u * dz + b * side * k))
-    for i in range(4):
-        a, b = 2 + i, 2 + (i + 1) % 4
-        faces.extend([(0, a, b), (b, a, a + 4, b + 4), (a + 4, 1, b + 4)])
-    p.malla(mat, points, faces, color=color, suave=25)
-
-
-def scroll_bracket(p, x, f, z, width, depth, height):
-    """Ménsula con voluta alta y dos nervios bajo el vientre. Se ancla por arriba."""
-    outline = [(0, 0), (.94, 0), (.99, -.06), (1, -.16), (.95, -.25),
-               (.82, -.31), (.66, -.35), (.53, -.43), (.41, -.58),
-               (.36, -.76), (.37, -.90), (.30, -1), (0, -1)]
-    if p.sencilla:
-        outline = [outline[i] for i in (0, 1, 3, 5, 8, 11, 12)]
-    profile = [(a * depth, b * height) for a, b in outline]
-    p.moldura(STONE, (x, f, z), profile, width, bisel=.011, color=HONEY)
-    if p.sencilla:
-        return
-    # El filete sigue la curva, sin aumentar el fondo de la zapata.
-    w = width * .075
-    section = [(-w, -.012), (-w, .007), (.005 - w, .012), (w - .005, .012), (w, .007), (w, -.012)]
-    for s in SIDES:
-        # Dividir en tramos evita la triangulación ambigua de un lateral cóncavo.
-        rows = []
-        for i in range(3, len(profile) - 1):
-            a, b = profile[i]
-            da = profile[i + 1][0] - profile[i - 1][0]
-            db = profile[i + 1][1] - profile[i - 1][1]
-            length = (da * da + db * db) ** .5
-            rows.append([(x + s * width * .29 + u, f + a - db * v / length, z + b + da * v / length)
-                         for u, v in section])
-        sweep(p, rows, LIGHT, (1, 3))
-        r = min(height * .14, depth * .13)
-        p.torno(STONE, (x + s * (width / 2 - .004), f + depth * .84, z - height * .16),
-                [(r, 0), (r, .009), (r * .82, .014), (r * .60, .01), (r * .32, .019)],
-                10, ladeo=s * 90, color=LIGHT)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from oficio import (ART, HERE, BLACK, BRONZE, HONEY, LIGHT, IRON, PAINT, SIDES, STONE,
+                    Pieza, escribir, hexa, refine, cornice_bands, course, leaf, scroll_bracket, sweep)
+from vanos import OPENINGS
 
 
 def casements(p):
@@ -119,9 +45,9 @@ def casements(p):
                    .016, 5)
     p.caja(IRON, (.043, -.082, .946), (.039, .024, .153), color=BLACK, fino=True)
     p.torno('liso', (.043, -.077, .982), [(.015, 0), (.018, .035), (.025, .047), (.019, .058)],
-            8, cabeceo=90, color=BRONZE, fino=True)
+            8, cabeceo=90, color='#8a623b', fino=True)
     p.tubo('liso', [(.043, -.027, .982), (.05, -.016, .958), (.044, -.017, .893),
-                    (.056, -.023, .873)], [.01, .012, .009, .014], 6, color=BRONZE, fino=True)
+                    (.056, -.023, .873)], [.01, .012, .009, .014], 6, color='#8a623b', fino=True)
 
 
 def pediment(p):
@@ -187,12 +113,14 @@ MID = .52
 def fretwork(p):
     """Paños de forja. El óvalo y la flor se adelantan al plano de las eses."""
     def scroll(points, radius):
+        if not p.sencilla:
+            points = refine(points)
         p.tubo(IRON, [(x, RAIL, z) for x, z in points], radius, 4, color=BLACK)
 
     for s in SIDES:
         for i in range(2):
             x = s * (.441 + .27 * i)
-            p.caja(IRON, (x, RAIL, MID), (.019, .024, .68), bisel=.003, color=BLACK)
+            p.caja(IRON, (x, RAIL, MID), (.019, .024, .68), bisel=0, color=BLACK)
             p.torno(IRON, (x, RAIL, MID), [(.014, -.06), (.03, -.016), (.03, .016), (.014, .06)],
                     6, color='#e8cab2', fino=True)
             for t in SIDES:
@@ -204,7 +132,7 @@ def fretwork(p):
                 if p.sencilla:
                     curve = [curve[j] for j in (0, 2, 4, 6, 8, 11)]
                 scroll([(x + t * dx, MID + h) for dx, h in curve], .0125)
-        p.caja(IRON, (s * .575, RAIL, MID), (.021, .024, .68), bisel=.003, color=BLACK)
+        p.caja(IRON, (s * .575, RAIL, MID), (.021, .024, .68), bisel=0, color=BLACK)
         for t in SIDES:
             # Cuatro roleos de la cartela. El arranque toca el aro a media altura.
             curve = [(.165, 0), (.192, .08), (.27, .174), (.282, .231), (.261, .288),
@@ -217,8 +145,8 @@ def fretwork(p):
                 leaf(p, s * .01, RAIL, MID + t * .229, s * .08, t * .104, .019, .019, BLACK, IRON)
     oval = [(.165 * cos(i * pi / 14), RAIL + .005, MID + .236 * sin(i * pi / 14)) for i in range(28)]
     p.tubo(IRON, oval, .018, 4, cerrado=True, color=BLACK)
-    p.caja(IRON, (0, RAIL, MID), (.021, .022, .69), color=BLACK, bisel=.003)
-    p.caja(IRON, (0, RAIL, MID), (.336, .024, .022), color=BLACK, bisel=.003)
+    p.caja(IRON, (0, RAIL, MID), (.021, .022, .69), color=BLACK, bisel=0)
+    p.caja(IRON, (0, RAIL, MID), (.336, .024, .022), color=BLACK, bisel=0)
     for i in range(1 if p.sencilla else 0, 8, 2 if p.sencilla else 1):
         a = i * pi / 4
         leaf(p, 0, RAIL + .012, MID, .137 * cos(a), .19 * sin(a), .024, .024,
@@ -256,15 +184,15 @@ def balcony(p):
         p.caja(STONE, (x, .068, -.526), (.214, .134, .053), color=LIGHT, bisel=.011)
         # Postes, casquillos y remates de los ángulos.
         for at in (.306, .846):
-            p.caja(IRON, (s * at, RAIL, .485), (.036, .038, .97), color=BLACK, bisel=.006)
+            p.caja(IRON, (s * at, RAIL, .485), (.036, .038, .97), color=BLACK, bisel=0)
             p.caja(IRON, (s * at, RAIL, .041), (.074, .076, .082), color=BLACK, bisel=.011)
             for z in (.195, .844):
-                p.caja(IRON, (s * at, RAIL, z), (.052, .05, .05), color='#efdbc2', bisel=.007, fino=True)
+                p.caja(IRON, (s * at, RAIL, z), (.052, .05, .05), color='#efdbc2', bisel=0, fino=True)
         p.torno(IRON, (s * .846, RAIL, .961), [(.036, 0), (.035, .03), (.022, .044),
                 (.036, .067), (.033, .086), (.011, .112)], 8, color='#cee1ed')
         for i in range(3):
             y = .092 + .151 * i
-            p.caja(IRON, (s * .846, y, .505), (.024, .023, .854), color=BLACK, bisel=.003)
+            p.caja(IRON, (s * .846, y, .505), (.024, .023, .854), color=BLACK, bisel=0)
             if i % 2 == 1:
                 p.torno(IRON, (s * .846, y, MID), [(.016, -.057), (.032, 0), (.016, .057)],
                         6, color=BLACK, fino=True)
@@ -274,9 +202,9 @@ def balcony(p):
         p.caja(IRON, (s * .846, .246, .956), (.068, .492, .053), color=BLACK, bisel=.012)
     p.caja(IRON, (0, RAIL, .96), (1.769, .071, .055), color=BLACK, bisel=.014)
     for z in (.084, .19, .85, .924):
-        p.caja(IRON, (0, RAIL, z), (1.703, .029, .025), color=BLACK, bisel=.004)
+        p.caja(IRON, (0, RAIL, z), (1.703, .029, .025), color=BLACK, bisel=0)
         for s in SIDES:
-            p.caja(IRON, (s * .846, .237, z), (.029, .474, .025), color=BLACK, bisel=.004)
+            p.caja(IRON, (s * .846, .237, z), (.029, .474, .025), color=BLACK, bisel=0)
     for i in range(-6, 7):
         x = i * .128
         p.tubo(IRON, [(x + .051 * cos(j * pi / 5), RAIL, .137 + .049 * sin(j * pi / 5))
@@ -286,20 +214,7 @@ def balcony(p):
 
 
 def cornice(p):
-    # Un solo perfil, sin caras superpuestas en los testeros. La tinta cambia
-    # en los entrantes. Cada fila empieza en el punto final de la anterior.
-    bands = [
-        (HONEY, [(.064, 0), (.088, .017), (.094, .045), (.136, .076),
-                 (.16, .076), (.172, .089), (.172, .116), (.16, .127)]),
-        (RECESS, [(.119, .127), (.119, .232)]),
-        (LIGHT, [(.234, .232), (.249, .246), (.249, .264), (.23, .277), (.17, .277), (.13, .334)]),
-        (RECESS, [(.119, .347), (.119, .486)]),
-        (LIGHT, [(.546, .486), (.557, .473), (.581, .473), (.595, .487), (.595, .537),
-                 (.606, .55), (.606, .575), (.593, .585)]),
-        (RECESS, [(.56, .585), (.56, .613), (.579, .629)]),
-        (HONEY, [(.601, .638), (.627, .669), (.639, .701), (.662, .719),
-                 (.687, .724), (.70, .737), (.70, .772), (.685, .787), (0, .799)]),
-    ]
+    bands = cornice_bands()
     profile = [(0, 0)] + [pt for _, band in bands for pt in band]
     colors = [hexa(c) for c, band in bands for _ in band] + [hexa(HONEY)] * 3
     course(p, 0, 3, profile, colors, (1, 5, 7, 11, 13, 19, 21, 23, 25, 29, 34, 36))
@@ -335,10 +250,10 @@ FACADE = [
     ('rep_ventana_fronton', window, {'datos': {'vano': [1.2, 2.2]}}),
     ('rep_balcon', balcony, {'alcance': .32}),
     ('rep_cornisa', cornice, {}),
-]
+] + OPENINGS
 
 
-def save_source():
+def save_source(pieces=FACADE, stem="republicana", columns=5, pitch=(3.7, 5)):
     """Guarda las partes antes de triangular. Cada conjunto gira sobre su anclaje."""
     import bpy
     from mathutils import Vector
@@ -368,10 +283,13 @@ def save_source():
             palette[kind, rgb] = mat
         return palette[kind, rgb]
 
-    for level, label, dz in [('a', 'Completas', 0), ('b', 'Sencillas', -3.43)]:
+    rows = (len(pieces) + columns - 1) // columns
+    for level, label, dz in [('a', 'Completas', 0), ('b', 'Sencillas', -rows * pitch[1])]:
         group = bpy.data.collections.new(label)
         scene.collection.children.link(group)
-        for (name, build, options), (x, z) in zip(FACADE, [(-2.65, 0), (-.18, .86), (2.7, .95)]):
+        for slot, (name, build, options) in enumerate(pieces):
+            x = (slot % columns - (columns - 1) / 2) * pitch[0]
+            z = -(slot // columns) * pitch[1]
             piece = Pieza(name, level)
             build(piece)
             coll = bpy.data.collections.new(f'{name}_{level}')
@@ -380,7 +298,7 @@ def save_source():
             coll.objects.link(root)
             root.empty_display_size = .12
             root.location = (x, 0, z + dz)
-            if 'datos' in options:
+            if 'vano' in options.get('datos', {}):
                 root['vano'] = options['datos']['vano']
             for i, (mesh, kind, _, colors, wear, _) in enumerate(piece.partes):
                 mesh.name = f'{coll.name}.{i:03}.{kind}'
@@ -403,19 +321,24 @@ def save_source():
             view.shading.color_type = 'MATERIAL'
             view.shading.show_cavity = True
             view.region_3d.view_rotation = Vector((-.14, 1, .08)).to_track_quat('-Z', 'Y')
-            view.region_3d.view_location = (.25, 0, -.33)
-            view.region_3d.view_distance = 9
+            view.region_3d.view_location = (0, 0, (1 - rows) * pitch[1] / 2 + 1.3)
+            view.region_3d.view_distance = max(columns * pitch[0], rows * pitch[1] * 1.25)
             view.region_3d.view_perspective = 'ORTHO'
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(HERE / 'republicana.blend'), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(HERE / (stem + '.blend')), compress=True)
 
 
-if __name__ == '__main__':
-    path = ART / 'republicana.glb'
-    counts = escribir(path, FACADE)
+def bake(stem, pieces, **layout):
+    path = ART / (stem + '.glb')
+    counts = escribir(path, pieces)
     for name, (a, b) in counts.items():
         print(f'{name:24s} {a:5d} / {b:4d}')
         assert a <= 7500 and b <= 1500, f'{name} supera el presupuesto'
     print(f'{path.name}: {path.stat().st_size / 1e6:.3f} MB')
+    assert path.stat().st_size <= 5_000_000
     if '--' in sys.argv and 'fuente' in sys.argv[sys.argv.index('--') + 1:]:
-        save_source()
+        save_source(pieces, stem, **layout)
+
+
+if __name__ == '__main__':
+    bake('republicana', FACADE)
