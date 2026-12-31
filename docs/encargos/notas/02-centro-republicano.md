@@ -14,6 +14,12 @@ Frente oriental de 134 m, fondo de 32 m y altura máxima de 23 m. Voy a usar 25 
 
 El arco tendrá 4,16 m libres con arranque a 3,58 m y clave a 5,66 m. Dejo la carpintería del fondo a 3,75 m del frente para poder mirar a lo largo de la galería. El entresuelo queda a 6,48 m, el piso alto a 11,36 m, la cornisa a 16,50 m, el lomo de la mansarda a 20 m y los remates de los pabellones a 23 m.
 
+### Capitolio Nacional
+
+Frente norte de 129 m y fondo de 67 m. Voy a reservar 48 m en el centro para el pórtico. Tomo del [registro fotográfico del Banco de la República](https://babel.banrepcultural.org/digital/collection/hernan-diaz/id/437/) los seis ejes de columnas jónicas, cada uno con tres columnas en profundidad. Los ejes van cada 8 m, de −20 a 20 m, y las filas a 2, 8 y 14 m del borde. Las dos alas de 40,50 m llevan cinco tramos de 8,10 m por lado.
+
+Ocho peldaños suben a 1,44 m. Las basas arrancan allí, el capitel termina a 18,40 m, el entablamento a 22,40 m y el antepecho a 23,50 m. El patio queda a cielo abierto detrás de la tercera fila, de 17 a 41 m de fondo, con tres ejes de 8 m en cada costado y seis al fondo. Reservo los 27 m de altura máxima para el volumen posterior.
+
 ## Entrega C · Pilastras, azotea y cubiertas
 
 La base y el capitel ocupan juntos un metro. Para dos pisos altos de 3,50 m van seis fustes enteros. Para uno solo probé tres fustes de 83,33 cm. Las estrías de los seis canales siguen de una junta a otra. En el capitel los nervios se curvan hacia fuera entre las volutas.
