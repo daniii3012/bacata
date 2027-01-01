@@ -18,7 +18,7 @@ const PROPIO: Partial<Record<Quien, Libreto[]>> = {
 };
 const CHARLA: Libreto[] = [['charla', 'escucha', 'charla_dos', 'bolsillos'], ['cruzado', 'charla_dos', 'risa', 'escucha'], ['charla', 'risa', 'bolsillos', 'charla'], ['tinto_bolsillo', 'tinto'], ['charla_dos', 'jarra', 'escucha', 'risa'], ['bolsillos', 'risa', 'charla']];
 const DE_PIE: Record<Exclude<Hacer, 'espera' | 'mesa'>, Libreto[]> = {
-  bus: [['asoma', 'bolsillos', 'asoma', 'reloj'], ['para_bus', 'asoma', 'descanso'], ['celular', 'celular_dos'], ['cruzado', 'asoma'], ['reloj', 'asoma', 'bolsillos']], charla: CHARLA, contempla: [['contempla', 'piensa', 'contempla'], ['contempla', 'senala', 'cruzado'], ['foto'], ['cruzado', 'contempla', 'piensa'], ['piensa', 'bolsillos', 'contempla']], reza: [['reza'], ['reza', 'contempla'], ['reza', 'cruzado']],
+  bus: [['asoma', 'bolsillos', 'asoma', 'reloj'], ['para_bus', 'asoma', 'descanso'], ['celular', 'celular_dos'], ['cruzado', 'asoma'], ['reloj', 'asoma', 'bolsillos']], charla: CHARLA, contempla: [['contempla', 'piensa', 'contempla'], ['contempla', 'senala', 'cruzado'], ['foto'], ['cruzado', 'contempla', 'piensa'], ['piensa', 'bolsillos', 'contempla'], ['piensa', 'descanso', 'piensa']], reza: [['reza'], ['reza', 'contempla'], ['reza', 'cruzado']],
   atiende: [['atiende'], ['atiende', 'atiende', 'jarra']], vende: [['pregona', 'ofrece', 'atiende', 'jarra'], ['ofrece', 'atiende', 'pregona']], publico: [['aplaude', 'cruzado', 'risa', 'escucha'], ['cruzado', 'risa', 'bolsillos'], ['foto'], ['escucha', 'risa', 'aplaude']], foto: [['foto']], guia: [['senala', 'charla_dos', 'cuenta']], lee: [['lee']], musica: [['tiple']], barre: [['barre']], palomas: [['palomas', 'palomas', 'contempla']], vigila: [['manos_atras', 'jarra', 'cruzado'], ['manos_atras', 'manos_atras', 'reloj']], baranda: [['baranda'], ['baranda', 'baranda', 'senala'], ['foto']], saluda: [['saluda', 'descanso']], agachado: [['agachado']],
 };
 const SENTADO: Libreto[] = [['sentado', 'sentado_cruza'], ['sentado_codos', 'sentado'], ['sentado_celular'], ['sentado_cruza', 'sentado_estira'], ['sentado_tinto'], ['sentado_estira', 'sentado_codos'], ['sentado_lee'], ['sentado_libro']], SENTADO_ASI: Partial<Record<Hacer, Libreto[]>> = {
@@ -32,8 +32,8 @@ const uno = <T>(l: T[], k: number) => l[Math.min(l.length - 1, Math.floor(k * l.
 /** Qué hace alguien que no camina. `pose` es la de siempre: 1 cuenta, 2 sentado, 3 conversa. */
 export function haciendo(quien: Quien, pose: number, hace: Hacer | undefined, suerte: number): Accion {
   const sentado = pose === 2, listas = pose === 1 ? [['cuenta'] as Libreto] : sentado ? (SENTADO_ASI[hace ?? 'espera'] ?? SENTADO) : pose === 3 && !hace ? CHARLA : hace && hace !== 'espera' && hace !== 'mesa' ? DE_PIE[hace] : (PROPIO[quien] ?? ESPERA); let k = uno(listas.map((_, i) => i), suerte);
-  // Con ruana o con bebé al pecho, nada que obligue a cruzar los brazos encima.
-  if (RUANA.has(quien) || quien === 'madre') for (let i = 0; i < listas.length && listas[k].some((g) => g === 'cruzado'); i++) k = (k + 1) % listas.length;
+  // Con ruana o con bebé al pecho, nada que obligue a cruzar los brazos encima; con ruana tampoco se ven las manos atrás, que le atraviesan el paño.
+  const ruana = RUANA.has(quien); if (ruana || quien === 'madre') for (let i = 0; i < listas.length && listas[k].some((g) => g === 'cruzado' || (ruana && (g === 'manos_atras' || g === 'contempla'))); i++) k = (k + 1) % listas.length;
   const falda = sentado && CON_FALDA.has(quien), zurdo = CARGA.has(quien) || (suerte * 37) % 1 < 0.14, id = `${sentado ? 's' : pose === 1 ? 'c' : pose === 3 && !hace ? 'v' : 'p'} ${hace ?? ''} ${listas === PROPIO[quien] ? quien : ''} ${k} ${zurdo} ${falda}`; let a = HECHAS.get(id);
   if (!a) HECHAS.set(id, (a = { lista: listas[k], zurdo, cambia: pose === 3 || hace === 'charla' ? 9 : 19, ...(falda ? { piernas: SENTADOS[0] } : {}) })); return a;
 }

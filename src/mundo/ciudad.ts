@@ -177,9 +177,9 @@ function ground(plan: Plan) {
     if (!plaza && esDeTeja(plan.districts[vecino(p.pos, plan.blocks).district].tipologia)) continue;
     if (!plaza && plan.greens.some((g) => g.tipo !== 'plaza' && inside(p.pos, g.ring))) continue;
     // La cancha de los estadios es de pasto: el andén deja el hueco.
-    const cancha = p.id === 'el-campin' ? [Array.from({ length: 40 }, (_, i): Point => at([Math.cos((i / 40) * Math.PI * 2) * p.planta![0] * 0.37, Math.sin((i / 40) * Math.PI * 2) * p.planta![1] * 0.37]))] : /* Las plazas de mercado traen su propio piso. */ esPlaza(p) ? [([[-1, -1], [-1, 1], [1, 1], [1, -1]] as Point[]).map(([i, j]) => at([i * (p.planta![0] / 2 - 1.2), j * (p.planta![1] / 2 - 1.2)]))] : hitoDe(p.id)?.anden === 'calado' ? huecosDeHitos(plan).filter((r) => Math.hypot(r[0][0] - p.pos[0], r[0][1] - p.pos[1]) < Math.max(w, h)) : [];
+    const cancha = p.id === 'el-campin' ? [Array.from({ length: 40 }, (_, i): Point => at([Math.cos((i / 40) * Math.PI * 2) * p.planta![0] * 0.37, Math.sin((i / 40) * Math.PI * 2) * p.planta![1] * 0.37]))] : /* Las plazas de mercado traen su propio piso. */ esPlaza(p) ? [([[-1, -1], [-1, 1], [1, 1], [1, -1]] as Point[]).map(([i, j]) => at([i * (p.planta![0] / 2 - 1.2), j * (p.planta![1] / 2 - 1.2)]))] : hitoDe(p.id)?.anden === 'calado' ? huecosDe(plan, p.id) : [];
     parks.polygon([([[-w, -h], [w, -h], [w, h], [-w, h]] as Point[]).map(at), ...cancha], tone(plaza ? GROUND.plaza : GROUND.block), plaza ? 0.2 : 0.16);
-    if (plaza) for (let v = -Math.floor(h / 10) * 10; v <= h; v += 10) marks.ribbon([at([-w, v]), at([w, v])], -0.35, 0.35, tone('#a98f6d'), 0.205);
+    if (plaza && !hitoDe(p.id)) for (let v = -Math.floor(h / 10) * 10; v <= h; v += 10) marks.ribbon([at([-w, v]), at([w, v])], -0.35, 0.35, tone('#a98f6d'), 0.205);
   }
   for (const r of pradosDeHitos(plan)) parks.polygon([r], tone(GROUND.park), 0.18);
   // La orla: caminos de tierra con lomo de pasto, y lotes de huerta, barro, potrero o cancha.

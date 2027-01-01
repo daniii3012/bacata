@@ -1,5 +1,5 @@
-// Ambiente: todo lo que se oye se sintetiza aquí mismo, sin grabaciones. Agua, campanas, voces, tiple, copetones, grillos, pasos y motores.
-export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple'; x: number; y: number; z: number; alcance: number; fuerza?: number };
+// Ambiente: todo lo que se oye se sintetiza aquí mismo, sin grabaciones. Agua, campanas, voces, tiple, el parlante de la cacharrería, copetones, grillos, pasos y motores.
+export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple' | 'parlante'; x: number; y: number; z: number; alcance: number; fuerza?: number };
 export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean; /** Una bandada acaba de alzar vuelo. */ aletea?: number; /** Qué tan encendida va la Ofrenda, para quien está adentro. */ ofrenda?: number };
 type Puesto = { foco: Foco; nivel: GainNode; lado: StereoPannerNode; filtro: BiquadFilterNode; cerca: number };
 
@@ -8,12 +8,16 @@ const MOTOR: Record<string, { base: number; sube: number; tono: number; nivel: n
 /** Vocales del murmullo: dos resonancias por sílaba. */
 const VOCAL = [[730, 1090], [530, 1840], [300, 2300], [570, 860], [320, 880]];
 /** Bambuco inventado para el tiple: grados por compás de 6/8, en re mayor. */
+/** Acordes del parlante: menor, cuarta, quinta y otra vez a casa, en semitonos desde el la grave. */
+const ACORDES = [[0, 3, 7], [0, 3, 7], [5, 8, 12], [0, 3, 7], [7, 11, 14], [7, 11, 14], [0, 3, 7], [0, 3, 7]];
+const frase = (s: string) => s.split(' ').map((v) => (v === '.' ? undefined : Number(v)));
+const TONADA = [frase('. . 12 . 15 . 12 . 10 . 12 . 7 . . . . . 12 . 15 . 17 . 15 . 12 . 15 . . .'), frase('17 . 17 . 15 . 12 . 15 . 12 . 10 . . . 12 . 10 . 8 . 7 . 3 . 7 . . . . .'), frase('14 . 14 . 12 . 11 . 7 . 11 . 14 . . . 17 . 14 . 12 . 11 . 14 . . . 12 . . .'), frase('. . 12 . 12 . 15 . 12 . 10 . 7 . . . 3 . 5 . 7 . 10 . 12 . . . . . . .')];
 const TIPLE = [[0, 7, 12, 16, 12, 7], [5, 9, 12, 17, 12, 9], [7, 11, 14, 17, 14, 11], [0, 7, 12, 19, 16, 12], [9, 12, 16, 21, 16, 12], [5, 9, 14, 17, 14, 9], [7, 11, 14, 19, 17, 14], [0, 4, 7, 12, 7, 4]];
 
 export class Ambiente {
   private c?: AudioContext; private fin!: GainNode; private eco!: ConvolverNode; private blanco!: AudioBuffer; private puestos: Puesto[] = []; private cuerdas = new Map<number, AudioBuffer>();
   private viento!: GainNode; private rumor!: GainNode; private grillos!: GainNode; private motor!: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode }; private rueda!: GainNode;
-  private bocas: { foco: Puesto; sale: GainNode; f: [BiquadFilterNode, BiquadFilterNode]; o: OscillatorNode; tono: number; sigue: number; queda: number }[] = []; private pajaro = 4; private campana = 9; private compas = 0; private nota = 0; private paso = 0;
+  private bocas: { foco: Puesto; sale: GainNode; f: [BiquadFilterNode, BiquadFilterNode]; o: OscillatorNode; tono: number; sigue: number; queda: number }[] = []; private pajaro = 4; private campana = 9; private compas = 0; private nota = 0; private golpes = 0; private pulso = 0; private paso = 0;
   encendido = true;
   constructor(private focos: Foco[]) {}
 
@@ -40,6 +44,20 @@ export class Ambiente {
   /** Golpe corto de ruido o de tono. */
   private golpe(destino: AudioNode, t: number, tono: number, q: number, nivel: number, dura: number) { const c = this.c!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.blanco; f.type = 'bandpass'; f.frequency.value = tono; f.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(nivel, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(destino); s.start(t, Math.random() * 3.5, dura + 0.05); }
   private silbo(destino: AudioNode, t: number, notas: [number, number, number, number][]) { const c = this.c!; for (const [cuando, de, a, dura] of notas) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(de, t + cuando); o.frequency.exponentialRampToValueAtTime(a, t + cuando + dura); g.gain.setValueAtTime(0, t + cuando); g.gain.linearRampToValueAtTime(1, t + cuando + dura * 0.2); g.gain.linearRampToValueAtTime(0, t + cuando + dura); o.connect(g).connect(destino); o.start(t + cuando); o.stop(t + cuando + dura + 0.02); } }
+  /** Cumbia de parlante barato, inventada aquí: guacharaca, tambora, bajo en blanca y dos negras, teclado a contratiempo y una tonada que va cambiando. */
+  private cumbia(p: Puesto, t: number) {
+    const c = this.c!; if (p.cerca <= 0) { this.pulso = t + 0.2; return; } if (this.pulso < t - 0.5) this.pulso = t + 0.1;
+    while (this.pulso < t + 0.3) {
+      const i = this.golpes % 16, vuelta = Math.floor(this.golpes / 16), g = ACORDES[vuelta % ACORDES.length], s = this.pulso, toca = (tono: number, tipo: OscillatorType, nivel: number, dura: number, corte: number) => { const o = c.createOscillator(), f = c.createBiquadFilter(), v = c.createGain(); o.type = tipo; o.frequency.value = 110 * 2 ** (tono / 12); f.type = 'lowpass'; f.frequency.value = corte; v.gain.setValueAtTime(0, s); v.gain.linearRampToValueAtTime(nivel, s + 0.012); v.gain.setValueAtTime(nivel, s + dura * 0.6); v.gain.exponentialRampToValueAtTime(0.0001, s + dura); o.connect(f).connect(v).connect(p.filtro); o.start(s); o.stop(s + dura + 0.02); };
+      if (i % 4 !== 1) this.golpe(p.filtro, s, 5200, 1.1, i % 4 === 0 ? 0.16 : 0.09, i % 4 === 0 ? 0.13 : 0.05);
+      if (i % 8 === 4) this.golpe(p.filtro, s, 190, 3, 0.5, 0.16); if (i === 14 || (i === 10 && vuelta % 4 === 3)) this.golpe(p.filtro, s, 420, 4, 0.3, 0.09);
+      if (i === 0) toca(g[0], 'triangle', 0.34, 0.62, 500); else if (i === 8 || i === 12) toca(g[i === 8 ? 1 : 2], 'triangle', 0.3, 0.3, 500);
+      if (i % 4 === 2) for (const n of g) toca(n + 24, 'square', 0.035, 0.1, 1900);
+      // La tonada: dos compases que preguntan y dos que responden; cada ocho se calla para que respire.
+      const frase = TONADA[(vuelta >> 1) % TONADA.length], n = frase[this.golpes % 32]; if (n !== undefined && vuelta % 16 < 12) toca(n + 24, 'sawtooth', 0.075, 0.24, 2300);
+      this.golpes++; this.pulso += 0.163;
+    }
+  }
   /** Cuerda pulsada: un golpe de ruido que da vueltas y se apaga. */
   private cuerda(semitono: number) {
     let b = this.cuerdas.get(semitono); if (b) return b; const c = this.c!, f = 146.83 * 2 ** (semitono / 12), n = Math.round(c.sampleRate / f), largo = Math.round(c.sampleRate * 1.5); b = c.createBuffer(1, largo, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; for (let i = n; i < largo; i++) d[i] = (d[i - n] + (d[i - n + 1] ?? 0)) * 0.4975; for (let i = 0; i < largo; i++) d[i] *= Math.min(1, (largo - i) / (c.sampleRate * 0.1)); this.cuerdas.set(semitono, b); return b;
@@ -73,6 +91,7 @@ export class Ambiente {
     // Campanas de la ermita: parciales de bronce, cada tanto y en grupos de tres.
     this.campana -= dt; const torre = this.puestos.find((p) => p.foco.tipo === 'campana'); if (this.campana < 0) { this.campana = 55 + Math.random() * 60; if (torre && torre.cerca > 0) for (let k = 0; k < 3; k++) for (const [r, a, d] of [[0.5, 0.5, 5], [1, 0.8, 3.6], [1.19, 0.5, 2.8], [1.5, 0.3, 2.1], [2, 0.45, 1.8], [2.74, 0.25, 1.1], [4.07, 0.14, 0.6]]) { const s = t + 0.05 + k * 1.75, q = c.createOscillator(), g = c.createGain(); q.frequency.value = 523 * r * (k % 2 ? 1.122 : 1); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(a * 0.12, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + d); q.connect(g).connect(torre.filtro); q.start(s); q.stop(s + d + 0.1); } }
     // Tiple de la chichería.
+    for (const p of this.puestos) if (p.foco.tipo === 'parlante') this.cumbia(p, t);
     for (const p of this.puestos) if (p.foco.tipo === 'tiple') { if (p.cerca <= 0) { this.nota = t + 0.2; continue; } if (this.nota < t - 0.5) this.nota = t + 0.1; while (this.nota < t + 0.3) { const g = TIPLE[Math.floor(this.compas / 6) % TIPLE.length], i = this.compas % 6; if (i !== 1 || Math.random() < 0.6) { const suena = (semi: number, nivel: number, cuando: number) => { const s = c.createBufferSource(), v = c.createGain(); s.buffer = this.cuerda(semi); v.gain.value = nivel; s.connect(v).connect(p.filtro); s.start(cuando); }; suena(g[i], i === 0 || i === 3 ? 0.3 : 0.19, this.nota); if (i === 2 || i === 4) for (const [n, e] of [[g[2], 0], [g[3], 0.012], [g[1] + 12, 0.024]]) suena(n, 0.09, this.nota + e); } this.compas++; this.nota += 0.205 + (i % 2 ? 0.012 : 0); } }
   }
 }

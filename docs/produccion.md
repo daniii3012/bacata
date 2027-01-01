@@ -284,6 +284,14 @@ El terreno cae más de cinco metros entre la carrera sexta y la Séptima, así q
 
 La gente hace lo que se hace en un parque del Centro: partidas de ajedrez con mirones, una lustrada en silla con toldo, la foto en las letras, maíz para las palomas, un tiple con corrillo, y quien se sienta en la fuente o en las gradas a ver pasar. Las medidas y los estorbos viven en `src/mundo/santander.ts`, el montaje en `src/piezas/parque-santander.ts` y las piezas propias (pedestal, fuente, letras, mesa y capa) en `piezas/hitos/santander.py`.
 
+## San Victorino, terminado
+
+La plaza del comercio era un cuadro de losa con unas vigas rojas en el centro. Ahora la preside una mariposa de láminas azules plegadas y atornilladas, con ojos rojos y lunas verdes, parada sobre un espejo de agua. Es una versión propia de la idea de Édgar Negret, cuya [Gran Mariposa](https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/escultura-en-san-victorino-del-maestro-negret-fue-recuperada) está en San Victorino desde el año 2000; el agua en la mitad de la plaza también es [de la real](https://www.semana.com/nacion/articulo/bogota-el-deplorable-estado-de-la-plaza-de-san-victorino/429566-3). Alrededor, el piso rosado se abre en ondas claras y un muro bajo sirve de banca.
+
+Lo que la hace San Victorino es el comercio. Al occidente hay una calle entera de toldos de colores y al norte otra hilera: unos venden ropa, otros tenis y bolsos, otros cobijas y loza, y nunca quedan dos iguales juntos. En la plaza están los percheros, las mesas de remate, los maniquíes, las gorras, los juguetes con sus globos, las maletas y las mantas en el piso. Hay quien ofrece, quien regatea, quien se mide una gorra y quien empuja una zorra cargada de bultos, mientras un parlante pone una cumbia compuesta para este mundo. De noche cada toldo prende su bombillo.
+
+Las medidas y los estorbos viven en `src/mundo/victorino.ts`, el montaje en `src/piezas/victorino.ts` y las piezas (la mariposa, tres toldos y nueve puestos) en `piezas/hitos/victorino.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
