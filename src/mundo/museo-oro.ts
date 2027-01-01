@@ -71,7 +71,7 @@ const RONDAS: Ring[] = [
 ];
 const MARMOL = '#ece6d8', PIEDRA = '#cfc3ab', TECHO = '#b9b3a6';
 export const MUSEO: Hito = {
-  id: 'museo-oro', mira: 'occidente', corre: 0, frente: 21, centro: [2, -19], radio: 42, anden: 'calado',
+  id: 'museo-oro', mira: 'occidente', corre: 0, frente: 21, llegada: [[-4, 5], [-4, -10]], centro: [2, -19], radio: 42, anden: 'calado',
   cota: (crudo) => Math.max(...[-20, -4, 10, 25].map((x) => crudo(x, -4.6))) + 0.25,
   pisos: [{ loma: 0.24, en: grada }, { loma: 0.24, en: atras }, { en: piso }], topes, huecos: [caja(VESTIBULO.x0 - 0.1, ANEXO.x1 - 0.1, VESTIBULO.f0 - 3.5, ANEXO.f1 - 0.1)], rondas: RONDAS,
   andable: [caja(-28, 28, -48, 6)],

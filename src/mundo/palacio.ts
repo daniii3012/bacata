@@ -36,7 +36,7 @@ function topes() {
 const RONDAS: Ring[] = [[[49, 4], [30, 3.6], [8.6, 0.6], [3, -3], [2.6, -21], [3, -30], [9, -38], [0, -39], [-9, -38], [-3, -29], [-2.6, -21], [-3, -3], [8, 0.6], [30, 1.8], [49, 1.6]], [[-51, 6.6], [-30, 4.6], [-9, 4], [-7.4, -0.4], [7.4, -0.6], [9, 5], [30, 3.8], [50, 3], [30, 0.4], [9.2, 0.7], [0, -1.8], [-9.2, 0.7], [-30, 0.6], [-51, 0]]];
 const PIEDRA = '#e2cf9f', SOMBRA = '#bfae86', AZOTEA = '#a39c8d';
 export const PALACIO: Hito = {
-  id: 'palacio-justicia', mira: 'sur', corre: 0, frente: 31, centro: [0, -26], radio: 82, anden: true,
+  id: 'palacio-justicia', mira: 'sur', corre: 0, frente: 31, llegada: [[2, 24], [0, 0]], centro: [0, -26], radio: 82, anden: true,
   // La terraza empalma a ras con la Plaza por el oriente, donde la loma es más alta.
   cota: (crudo) => Math.max(...[-2, 0, 3, 6, 9].map((f) => crudo(TERRAZA.x1, f))) + 0.24 + 0.06,
   pisos: [{ loma: 0.24, en: grada }, { en: piso }], topes, huecos: [], rondas: RONDAS,

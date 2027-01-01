@@ -54,7 +54,7 @@ const ROJO = '#b04a48', CAL = '#f0e4cc', TEJA = '#a8785a', COBRE = '#a5413a';
 /** Cuerpo a franjas para la carta. */
 const rayado = (x0: number, x1: number, f0: number, f1: number, alto: number, z = 0, techo = TEJA, n = Math.max(2, Math.round(alto / 1.9))): Bulto[] => Array.from({ length: n }, (_, i): Bulto => [x0, x1, f0, f1, alto / n, i % 2 ? CAL : ROJO, z + (alto * i) / n, techo]);
 export const CARMEN: Hito = {
-  id: 'santuario-carmen', mira: 'sur', corre: 0, frente: 12, centro: [0, -11], radio: 46, anden: true,
+  id: 'santuario-carmen', mira: 'sur', corre: 0, frente: 12, llegada: [[5.2, 16], [0, 0]], centro: [0, -11], radio: 46, anden: true,
   // El piso queda por encima de la loma en todo el lote; por el lado bajo lo carga el pie de piedra.
   cota: (crudo) => crudo(13.5, 4) + 0.24 + 1.45,
   pisos: [{ loma: 0.24, en: grada }, { en: piso }], topes, huecos: [], rondas: RONDAS,

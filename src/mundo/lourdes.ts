@@ -70,7 +70,7 @@ const RONDAS: Ring[] = [[[-7, 37], [0, 38], [7.4, 36], [7.6, 22], [7, 8], [0, 7]
   [[8.5, 6], [8.5, -5.4], [8, -13], [7.8, -30], [7.8, -39], [6.4, -43], [4.6, -45], [0, -46.4], [-4.6, -45], [-6.4, -43], [-7.8, -39], [-7.8, -30], [-8, -13], [-8.5, -5.4], [-8.5, 1], [0, 1.6], [8.5, 1]]];
 const ORO = '#e2c184', CLARA = '#efdfb8', TEJA = '#a88a74';
 export const LOURDES: Hito = {
-  id: 'lourdes', mira: 'occidente', corre: 0, frente: 27.7, centro: [0, -8], radio: 52, anden: true,
+  id: 'lourdes', mira: 'occidente', corre: 0, frente: 27.7, llegada: [[0, 9], [0, 0]], centro: [0, -8], radio: 52, anden: true,
   // Seis gradas sobre el nivel de la plaza.
   cota: (crudo) => crudo(0, 5) + 0.24 + 0.9,
   pisos: [{ loma: 0.24, en: grada }, { en: piso }], topes, huecos: [], rondas: RONDAS,

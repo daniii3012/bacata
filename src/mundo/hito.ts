@@ -11,7 +11,7 @@ export type Bulto = [x0: number, x1: number, f0: number, f1: number, alto: numbe
 /** Cuerpo de planta libre: contorno, tope, color, desde qué altura y color del techo. */
 export type Prisma = [planta: Ring, tope: number, color: string, z: number, techo?: string];
 export type Hito = {
-  id: string; /** Hacia dónde da el frente, antes del giro del lote. */ mira: 'sur' | 'occidente'; /** Dónde queda, cuando no es un lugar de la lista. */ lote?: { pos: Point; giro: number }; /** Del centro del lote al centro del frente. */ corre: number; frente: number;
+  id: string; /** Hacia dónde da el frente, antes del giro del lote. */ mira: 'sur' | 'occidente'; /** Dónde queda, cuando no es un lugar de la lista. */ lote?: { pos: Point; giro: number }; /** Dónde arranca quien empieza aquí y hacia qué punto mira. Sin esto arranca en el centro del lote. */ llegada?: [en: Point, mira: Point]; /** Del centro del lote al centro del frente. */ corre: number; frente: number;
   /** Altura de la cota cero. `crudo` da el terreno bajo un punto del frente. */ cota(crudo: (x: number, f: number) => number): number;
   /** Círculo que lo encierra, para descartar rápido. */ centro: Point; radio: number;
   /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. `crudo` da el terreno contado desde la misma cota. */

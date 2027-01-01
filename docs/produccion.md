@@ -353,6 +353,7 @@ Lo demás es invención de este mundo. Las medidas van cerca de nueve décimas d
 - **La plazoleta:** diez puestos de imágenes, velas y estampas hacen calle hasta la puerta, con carritos de comida alrededor. El andén sube tres gradas y corre parejo frente al templo, la casa y el colegio.
 - **El templo:** columnas grises de capitel dorado, bancas con gente rezando y el mural de planos al fondo. A cada lado del altar hay un paso al camarín de vidrio, donde el Niño recibe de cara a la luz.
 - **El patio:** se entra por el zaguán o por las dos puertas del costado derecho de la nave.
+- **La llegada:** quien escoge el santuario en el mapa arranca en la plazoleta, con la fachada al frente. Cada hito puede decir dónde se arranca (`llegada`); también lo hacen Lourdes, el Carmen, el Museo del Oro y el Palacio de Justicia. El buscador encuentra además los lugares por el nombre de su barrio.
 
 La planta vive en `src/mundo/veinte-julio.ts`; el montaje, en `src/piezas/veinte-julio.ts`, y las piezas, en `piezas/hitos/julio.py`.
 

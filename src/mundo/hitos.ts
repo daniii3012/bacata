@@ -6,7 +6,7 @@ import { LOURDES } from './lourdes.ts';
 import { MUSEO } from './museo-oro.ts';
 import { PALACIO } from './palacio.ts';
 import { PANOPTICO } from './panoptico.ts';
-import { inside, type Plan, type Ring } from './plano.ts';
+import { inside, type Plan, type Point, type Ring } from './plano.ts';
 import { SANTA_BARBARA } from './santa-barbara.ts';
 import { SANTANDER } from './santander.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
@@ -19,6 +19,8 @@ import { VEINTE_JULIO } from './veinte-julio.ts';
 export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
+/** Dónde y con qué rumbo arranca quien escoge este lugar en el mapa. */
+export function llegadaDe(plan: Plan, id: string): { en: Point; rumbo: number } | undefined { const h = porId.get(id), s = h?.llegada && situar(plan, h); if (!s) return undefined; const [en, hacia] = h!.llegada!.map((p) => s.punto(...p)); return { en, rumbo: Math.atan2(hacia[0] - en[0], hacia[1] - en[1]) }; }
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });
 /** Los huecos de uno solo. */
 export const huecosDe = (plan: Plan, id: string): Ring[] => { const h = hitoDe(id), s = h && situar(plan, h); return s ? h.huecos.map((r) => r.map((p) => s.punto(...p))) : []; };

@@ -91,7 +91,7 @@ const RONDAS: Ring[] = [
 const B = '#b56a4a', T = '#a85c3c', G = '#b9a892';
 export const VEINTE_JULIO: Hito = {
   id: 'veinte-julio', mira: 'sur', /* La fachada mira al norte, a la plazoleta. */ lote: { pos: [-53, -795], giro: 188 }, corre: -20, frente: 6, centro: [20, -6], radio: 62, anden: 'calado',
-  cota: (crudo) => Math.max(crudo(0, 0), crudo(20, 10), crudo(0, -40), crudo(20, -30)) + 0.24 - PLAZA, pisos: [{ en: piso }], topes, rondas: RONDAS,
+  llegada: [[0.4, 33], [0, 0]], cota: (crudo) => Math.max(crudo(0, 0), crudo(20, 10), crudo(0, -40), crudo(20, -30)) + 0.24 - PLAZA, pisos: [{ en: piso }], topes, rondas: RONDAS,
   huecos: [caja(LOTE.x0 + 0.15, LOTE.x1 - 0.15, LOTE.f0 + 0.15, LOTE.f1 - 0.15)], andable: [caja(LOTE.x0, CASA.x0, LOTE.f0, LOTE.f1), caja(CASA.x0, COLEGIO.x0, -CASA.hondo, LOTE.f1), caja(PATIO.x0, PATIO.x1, PATIO.f0, PATIO.f1)],
   bultos: [[-MURO, MURO, TRAS, 0, 7.4, B, 0, T], [-5.6, 5.6, TRAS, -0.6, 5, B, 7.4, T], [-NARTEX.ala, NARTEX.ala, 0, NARTEX.alaf, 6.2, B], [-NARTEX.medio, NARTEX.medio, 0, NARTEX.f, 9, B], [-2.2, 2.2, -3.2, 1.2, 8.6, B, 9], [-4.3, 4.3, MURAL - 0.4, CABECERA - 0.4, 5.4, B, 12.4],
     [CASA.x0, CASA.x1, -CASA.hondo, 0, 11.4, B, 0, T], [PATIO.x1, CASA.x1, PATIO.f0, PATIO.f1, 11.4, B, 0, T], [CASA.x0, CASA.x1, LOTE.f0, PATIO.f0, 11.4, B, 0, T], [COLEGIO.x0 + 0.3, COLEGIO.x1, COLEGIO.f0, COLEGIO.f1, 12.9, '#a86a4e', 0, G]],
