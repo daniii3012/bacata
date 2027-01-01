@@ -308,6 +308,18 @@ Para que los pisos se apilen, un hito puede decir con `altos` qué alturas se pi
 
 De paso, el sorteo de edificios ahora sale del sitio de cada manzana y no de su número de orden: abrirle campo a un lugar ya no cambia los edificios del resto de la ciudad. Y las vistas de `datos/vistas.json` quedaron protegidas: un edificio que cruce una de esas líneas se queda con menos pisos.
 
+## La plaza de Usaquén y Santa Bárbara, terminadas
+
+Usaquén fue pueblo antes que barrio, y la plaza tenía que sentirse así: piedra, teja, jardín y una torre blanca contra el cerro. La iglesia toma como base la [parroquia de Santa Bárbara](https://visitbogota.co/en/what-to-do-in-bogota/culture/santa-barbara-de-usaquen-parish), de 1665: la torre con su cúpula amarilla, la fachada sencilla, las casas a los lados y la nave larga con cerchas de madera. Los jardines de flores vienen de la [renovación que hizo el Jardín Botánico](https://bogota.gov.co/mi-ciudad/ambiente/plaza-fundacional-de-usaquen-se-renovo-con-jardin-botanico-bogota).
+
+Lo demás es invención de este mundo. Aquí el cerro baja hasta la plaza, así que ella sube con él en tres terrazas: abajo el mercado, en la mitad la fuente y arriba el atrio, unidos por una escalinata donde la gente se sienta a ver caer la tarde. El mercado de las pulgas ocupa la misma plaza, la torre es más alta de lo que le tocaría y el retablo, los óleos y las letras son versiones propias.
+
+- **El mercado:** dieciséis carpas blancas de cinco oficios (tejidos, cuadros, cerámica, antigüedades y joyas) bajo una guirnalda de bombillos. Hay quien atiende, quien regatea, quien mira un cuadro con las manos atrás y un tiple con su corrillo.
+- **La fuente y los jardines:** un redondel de ladrillo y piedra, bancas, sietecueros y urapanes, y setos que frenan justo donde se ven.
+- **La iglesia:** se entra por el pie de la torre, se pasa bajo el coro y se llega al altar por el pasillo de piedra. De noche la torre queda iluminada y la nave, encendida.
+
+Para que la plaza cupiera, el relieve aprendió a ser manso: `datos/relieve.json` puede señalar un sitio donde la loma se recorta hasta una pendiente máxima sin rellenar nada. Las medidas y los estorbos viven en `src/mundo/usaquen.ts` y `src/mundo/santa-barbara.ts`, el montaje en `src/piezas/usaquen.ts` y `src/piezas/santa-barbara.ts`, y las piezas en `piezas/hitos/pulgas.py` y `piezas/hitos/barbara.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

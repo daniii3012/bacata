@@ -65,6 +65,9 @@
   [-267, -1952],
   [-43, -1557]
  ],
+ "mansos": [
+  {"nombre": "Usaquén: la plaza y su iglesia", "pos": [1375, 3056], "radio": 95, "orilla": 90, "pendiente": 0.085}
+ ],
  "intactos": [
   {
    "nombre": "Sede de la Macarena, trazada sobre su ladera",

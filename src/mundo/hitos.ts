@@ -7,11 +7,13 @@ import { MUSEO } from './museo-oro.ts';
 import { PALACIO } from './palacio.ts';
 import { PANOPTICO } from './panoptico.ts';
 import { inside, type Plan, type Ring } from './plano.ts';
+import { SANTA_BARBARA } from './santa-barbara.ts';
 import { SANTANDER } from './santander.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
+import { USAQUEN } from './usaquen.ts';
 import { VICTORINO } from './victorino.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });
