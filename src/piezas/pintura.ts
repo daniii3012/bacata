@@ -125,7 +125,18 @@ export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: num
       attribute vec4 dato, propio; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara; uniform float uTime;
       #ifdef USE_INSTANCING
         attribute vec4 tinteA, tinteB;
+      #endif`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      /* Tela al viento: la que se pone con suerte de 1 en adelante nace en el asta y corre hacia +x. */
+      float ondea = 0., quiebra = 0.;
+      #ifdef USE_INSTANCING
+        if (int(dato.a * 255. + .5) == 10 && tinteB.a >= 1.) {
+          float s = fract(tinteB.a) * 37., racha = .72 + .28 * sin(uTime * .37 + s), e = clamp(position.x / 3.6, 0., 1.), h = .34 * racha * (1. - exp(-e * 3.2));
+          float u = position.x * 2.3 - uTime * 4.6 + position.y * .55 + s, v = position.x * 4.1 - uTime * 7.3 - position.y * .8 + s * 1.7;
+          ondea = h * (sin(u) + .32 * sin(v)); quiebra = h * (2.3 * cos(u) + 1.31 * cos(v)) + .3 * racha * exp(-e * 3.2) * (sin(u) + .32 * sin(v));
+          objectNormal = normalize(objectNormal + vec3(-quiebra * objectNormal.z, 0., 0.));
+        }
       #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.z += ondea; transformed.x -= abs(ondea) * .28; transformed.y -= abs(quiebra) * .03;
       vDato = dato; vPropio = vec4(pow(propio.rgb, vec3(2.2)), propio.a); vMt = uv; vCara = mat3(modelMatrix) * objectNormal; vA = vec4(1., 1., 1., 0.); vB = vec4(1., 1., 1., 0.);
       #ifdef USE_INSTANCING
         vA = tinteA; vB = tinteB; vCara = mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal;

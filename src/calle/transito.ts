@@ -8,13 +8,14 @@ import { PARE } from '../mundo/cruces.ts';
 import { desniveles } from '../mundo/desniveles.ts';
 import { estacionesDeBus, VAGONES } from '../mundo/transmi.ts';
 import type { Semaforos } from './semaforos.ts';
+import { rodeo } from './glorieta.ts';
 import { porLaVia, postura, vuelta } from '../vehiculos/pose.ts';
 
 /** `u` es lo andado por la trompa desde donde empieza su sentido. */
 type Carro = { modelo: string; traje: Traje; u: number; top: number; speed: number; freno: number; rodado: number; parada: number; espera: number; /** Última posición conocida, cuándo se movió y cuál cruce sigue. */ x: number; y: number; visto: number; sigue: number };
 /** Un cruce visto desde la fila: dónde se para y dónde ya se salió. */
 type Alto = { alto: number; salida: number; cruce: number; turno: number };
-type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[]; altos: Alto[]; /** Troncales: dónde queda cada vagón de estación, en metros de la fila. */ vagones?: number[]; /** Rasante de la zanja, donde la vía va hundida. */ bajo?: (d: number) => number | undefined };
+type Fila = { path: Path; way: 1 | -1; lane: number; carros: Carro[]; altos: Alto[]; /** Troncales: dónde queda cada vagón de estación, en metros de la fila. */ vagones?: number[]; /** Glorietas: entre qué metros va dando la vuelta. */ vueltas?: [number, number][]; /** Hasta dónde ocupa el anillo de cada glorieta, desde la raya de pare. */ anillos?: { cruce: number; turno: number; de: number; a: number }[]; /** Rasante de la zanja, donde la vía va hundida. */ bajo?: (d: number) => number | undefined };
 /** De cada cien que pasan, cuántos son de cada uno. La buseta tradicional ya salió de servicio y el "amigo fiel" casi no se ve: encontrarse uno es de suerte. */
 const CIUDAD: [string, number][] = [['compacto', 22], ['sedan', 18], ['campero', 14.9], ['zapatico', 16], ['motociclista', 12.5], ['domicilio', 6.5], ['zonal', 8], ['ye', 2], ['buseta', 0.04], ['amigo', 0.06]];
 const CAMPO: [string, number][] = [['campero', 41], ['sedan', 20], ['compacto', 16.7], ['motociclista', 22], ['amigo', 0.3]];
@@ -26,6 +27,8 @@ const VELOZ: Record<string, number> = { zonal: 9.5, buseta: 10, dual: 10.5, arti
 
 export class Traffic {
   private filas: Fila[] = [];
+  /** Quién va por cada anillo: cruce y turno de la vía. */
+  private dando = new Set<string>();
   private next = seeded(77);
   private base = new THREE.Matrix4(); private tic = 0; private reloj = 0;
   constructor(private plan: Plan, private flota: Flota, private semaforos: Semaforos, amount: number) {
@@ -36,20 +39,23 @@ export class Traffic {
       const primera = this.filas.length;
       for (const way of [1, -1] as const) {
         const L = path.length, altos = (semaforos.red.pasos.get(a.id) ?? []).map((q): Alto => ({ cruce: q.cruce, turno: q.turno, alto: (way > 0 ? q.de : L - q.a) - PARE, salida: (way > 0 ? q.a : L - q.de) + 1.5 })).filter((q) => q.alto > 6).sort((q, r) => q.alto - r.alto);
+        const base = a.tipo === 'troncal' ? 4.3 : inner + 1.7;
+        /** En una glorieta cada carril tiene su propio camino, y los altos y vagones se corren con él. */
+        const fila = (lane: number, carros: Carro[], vagones?: number[]) => { const r = rodeo(a, way, lane, base); if (!r) this.formar(path, way, altos, lane, carros, vagones); else this.formar(r.path, 1, altos.map((q) => ({ ...q, alto: r.en(q.alto), salida: r.en(q.salida) })), 0, carros, vagones?.map(r.en), r.vueltas); };
         const carriles: Carro[][] = Array.from({ length: lanes }, () => []), entre: Carro[][] = Array.from({ length: Math.max(0, lanes - 1) }, () => []);
         for (let i = 0; i < n; i++) {
           let id = saca(rural ? CAMPO : CIUDAD); if (a.id === 'septima' && id === 'zonal') id = 'dual'; if (id === 'dual' && lanes < 2) id = 'zonal';
           const c = this.carro(id), fila = MOTOS.has(id) && entre.length ? entre[Math.floor(next() * entre.length)] : carriles[BUSES.has(id) ? lanes - 1 : Math.floor(next() * lanes)]; fila.push(c);
         }
-        carriles.forEach((carros, k) => this.formar(path, way, altos, inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => this.formar(path, way, altos, inner + 3.35 + k * 3.3, carros));
-        if (a.tipo === 'troncal') this.formar(path, way, altos, 4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))), estacionesDeBus(plan).filter((e) => e.id === a.id).flatMap((e) => VAGONES.map((d) => { const u = e.pie + e.w * d; return way > 0 ? u : L - u; })).sort((p, q) => p - q));
+        carriles.forEach((carros, k) => fila(inner + 1.7 + k * 3.3, carros)); entre.forEach((carros, k) => fila(inner + 3.35 + k * 3.3, carros));
+        if (a.tipo === 'troncal') fila(4.3, Array.from({ length: Math.floor((path.length / 300) * amount) }, () => this.carro(saca(TRONCAL))), estacionesDeBus(plan).filter((e) => e.id === a.id).flatMap((e) => VAGONES.map((d) => { const u = e.pie + e.w * d; return way > 0 ? u : L - u; })).sort((p, q) => p - q));
       }
       this.hundir(primera, a.id);
     }
   }
   private carro(modelo: string): Carro { const next = this.next; return { modelo, traje: vestir(modelo, next), u: 0, top: (VELOZ[modelo] ?? 11.5) * (0.82 + next() * 0.4), speed: 7, freno: 0, rodado: 0, parada: BUSES.has(modelo) || modelo === 'zapatico' ? 60 + next() * 400 : Infinity, espera: 0, x: 9e9, y: 9e9, visto: 0, sigue: 0 }; }
   /** Reparte la fila por toda la vía con espacios desiguales. */
-  private formar(path: Path, way: 1 | -1, altos: Alto[], lane: number, carros: Carro[], vagones?: number[]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (vagones) c.parada = this.vagon(vagones, c); else if (c.parada < Infinity) c.parada += c.u; }); this.filas.push({ path, way, lane, carros, altos, vagones }); }
+  private formar(path: Path, way: 1 | -1, altos: Alto[], lane: number, carros: Carro[], vagones?: number[], vueltas?: [number, number][]) { if (!carros.length) return; const paso = path.length / carros.length; carros.forEach((c, i) => { c.u = Math.min(path.length - 1, 30 + (i + this.next() * 0.62) * paso); if (vagones) c.parada = this.vagon(vagones, c); else if (c.parada < Infinity) c.parada += c.u; }); /* Nadie aparece a media vuelta: el anillo arranca vacío. */ if (vueltas) { carros = carros.filter((c) => !vueltas.some(([de, a]) => c.u > de - 8 && c.u < a + 24)); if (!carros.length) return; } const anillos = vueltas?.flatMap(([de, a]) => { const q = altos.find((v) => v.alto < de + 12 && v.salida > de + 12); return q ? [{ cruce: q.cruce, turno: q.turno, de: q.alto + 0.6, a }] : []; }); this.filas.push({ path, way, lane, carros, vueltas, anillos, altos, vagones }); }
   /** Dónde queda la trompa en la próxima estación: cada bus escoge uno de los dos vagones. */
   private vagon(vagones: number[], c: Carro) { const medio = this.largo(c.modelo) / 2, libres = vagones.filter((v) => v + medio > c.u + 45); if (!libres.length) return 1e8; const uno = libres[0], otro = libres[1]; return (otro !== undefined && otro - uno < 45 && this.next() < 0.5 ? otro : uno) + medio; }
   /** Las filas de una vía hundida ruedan por el fondo. */
@@ -69,6 +75,7 @@ export class Traffic {
     const t = this.plan.terrain, noche = air.uNight.value > 0.2; this.tic++; this.reloj += dt; const cuadro = dt;
     if (this.porArrimar.length && this.tic % 60 === 1) this.cuadrar();
     if (eye) for (const b of this.quietos) if (Math.hypot(b.tramos[0].x - eye.x, b.tramos[0].y - eye.y) < reach) b.tramos.forEach((s, k) => { postura(this.base, s.x, s.y, s.z, s.rumbo, s.cabeceo, 0); this.flota.tramo(b.modelo, k, this.base, b.traje, { freno: 1, direccional: 0, luces: noche ? 1 : 0.3, rodado: 0, timon: 0 }); if (k) this.flota.fuelle(b.modelo, this.base, 0, b.tramos[k - 1].cabeceo - s.cabeceo, b.traje.suerte); });
+    this.dando.clear(); for (const f of this.filas) if (f.anillos) for (const g of f.anillos) if (f.carros.some((c) => c.u > g.de && c.u - this.largo(c.modelo) < g.a)) this.dando.add(`${g.cruce} ${g.turno}`);
     for (const f of this.filas) {
       const { path, way, lane, carros, altos } = f, L = path.length;
       // La cinta gira de a poco en cada quiebre del eje para que nadie dé brincos de lado.
@@ -85,9 +92,12 @@ export class Traffic {
           const l = this.semaforos.luz(q.cruce, q.turno); let alto = l === 2 || (l === 1 && tramo > (c.speed * c.speed) / 9);
           // Con el otro lado lleno no se bloquea el cruce.
           if (!alto && lider !== c && lider.u > q.alto + 1 && lider.speed < 1.5 && lider.u - this.largo(lider.modelo) < q.salida + largo + 1) alto = true;
+          // A la glorieta no se entra mientras quede gente de la otra vía dando la vuelta.
+          if (!alto && tramo > -0.5 && f.anillos?.some((g) => g.cruce === q.cruce && this.semaforos.red.lista[g.cruce].turnos > 1 && [...this.dando].some((d) => d !== `${g.cruce} ${g.turno}` && d.startsWith(`${g.cruce} `)))) alto = true;
           if (alto) goal = Math.min(goal, Math.sqrt(Math.max(0, tramo - 0.3) * 4.8));
           if (c.parada > q.alto - 1 && c.parada < q.salida + largo) c.parada = q.salida + largo + 3;
         }
+        if (f.vueltas) for (const [de, a] of f.vueltas) if (c.u > de - 22 && c.u - largo < a) goal = Math.min(goal, c.u < de ? 8 + (de - c.u) * 0.2 : 8);
         if (c.parada < Infinity) { const falta = c.parada - c.u; if (falta < 40) goal = Math.min(goal, Math.sqrt(Math.max(0, falta) * 4.4)); if (falta < 0.5) { detenido = true; goal = 0; if ((c.espera += dt) > 4.5 + c.traje.suerte * 4) { c.espera = 0; c.parada = f.vagones ? this.vagon(f.vagones, c) : c.u + 140 + this.next() * 420; } } }
         c.x = p.x; c.y = p.y;
         if (player && !distante) { const ax = player.x - p.x, ay = player.y - p.y, ahead = ax * p.dx + ay * p.dy, side = Math.abs(ax * p.dy - ay * p.dx); if (ahead > -largo * 0.5 && ahead < 14 && side < 2.4 && (player.z === undefined || Math.abs(player.z - (f.bajo?.(way > 0 ? c.u : L - c.u) ?? t.height(p.x, p.y))) < 2.8)) goal = Math.min(goal, Math.max(0, (ahead - 5) * 0.9)); }

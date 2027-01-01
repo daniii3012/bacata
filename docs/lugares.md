@@ -115,7 +115,7 @@ Ladrillo, árboles y vitrinas. Un pueblo empedrado entre torres.
 | Mercado de las Pulgas | Usaquén | B | 3,9 | Toldos, artesanías y músicos los domingos |
 | Hacienda Santa Bárbara | Usaquén | B | 3,7 | Centro comercial metido en una hacienda |
 | Portal del Norte | Toberín | B | 3,7 | El final de la línea y el comienzo de la sabana |
-| Iglesia de Santa Bárbara | Usaquén | B | 3,6 | Espadaña blanca frente a la plaza de Usaquén |
+| Iglesia de Santa Bárbara | Usaquén | B | 3,6 | Torre blanca con reloj y cúpula ocre sobre la plaza de Usaquén |
 | Calle de los Muebles | El Polo | B | 3,6 | Salas, camas y comedores puestos en el andén |
 | Unicentro | Santa Bárbara | B | 3,5 | El primer gran centro comercial de la ciudad |
 | Estación de Usaquén | Santa Bárbara | B | 3,5 | Andén de ladrillo donde pita el tren turístico |

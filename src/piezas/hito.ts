@@ -15,7 +15,7 @@ export const grande = (cerca: number, lejos: number) => ({ cerca, lejos, sombra:
 
 export class Armado implements Montado {
   readonly grupo = new THREE.Group(); readonly faroles: Farol[] = []; readonly gente: Quieto[] = []; readonly techos: Techo[] = []; readonly rutas: Ring[];
-  readonly s: Sitio; readonly k: Marco; readonly obra = new Masa(); readonly pisos = new Masa(); readonly azar: () => number; private tanda: Tanda;
+  readonly s: Sitio; readonly k: Marco; readonly obra = new Masa(); readonly pisos = new Masa(); /** Pintura sobre la calzada: se dibuja por encima del asfalto también de lejos. */ readonly marcas = new Masa(); readonly azar: () => number; private tanda: Tanda;
   /** `bano`: cuánta luz de noche le llega a cada pieza; negativo es reflector sobre la piedra. */
   constructor(plan: Plan, kit: Kit, readonly h: Hito, private bano: Record<string, number> = {}) {
     this.s = situar(plan, h)!; this.k = new Marco(this.s.punto(0, 0), this.s.punto(1, 0), this.s.z); this.tanda = new Tanda(kit); this.azar = dado(h.id); this.grupo.name = h.id; this.rutas = h.rondas.map((r) => r.map((p) => this.s.punto(...p)));
@@ -34,8 +34,8 @@ export class Armado implements Montado {
   techo(x0: number, x1: number, f0: number, f1: number, z: number, abierto = false) { const s = this.s; this.techos.push({ ring: [s.punto(x0, f0), s.punto(x1, f0), s.punto(x1, f1), s.punto(x0, f1)], z: s.z + z, ...(abierto ? { abierto } : {}) }); }
   cerrar(pinta: Pintura, reparto: Reparto): Montado {
     reparto.sumar(this.h.id, this.tanda);
-    for (const [m, nombre, noche] of [[this.obra, this.h.id, -0.1], [this.pisos, `${this.h.id} pisos`, 0]] as const) {
-      if (!m.tamano) continue; const g = m.malla(pinta.material).geometry, malla = new THREE.InstancedMesh(g, pinta.material, 1); malla.setMatrixAt(0, new THREE.Matrix4()); malla.name = nombre; malla.castShadow = m === this.obra; malla.receiveShadow = true;
+    for (const [m, nombre, noche, mat] of [[this.obra, this.h.id, -0.1, pinta.material], [this.pisos, `${this.h.id} pisos`, 0, pinta.material], [this.marcas, `${this.h.id} marcas`, 0, pinta.suelo]] as const) {
+      if (!m.tamano) continue; const g = m.malla(mat).geometry, malla = new THREE.InstancedMesh(g, mat, 1); malla.setMatrixAt(0, new THREE.Matrix4()); malla.name = nombre; malla.castShadow = m === this.obra; malla.receiveShadow = true;
       for (const [a, w] of [['tinteA', noche], ['tinteB', 0.4]] as const) g.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1, w]), 4)); malla.computeBoundingSphere(); this.grupo.add(malla);
     }
     return this;

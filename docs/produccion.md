@@ -332,6 +332,18 @@ Lo demás es invención de este mundo. Tiene cerca de seis décimas del radio re
 
 La planta, los niveles y los estorbos viven en `src/mundo/virgilio-barco.ts`; el montaje, en `src/piezas/virgilio-barco.ts`, y las piezas, en `piezas/hitos/barco.py`.
 
+## El Monumento a las Banderas, terminado
+
+Las Américas y la Carrera 80 ya no le pasan por encima: el monumento volvió a ser una glorieta. Lo que se tomó del real, leído en la Alcaldía ([cinco datos del monumento](https://bogota.gov.co/mi-ciudad/localidades/kennedy/cinco-datos-historicos-del-monumento-las-banderas-de-bogota-kennedy), [los jardines de 2024](https://bogota.gov.co/mi-ciudad/gobierno/el-monumento-las-banderas-en-bogota-estrena-jardines-y-espacio) y [la restauración](https://bogota.gov.co/asi-vamos/obras/restauracion-del-monumento-las-banderas)) y en [El Tiempo](https://www.eltiempo.com/bogota/restauracion-al-monumento-a-las-banderas-369832): veinte columnas en corona, seis mujeres de concreto en cada una con su atributo (la justicia, la educación, el maíz, la rueda), las hojas de acanto, las astas altas, veintiuna banderas y veinte jardineras en amarillo, rojo, naranja y rosado.
+
+Lo demás es invención de este mundo. Las figuras son propias y van vestidas con túnica; no copian las del escultor Alonso Neira Martínez. Qué país va en cada asta, la bandera de Colombia en la del medio, el tamaño de la isla, las bancas, los reflectores y los pasos pintados también se decidieron aquí. Los escudos de las banderas van resumidos.
+
+- **La isla:** un sol de flores con caminos entre rayo y rayo, un disco de piedra clara con el asta mayor y cuatro bancas, y la corona de columnas al borde. Las banderas ondean todas hacia el mismo lado, cada una a su ritmo.
+- **La vuelta:** carros, buses y articulados llegan derecho, rodean la isla por la derecha y siguen por donde iban. Cada carril tiene su propia curva, de más de diez metros de radio para que doble un articulado, y a la glorieta no se entra mientras quede alguien de la otra vía dando la vuelta.
+- **La noche:** la luz sube desde el piso a las columnas y deja las banderas contra el cielo.
+
+La glorieta es un dato de la avenida (`glorietas`, en `datos/avenidas.json`): de ahí salen la calzada redonda, las manzanas que le dan la curva, los semáforos corridos y el camino de cada carril (`src/calle/glorieta.ts`). Sirve para las que vengan. La planta vive en `src/mundo/banderas.ts`; el montaje, en `src/piezas/banderas.ts`, y las piezas, en `piezas/hitos/banderas.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

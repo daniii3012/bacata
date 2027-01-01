@@ -16,7 +16,7 @@ import { Path, type Ladera } from '../../src/mundo/plano.ts';
 const ROOT = new URL('../../', import.meta.url);
 const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`datos/${name}.json`, ROOT), 'utf8'));
 
-export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; /** Franja verde con ciclorruta a cada lado de la calzada. */ jardin?: number; nodos: (string | Point)[]; papel: string; laderas?: Ladera[] };
+export type Avenue = { id: string; nombre: string; tipo: string; ancho: number; /** Franja verde con ciclorruta a cada lado de la calzada. */ jardin?: number; nodos: (string | Point)[]; papel: string; laderas?: Ladera[]; glorietas?: { x: number; y: number; isla: number; radio: number }[] };
 export type District = { id: string; nombre: string; distrito: string; semillas: Point[]; tipologia: string; calle: number; manzana: Point; giro: number; curva?: number; pisos?: Point; fusiona: string[]; lema: string };
 export type Typology = { id: string; nombre: string; lote?: number; bloque?: Point; separacion?: number; pisos: Point; alturaPiso: number; cubierta: string; fondo?: number; retiro?: number; anden?: number; patio?: boolean; avenida?: number };
 export type Place = { id: string; nombre: string; nivel: 'A' | 'B' | 'C'; categoria: string; real?: Point; pos: Point; giro: number; planta?: Point; despeje?: number; alto?: number; /** Altura fija de su terraza en la ladera. */ cota?: number; puntajes: number[]; puntaje: number; costo: number; interior: boolean; sobreVia?: boolean; /** Hacia dónde da la entrada, en grados desde el giro. */ frente?: number; esencia: string };
@@ -40,9 +40,11 @@ export async function buildCity() {
   const rivers = waters.map((w) => ({ ...w, eje: smooth(w.eje) }));
   // Las estaciones intermedias del cable no son lugares del álbum, pero también necesitan su terraza en la loma.
   const deCable = lines.filter((l) => l.modo === 'cable').flatMap((l) => predios(l.trazado!)).filter((o) => !places.some((p) => p.planta && Math.hypot(p.pos[0] - o.pos[0], p.pos[1] - o.pos[1]) < 5)).map((o) => rectangle(o.pos, [HUELLA[0] + 4, HUELLA[1] + 4], o.giro));
-  const asphalt = union(roads.flatMap((r) => ribbon(r.line, r.ancho, true)));
+  // Donde hay glorieta la calzada es un círculo entero y las manzanas le dan la curva.
+  const redondeles = roads.flatMap((r) => (r.glorietas ?? []).map((g): Ring => Array.from({ length: 72 }, (_, i): Point => [g.x + Math.cos((i / 36) * Math.PI) * g.radio, g.y + Math.sin((i / 36) * Math.PI) * g.radio])));
+  const asphalt = union([...roads.flatMap((r) => ribbon(r.line, r.ancho, true)), ...redondeles]);
   // Lo que la vía le quita a las manzanas: calzada más franja verde.
-  const reserva = union(roads.flatMap((r) => ribbon(r.line, r.ancho + 2 * (r.jardin ?? 0), true)));
+  const reserva = union([...roads.flatMap((r) => ribbon(r.line, r.ancho + 2 * (r.jardin ?? 0), true)), ...redondeles]);
   const water = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho)));
   const banks = union(rivers.flatMap((r) => ribbon(r.eje, r.ancho + 2 * (r.ronda ?? 10))));
   const parks = greens.filter((g) => !['lago', 'asfalto', 'cultivo'].includes(g.tipo)).map((g) => g.poligono);
@@ -304,7 +306,7 @@ export async function buildCity() {
   for (const via of roads) { if (!via.jardin) continue;
     const path = new Path(via.line), medio = via.ancho / 2, J = via.jardin, cerca = (p: Point, m: number) => (tramosVia.get(`${Math.floor(p[0] / 60)},${Math.floor(p[1] / 60)}`) ?? []).some((o) => o.via !== via.id && distanceToLine(p, [o.a, o.b]) < o.medio + m);
     for (const w of [1, -1]) {
-      const at = (d: number, lado: number): Point => { const s = path.sample(d); return [s.x + s.dy * w * (medio + lado), s.y - s.dx * w * (medio + lado)]; }, pasa = (d: number) => lleno(at(d, J + 2)) && inside(at(d, J), relief.perimetro) && !cerca(at(d, 0), 0.6) && !cerca(at(d, J), 0.6) && !enRio(at(d, J / 2));
+      const at = (d: number, lado: number): Point => { const s = path.sample(d); return [s.x + s.dy * w * (medio + lado), s.y - s.dx * w * (medio + lado)]; }, pasa = (d: number) => lleno(at(d, J + 2)) && inside(at(d, J), relief.perimetro) && !(via.glorietas ?? []).some((g) => Math.min(Math.hypot(at(d, 0)[0] - g.x, at(d, 0)[1] - g.y), Math.hypot(at(d, J)[0] - g.x, at(d, J)[1] - g.y)) < g.radio + 1) && !cerca(at(d, 0), 0.6) && !cerca(at(d, J), 0.6) && !enRio(at(d, J / 2));
       const tramos: [number, number][] = []; let de = -1; for (let d = 0; d <= path.length + 2; d += 2) { const si = d <= path.length && pasa(d); if (si && de < 0) de = d; if (!si && de >= 0) { if (tramos.length && de - tramos.at(-1)![1] < 5) tramos.at(-1)![1] = d - 2; else tramos.push([de, d - 2]); de = -1; } }
       const franja = (a: number, b: number, l0: number, l1: number): Ring => { const n = Math.max(1, Math.ceil((b - a) / 9)), ds = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), r = [...ds.map((d) => at(d, l0)), ...ds.reverse().map((d) => at(d, l1))]; return area(r) < 0 ? r.reverse() : r; };
       const sale = (r: Ring, m: number) => { const [x, y] = r[0], junto = parcels.filter((q) => Math.hypot(q[0][0] - x, q[0][1] - y) < 420); return junto.length && intersection([r], junto).length ? shapes(difference([r], offset(junto, m))).map((s) => s.outer).filter((q) => Math.abs(area(q)) > 14) : [r]; };
@@ -379,7 +381,7 @@ async function write(city: City) {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
     pueblos: (city.relief.pueblos ?? []).map((p) => dm(p.contorno)),
-    avenidas: city.avenues.map(({ id, nombre, tipo, ancho, jardin, line, laderas }) => ({ id, nombre, tipo, ancho, jardin, laderas, eje: dm(line) })),
+    avenidas: city.avenues.map(({ id, nombre, tipo, ancho, jardin, line, laderas, glorietas }) => ({ id, nombre, tipo, ancho, jardin, laderas, glorietas, eje: dm(line) })),
     barrios: city.districts,
     tramas: city.tramas.map((t) => ({ b: t.b, u: t.u, v: t.v, p: t.contornos.map(dm) })),
     manzanas: city.blocks.map((b) => ({ b: b.district, p: dm(b.shape.outer), h: b.shape.holes.map(dm), ...(city.orillas.has(b) ? { o: 1 } : {}) })),
