@@ -290,7 +290,7 @@ export class Crowd {
       const cede = this.ceder(w, x, y, rapido, dt); if (!w.trota && !w.solo && !w.perros.length) { if (w.pausa > 0) w.pausa -= dt; else if ((w.para -= dt) < 0) { w.pausa = 3.5 + azar(w.id + this.t) * 6; w.para = 25 + azar(w.id * 3 + this.t) * 70; } } const quiere = w.pausa > 0 ? 0 : cede; w.paso += (quiere - w.paso) * Math.min(1, dt * 3.4);
       w.at = (w.at + w.speed * w.paso * w.way * dt + w.path.length) % w.path.length; if (noche > 0.3 && azar(w.id + 0.9) < (SE_RECOGE[w.quien] ?? 0.4) * noche) continue;
       const L = w.path.length, en = (d: number, lado: number) => { const s = (w.at + d * w.way + L * 2) % L, p = w.path.sample(s), a = w.path.sample((s - 0.5 + L) % L), b = w.path.sample((s + 0.5) % L), dx = (b.x - a.x) * w.way || p.dx, dy = (b.y - a.y) * w.way || p.dy, l = Math.hypot(dx, dy) || 1; return { x: p.x + p.dy * w.lane + (dy / l) * lado, y: p.y - p.dx * w.lane - (dx / l) * lado, dx, dy }; }, medio = w.junto ? w.junto.lado / 2 : 0, p = en(0, (w.quite ?? 0) - medio), talla = 0.94 + azar(w.id) * 0.12;
-      if (aPie && !w.solo && Math.abs(p.x - x) + Math.abs(p.y - y) < 5) this.cuerpos.push([p.x, p.y, 0.2]);
+      if (aPie && !w.solo && Math.abs(p.x - x) + Math.abs(p.y - y) < 5 && Math.abs(this.plan.terrain.height(p.x, p.y) - alto) < 2.4) this.cuerpos.push([p.x, p.y, 0.2]);
       // Cada quien tiene su zancada: a más velocidad, paso más largo.
       const fase = (alto: number, q: Quien) => (w.at * w.way * (w.trota ? 2.5 : 4.95 - 0.55 * w.speed)) / (alto * (TALLA[q] ?? 1)) + w.id, fuerza = (w.trota ? 1.5 : 0.62 + 0.3 * w.speed) * w.paso;
       if (!w.solo) {

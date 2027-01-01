@@ -5,12 +5,13 @@ import { siembraDe, situar, type Hito } from './hito.ts';
 import { LOURDES } from './lourdes.ts';
 import { MUSEO } from './museo-oro.ts';
 import { PALACIO } from './palacio.ts';
+import { PANOPTICO } from './panoptico.ts';
 import { inside, type Plan, type Ring } from './plano.ts';
 import { SANTANDER } from './santander.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
 import { VICTORINO } from './victorino.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });
@@ -19,6 +20,9 @@ export const huecosDe = (plan: Plan, id: string): Ring[] => { const h = hitoDe(i
 export const huecosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.huecos);
 export const siembraDeHitos = (plan: Plan) => HITOS.flatMap((h) => siembraDe(plan, h));
 export const pradosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.prados ?? []);
+/** Dice si un punto cae en un cantero de los que quedan a ras del piso. */
+export function cespedDeHitos(plan: Plan) { const r = enMundo(plan, (h) => h.cesped ?? []).map((ring) => ({ ring, x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) })); return (x: number, y: number) => r.some((c) => x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1 && inside([x, y], c.ring)); }
+export const canterosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.cesped ?? []);
 /** Dice si en un punto puede crecer el monte: en lo construido, no. */
 export const libreDeHitos = (plan: Plan) => { const r = enMundo(plan, (h) => h.claros ?? []); return (x: number, y: number) => !r.some((o) => inside([x, y], o)); };
 export const andableDeHitos = (plan: Plan) => enMundo(plan, (h) => h.andable);

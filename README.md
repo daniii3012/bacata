@@ -31,6 +31,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La Ofrenda, con todo el oro prendido](docs/capturas/museo-oro-ofrenda.jpg) | ![La balsa en su sala](docs/capturas/museo-oro-balsa.jpg) |
 | ![El Parque Santander, con el Museo del Oro al fondo](docs/capturas/parque-santander.jpg) | ![Las letras del parque de noche](docs/capturas/parque-santander-noche.jpg) |
 | ![San Victorino, con la Mariposa en su espejo de agua](docs/capturas/san-victorino.jpg) | ![Una calle de toldos de noche](docs/capturas/san-victorino-noche.jpg) |
+| ![El Museo Nacional, la vieja cárcel en cruz](docs/capturas/museo-nacional.jpg) | ![La rotonda, con sus dos balcones y el aerolito](docs/capturas/museo-nacional-rotonda.jpg) |
+| ![La galería de pintura del último piso](docs/capturas/museo-nacional-galeria.jpg) | ![El frontis al caer la tarde](docs/capturas/museo-nacional-atardecer.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |
@@ -49,7 +51,7 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![Una calle de barrio en Kennedy](docs/capturas/barrio-dia.jpg) | ![Una calle que baja la loma](docs/capturas/barrio-loma.jpg) |
 | ![El vendedor de verduras y su romana](docs/capturas/vendedor-barrio.jpg) | ![Tejados de barrio de noche](docs/capturas/barrio-noche.jpg) |
 | ![Una casa inglesa en Teusaquillo](docs/capturas/teusaquillo.jpg) | ![Edificios de ladrillo en el Chicó](docs/capturas/chico-ladrillo.jpg) |
-| ![San Victorino](docs/capturas/san-victorino.jpg) | ![La Calle 18 de noche](docs/capturas/comercio-noche.jpg) |
+| ![Un callejón de La Candelaria](docs/capturas/candelaria-callejon.jpg) | ![La Calle 18 de noche](docs/capturas/comercio-noche.jpg) |
 | ![Una buseta de las de antes](docs/capturas/buseta.jpg) | ![La misma buseta con la puerta abierta, de noche](docs/capturas/buseta-noche.jpg) |
 | ![Una plaza de mercado de noche, por dentro](docs/capturas/mercado-noche.jpg) | ![La Plaza de La Perseverancia](docs/capturas/plaza-perseverancia.jpg) |
 | ![La Plaza de Las Cruces con la luz prendida](docs/capturas/plaza-las-cruces.jpg) | ![El cable y la loma de noche](docs/capturas/cable-noche.jpg) |

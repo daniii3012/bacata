@@ -292,6 +292,22 @@ Lo que la hace San Victorino es el comercio. Al occidente hay una calle entera d
 
 Las medidas y los estorbos viven en `src/mundo/victorino.ts`, el montaje en `src/piezas/victorino.ts` y las piezas (la mariposa, tres toldos y nueve puestos) en `piezas/hitos/victorino.py`.
 
+## El Museo Nacional, terminado
+
+Es el primer edificio de Bacatá con varios pisos que se caminan uno encima del otro. El de verdad fue cárcel antes que museo: una cruz griega [de Thomas Reed](https://en.wikipedia.org/wiki/National_Museum_of_Colombia), con [forma de panóptico y muros de piedra y ladrillo](https://www.metrocuadrado.com/noticias/actualidad/el-museo-nacional-de-colombia-una-obra-arquitectonica-con-mucha-historia-2689). Esa idea manda en la versión de acá: desde la rotonda se ven los cuatro brazos, los dos balcones corridos y la luz de la linterna.
+
+De [una visita contada por El Tiempo](https://www.eltiempo.com/cultura/arte-y-teatro/museo-nacional-de-colombia-que-objetos-hay-y-cuantas-salas-tiene-en-sus-200-anos-790651) vienen la entrada por la Séptima, la fachada de piedra con doce columnas y arco de rejas negras, el escudo, las letras doradas, los bustos de la entrada y el aerolito en el centro del primer piso.
+
+Lo demás es invención de este mundo, y conviene no tomarlo por el museo real: la explanada con gradas y palmas, las garitas, los cuatro jardines, el color de los muros, el número de celdas, el reparto de las salas y todo lo que se exhibe. Ninguna pieza copia una obra con autor.
+
+- **Primer piso:** naves con bóvedas de ladrillo entre machones de piedra. Un brazo lleva guardianes de piedra y un jaguar; otro, barro y tejidos; detrás de la escalera hay un café que da al jardín.
+- **Segundo piso:** cuarenta y ocho celdas con su reja. Unas tienen el catre, el balde y los días contados en la pared; otras, un herbario, un mapa a medio hacer o los hilos de un telar.
+- **Tercer piso:** una sola sala bajo cerchas de madera, con quince cuadros, máscaras de carnaval, instrumentos, una bicicleta, una chiva y mesas para leer.
+
+Para que los pisos se apilen, un hito puede decir con `altos` qué alturas se pisan en cada punto además de la planta baja, y quien camina se queda en la que viene pisando. Los cielos rasos, las lámparas y la gente también miran la altura. Las medidas y los estorbos viven en `src/mundo/panoptico.ts`, el montaje en `src/piezas/panoptico.ts`, el edificio en `piezas/hitos/panoptico.py` y lo que se exhibe en `piezas/hitos/acervo.py`.
+
+De paso, el sorteo de edificios ahora sale del sitio de cada manzana y no de su número de orden: abrirle campo a un lugar ya no cambia los edificios del resto de la ciudad. Y las vistas de `datos/vistas.json` quedaron protegidas: un edificio que cruce una de esas líneas se queda con menos pisos.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

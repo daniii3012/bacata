@@ -165,13 +165,26 @@ export async function buildCity() {
   const curbs = roads.filter((r) => r.tipo !== 'peatonal').flatMap((r) => r.line.slice(1).map((b, i) => ({ a: r.line[i], b, reach: r.ancho / 2 + (r.jardin ?? 0) + 26 })));
   const nearAvenue = (p: Point) => curbs.some(({ a, b, reach }) => Math.abs(p[0] - (a[0] + b[0]) / 2) < reach + 14 && Math.abs(p[1] - (a[1] + b[1]) / 2) < reach + 14 && distanceToLine(p, [a, b]) < reach);
 
-  blocks.forEach(({ shape, district }, number) => {
+  // Conos visuales: lo que cruza una vista diseñada se queda por debajo de la línea que va del ojo a la mitad del destino.
+  const conos = (await load<{ desde: Point; hacia: string; sobre?: string; altura?: number }[]>('vistas')).map(({ desde, hacia, sobre, altura }) => {
+    const meta = places.find((p) => p.id === hacia)!, largo = Math.hypot(meta.pos[0] - desde[0], meta.pos[1] - desde[1]);
+    const ojo = sample(terrain, desde) + (places.find((p) => p.id === sobre)?.alto ?? 0) + 1.7;
+    return { desde, ojo, rumbo: [(meta.pos[0] - desde[0]) / largo, (meta.pos[1] - desde[1]) / largo] as Point, hasta: largo - (meta.planta ? Math.max(...meta.planta) / 2 : 12), sube: (sample(terrain, meta.pos) + (altura ?? meta.alto ?? 6) * 0.5 - ojo) / largo };
+  });
+  const techo = (ring: Ring) => Math.min(...conos.map(({ desde, ojo, rumbo: [x, y], hasta, sube }) => {
+    const lejos = ring.map((p) => (p[0] - desde[0]) * x + (p[1] - desde[1]) * y), lado = ring.map((p) => (p[0] - desde[0]) * y - (p[1] - desde[1]) * x);
+    const [de, a] = [Math.min(...lejos), Math.max(...lejos)];
+    return a < 3 || de > hasta || Math.min(...lado) > 2 || Math.max(...lado) < -2 ? Infinity : ojo + Math.min(sube * Math.max(de, 3), sube * a);
+  }));
+
+  blocks.forEach(({ shape, district }) => {
     const d = districts[district];
     const type = kind.get(d.tipologia)!;
-    const next = random(`${d.id} ${number}`);
     const floors = d.pisos ?? type.pisos;
     const size = Math.abs(area(shape.outer));
     const middle = centroid(shape.outer);
+    // El sorteo sale del sitio de la manzana: abrirle campo a un lugar no cambia los edificios del resto de la ciudad.
+    const next = random(`${d.id} ${middle.map((v) => v.toFixed(1)).join(' ')}`);
     if (size < 260 || (size < 1500 && next() < 0.06)) { pockets.push(shape.outer); return; }
     const add = (ring: Ring, bonus = 0) => {
       const outline = clean(ring);
@@ -179,8 +192,8 @@ export async function buildCity() {
       const c = centroid(outline), under = passes.has(`${Math.floor(c[0] / 60)},${Math.floor(c[1] / 60)}`) ? ribbonsNear(corridor, c, 45) : [];
       if (under.length && intersection(under, [outline]).length) return;
       const spread = Math.pow(next(), 1.5);
-      const count = Math.round(floors[0] + (floors[1] - floors[0]) * spread) + bonus;
       const base = Math.min(...outline.map((p) => sample(terrain, p)));
+      const count = Math.max(1, Math.min(Math.round(floors[0] + (floors[1] - floors[0]) * spread) + bonus, Math.floor((techo(outline) - base) / type.alturaPiso)));
       let roof = type.cubierta;
       if (roof === 'mixta') roof = next() < 0.45 ? 'teja' : 'terraza';
       buildings.push({ ring: outline, height: count * type.alturaPiso, roof, district, tint: Math.floor(next() * 256), base });

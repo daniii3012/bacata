@@ -269,8 +269,8 @@ export class Detail {
 
   private lamps: [number, number, number][] = [];
   /** Escoge las lámparas que más se notan. Bajo techo solo cuentan las del cuarto. */
-  alumbrar(x: number, y: number) {
-    const dentro = this.world.encerrado(x, y), peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...[...this.faroles, ...this.vivos].filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
+  alumbrar(x: number, y: number, z?: number) {
+    const dentro = this.world.encerrado(x, y), /* En un edificio de varios pisos, las del piso de arriba pesan como si quedaran lejos. */ nivel = (f: Farol) => (dentro && z !== undefined ? Math.max(0, Math.abs(f[1] - z - 2.5) - 2.5) * 5 : 0), peso = (f: Farol) => ((f[0] - x) ** 2 + (f[2] + y) ** 2 + nivel(f) ** 2 + 4) / f[3], todas: Farol[] = [...(dentro ? [] : this.lamps.map(([a, b, c]): Farol => [a, b, c, 1, false])), ...[...this.faroles, ...this.vivos].filter((f) => f[4] === dentro && Math.abs(f[0] - x) < 45 && Math.abs(f[2] + y) < 45)].sort((a, b) => peso(a) - peso(b));
     air.uAdentro.value = dentro ? 1 : 0; air.uLamps.value.forEach((v, n) => { const f = todas[n]; if (f) v.set(f[0], f[1], f[2], f[3]); else v.set(0, -9e3, 0, 0); });
   }
 

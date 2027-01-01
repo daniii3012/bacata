@@ -16,7 +16,8 @@ export type Hito = {
   /** Círculo que lo encierra, para descartar rápido. */ centro: Point; radio: number;
   /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. `crudo` da el terreno contado desde la misma cota. */
   pisos: { loma?: number; en(x: number, f: number, crudo: Crudo): number | undefined }[];
-  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[]; /** Donde el bosque del cerro no siembra nada. */ claros?: Ring[];
+  /** Lo que se pisa por encima de eso: pisos altos y escaleras entre ellos, todas las alturas de un punto. */ altos?(x: number, f: number): number[];
+  topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[]; /** Canteros con pasto a ras del piso del hito. */ cesped?: Ring[]; /** Donde el bosque del cerro no siembra nada. */ claros?: Ring[];
   /** Macizos que se ven cuando las piezas ya no se dibujan: van metidos detrás de ellas. */ macizos?: Prisma[];
   /** El barrio le pone su andén alrededor. */ anden?: boolean | /** También abierto en los huecos, para pisos más bajos que la acera. */ 'calado'; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
 };
@@ -47,5 +48,6 @@ export const siembraDe = (plan: Plan, h: Hito): Spot[] => { const s = situar(pla
 /** Pone sus pisos en el terreno y sus estorbos en la lista. */
 export function asentar(plan: Plan, h: Hito, colliders: Tope[]) {
   const s = situar(plan, h); if (!s) return; const t = plan.terrain, [cx, cy] = s.punto(...h.centro), r = h.radio; colliders.push(...topesEn(s, h)); const crudo: Crudo = (x, f) => t.crudo(...s.punto(x, f)) - s.z;
+  if (h.altos) t.altos.push((x, y) => (Math.abs(x - cx) > r || Math.abs(y - cy) > r ? [] : h.altos!(...s.local([x, y])).map((z) => s.z + z)));
   for (const { loma, en } of h.pisos) t.parches.push({ alza: loma ?? 0, obra: true, en(x, y) { if (Math.abs(x - cx) > r || Math.abs(y - cy) > r) return undefined; const v = en(...s.local([x, y]), crudo); if (v === undefined) return undefined; const z = s.z + v - (loma ?? 0); return loma === undefined || z > t.crudo(x, y) ? z : undefined; } });
 }

@@ -70,6 +70,8 @@ export class Parche {
 export class Terrain {
   /** Pisos hechos a mano que mandan sobre la rejilla: cuadras de autor y atrios. */
   parches: { en(x: number, y: number): number | undefined; /** Cuánto sube el piso sobre esa altura. */ alza?: number; /** Piso en alto de un edificio: la calle de al lado no se arrima a él. */ obra?: boolean }[] = [];
+  /** Pisos de arriba de un edificio: todas las alturas que se pueden pisar en un punto, además de la planta baja. */
+  altos: ((x: number, y: number) => number[])[] = [];
   readonly x0: number; readonly y0: number; readonly step: number; readonly columns: number; readonly rows: number; readonly data: Int16Array;
   constructor(x0: number, y0: number, step: number, columns: number, rows: number, data: Int16Array) { this.x0 = x0; this.y0 = y0; this.step = step; this.columns = columns; this.rows = rows; this.data = data; }
   at(column: number, row: number) {

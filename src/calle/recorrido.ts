@@ -218,7 +218,7 @@ export class Drive {
     const v = this.vehicle, t = this.plan.terrain, [far, high] = v.camera, a = this.heading + this.orbit;
     const target = new THREE.Vector3(this.x, this.z + (v.id === 'cable' ? -2 : Math.min(3.2, high * 0.56)), -this.y);
     let reach = far * (1 + Math.min(0.22, Math.abs(this.speed) / 120));
-    const raso = v.manejo === 'pie' ? this.world.raso(this.x, this.y) : undefined; if (raso !== undefined) reach = Math.min(reach, 3.1);
+    const raso = v.manejo === 'pie' ? this.world.raso(this.x, this.y, this.z) : undefined; if (raso !== undefined) reach = Math.min(reach, 3.1);
     const up = Math.min(high + this.lift * far, raso === undefined ? Infinity : raso - this.z - 0.5);
     // Acorta la cámara si un edificio se mete entre ella y el vehículo.
     if (v.id !== 'cable') for (let d = 0.9; d <= reach; d += 0.3) { const px = this.x - Math.sin(a) * d, py = this.y - Math.cos(a) * d; if (this.world.roof(px, py, this.z) > this.z + up * (d / reach) + 0.3) { reach = Math.max(raso === undefined ? 1.6 : 0.9, d - Math.max(raso === undefined ? 0.8 : 0.35, far * 0.08 * (raso === undefined ? 1 : 0))); break; } }

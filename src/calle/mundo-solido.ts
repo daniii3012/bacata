@@ -7,7 +7,7 @@ import { AUDITORIO, esquinas, HONDO, pisos, VANOS } from '../mundo/macarena.ts';
 import { laderas, type Laderas } from '../mundo/laderas.ts';
 import { ACERA_F, ALTO, ANDEN, CALLEJON, CAMINO, CASA, CONTORNO, espalda, GRADAS as PELDANOS, LOTE, MIRADOR, PLAZOLETA, quinta, TAPIA } from '../mundo/quinta-bolivar.ts';
 import { ANDABLE, catedral } from '../mundo/catedral.ts';
-import { andableDeHitos, pradosDeHitos } from '../mundo/hitos.ts';
+import { andableDeHitos, canterosDeHitos, pradosDeHitos } from '../mundo/hitos.ts';
 import { ALTA, cima, EXPLANADA, GRADAS, NAVE, PASOS, PATIO, TELE, TERRAZA } from '../mundo/monserrate.ts';
 import { inside, type Plan, type Point, type Ring } from '../mundo/plano.ts';
 import { empuje, type Bulto } from './bultos.ts';
@@ -15,6 +15,8 @@ import { empuje, type Bulto } from './bultos.ts';
 const CELL = 24, FINE = 2.5;
 /** Lo que se sube sin saltar: un escalón alto. De ahí para arriba, frena. */
 const SALTO = 0.45;
+/** Hasta dónde, por encima de los pies, un piso alto sigue siendo el que se viene pisando: cabe el tramo de escalera que se sube en un paso. */
+const SUBE = 0.66;
 export const FIELD = 0, STREET = 1, WATER = 2, BLOCK = 3, PLAZA = 4, ADOQUIN = 5;
 /** Piso duro de a pie: la losa de una plaza o el adoquín de una calle peatonal, que va casi a ras. */
 export const losa = (piso: number) => piso === PLAZA || piso === ADOQUIN;
@@ -71,7 +73,7 @@ export class SolidWorld {
     { const q = quinta(plan), caja = (x0: number, x1: number, f0: number, f1: number): Ring => [[x0, f0], [x1, f0], [x1, f1], [x0, f1]]; if (q) { const pinta = (r: Ring, que: number) => this.paint(r.map((p) => q.punto(...p)), que), L = LOTE, T = TAPIA; pinta(CONTORNO, BLOCK); pinta([[T.x0 + 0.8, T.f1 - 0.8], [T.x1 - 0.8, T.f1 - 0.8], [T.x1 - 0.8, espalda(T.x1) + 1.2], [T.x0 + 0.8, espalda(T.x0) + 1.2]], FIELD); for (const [a, b] of [[T.x0, PLAZOLETA.x0], [PLAZOLETA.x1, T.x1]]) pinta(caja(a, b, T.f1, ACERA_F), FIELD);
       const C = CASA, m = CAMINO.medio + 0.4, w = CALLEJON + 0.3; for (const r of [caja(PLAZOLETA.x0, PLAZOLETA.x1, T.f1, L.f1), caja(-m, m, ANDEN.f1, T.f1 + 1), caja(-w, w, ALTO.f0, ANDEN.f0 + 0.3), caja(ALTO.x0 - 0.4, ALTO.x1 + 0.3, ALTO.f1 - 0.5, C.fin), ...PELDANOS.map((g) => { const [cx, cf] = [0, 1].map((e) => g.ring.reduce((v, p) => v + p[e], 0) / 4); return g.ring.map((p): Point => { const d = Math.hypot(p[0] - cx, p[1] - cf) || 1; return [p[0] + ((p[0] - cx) / d) * 0.55, p[1] + ((p[1] - cf) / d) * 0.55]; }); }), Array.from({ length: 12 }, (_, i): Point => [MIRADOR.x + (MIRADOR.r + 0.4) * Math.cos(i * 0.5236), MIRADOR.f + (MIRADOR.r + 0.4) * Math.sin(i * 0.5236)])]) pinta(r, PLAZA); } }
     { const q = cima(plan), caja = (o: { x: number; f: number; largo: number; ancho: number }): Ring => [[o.x - o.largo, o.f], [o.x, o.f], [o.x, o.f + o.ancho], [o.x - o.largo, o.f + o.ancho]]; if (q) for (const r of [TERRAZA, EXPLANADA, PATIO, [[-14.5, NAVE.fin - 11], [11.7, NAVE.fin - 11], [11.7, 1], [-14.5, 1]] as Ring, ...GRADAS.map((g) => g.ring), ...PASOS.map((p) => p.ring), caja(ALTA), caja(TELE)]) this.paint(r.map((p) => q.punto(...p)), PLAZA); }
-    { const q = catedral(plan); if (q) for (const r of ANDABLE) this.paint(r.map((p) => q.punto(...p)), PLAZA); } for (const r of pradosDeHitos(plan)) this.paint(r, FIELD); for (const r of andableDeHitos(plan)) this.paint(r, PLAZA);
+    { const q = catedral(plan); if (q) for (const r of ANDABLE) this.paint(r.map((p) => q.punto(...p)), PLAZA); } for (const r of pradosDeHitos(plan)) this.paint(r, FIELD); for (const r of andableDeHitos(plan)) this.paint(r, PLAZA); for (const r of canterosDeHitos(plan)) this.paint(r, FIELD);
     // La sede de la Macarena: nada de pasto bajo sus pisos.
     for (const p of pisos()) this.paint(esquinas(p.t), PLAZA); for (const v of VANOS) this.paint(esquinas([v.x0, v.x1, v.frente - 4, v.frente + HONDO]), PLAZA); this.paint(esquinas(AUDITORIO.t), PLAZA);
   }
@@ -96,9 +98,10 @@ export class SolidWorld {
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.3) continue; const p = h.tablero(x, y); return p && z > this.plan.terrain.height(x, y) - 2.6 ? (p.t.pie ? (p.t.propio ? 0.17 : 0.05) : Math.abs(p.lado) > p.t.calzada ? 0.18 : 0.05) : 0.05; }
     return this.suave(x, y, anden);
   }
-  /** Altura del piso para quien está a `z`: en un puente hay dos, el tablero y la calzada de abajo. */
+  /** Altura del piso para quien está a `z`: en un puente hay dos, el tablero y la calzada de abajo; en un edificio, uno por planta. */
   piso(x: number, y: number, z = Infinity) {
-    const g = this.loma.suelo(x, y) ?? this.plan.terrain.height(x, y);
+    let g = this.loma.suelo(x, y) ?? this.plan.terrain.height(x, y);
+    if (z < Infinity) for (const a of this.plan.terrain.altos) for (const h of a(x, y)) if (h > g && h < z + SUBE) g = h;
     for (const h of this.hundidas) { const u = h.ubica(x, y); if (!u || u.h < 0.02) continue; return z > g - 2.6 && h.tablero(x, y) ? g : h.corte(u, x, y); }
     return g;
   }
@@ -137,8 +140,8 @@ export class SolidWorld {
     }
     return { x, y, hit };
   }
-  /** Cielo raso sobre un punto, si está bajo techo. */
-  raso(x: number, y: number) { return this.techos.find((t) => inside([x, y], t.ring))?.z; }
+  /** Cielo raso sobre un punto, si está bajo techo. Con `z`, el primero que queda por encima de esa altura: en un edificio hay uno por piso. */
+  raso(x: number, y: number, z?: number) { if (z === undefined) return this.techos.find((t) => inside([x, y], t.ring))?.z; let r: number | undefined; for (const t of this.techos) if (t.z > z + 1.2 && (r === undefined || t.z < r) && inside([x, y], t.ring)) r = t.z; return r; }
   /** Bajo un techo sin paredes, como el de una estación o una plaza de mercado, sigue llegando la luz de la calle. */
   encerrado(x: number, y: number) { return this.techos.some((t) => !t.abierto && inside([x, y], t.ring)); }
   /** Altura del techo sobre un punto, o −∞ si está despejado. Con `z`, no cuenta lo que quede por encima de un paso. */
