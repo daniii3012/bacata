@@ -344,6 +344,18 @@ Lo demás es invención de este mundo. Las figuras son propias y van vestidas co
 
 La glorieta es un dato de la avenida (`glorietas`, en `datos/avenidas.json`): de ahí salen la calzada redonda, las manzanas que le dan la curva, los semáforos corridos y el camino de cada carril (`src/calle/glorieta.ts`). Sirve para las que vengan. La planta vive en `src/mundo/banderas.ts`; el montaje, en `src/piezas/banderas.ts`, y las piezas, en `piezas/hitos/banderas.py`.
 
+## El Santuario del 20 de Julio, terminado
+
+El santuario del Divino Niño ya no es un volumen blanco: tiene su plazoleta, su templo, el camarín y el patio de la casa, y por todo eso se camina sin cortes. Lo que se tomó del real se leyó en la [ficha del patrimonio distrital](https://mail.culturarecreacionydeporte.gov.co/sites/default/files/2026-02/20243300349113_anexo_ficha_de_valoracion_individual-iglesia_20_de_julio.pdf) y en [El Tiempo](https://www.eltiempo.com/bogota/la-iglesia-del-nino-jesus-sera-remodelada-277864): la fachada de ladrillo con hileras de dos tonos y adornos de cemento, el porche amarillo, la torre del reloj con su aguja, las tres naves, la capilla de la imagen detrás del altar, la Casa Salesiana de tres pisos con galerías de arcos, el colegio de cuatro y la cubierta redonda en panal.
+
+Lo demás es invención de este mundo. Las medidas van cerca de nueve décimas de las reales. El panal cubre aquí el patio, con una fuente debajo. También son propios la forma del camarín, el mural, los vitrales, los puestos en calle de honor, la cancha pintada, la carpa y el muro que sostiene la loma. La casa y el colegio se ven por fuera; adentro no se entra, salvo por el zaguán.
+
+- **La plazoleta:** diez puestos de imágenes, velas y estampas hacen calle hasta la puerta, con carritos de comida alrededor. El andén sube tres gradas y corre parejo frente al templo, la casa y el colegio.
+- **El templo:** columnas grises de capitel dorado, bancas con gente rezando y el mural de planos al fondo. A cada lado del altar hay un paso al camarín de vidrio, donde el Niño recibe de cara a la luz.
+- **El patio:** se entra por el zaguán o por las dos puertas del costado derecho de la nave.
+
+La planta vive en `src/mundo/veinte-julio.ts`; el montaje, en `src/piezas/veinte-julio.ts`, y las piezas, en `piezas/hitos/julio.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
