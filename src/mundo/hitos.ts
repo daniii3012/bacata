@@ -12,8 +12,9 @@ import { SANTANDER } from './santander.ts';
 import { TORRES_PARQUE } from './torres-parque.ts';
 import { USAQUEN } from './usaquen.ts';
 import { VICTORINO } from './victorino.ts';
+import { VIRGILIO_BARCO } from './virgilio-barco.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => { const s = situar(plan, h); return s ? que(h).map((r) => r.map((p) => s.punto(...p))) : []; });

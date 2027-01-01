@@ -19,7 +19,7 @@ export type Hito = {
   /** Lo que se pisa por encima de eso: pisos altos y escaleras entre ellos, todas las alturas de un punto. */ altos?(x: number, f: number): number[];
   topes(): Tope[]; /** Donde la loma pasaría por encima del piso. */ huecos: Ring[]; andable: Ring[]; rondas: Ring[]; bultos: Bulto[]; /** Lo mismo para plantas que no son cajas. */ prismas?: Prisma[]; /** Jardín propio pegado al terreno. */ prados?: Ring[]; /** Canteros con pasto a ras del piso del hito. */ cesped?: Ring[]; /** Donde el bosque del cerro no siembra nada. */ claros?: Ring[];
   /** Macizos que se ven cuando las piezas ya no se dibujan: van metidos detrás de ellas. */ macizos?: Prisma[];
-  /** El barrio le pone su andén alrededor. */ anden?: boolean | /** También abierto en los huecos, para pisos más bajos que la acera. */ 'calado'; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number][];
+  /** El barrio le pone su andén alrededor. */ anden?: boolean | /** También abierto en los huecos, para pisos más bajos que la acera. */ 'calado'; /** Árboles y matas propios, con su especie y cuánto se levanta su tierra. */ siembra?: [x: number, f: number, talla: number, especie: Species, alza?: number, /** La altura va contada desde la cota cero, no desde el terreno. */ fija?: boolean][];
 };
 
 export const caja = (x0: number, x1: number, f0: number, f1: number): Ring => [[Math.min(x0, x1), Math.min(f0, f1)], [Math.max(x0, x1), Math.min(f0, f1)], [Math.max(x0, x1), Math.max(f0, f1)], [Math.min(x0, x1), Math.max(f0, f1)]];
@@ -43,7 +43,7 @@ export const topesEn = (s: Sitio, h: Hito): Tope[] => h.topes().map((t) => ({ ri
 export function pisoDe(h: Hito, x: number, f: number, losa = -Infinity, crudo: Crudo = () => 0) { for (const p of h.pisos) { const v = p.en(x, f, crudo); if (v !== undefined && (p.loma === undefined || v > losa)) return v; } return undefined; }
 
 /** Lo sembrado, en su lugar del mundo. */
-export const siembraDe = (plan: Plan, h: Hito): Spot[] => { const s = situar(plan, h); return s ? (h.siembra ?? []).map(([x, f, size, kind, alza]) => { const p = s.punto(x, f); return { x: p[0], y: p[1], size, kind, ...(alza ? { z: plan.terrain.crudo(...p) + alza } : {}) }; }) : []; };
+export const siembraDe = (plan: Plan, h: Hito): Spot[] => { const s = situar(plan, h); return s ? (h.siembra ?? []).map(([x, f, size, kind, alza, fija]) => { const p = s.punto(x, f); return { x: p[0], y: p[1], size, kind, ...(alza ? { z: (fija ? s.z : plan.terrain.crudo(...p)) + alza } : {}) }; }) : []; };
 
 /** Pone sus pisos en el terreno y sus estorbos en la lista. */
 export function asentar(plan: Plan, h: Hito, colliders: Tope[]) {

@@ -320,6 +320,18 @@ Lo demás es invención de este mundo. Aquí el cerro baja hasta la plaza, así 
 
 Para que la plaza cupiera, el relieve aprendió a ser manso: `datos/relieve.json` puede señalar un sitio donde la loma se recorta hasta una pendiente máxima sin rellenar nada. Las medidas y los estorbos viven en `src/mundo/usaquen.ts` y `src/mundo/santa-barbara.ts`, el montaje en `src/piezas/usaquen.ts` y `src/piezas/santa-barbara.ts`, y las piezas en `piezas/hitos/pulgas.py` y `piezas/hitos/barbara.py`.
 
+## La biblioteca Virgilio Barco, terminada
+
+A esta biblioteca se llega bajando. Rogelio Salmona la hundió en el parque, usó la tierra de la excavación para levantar los taludes que tapan la ciudad y dejó que lo único que se viera por encima fueran los cerros. Lo que se tomó de la obra real, leída en [ArchDaily](https://www.archdaily.com/1000228/architecture-classics-virgilio-barco-library-rogelio-salmona), [Hidden Architecture](https://hiddenarchitecture.net/25471-2/) y la [Alcaldía de Bogotá](https://bogota.gov.co/en/node/255461): el ladrillo tostado con concreto a la vista, el canal que la rodea, la pasarela de entrada, el vestíbulo redondo, la sala en abanico con los estantes apuntando a las ventanas, los mezanines, la luz que cae del techo, la rampa que sube a la terraza, los caminos por la cubierta y el teatro al aire libre.
+
+Lo demás es invención de este mundo. Tiene cerca de seis décimas del radio real, las alturas se acomodaron a esa medida, los dos ojos redondos miran al patio, el café y el teatro comparten ese patio, hay tres puentes sobre el canal y los muebles son propios.
+
+- **La entrada:** la pasarela cruza el patio hundido, con el café de sombrillas a un lado y el teatro al otro, y llega al vestíbulo redondo con su banca y su jardín bajo la claraboya.
+- **La sala:** diecisiete gajos alrededor del vestíbulo. Las ventanas no son un dibujo: desde las de abajo se ven el canal y su muro, y desde el mezanine, los árboles y la calle. Hay quien lee, quien busca un libro, quien atiende y quien mira por la baranda.
+- **El techo:** la rampa le da la vuelta al vestíbulo y sale a la cubierta, entre lucernarios y jardines. De ahí se baja por dos escaleras a la terraza de flores, con Monserrate al fondo.
+
+La planta, los niveles y los estorbos viven en `src/mundo/virgilio-barco.ts`; el montaje, en `src/piezas/virgilio-barco.ts`, y las piezas, en `piezas/hitos/barco.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
