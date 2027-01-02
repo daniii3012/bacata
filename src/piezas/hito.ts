@@ -1,6 +1,7 @@
 // Armado de un hito: lo que todos repiten al montar sus piezas, su piso, sus luces y su gente.
 import * as THREE from 'three';
 import type { Farol } from '../arte/detalle.ts';
+import type { Bulto } from '../calle/bultos.ts';
 import type { Quien, Quieto, Hacer } from '../arte/gente.ts';
 import { pisoDe, situar, type Hito, type Sitio } from '../mundo/hito.ts';
 import { dado } from '../mundo/lote.ts';
@@ -10,7 +11,10 @@ import type { Material, Pintura } from './pintura.ts';
 import { losa } from './trazos.ts';
 
 export type Techo = { ring: Ring; z: number; abierto?: boolean };
-export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[]; /** Lo que cambia con el tiempo, según dónde está quien camina. */ mover?(dt: number, x: number, y: number): void; /** Qué tan encendida va la Ofrenda para quien está adentro. */ readonly ofrenda?: number };
+export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[]; /** Lo que cambia con el tiempo, según dónde está quien camina. */ mover?(dt: number, x: number, y: number): void; /** Qué tan encendida va la Ofrenda para quien está adentro. */ readonly ofrenda?: number; /** Atracciones a las que uno se puede subir. */ readonly feria?: Feria };
+/** A qué se puede subir quien está parado ahí. `lista` es falso mientras hay que esperar. */
+export type Oferta = { id: string; texto: string; lista: boolean };
+export interface Feria { readonly montado?: string; ofrece(x: number, y: number, z: number): Oferta | undefined; subir(id: string, x: number, y: number): { titulo: string; dice: string }; /** Dónde queda parado quien se baja. */ bajar(): { x: number; y: number; rumbo: number }; /** Pone la cámara en la silla. Devuelve verdadero cuando la vuelta terminó. */ ver(camara: THREE.PerspectiveCamera, mando: { throttle: number; steer: number; look: number; tilt: number }, dt: number): boolean; bultos(x: number, y: number): Bulto[] }
 export const grande = (cerca: number, lejos: number) => ({ cerca, lejos, sombra: true }), adentro = (cerca: number, lejos = 74) => ({ cerca, lejos, sombra: false });
 
 export class Armado implements Montado {

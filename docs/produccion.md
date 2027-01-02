@@ -371,6 +371,22 @@ Lo demás es invención de este mundo. Mide cerca de nueve décimas del real y e
 
 Las personas pueden ir ahora de pantaloneta y medias (`medias`, en `src/arte/gente.ts`). La planta vive en `src/mundo/campin.ts`; el montaje, en `src/piezas/campin.ts` y `src/piezas/partido.ts`, y las piezas, en `piezas/hitos/campin.py`.
 
+## Salitre Mágico, terminado
+
+El parque de diversiones es el primer lugar donde no solo se mira: uno se sube. Siete atracciones se montan con la tecla F y se vive la vuelta completa desde la silla. Lo que se tomó del real salió de mirar las fotos de [Wikimedia Commons](https://commons.wikimedia.org/w/index.php?search=Salitre+M%C3%A1gico): la rueda blanca sobre patas en A, la montaña amarilla de dos rizos, el avión rojo y blanco parqueado en el prado y las carpas blancas.
+
+Lo demás es invención de este mundo: la distribución, las medidas, los nombres de las atracciones, la aerolínea del avión, las casetas, el pórtico y el vals del organillo.
+
+- **La montaña rusa:** 365 metros de riel que suben a 26 y dan dos rizos. La velocidad sale de la pendiente y del roce, no de un libreto (`src/mundo/montana.ts`), y las pruebas revisan que las fuerzas queden dentro de lo que aguanta una persona y que ningún paral se atraviese.
+- **La rueda:** desde arriba se ven los cerros, el coliseo, el lago del Simón Bolívar y los carros de la 63.
+- **Las demás:** el trencito le da la vuelta al parque, pasa frente a los torniquetes y para en su estación; el carrusel sube y baja sus caballos; las sillas voladoras se abren con el giro; el galeón se mece hasta casi pararse, y los carros chocones se manejan.
+- **El turno:** cada atracción carga, arranca, frena y descarga. Si no está en la plataforma, el aviso dice que ya viene.
+- **El avión:** se sube por la escalerilla y se recorre el pasillo entre las sillas.
+- **La gente:** hace fila, grita con las manos arriba, pesca patos, lanza argollas, come bajo la carpa y se toma fotos.
+- **La noche:** bombillos en los rayos de la rueda, en el carrusel, en el pórtico y en las guirnaldas.
+
+Los prados del parque Salitre y sus senderos se recortan ahora alrededor de los lugares que traen todo su piso. La planta vive en `src/mundo/salitre.ts`; el movimiento, en `src/calle/parque.ts`; el montaje, en `src/piezas/salitre.ts` y `src/piezas/atracciones.ts`, y las piezas, en `piezas/hitos/salitre.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

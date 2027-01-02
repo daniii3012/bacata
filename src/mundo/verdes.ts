@@ -1,4 +1,5 @@
 // Lo que hay dentro de parques y humedales: senderos y espejos de agua. Son solo cuentas; lo usan el dibujo, el piso y la siembra.
+import { lotesCalados } from './hitos.ts';
 import { area, centroid, inside, pisaVia, type Plan, type Point, type Ring } from './plano.ts';
 
 /** Espejos de agua de un humedal: uno grande y dos que se le desprenden, a la medida de cada uno. */
@@ -10,7 +11,7 @@ export type Sendero = { linea: Point[]; medio: number };
 const hechos = new WeakMap<Plan, Sendero[]>();
 /** Senderos que cruzan los parques grandes. Con lago, un camino le da la vuelta y los demás llegan hasta él; nunca dos casi pegados. */
 export function senderos(plan: Plan): Sendero[] {
-  const ya = hechos.get(plan); if (ya) return ya; const salida: Sendero[] = []; hechos.set(plan, salida);
+  const ya = hechos.get(plan); if (ya) return ya; const salida: Sendero[] = [], lotes = lotesCalados(plan); hechos.set(plan, salida);
   for (const g of plan.greens) if (g.tipo === 'parque') {
     const c = centroid(g.ring), aguas = plan.greens.filter((l) => l.tipo === 'lago' && inside(centroid(l.ring), g.ring)), orilla = (l: Ring, m: number): Ring => { const o = centroid(l); return l.map(([x, y]): Point => { const d = Math.hypot(x - o[0], y - o[1]) || 1; return [x + ((x - o[0]) / d) * m, y + ((y - o[1]) / d) * m]; }); };
     for (const l of aguas) { const v = orilla(l.ring, 7); salida.push({ linea: [...v, v[0]], medio: 1.5 }); }
@@ -19,7 +20,7 @@ export function senderos(plan: Plan): Sendero[] {
       const rumbo = Math.atan2(p[1] - c[1], p[0] - c[0]); if (rumbos.some((r) => Math.abs(Math.atan2(Math.sin(r - rumbo), Math.cos(r - rumbo))) < 0.35)) continue; rumbos.push(rumbo);
       // El sendero se corta donde pasa una calzada y en la orilla.
       const n = Math.max(1, Math.ceil(Math.hypot(p[0] - c[0], p[1] - c[1]) / 3)), en = (i: number): Point => [p[0] + ((c[0] - p[0]) * i) / n, p[1] + ((c[1] - p[1]) * i) / n]; let de = -1;
-      for (let i = 0; i <= n; i++) { const pisa = seco.some((l) => inside(en(i), l)) || plan.avenues.some((a) => !['sendero', 'peatonal'].includes(a.tipo) && pisaVia(a, ...en(i))); if (!pisa && de < 0) de = i; if (de >= 0 && (pisa || i === n)) { const a = pisa ? i - 1 : i; if (a > de) salida.push({ linea: [en(de), en(a)], medio: 1.4 }); de = -1; } }
+      for (let i = 0; i <= n; i++) { const pisa = seco.some((l) => inside(en(i), l)) || lotes.some((l) => inside(en(i), l)) || plan.avenues.some((a) => !['sendero', 'peatonal'].includes(a.tipo) && pisaVia(a, ...en(i))); if (!pisa && de < 0) de = i; if (de >= 0 && (pisa || i === n)) { const a = pisa ? i - 1 : i; if (a > de) salida.push({ linea: [en(de), en(a)], medio: 1.4 }); de = -1; } }
     }
   }
   return salida;

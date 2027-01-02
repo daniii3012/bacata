@@ -20,11 +20,12 @@ MAYOR = dict(x=38., f=-22.)
 ZL, ZC = 12.4, 17.
 
 
-def letras(p, texto, x, f, z, alto, c, hondo=.03, centro=True):
-    if p.sencilla:
+def letras(p, texto, x, f, z, alto, c, hondo=.03, centro=True, lejos=False):
+    """Letrero en relieve. `lejos` lo deja también en la versión sencilla, para los que se leen desde la calle."""
+    if p.sencilla and not lejos:
         return
     cu = bpy.data.curves.new('l', 'FONT')
-    cu.body, cu.size, cu.align_x, cu.resolution_u, cu.extrude, cu.space_character = texto, alto*1.38, 'CENTER' if centro else 'LEFT', 2, hondo, 1.16
+    cu.body, cu.size, cu.align_x, cu.resolution_u, cu.extrude, cu.space_character = texto, alto*1.38, 'CENTER' if centro else 'LEFT', 1 if p.sencilla else 2, 0 if p.sencilla else hondo, 1.16
     o = bpy.data.objects.new('l', cu)
     me = o.to_mesh()
     pts = [(x+v.co.x, f+hondo+v.co.z, z+v.co.y) for v in me.vertices]

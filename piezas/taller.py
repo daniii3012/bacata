@@ -80,8 +80,8 @@ class Pieza:
         bm.faces.new(a[::-1]); bm.faces.new(b); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return self._sumar(bm, mat, veta, color, self._local(*en, giro, cabeceo, ladeo), bisel, suave=suave)
 
-    def torno(self, mat, en, perfil, lados=12, giro=0, cabeceo=0, ladeo=0, color='#ffffff', fino=False, arco=(0, 360), suave=42, tapas=True):
-        """Perfil [(radio, z), …] girado sobre su eje."""
+    def torno(self, mat, en, perfil, lados=12, giro=0, cabeceo=0, ladeo=0, color='#ffffff', fino=False, arco=(0, 360), suave=42, tapas=True, escala=None):
+        """Perfil [(radio, z), …] girado sobre su eje. `escala` lo aplasta en sus propios ejes, antes de voltearlo."""
         if fino and self.sencilla: return self
         if self.sencilla:
             lados = max(5, lados // 2)
@@ -93,6 +93,8 @@ class Pieza:
         if tapas and todo:
             if perfil[0][0] > .002: bm.faces.new(aros[0][::-1])
             if perfil[-1][0] > .002: bm.faces.new(aros[-1])
+        if escala:
+            for v in bm.verts: v.co = Vector(c * k for c, k in zip(v.co, escala))
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return self._sumar(bm, mat, 'z', color, self._local(*en, giro, cabeceo, ladeo), suave=suave, gastado=0)
 

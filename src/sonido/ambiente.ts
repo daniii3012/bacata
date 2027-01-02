@@ -1,5 +1,5 @@
 // Ambiente: todo lo que se oye se sintetiza aquí mismo, sin grabaciones. Agua, campanas, voces, tiple, el parlante de la cacharrería, copetones, grillos, pasos y motores.
-export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple' | 'parlante' | /** Tribuna: murmullo, bombo y coro. */ 'barra'; x: number; y: number; z: number; alcance: number; fuerza?: number };
+export type Foco = { tipo: 'agua' | 'campana' | 'voces' | 'tiple' | 'parlante' | /** Tribuna: murmullo, bombo y coro. */ 'barra' | /** Carrusel: un vals de tubos. */ 'organillo'; x: number; y: number; z: number; alcance: number; fuerza?: number };
 export type Oyente = { x: number; y: number; z: number; rumbo: number; medio: string; velocidad: number; recorrido: number; piso: 'piedra' | 'pasto' | 'anden'; noche: number; gente: number; bajoTecho: boolean; activo: boolean; /** Una bandada acaba de alzar vuelo. */ aletea?: number; /** Qué tan encendida va la Ofrenda, para quien está adentro. */ ofrenda?: number; /** Uno cuando acaban de anotar en el estadio; se va apagando. */ gol?: number };
 type Puesto = { foco: Foco; nivel: GainNode; lado: StereoPannerNode; filtro: BiquadFilterNode; cerca: number };
 
@@ -13,6 +13,8 @@ const ACORDES = [[0, 3, 7], [0, 3, 7], [5, 8, 12], [0, 3, 7], [7, 11, 14], [7, 1
 const frase = (s: string) => s.split(' ').map((v) => (v === '.' ? undefined : Number(v)));
 const TONADA = [frase('. . 12 . 15 . 12 . 10 . 12 . 7 . . . . . 12 . 15 . 17 . 15 . 12 . 15 . . .'), frase('17 . 17 . 15 . 12 . 15 . 12 . 10 . . . 12 . 10 . 8 . 7 . 3 . 7 . . . . .'), frase('14 . 14 . 12 . 11 . 7 . 11 . 14 . . . 17 . 14 . 12 . 11 . 14 . . . 12 . . .'), frase('. . 12 . 12 . 15 . 12 . 10 . 7 . . . 3 . 5 . 7 . 10 . 12 . . . . . . .')];
 /** Canto de tribuna, en semitonos desde el la. */
+/** Melodía del carrusel: seis corcheas por compás. */
+const VALS = frase('7 . 12 . 16 . 19 . 16 . 12 . 21 . 17 . 12 . 19 . . . 16 . 14 . 17 . 14 . 11 . 14 . 11 . 12 . 16 . 19 . 16 . . . . . 7 . 12 . 16 . 19 18 19 . 16 . 21 20 21 . 17 . 19 . . . 12 . 17 . 16 . 14 . 19 . 14 . 11 . 12 . 16 14 12 11 12 . . . . .'), VALS_BAJO = [[0, 4, 7], [0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14], [7, 11, 14], [0, 4, 7], [0, 4, 7], [0, 4, 7], [0, 4, 7], [5, 9, 12], [0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7], [0, 4, 7]];
 const CANTICO = frase('7 . 7 . 9 . 7 . 4 . . . 0 . . . 7 . 7 . 9 . 11 . 12 . . . . . . . 12 . 12 . 11 . 9 . 7 . . . 4 . . . 5 . 7 . 5 . 2 . 0 . . . . . . .');
 const TIPLE = [[0, 7, 12, 16, 12, 7], [5, 9, 12, 17, 12, 9], [7, 11, 14, 17, 14, 11], [0, 7, 12, 19, 16, 12], [9, 12, 16, 21, 16, 12], [5, 9, 14, 17, 14, 9], [7, 11, 14, 19, 17, 14], [0, 4, 7, 12, 7, 4]];
 
@@ -46,6 +48,10 @@ export class Ambiente {
   poner(encendido: boolean) { this.encendido = encendido; if (!this.c) { if (encendido) this.arrancar(); return; } const g = this.fin.gain, t = this.c.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(encendido ? 0.85 : 0, t + 0.25); if (encendido) void this.c.resume(); else setTimeout(() => { if (!this.encendido) void this.c?.suspend(); }, 320); }
 
   /** Golpe corto de ruido o de tono. */
+  /** Vals del carrusel: bajo, dos acordes y la melodía en tubos, con un trémolo leve. */
+  private tubo(destino: AudioNode, s: number, semi: number, nivel: number, dura: number) { const c = this.c!; for (const [k, v, tipo] of [[1, 1, 'triangle'], [2, 0.34, 'square'], [3, 0.16, 'triangle']] as const) { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.value = 261.6 * 2 ** (semi / 12) * k * (1 + (k - 2) * 0.0016); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(nivel * v, s + 0.018); g.gain.setValueAtTime(nivel * v * 0.86, s + dura * 0.75); g.gain.linearRampToValueAtTime(0.0001, s + dura); o.connect(g).connect(destino); o.start(s); o.stop(s + dura + 0.03); } }
+  private valsEn = 0; private valsNota = 0;
+  private vals(p: Puesto, t: number) { if (p.cerca <= 0) { this.valsEn = t + 0.2; return; } if (this.valsEn < t - 0.5) this.valsEn = t + 0.1; while (this.valsEn < t + 0.3) { const s = this.valsEn, i = this.valsNota++ % (VALS.length), b = Math.floor(i / 6), g = VALS_BAJO[b % VALS_BAJO.length], n = VALS[i]; if (i % 6 === 0) this.tubo(p.filtro, s, g[0] - 12, 0.1, 0.3); else if (i % 2 === 0) for (const k of g) this.tubo(p.filtro, s, k, 0.028, 0.14); if (n !== undefined) { let d = 1; while (i + d < VALS.length && VALS[i + d] === undefined && d < 6) d++; this.tubo(p.filtro, s, n + 12, 0.07, d * 0.155); } this.valsEn = s + 0.165; } }
   private golpe(destino: AudioNode, t: number, tono: number, q: number, nivel: number, dura: number) { const c = this.c!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.blanco; f.type = 'bandpass'; f.frequency.value = tono; f.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(nivel, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); s.connect(f).connect(g).connect(destino); s.start(t, Math.random() * 3.5, dura + 0.05); }
   private silbo(destino: AudioNode, t: number, notas: [number, number, number, number][]) { const c = this.c!; for (const [cuando, de, a, dura] of notas) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(de, t + cuando); o.frequency.exponentialRampToValueAtTime(a, t + cuando + dura); g.gain.setValueAtTime(0, t + cuando); g.gain.linearRampToValueAtTime(1, t + cuando + dura * 0.2); g.gain.linearRampToValueAtTime(0, t + cuando + dura); o.connect(g).connect(destino); o.start(t + cuando); o.stop(t + cuando + dura + 0.02); } }
   /** Cumbia de parlante barato, inventada aquí: guacharaca, tambora, bajo en blanca y dos negras, teclado a contratiempo y una tonada que va cambiando. */
@@ -104,6 +110,7 @@ export class Ambiente {
     // Tiple de la chichería.
     this.alentar(t, o.gol ?? 0);
     for (const p of this.puestos) if (p.foco.tipo === 'parlante') this.cumbia(p, t);
+    for (const p of this.puestos) if (p.foco.tipo === 'organillo') this.vals(p, t);
     for (const p of this.puestos) if (p.foco.tipo === 'tiple') { if (p.cerca <= 0) { this.nota = t + 0.2; continue; } if (this.nota < t - 0.5) this.nota = t + 0.1; while (this.nota < t + 0.3) { const g = TIPLE[Math.floor(this.compas / 6) % TIPLE.length], i = this.compas % 6; if (i !== 1 || Math.random() < 0.6) { const suena = (semi: number, nivel: number, cuando: number) => { const s = c.createBufferSource(), v = c.createGain(); s.buffer = this.cuerda(semi); v.gain.value = nivel; s.connect(v).connect(p.filtro); s.start(cuando); }; suena(g[i], i === 0 || i === 3 ? 0.3 : 0.19, this.nota); if (i === 2 || i === 4) for (const [n, e] of [[g[2], 0], [g[3], 0.012], [g[1] + 12, 0.024]]) suena(n, 0.09, this.nota + e); } this.compas++; this.nota += 0.205 + (i % 2 ? 0.012 : 0); } }
   }
 }

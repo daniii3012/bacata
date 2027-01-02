@@ -16,8 +16,9 @@ import { VIRGILIO_BARCO } from './virgilio-barco.ts';
 import { BANDERAS } from './banderas.ts';
 import { VEINTE_JULIO } from './veinte-julio.ts';
 import { CAMPIN } from './campin.ts';
+import { SALITRE } from './salitre.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN, SALITRE];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 /** Dónde y con qué rumbo arranca quien escoge este lugar en el mapa. */
@@ -26,6 +27,8 @@ const enMundo = (plan: Plan, que: (h: Hito) => Ring[]) => HITOS.flatMap((h) => {
 /** Los huecos de uno solo. */
 export const huecosDe = (plan: Plan, id: string): Ring[] => { const h = hitoDe(id), s = h && situar(plan, h); return s ? h.huecos.map((r) => r.map((p) => s.punto(...p))) : []; };
 export const huecosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.huecos);
+/** Lotes que traen todo su piso: ahí no va ni el pasto ni los senderos del parque que los rodea. */
+export const lotesCalados = (plan: Plan) => enMundo(plan, (h) => (h.anden === 'calado' ? h.huecos : []));
 export const siembraDeHitos = (plan: Plan) => HITOS.flatMap((h) => siembraDe(plan, h));
 export const pradosDeHitos = (plan: Plan) => enMundo(plan, (h) => h.prados ?? []);
 /** Dice si un punto cae en un cantero de los que quedan a ras del piso. */

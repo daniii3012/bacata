@@ -11,7 +11,8 @@ import { orla } from './orla.ts';
 import { ACCESOS, alMundo, ANILLO, CALZADA, contorno, OBRAS, PLAZA } from '../../src/mundo/campus.ts';
 import { HUELLA, predios } from '../../src/mundo/cable.ts';
 import { balcones } from '../../src/mundo/laderas.ts';
-import { Path, type Ladera } from '../../src/mundo/plano.ts';
+import { Path, type Ladera, type Plan } from '../../src/mundo/plano.ts';
+import { hitoDe, lotesCalados } from '../../src/mundo/hitos.ts';
 
 const ROOT = new URL('../../', import.meta.url);
 const load = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`datos/${name}.json`, ROOT), 'utf8'));
@@ -377,6 +378,7 @@ async function write(city: City) {
   const calzadas: Calzada[] = city.avenues.filter((a) => !['sendero', 'peatonal'].includes(a.tipo)).map((a) => ({ caja: marco(a.line), franja: ribbon(a.line, a.ancho + 0.4) }));
   for (const a of city.avenues) if (a.laderas) for (const m of balcones(a.id, new Path(a.line))) calzadas.push({ caja: marco(m.filo), franja: offset([area(m.filo) < 0 ? [...m.filo].reverse() : m.filo], 0.25) });
   const interna = (l: Ring, ancho: number) => calzadas.push({ caja: marco(l), franja: ribbon(l, ancho + 0.4) }); interna([...ANILLO, ANILLO[0]].map(alMundo), CALZADA); for (const a of ACCESOS) interna(a.linea.map(alMundo), a.ancho);
+  const lotes: Calzada[] = lotesCalados({ places: city.places, terrain: { crudo: (x: number, y: number) => sample(city.terrain, [x, y]) } } as unknown as Plan).map((r) => ({ caja: marco(r), franja: [area(r) < 0 ? [...r].reverse() : r] }));
   const plan = {
     limites: city.relief.limites,
     perimetro: dm(city.relief.perimetro),
@@ -396,7 +398,7 @@ async function write(city: City) {
     edificios: city.buildings.map((b) => [b.district, Math.round(b.height * 10), roofs.indexOf(b.roof), b.tint, Math.round(b.base * 10), ...dm(b.ring)]),
     lugares: city.places,
     // `partes`: lo que de verdad se pinta cuando una calzada cruza el verde; cada parte es su contorno y sus huecos.
-    verdes: city.greens.map((g) => { const partes = PISADOS.has(g.tipo) ? sinCalzada(g.poligono, calzadas) : undefined; return { ...g, poligono: dm(g.poligono), ...(partes ? { partes: partes.map((s) => s.map(dm)) } : {}) }; }),
+    verdes: city.greens.map((g) => { const partes = PISADOS.has(g.tipo) ? sinCalzada(g.poligono, hitoDe(g.id) ? calzadas : [...calzadas, ...lotes]) : undefined; return { ...g, poligono: dm(g.poligono), ...(partes ? { partes: partes.map((s) => s.map(dm)) } : {}) }; }),
     aguas: city.rivers.map((r) => ({ ...r, eje: dm(r.eje) })),
     distritos: await load('distritos'),
     vistas: await load('vistas'),

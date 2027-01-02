@@ -278,7 +278,7 @@ def figura(az, hace):
     """Partes y colores de un hincha. La camiseta toma el tinte de la copia."""
     piel, pelo, pant = az.choice(PIELES), az.choice(('#1e1815', '#2b211b', '#3a2c22')), az.choice(('#2b3648', '#3a3a3e', '#4a5a72', '#22262c'))
     o, k = [], az.uniform(-.03, .03)
-    sienta = hace == 'sienta'
+    sienta = hace in ('sienta', 'vuela', 'maneja')
     hip = .5 if sienta else .92+k
     hom = hip+.48
     for s in S:
@@ -290,12 +290,14 @@ def figura(az, hace):
     o += [(lambda b: (hueso(b, (0, 0, hip+.02), (0, .01, hom-.12), .135, .15, 12), hueso(b, (-.15, 0, hom-.03), (.15, 0, hom-.03), .075, .075, 10)), CAMISA)]
     for s in S:
         h = (s*.19, 0, hom-.03)
-        if hace == 'salta':
+        if hace in ('salta', 'vuela'):
             c, m = (s*az.uniform(.27, .36), .06, hom+.2), (s*az.uniform(.12, .34), .1, hom+.5)
         elif hace == 'aplaude':
             c, m = (s*.27, .1, hom-.27), (s*.045, .33, hom-.13+k)
         elif hace == 'bufanda':
             c, m = (s*.3, .08, hom+.16), (s*.27, .1, hom+.43)
+        elif hace == 'maneja':
+            c, m = (s*.27, .12, hom-.26), (s*.12, .42, hom-.2)
         elif hace == 'sienta':
             c, m = (s*.25, .05, hom-.3), (s*.11, .36, hip+.1)
         else:
@@ -318,7 +320,7 @@ def manga(p, m, aros, n, c, tapa=True):
 
 def bulto(p, hace, hip, hom, pant, piel, brazo):
     """Hincha para verlo de lejos: cuerpo, cabeza y brazos redondos en unas sesenta caras."""
-    if hace == 'sienta':
+    if hace in ('sienta', 'vuela', 'maneja'):
         for s in S:
             manga(p, L_, [(s*.1, .47, .04, .05, .06), (s*.1, .44, .5, .07, .08)], 3, pant)
             p.malla(L_, [(s*.1-.08, -.02, .58), (s*.1+.08, -.02, .58), (s*.1+.07, .48, .56), (s*.1-.07, .48, .56)], [(0, 1, 2, 3)], color=pant)
@@ -329,7 +331,7 @@ def bulto(p, hace, hip, hom, pant, piel, brazo):
     manga(p, L_, [(0, .02, hom+.02, .06, .06), (0, .03, hom+.22, .082, .1)], 5, piel, False)
     manga(p, L_, [(0, -.032, hom+.12, .095, .095), (0, .0, hom+.24, .106, .122), (0, -.01, hom+.335, .06, .075)], 5, '#231c18')
     for s in S:
-        codo, punta = {'salta': ((.3, .06, .2), (.24, .1, .5)), 'bufanda': ((.3, .08, .16), (.27, .1, .43)), 'aplaude': ((.27, .1, -.27), (.05, .33, -.13))}.get(hace, ((.25, .05, -.3), (.12, .34, -.36)))
+        codo, punta = {'salta': ((.3, .06, .2), (.24, .1, .5)), 'vuela': ((.3, .06, .2), (.24, .1, .5)), 'maneja': ((.27, .12, -.26), (.12, .42, -.2)), 'bufanda': ((.3, .08, .16), (.27, .1, .43)), 'aplaude': ((.27, .1, -.27), (.05, .33, -.13))}.get(hace, ((.25, .05, -.3), (.12, .34, -.36)))
         manga(p, LO, [(s*.17, 0, hom-.05, .06, .06), (s*(.17*.5+codo[0]*.5), codo[1]*.5, hom+codo[2]*.5, .055, .055)], 3, '#ffffff', False)
         manga(p, L_, [(s*(.17*.5+codo[0]*.5), codo[1]*.5, hom+codo[2]*.5, .045, .045), (s*(codo[0]*.3+punta[0]*.7), codo[1]*.3+punta[1]*.7, hom+codo[2]*.3+punta[2]*.7, .042, .042)], 3, brazo, False)
 
