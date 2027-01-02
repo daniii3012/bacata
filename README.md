@@ -41,6 +41,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![El sol de flores y el asta mayor](docs/capturas/banderas-flores.jpg) | ![Las columnas encendidas de noche](docs/capturas/banderas-noche.jpg) |
 | ![La plazoleta del 20 de Julio con sus puestos](docs/capturas/julio-plaza.jpg) | ![El Divino Niño en su camarín de vidrio](docs/capturas/julio-nino.jpg) |
 | ![La nave de columnas grises y capiteles dorados](docs/capturas/julio-nave.jpg) | ![La fachada encendida de noche](docs/capturas/julio-noche.jpg) |
+| ![El Campín en pleno clásico, visto desde occidental](docs/capturas/campin-oriental.jpg) | ![La tribuna sur no se sienta](docs/capturas/campin-barra.jpg) |
+| ![La previa en la plazoleta](docs/capturas/campin-plaza.jpg) | ![Partido de noche bajo las torres de luz](docs/capturas/campin-noche.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |

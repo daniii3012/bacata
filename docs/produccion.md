@@ -357,6 +357,20 @@ Lo demás es invención de este mundo. Las medidas van cerca de nueve décimas d
 
 La planta vive en `src/mundo/veinte-julio.ts`; el montaje, en `src/piezas/veinte-julio.ts`, y las piezas, en `piezas/hitos/julio.py`.
 
+## El Campín, terminado
+
+El estadio ya no es una caja con una cancha pintada: es un óvalo de gradas que se recorre entero y adentro se está jugando un partido. Lo que se tomó del real salió de la [historia que publicó la Alcaldía](https://bogota.gov.co/mi-ciudad/cultura-recreacion-y-deporte/historia-del-estadio-el-campin-en-sus-82-anos), de la del [IDRD](https://idrd.gov.co/noticias/estadio-el-campin-82-anos-marcando-la-historia-del-deporte-colombiano) y de mirar las fotos de [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Estadio_Nemesio_Camacho_El_Camp%C3%ADn): el anillo de concreto sobre patas en V, las costillas inclinadas, el vientre claro de las gradas, las escaleras amarillas por fuera, la plazoleta de ladrillo, la tribuna occidental más alta y techada, las cuatro torres de luz y las sillas de colores por tribuna.
+
+Lo demás es invención de este mundo. Mide cerca de nueve décimas del real y el óvalo se arma con cuatro arcos. También son propios los palcos, los ascensores de vidrio, el nombre de la ciudad escrito con sillas, los trapos, las vallas, los puestos, el canto de la barra y los dos equipos, que solo llevan color.
+
+- **La entrada:** se entra por cuatro bocas a ras de piso, derecho hasta la cancha. Ocho escaleras suben de la plazoleta a la galería, y de ahí los vomitorios salen al corredor que parte las dos gradas. Cada pasillo tiene sus medios escalones y cada fila se camina.
+- **El partido:** veintidós jugadores corren, marcan, pasan, quitan y rematan sin libreto (`src/calle/juego.ts`), con un juez que los sigue. El tablero lleva la cuenta y el que camine por la cancha puede patear el balón.
+- **La hinchada:** norte de azul y sur de rojo no dejan de brincar; las demás tribunas se paran cuando hay gol. Hay bufandas, bombos, trapos y banderas, y se oye el coro desde varias cuadras.
+- **La previa:** camisetas, gorros y banderas en la plazoleta, casetas de empanada y tinto bajo las gradas y la taquilla con su fila.
+- **La noche:** las torres alumbran la cancha, las sillas y a los jugadores.
+
+Las personas pueden ir ahora de pantaloneta y medias (`medias`, en `src/arte/gente.ts`). La planta vive en `src/mundo/campin.ts`; el montaje, en `src/piezas/campin.ts` y `src/piezas/partido.ts`, y las piezas, en `piezas/hitos/campin.py`.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

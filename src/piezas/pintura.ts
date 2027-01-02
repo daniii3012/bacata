@@ -114,22 +114,24 @@ export const LUZ = `
     // Reflector al pie de una fachada: enciende por debajo las cornisas y se va perdiendo hacia arriba.
     float reflector = max(-vA.a, 0.) * uNight; if (reflector > 0.) totalEmissiveRadiance += base * vec3(1., .69, .36) * reflector * (.45 + 1.1 * smoothstep(.25, -.8, dot(normal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz))) * mix(.35, 1., ao); }`;
 
+/** Qué tan prendida está la hinchada: sube con cada gol y se va apagando. */
+export const fiesta = { value: 0 };
 /** `suelo` es el mismo material, pero siempre gana sobre las capas de piso de la ciudad. */
 export type Pintura = { material: THREE.MeshStandardMaterial; suelo: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void; /** Otro material que también refleja el cielo de la hora. */ reflejar: (m: THREE.MeshStandardMaterial) => void };
 export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: number; relieve: number }): Promise<Pintura> {
   const [color, relieve] = await Promise.all([arreglo('color', lados.color), arreglo('relieve', lados.relieve)]), impreso = { value: new THREE.Texture() as THREE.Texture | null };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMapIntensity: 0.8 });
   material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, air, { tColor: { value: color }, tRelieve: { value: relieve }, tImpreso: impreso });
+    Object.assign(s.uniforms, air, { tColor: { value: color }, tRelieve: { value: relieve }, tImpreso: impreso, uFiesta: fiesta });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 dato, propio; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara; uniform float uTime;
+      attribute vec4 dato, propio; varying vec4 vDato, vPropio, vA, vB; varying vec2 vMt; varying vec3 vCara; uniform float uTime, uFiesta;
       #ifdef USE_INSTANCING
         attribute vec4 tinteA, tinteB;
       #endif`).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       /* Tela al viento: la que se pone con suerte de 1 en adelante nace en el asta y corre hacia +x. */
       float ondea = 0., quiebra = 0.;
       #ifdef USE_INSTANCING
-        if (int(dato.a * 255. + .5) == 10 && tinteB.a >= 1.) {
+        if (int(dato.a * 255. + .5) == 10 && tinteB.a >= 1. && tinteB.a < 3.) {
           float s = fract(tinteB.a) * 37., racha = .72 + .28 * sin(uTime * .37 + s), e = clamp(position.x / 3.6, 0., 1.), h = .34 * racha * (1. - exp(-e * 3.2));
           float u = position.x * 2.3 - uTime * 4.6 + position.y * .55 + s, v = position.x * 4.1 - uTime * 7.3 - position.y * .8 + s * 1.7;
           ondea = h * (sin(u) + .32 * sin(v)); quiebra = h * (2.3 * cos(u) + 1.31 * cos(v)) + .3 * racha * exp(-e * 3.2) * (sin(u) + .32 * sin(v));
@@ -140,6 +142,8 @@ export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: num
       vDato = dato; vPropio = vec4(pow(propio.rgb, vec3(2.2)), propio.a); vMt = uv; vCara = mat3(modelMatrix) * objectNormal; vA = vec4(1., 1., 1., 0.); vB = vec4(1., 1., 1., 0.);
       #ifdef USE_INSTANCING
         vA = tinteA; vB = tinteB; vCara = mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal;
+        /* Hinchada: con suerte de 4 en adelante brinca sin parar; de 3 a 4, solo cuando hay gol. Cada puesto de la fila lleva su compás. */
+        if (tinteB.a >= 3.) { float puesto = floor(position.x / .52 + 8.), brio = tinteB.a >= 4. ? 1. : uFiesta, s = fract(tinteB.a) * 1.9 + fract(puesto * .37) * .9; transformed.y += pow(abs(sin(uTime * 4.1 + s)), .8) * .2 * brio * (.6 + .4 * sin(uTime * .31 + s * 9.)); transformed.x += sin(uTime * 2.05 + s) * .05 * brio; }
       #endif
       if (int(dato.a * 255. + .5) == 13) { vec3 s = position * 1.7; transformed += vec3(sin(uTime * 1.4 + s.x + s.y * 2.), sin(uTime * 1.9 + s.z * 2.) * .4, cos(uTime * 1.2 + s.x * 1.5 + s.z)) * .012; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}\n${CABEZA}`).replace('#include <color_fragment>', `#include <color_fragment>\n${CUERPO}`)

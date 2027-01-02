@@ -99,16 +99,17 @@ class Posturas {
 }
 const posturas = new Posturas();
 /** Tela y piel pintadas: sombra de color, pincelada y un filo de sol. */
-function tela(pinta: Pinta, base: Record<Ropa, string[]>) {
+function tela(pinta: Pinta, base: Record<Ropa, string[]>, medias?: string, foco = { value: 0 }) {
   const material = new THREE.MeshLambertMaterial(), ropa = ORDEN.flatMap((r) => { const v = pinta[r] ?? base[r], l = Array.isArray(v) ? v : [v]; return Array.from({ length: 5 }, (_, i) => new THREE.Color(l[i % l.length])); });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, air, { uRopa: { value: ropa }, uPosturas: posturas.uniforme });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; uniform vec3 uRopa[25]; varying vec3 vTela; varying vec4 vTrazo, vCorte; varying float vAdentro, vLuce;\n${GESTO}`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 puesto = position; mover(puesto, objectNormal);')
-      .replace('#include <begin_vertex>', `vec3 transformed = puesto; { int prenda = int(propio.a * 255. + .5), azar = int(fract(gesto.w * (float(prenda) * 7.31 + 3.17) + float(prenda) * .37) * 4.999); vTela = prenda > 4 ? pow(propio.rgb, vec3(2.2)) : uRopa[prenda * 5 + azar] * propio.rgb; vTrazo = vec4(uv, dato.r, float(prenda)); vCorte = vec4(position, hueso.x * 3.); vAdentro = step(1., gesto.w); vLuce = step(.5, dato.y) * step(abs(dato.w * 255. - 14.), .5); }`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTela; varying vec4 vTrazo, vCorte; varying float vAdentro, vLuce;\n  float costura(float d, float w, float px){ return (1. - smoothstep(w, w + px, abs(d))) * min(1., 1.6 * w / px); }')
+    Object.assign(shader.uniforms, air, { uRopa: { value: ropa }, uPosturas: posturas.uniforme, uFoco: foco, uMedias: { value: medias ? new THREE.Color(medias) : new THREE.Color(-1, 0, 0) } });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; uniform vec3 uRopa[25], uMedias; varying vec3 vTela, vPierna; varying vec4 vTrazo, vCorte; varying float vAdentro, vLuce;\n${GESTO}`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 puesto = position; /* De pantaloneta: de la rodilla para abajo la pierna se adelgaza. */ if (uMedias.r >= 0. && int(propio.a * 255. + .5) == 2) puesto.xz = mix(puesto.xz, vec2(sign(position.x) * .1, .0), .3 * smoothstep(.6, .55, position.y)); mover(puesto, objectNormal);')
+      .replace('#include <begin_vertex>', `vec3 transformed = puesto; { int prenda = int(propio.a * 255. + .5), azar = int(fract(gesto.w * (float(prenda) * 7.31 + 3.17) + float(prenda) * .37) * 4.999); vTela = prenda > 4 ? pow(propio.rgb, vec3(2.2)) : uRopa[prenda * 5 + azar] * propio.rgb; vPierna = uRopa[int(fract(gesto.w * 3.17) * 4.999)]; vTrazo = vec4(uv, dato.r, float(prenda)); vCorte = vec4(position, hueso.x * 3.); vAdentro = step(1., gesto.w); vLuce = step(.5, dato.y) * step(abs(dato.w * 255. - 14.), .5); }`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMedias; uniform float uFoco; varying vec3 vTela, vPierna; varying vec4 vTrazo, vCorte; varying float vAdentro, vLuce;\n  float costura(float d, float w, float px){ return (1. - smoothstep(w, w + px, abs(d))) * min(1., 1.6 * w / px); }')
       .replace('#include <color_fragment>', `#include <color_fragment>
         { bool piel = vTrazo.w < .5 || vTrazo.w > 4.5, cuero = vTrazo.w < .5; float ao = vTrazo.z; vec3 R = vCorte.xyz, c = vTela; float cl = floor(vCorte.w + .5), ax = abs(R.x), lado = R.x < 0. ? -1. : 1., px = max(fwidth(R.y) + fwidth(R.x) * .5, 1e-4);
+          if (uMedias.r >= 0. && vTrazo.w > 1.5 && vTrazo.w < 2.5 && R.y < .585) { if (R.y > .4) { c = vPierna; piel = cuero = true; } else c = uMedias; }
           float brocha = grano(vTrazo.xy * vec2(1.3, .9) + R.y * .35).g, fino = grano(vTrazo.xy * vec2(6., 4.) + .3).g;
           if (cuero) { c *= .96 + .08 * brocha;
             // Como se pinta un retrato: frente dorada, franja de las mejillas rosada, mandíbula fría. Los nudillos, rosados.
@@ -133,7 +134,7 @@ function tela(pinta: Pinta, base: Record<Ropa, string[]>) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 N = normalize(vNormal); float filo = pow(1. - max(dot(N, normalize(vViewPosition)), 0.), 3.2), arriba = .5 + .5 * dot(N, (viewMatrix * vec4(0., 1., 0., 0.)).xyz); totalEmissiveRadiance += mix(uHaze, uSunTone, .6) * diffuseColor.rgb * filo * (.25 + .75 * arriba) * mix(.85, .16, uDark);
           // Bajo techo alumbran las lámparas del cuarto.
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .7, .4) * vAdentro * (.12 + .5 * arriba * arriba); totalEmissiveRadiance += vTela * vLuce * (.35 + .9 * uDark); }`);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .7, .4) * vAdentro * (.12 + .5 * arriba * arriba) + diffuseColor.rgb * vec3(1., .96, .86) * uFoco * (.3 + .55 * arriba); totalEmissiveRadiance += vTela * vLuce * (.35 + .9 * uDark); }`);
   };
   material.customProgramCacheKey = () => 'gente'; dress(material); return material;
 }
@@ -167,11 +168,11 @@ const ESPERANDO: Accion = { lista: ['descanso', 'bolsillos', 'descanso', 'media_
 export class People {
   readonly mesh: THREE.InstancedMesh; private gesto: THREE.InstancedBufferAttribute; private propias = 0;
   /** `prestadas`: las filas de postura las reparte quien la usa. */
-  constructor(quien: Quien, readonly room = 1, { pinta = {}, nivel = 'a', asiento, bronce, prestadas = false }: { pinta?: Pinta; nivel?: Nivel; asiento?: Asiento; bronce?: string; prestadas?: boolean } = {}, material?: THREE.Material) {
+  constructor(quien: Quien, readonly room = 1, { pinta = {}, nivel = 'a', asiento, bronce, medias, foco, prestadas = false }: { /** Cuánto lo alumbran los reflectores. */ foco?: { value: number }; pinta?: Pinta; /** De pantaloneta y con medias de este color. */ medias?: string; nivel?: Nivel; asiento?: Asiento; bronce?: string; prestadas?: boolean } = {}, material?: THREE.Material) {
     const f = formas.get(quien); if (!f) throw new Error(`Falta cargar a «${quien}»`); const g = asiento ? montar(f[nivel], asiento) : f[nivel].clone();
     if (bronce) { const p = g.getAttribute('propio'), a = new Uint8Array(p.count * 4).fill(255); for (let i = 0; i < p.count; i++) a[i * 4 + 3] = 1; g.setAttribute('propio', new THREE.BufferAttribute(a, 4, true)); pinta = { arriba: bronce }; }
     this.gesto = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute; g.setAttribute('gesto', this.gesto); if (!prestadas && !asiento) this.propias = posturas.aparta(room);
-    this.mesh = new THREE.InstancedMesh(g, material ?? tela(pinta, PINTAS[quien]), room); this.mesh.name = `gente ${quien}`; this.mesh.customDepthMaterial = sombra(); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
+    this.mesh = new THREE.InstancedMesh(g, material ?? tela(pinta, PINTAS[quien], medias, foco), room); this.mesh.name = `gente ${quien}`; this.mesh.customDepthMaterial = sombra(); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; const m = new THREE.Matrix4(); for (let i = 0; i < room; i++) this.mesh.setMatrixAt(i, m);
   }
   /** La copia `i` sigue la postura de esa fila. */
   sigue(i: number, fila: number, suerte: number) { this.gesto.setXYZW(i, fila, 0, 0, suerte); this.gesto.needsUpdate = true; }

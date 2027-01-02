@@ -110,7 +110,7 @@ _hechas = {}
 
 
 def talla(p, nombre, partes, colores, mat='liso', grano=.02, caras=2600, lejos=260, suave=4):
-    """Pone la figura en la pieza. `colores` va por parte; con uno solo queda de una pieza de piedra."""
+    """Pone la figura en la pieza. `colores` va por parte, solo o con su material; con uno solo queda de una pieza de piedra."""
     clave = (nombre, p.nivel)
     if clave not in _hechas:
         _hechas[clave] = fundir(partes, grano*(1.6 if p.sencilla else 1), lejos if p.sencilla else caras, suave)
@@ -124,7 +124,8 @@ def talla(p, nombre, partes, colores, mat='liso', grano=.02, caras=2600, lejos=2
     for color, lista in grupos.items():
         usados = sorted({i for c in lista for i in c})
         n = {v: i for i, v in enumerate(usados)}
-        p.malla(mat, [pts[i] for i in usados], [tuple(n[i] for i in c) for c in lista], color=color, suave=70)
+        m, tono = color if isinstance(color, tuple) else (mat, color)
+        p.malla(m, [pts[i] for i in usados], [tuple(n[i] for i in c) for c in lista], color=tono, suave=70)
 
 
 # ------------------------------------------------------------------ figuras
