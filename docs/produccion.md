@@ -421,6 +421,22 @@ El techo ondulado, los interiores, las tres aerolíneas, los destinos del tabler
 
 La planta vive en `src/mundo/dorado.ts`, los vuelos en `src/calle/vuelos.ts`, el montaje en `src/piezas/dorado.ts` y las piezas en `piezas/hitos/dorado.py`. Las pruebas recorren los dos muelles de punta a punta, entran por los diecinueve puentes y revisan que ningún avión se monte en otro.
 
+## Mirador de aviones, terminado
+
+Al otro lado de la pista sur hay una loma de pasto donde la gente parquea, se sienta y mira bajar los aviones. El lugar se corrió hasta el borde de la pista, porque antes quedaba metido entre las bodegas.
+
+La forma de la loma, la tarima, el letrero y los puestos de comida son propios: recogen la costumbre de ir a ver aviones, no un sitio puntual.
+
+- **Las gradas:** seis escalones de pasto y cuatro filas de tablones para sentarse. Se sube desde los carros y se baja por cualquier parte hasta el prado.
+- **La tarima:** plataforma de madera a tres metros, con escalera, baranda, catalejos y una vela que da sombra.
+- **Los aviones:** son los mismos del aeropuerto. Llegan desde la ciudad, tocan tierra casi al frente y se oyen pasar.
+- **Las cometas:** cinco, cada una con su viento y su cuerda.
+- **La comida:** tinto en un contenedor, perros calientes, helados y mesas con sombrilla. De noche alumbran los bombillos.
+- **El parqueadero:** los carros parqueados se pueden tomar.
+- **La gente:** toma fotos, saluda a los pilotos, hace paseo en manta y eleva cometas con los niños.
+
+La planta vive en `src/mundo/mirador.ts`, el montaje en `src/piezas/mirador.ts` y las piezas en `piezas/hitos/mirador.py`. Las pruebas suben la loma por cuatro partes, bajan las gradas, recorren la tarima y revisan que los aviones lleguen por el aire y pasen al frente.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
