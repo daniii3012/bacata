@@ -48,7 +48,7 @@ function topes() {
 }
 
 export const MIRADOR: Hito = {
-  id: 'mirador-aviones', mira: 'sur', corre: 0, frente: 0, centro: [0, 0], radio: 52, anden: 'calado', llegada: [[20.6, 21.4], [17, -20]], cota: (crudo) => crudo(0, 0) + 0.16,
+  id: 'mirador-aviones', mira: 'sur', corre: 0, frente: 0, centro: [0, 0], radio: 52, anden: 'calado', llegada: [[18.6, 21.4], [15, -20]], cota: (crudo) => crudo(0, 0) + 0.16,
   pisos: [{ en: (x, f) => (Math.abs(x) > LOTE.x || Math.abs(f) > LOTE.f ? undefined : loma(x, f)) }], altos, topes, huecos: [caja(-LOTE.x, LOTE.x, -LOTE.f, LOTE.f)], andable: [caja(-LOTE.x, LOTE.x, 5.5, LOTE.f), caja(20, LOTE.x, -1, 6)],
   rondas: [[[-40.6, 21.8], [4, 21.8], [4, 22.6], [-40.6, 22.6]], [[24.2, 1.2], [39.8, 1.2], [39.8, 4], [24.2, 4]], [[-40.4, -20.6], [40, -20.6], [40, -21.5], [-40.4, -21.5]], [[-24, -2.9], [14, -2.9], [14, -2.7], [-24, -2.7]]],
   cesped: PASTO.map(([x0, x1, f0, f1]): Ring => caja(x0, x1, f0, f1)), siembra: [[-39.4, 9.8, 1.2, 'urapan', 0.17], [40.2, -1.6, 1.1, 'urapan', 0.17], [22.3, -20.6, 0.7, 'acacia', 0.17], [-37.6, -11, 0.9, 'acacia', 0.17]],
