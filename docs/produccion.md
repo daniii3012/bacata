@@ -437,6 +437,22 @@ La forma de la loma, la tarima, el letrero y los puestos de comida son propios: 
 
 La planta vive en `src/mundo/mirador.ts`, el montaje en `src/piezas/mirador.ts` y las piezas en `piezas/hitos/mirador.py`. Las pruebas suben la loma por cuatro partes, bajan las gradas, recorren la tarima y revisan que los aviones lleguen por el aire y pasen al frente.
 
+## Planetario, terminado
+
+El edificio redondo de piedra junto al parque de la Independencia, con su alero, la escalinata de ladrillo y la cúpula blanca en la mitad de la terraza. La planta circular se tomó de [OpenStreetMap](https://www.openstreetmap.org/#map=19/4.61206/-74.06882) y la pantalla mide los 23 metros que publica [Visit Bogotá](https://visitbogota.co/en/what-to-do-in-bogota/culture/bogota-planetarium). El museo del espacio de cinco salas, la biblioteca de astronomía y los telescopios de la terraza salen de [Wikipedia](https://es.wikipedia.org/wiki/Planetario_de_Bogot%C3%A1).
+
+La distribución de adentro, lo que muestra cada sala, las gradas que suben a la terraza y la función son propias. El edificio quedó algo más pequeño que el real.
+
+- **El teatro:** más de trescientas butacas reclinadas alrededor del proyector.
+- **La función:** dura cerca de dos minutos y se repite. Cae la tarde, salen las estrellas, aparecen las constelaciones con su nombre, gira la noche y amanece.
+- **El cielo:** es el de Bogotá. Las estrellas brillantes van en su posición aproximada y salen por el oriente, sobre la silueta de los cerros.
+- **El museo:** una luna con cráteres, un explorador de seis ruedas, un cohete, trajes espaciales y meteoritos.
+- **La biblioteca y el café:** quedan al final del corredor, a lado y lado de las gradas.
+- **La terraza:** se sube desde el parque, hay cuatro telescopios y se ven las Torres del Parque y los cerros.
+- **La noche:** el alero se enciende con una retícula de luces.
+
+La planta vive en `src/mundo/planetario.ts`, las estrellas en `src/arte/cielo-real.ts`, el montaje en `src/piezas/planetario.ts` y las piezas en `piezas/hitos/planetario.py`. Las pruebas entran por las tres puertas, le dan la vuelta al proyector, recorren el museo, suben a la terraza y comprueban que las estrellas salgan por donde deben.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

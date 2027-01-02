@@ -19,9 +19,10 @@ import { CAMPIN } from './campin.ts';
 import { GRAFFITI } from './graffiti.ts';
 import { DORADO, TORRE } from './dorado.ts';
 import { MIRADOR } from './mirador.ts';
+import { PLANETARIO } from './planetario.ts';
 import { SALITRE } from './salitre.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN, SALITRE, GRAFFITI, DORADO, TORRE, MIRADOR];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN, SALITRE, GRAFFITI, DORADO, TORRE, MIRADOR, PLANETARIO];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 /** El lugar en cuyo lote está un punto. */
