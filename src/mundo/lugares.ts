@@ -262,8 +262,8 @@ function statue(plan: Plan) {
 
 /** Los hitos se levantan con piezas: sus cuerpos sencillos solo salen en la carta. */
 function enCarta(k: Kit, h: Hito) {
-  const e = k.place.escala ?? 1; for (const [x0, x1, f0, f1, alto, color, z = 0, techo] of h.bultos) { const x = (x0 + x1) / 2 + h.corre, y = -(f0 + f1) / 2 - h.frente, w = (x1 - x0) / e, d = (f1 - f0) / e; if (h.mira === 'sur') k.box(x / e, y / e, w, d, alto / e, color, z / e, 0, techo); else k.box(y / e, -x / e, d, w, alto / e, color, z / e, 0, techo); }
-  for (const [planta, tope, color, z, techo] of h.prismas ?? []) k.prism(planta.map(([x, f]): Point => (h.mira === 'sur' ? [(x + h.corre) / e, (-f - h.frente) / e] : [(-f - h.frente) / e, (-x - h.corre) / e])), z / e, (tope - z) / e, color, 0, techo);
+  const e = k.place.escala ?? 1; for (const [x0, x1, f0, f1, alto, color, z = 0, techo] of h.bultos) { const x = (x0 + x1) / 2 + h.corre, y = -(f0 + f1) / 2 - h.frente, w = (x1 - x0) / e, d = (f1 - f0) / e; if (h.mira === 'sur') k.box(x / e, y / e, w, d, alto / e, color, z / e, 0, techo); else { const s = h.mira === 'oriente' ? -1 : 1; k.box((s * y) / e, (-s * x) / e, d, w, alto / e, color, z / e, 0, techo); } }
+  for (const [planta, tope, color, z, techo] of h.prismas ?? []) k.prism(planta.map(([x, f]): Point => (h.mira === 'sur' ? [(x + h.corre) / e, (-f - h.frente) / e] : h.mira === 'oriente' ? [(f + h.frente) / e, (x + h.corre) / e] : [(-f - h.frente) / e, (-x - h.corre) / e])), z / e, (tope - z) / e, color, 0, techo);
 }
 /** Lo que se ve de un hito muy alto cuando sus piezas ya no se dibujan. */
 function macizosDe(plan: Plan, h: Hito, solid: Solid) { const s = situar(plan, h); if (!s) return; for (const [planta, tope, color, z, techo] of h.macizos ?? []) { const r = planta.map((p) => s.punto(...p)); solid.walls(r, s.z + z, s.z + tope, tone(color), 2, 0.31, s.z + z, tope - z, false); solid.cap(r, s.z + tope, tone(techo ?? color, 0.9)); } }

@@ -160,7 +160,7 @@ function ground(plan: Plan) {
   const greenTone: Record<string, string> = { parque: GROUND.park, plaza: GROUND.plaza, humedal: GROUND.wetland, pista: GROUND.field, asfalto: GROUND.runway, cultivo: '#b9a47c', ladera: GROUND.forest, jardin: GROUND.park, ciclorruta: '#8a5a4a', campus: '#58713c' };
   for (const g of plan.greens) {
     if (g.tipo === 'lago') continue;
-    for (const parte of g.partes ?? [[g.ring, ...huecosDe(plan, g.id)]]) (g.tipo === 'asfalto' ? marks : parks).polygon(parte, tone(g.tipo === 'campus' && inside(alCampus(parte[0][0]), HOLGURA) ? '#82974f' : greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : 0.18);
+    for (const parte of g.partes ?? [[g.ring, ...huecosDe(plan, g.id)]]) (g.tipo === 'asfalto' ? marks : parks).polygon(parte, tone(g.tipo === 'campus' && inside(alCampus(parte[0][0]), HOLGURA) ? '#82974f' : greenTone[g.tipo]), g.tipo === 'asfalto' ? 0.05 : /* El pasto del aeropuerto va por debajo de pistas y rodajes. */ g.tipo === 'pista' ? 0.03 : 0.18);
     if (g.tipo === 'campus') { sueloCampus(avenues, blocks); continue; }
     if (g.id.startsWith('pista')) {
       const [a, b, c, d] = g.ring, start: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], end: Point = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];

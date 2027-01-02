@@ -245,7 +245,11 @@ export class Detail {
   private aparcados = new Map<number, Parqueado[]>(); private dejados: Parqueado[] = []; private visibles: Parqueado[] = [];
   /** El parqueado que quedó al alcance de la mano. */
   alcance(x: number, y: number) { let mejor: Parqueado | undefined, d = 2.6; for (const p of this.visibles) { if (Math.abs(p.x - x) + Math.abs(p.y - y) > 14) continue; const q = Math.min(...p.solid.map(([a, b]) => Math.hypot(a - x, b - y))); if (q < d) { d = q; mejor = p; } } return mejor; }
-  sacar(p: Parqueado) { for (const l of [...this.aparcados.values(), this.dejados]) { const i = l.indexOf(p); if (i >= 0) l.splice(i, 1); } this.last.set(9e9, 9e9); }
+  /** Los que siempre están en el mismo sitio: taxis de un aeropuerto, carros de un parqueadero. */ private fijos: Parqueado[] = [];
+  fijar(lista: { modelo: string; x: number; y: number; rumbo: number }[]) {
+    const next = seeded(2611), t = this.plan.terrain; this.fijos = lista.map(({ modelo, x, y, rumbo }) => { const s = Math.sin(rumbo), c = Math.cos(rumbo), medio = modelo === 'zonal' ? 5.6 : 2.1; return { modelo, traje: vestir(modelo, next), tramos: [postura(new THREE.Matrix4(), x + s * medio, y + c * medio, t.height(x, y) + 0.03, rumbo, 0, 0)], x, y, rumbo, solid: (modelo === 'zonal' ? [-4.6, -3, -1.5, 0, 1.5, 3, 4.6] : [-1.3, 0, 1.3]).map((e): [number, number, number] => [x + s * e, y + c * e, modelo === 'zonal' ? 1.25 : 0.95]) }; });
+  }
+  sacar(p: Parqueado) { for (const l of [...this.aparcados.values(), this.dejados, this.fijos]) { const i = l.indexOf(p); if (i >= 0) l.splice(i, 1); } this.last.set(9e9, 9e9); }
   dejar(p: Parqueado) { this.dejados.push(p); if (this.dejados.length > 14) this.dejados.shift(); this.last.set(9e9, 9e9); }
   dibujar(flota: Flota) { for (const p of this.visibles) p.tramos.forEach((m, n) => { flota.tramo(p.modelo, n, m, p.traje); if (n) flota.fuelle(p.modelo, m, p.dobla ?? 0, 0, p.traje.suerte); }); }
   private roads?: Map<string, { a: Point; b: Point; reach: number }[]>;
@@ -288,7 +292,7 @@ export class Detail {
     this.lamps = lamps;
     // Los parqueados se ven mucho más allá que el resto del detalle: son los que alargan la calle.
     const lejos = new Set<number>(); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) for (const n of this.kerbs.get(`${i + a},${j + b}`) ?? []) lejos.add(n);
-    this.visibles = [...this.dejados]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!));
+    this.visibles = [...this.dejados, ...this.fijos.filter((p) => Math.abs(p.x - x) < 190 && Math.abs(p.y - y) < 190)]; for (const n of lejos) this.visibles.push(...(this.aparcados.get(n) ?? this.aparcados.set(n, this.aparcar(n)).get(n)!));
     this.world.obstacles = solids; if (this.cache.size > 2600) this.cache.clear();
     { const crop = this.crops.get('letrero')!.array as Float32Array, n = used.get('letrero') ?? 0; this.placas.empezar(); for (let k = 0; k < n; k++) crop.set(this.placas.recorte(this.placas.casilla(crop[k * 4])), k * 4); }
     for (const [name, mesh] of this.meshes) { mesh.count = used.get(name) ?? 0; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true; const crop = this.crops.get(name); if (crop) crop.needsUpdate = true; }

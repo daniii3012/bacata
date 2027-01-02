@@ -11,7 +11,7 @@ export type Bulto = [x0: number, x1: number, f0: number, f1: number, alto: numbe
 /** Cuerpo de planta libre: contorno, tope, color, desde qué altura y color del techo. */
 export type Prisma = [planta: Ring, tope: number, color: string, z: number, techo?: string];
 export type Hito = {
-  id: string; /** Hacia dónde da el frente, antes del giro del lote. */ mira: 'sur' | 'occidente'; /** Dónde queda, cuando no es un lugar de la lista. */ lote?: { pos: Point; giro: number }; /** Dónde arranca quien empieza aquí y hacia qué punto mira. Sin esto arranca en el centro del lote. */ llegada?: [en: Point, mira: Point]; /** Del centro del lote al centro del frente. */ corre: number; frente: number;
+  id: string; /** Hacia dónde da el frente, antes del giro del lote. */ mira: 'sur' | 'occidente' | 'oriente'; /** Dónde queda, cuando no es un lugar de la lista. */ lote?: { pos: Point; giro: number }; /** Dónde arranca quien empieza aquí y hacia qué punto mira. Sin esto arranca en el centro del lote. */ llegada?: [en: Point, mira: Point]; /** Del centro del lote al centro del frente. */ corre: number; frente: number;
   /** Altura de la cota cero. `crudo` da el terreno bajo un punto del frente. */ cota(crudo: (x: number, f: number) => number): number;
   /** Círculo que lo encierra, para descartar rápido. */ centro: Point; radio: number;
   /** Piso hecho a mano sobre la cota cero. Con `loma`, solo manda donde queda por encima de la losa de la plaza, que va esos metros sobre el terreno. `crudo` da el terreno contado desde la misma cota. */
@@ -33,7 +33,7 @@ export function estorbos() {
 const hechos = new WeakMap<object, Map<string, Sitio>>();
 export function situar(plan: Plan, h: Hito): Sitio | undefined {
   const l = h.lote ?? plan.places.find((p) => p.id === h.id); if (!l) return undefined; const suyos = hechos.get(plan) ?? hechos.set(plan, new Map()).get(plan)!, ya = suyos.get(h.id); if (ya) return ya;
-  const g = (l.giro * Math.PI) / 180, F: Point = h.mira === 'sur' ? [-Math.sin(g), -Math.cos(g)] : [-Math.cos(g), Math.sin(g)], U: Point = [-F[1], F[0]], cx = l.pos[0] + U[0] * h.corre + F[0] * h.frente, cy = l.pos[1] + U[1] * h.corre + F[1] * h.frente;
+  const g = (l.giro * Math.PI) / 180, F: Point = h.mira === 'sur' ? [-Math.sin(g), -Math.cos(g)] : h.mira === 'occidente' ? [-Math.cos(g), Math.sin(g)] : [Math.cos(g), -Math.sin(g)], U: Point = [-F[1], F[0]], cx = l.pos[0] + U[0] * h.corre + F[0] * h.frente, cy = l.pos[1] + U[1] * h.corre + F[1] * h.frente;
   const punto = (x: number, f: number): Point => [cx + U[0] * x + F[0] * f, cy + U[1] * x + F[1] * f];
   const s: Sitio = { z: h.cota((x, f) => plan.terrain.crudo(...punto(x, f))), F, U, punto, local: ([x, y]) => [(x - cx) * U[0] + (y - cy) * U[1], (x - cx) * F[0] + (y - cy) * F[1]] };
   suyos.set(h.id, s); return s;

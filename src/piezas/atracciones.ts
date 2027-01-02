@@ -12,7 +12,7 @@ const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(),
 /** Matriz de una pose en el marco del parque: `x` a la derecha, arriba y hacia la calle. */
 const puesta = ({ p, t, n }: Pose, m = M) => { Y.set(n[0], n[2], n[1]); Z.set(t[0], t[2], t[1]); X.crossVectors(Y, Z); return m.makeBasis(X, Y, Z).setPosition(p[0], p[2], p[1]); };
 /** Varias copias de una pieza que se mueven juntas, con su versión sencilla para cuando están lejos. */
-class Copias {
+export class Copias {
   private mallas: THREE.InstancedMesh[];
   constructor(kit: Kit, material: THREE.Material, pieza: string, readonly n: number, grupo: THREE.Group, luz: number, tintes: Color[] = [BLANCO]) {
     const sitios = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), a = new Float32Array(n * 4), b = new Float32Array(n * 4); sitios.setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) { a.set([...tintes[i % tintes.length], luz], i * 4); b.set([1, 1, 1, 0.3 + ((i * 7) % 11) * 0.05], i * 4); }

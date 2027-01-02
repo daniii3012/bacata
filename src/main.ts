@@ -12,7 +12,7 @@ import { Labels, type Label } from './mapa/etiquetas.ts';
 import { Niebla } from './mapa/niebla.ts';
 import { lucesDeLejos } from './arte/luces.ts';
 import { buildCity } from './mundo/ciudad.ts';
-import { cespedDeHitos, llegadaDe } from './mundo/hitos.ts';
+import { cespedDeHitos, llegadaDe, lugarEn } from './mundo/hitos.ts';
 import { laderas } from './mundo/laderas.ts';
 import { cableRoutes, funicularTrack } from './mundo/lugares.ts';
 import { loadPlan, Path, type Place, type Point } from './mundo/plano.ts';
@@ -50,6 +50,7 @@ import { deUsaquen } from './piezas/usaquen.ts';
 import { deJulio } from './piezas/veinte-julio.ts';
 import { deCampin } from './piezas/campin.ts';
 import { deSalitre } from './piezas/salitre.ts';
+import { deDorado } from './piezas/dorado.ts';
 import type { Oferta } from './piezas/hito.ts';
 import { fiesta } from './piezas/pintura.ts';
 import { focosDelBarco } from './piezas/virgilio-barco.ts';
@@ -90,8 +91,8 @@ async function start() {
   for (const n of ['bolsa', 'maletin', 'coche', 'paraguas_cerrado']) kit.formas.set(`vec_${n}`, sueltas.get(n)!); for (const n of ['paloma', 'paloma_vuelo', 'copeton_vuelo', 'mirla_vuelo']) sueltas.set(n, kit.formas.get(n)!);
   const posa = (x: number, y: number) => { const libre = world.resolve(x, y, 0.3, t.height(x, y)); if (Math.hypot(libre.x - x, libre.y - y) > 0.02 || world.raso(x, y) !== undefined) return undefined; const s = world.at(x, y); return s === FIELD ? 'prado' : losa(s) ? (vereda(x, y) < 0.4 ? 'prado' : 'plaza') : s === BLOCK ? 'anden' : undefined; };
   const fauna = new Fauna(sueltas, (x, y) => (loma.suelo(x, y) ?? t.height(x, y)) + world.lift(x, y), posa), crowd = new Crowd(plan, mobile ? 0.5 : 1, (x, y, anden) => world.lift(x, y, Infinity, anden), fauna), vecinos: Quieto[] = [...barrios.flatMap((b) => b.gente()), ...ladera.gente, ...nacional.gente, ...sede.gente, ...toros.gente, ...cerro.gente, ...casona.gente, ...iglesia.gente, ...notables.gente, ...transmi.gente, ...terminal.gente, ...centro.gente, ...plaza.gente, ...escenas()]; crowd.rondar(transmi.rutas, 77, 'oficina'); crowd.rondar(terminal.rutas, 78, 'oficina'); crowd.rondar(centro.rutas, 79, 'oficina'); crowd.rondar(plaza.rutas, 80, 'casa'); crowd.rondar(cerro.rutas, 81, 'casa'); crowd.rondar(casona.rutas, 82, 'casa'); crowd.rondar(iglesia.rutas, 83, 'casa'); crowd.rondar(notables.rutas, 84, 'oficina'); for (const b of barrios) crowd.rondar(b.rutas(world)); crowd.rondar(nacional.rutas, 47); crowd.rondar(sede.rutas, 16); const detail = new Detail(plan, world, [...barrios.flatMap((b) => b.faroles()), ...city.faroles, ...ladera.faroles, ...emblema.faroles, ...nacional.faroles, ...sede.faroles, ...toros.faroles, ...cerro.faroles, ...casona.faroles, ...iglesia.faroles, ...notables.faroles, ...transmi.faroles, ...terminal.faroles, ...centro.faroles, ...plaza.faroles], semaforos.postes); scene.add(semaforos.luces, crowd.group, detail.group);
-  world.gente = crowd.cuerpos; const parque = delParque(plan), victorino = deVictorino(plan), usaquen = deUsaquen(plan), julio = deJulio(plan), campin = deCampin(plan), salitre = deSalitre(plan); fauna.comederos = [...MAIZ, parque.maiz, victorino.maiz, usaquen.maiz, julio.maiz, campin.maiz, salitre.maiz];
-  const ambiente = new Ambiente([...barrios.flatMap((b) => b.focos()), ...casona.focos, parque.agua, aguaDelMuseo(plan), ...victorino.focos, ...usaquen.focos, ...julio.focos, ...campin.focos, ...salitre.focos, ...focosDelBarco(plan)]);
+  world.gente = crowd.cuerpos; const parque = delParque(plan), victorino = deVictorino(plan), usaquen = deUsaquen(plan), julio = deJulio(plan), campin = deCampin(plan), salitre = deSalitre(plan), dorado = deDorado(plan); detail.fijar(notables.carros ?? []); fauna.comederos = [...MAIZ, parque.maiz, victorino.maiz, usaquen.maiz, julio.maiz, campin.maiz, salitre.maiz, dorado.maiz];
+  const ambiente = new Ambiente([...barrios.flatMap((b) => b.focos()), ...casona.focos, parque.agua, aguaDelMuseo(plan), ...victorino.focos, ...usaquen.focos, ...julio.focos, ...campin.focos, ...salitre.focos, ...dorado.focos, ...focosDelBarco(plan)]);
   drive.group.visible = false; drive.convoy.visible = false;
   const clothe = (root: THREE.Object3D) => root.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const one of Array.isArray(m) ? m : [m]) if (!(one as THREE.MeshBasicMaterial).isMeshBasicMaterial) dress(one); });
   clothe(city.group);
@@ -249,8 +250,10 @@ async function start() {
 
   let lastDistrict = -2, tick = 0;
   const report = () => {
-    const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; $('calle').textContent = detail.calles.donde(s.district, drive.x, drive.y) ?? s.avenue;
-    if (s.district !== lastDistrict) { lastDistrict = s.district; const d = plan.districts[s.district]; $('barrio').textContent = d?.nombre ?? (drive.x > 804 ? 'Los Cerros' : drive.y < -2010 ? 'El Páramo' : 'La Sabana'); if (d) notice(d.nombre, d.lema, 2800); }
+    const s = drive.status(); $('velocidad').textContent = String(Math.round(s.speed)); $('recorrido').textContent = `${(s.travelled / 1000).toFixed(2).replace('.', ',')} km recorridos`; const sitio = lugarEn(plan, drive.x, drive.y), d = plan.districts[s.district], barrio = d?.nombre ?? (drive.x > 804 ? 'Los Cerros' : drive.y < -2010 ? 'El Páramo' : 'La Sabana');
+    // Adentro de un lugar manda su nombre, y el barrio baja al renglón de la calle.
+    $('barrio').textContent = sitio?.nombre ?? barrio; $('calle').textContent = sitio ? barrio : detail.calles.donde(s.district, drive.x, drive.y) ?? s.avenue;
+    if (s.district !== lastDistrict) { lastDistrict = s.district; if (d) notice(d.nombre, d.lema, 2800); }
     for (const p of plan.places) if (!album.has(p.id) && within(p, drive.x, drive.y)) { album.add(p.id); localStorage.setItem('album', JSON.stringify([...album])); tally(); bruma.destapar(...p.pos, 190); notice(p.nombre, p.esencia); break; }
     explorar();
   };
@@ -293,7 +296,7 @@ async function start() {
       flightTime += dt / 120; if (flightTime >= 1) { leave(); } else { const p = over.getPointAt(flightTime), q = over.getPointAt(Math.min(1, flightTime + 0.02)); camera.position.copy(p); camera.lookAt(q.x, q.y - 70, q.z); rodar(() => traffic.update(dt)); if (tick % 20 === 0) { const d = plan.districts[drive.districtAt(p.x, -p.z)]; $('barrio').textContent = d?.nombre ?? 'La Sabana'; lastDistrict = -2; } sun.position.copy(p).addScaledVector(sunAt, 4000); sun.target.position.copy(p); }
     }
     city.trees.update(camera.position.x, -camera.position.z, mode !== 'mapa'); detail.update(drive.x, drive.y, mode === 'recorrer'); if (mode === 'recorrer' && tick % 8 === 0) detail.alumbrar(drive.x, drive.y, drive.z); crowd.update(dt, drive.x, drive.y, mode === 'recorrer', [...detail.standing, ...vecinos, ...manzanas.gente], camera.position, Math.abs(drive.speed), drive.z, drive.vehicle.manejo === 'pie');
-    ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer', aletea: fauna.aletea, ofrenda: notables.ofrenda, aerosol: pared?.pinta, gol: fiesta.value }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
+    ambiente.update(dt, { x: camera.position.x, y: -camera.position.z, z: camera.position.y, rumbo: Math.atan2(camera.getWorldDirection(mira).x, -mira.z), medio: drive.vehicle.id, velocidad: drive.speed, recorrido: drive.travelled, piso: world.at(drive.x, drive.y) === FIELD ? 'pasto' : world.at(drive.x, drive.y) === STREET ? 'piedra' : 'anden', noche: air.uNight.value, gente: crowd.cerca, bajoTecho: world.raso(drive.x, drive.y) !== undefined, activo: mode === 'recorrer', aletea: fauna.aletea, ofrenda: notables.ofrenda, aerosol: pared?.pinta, turbina: notables.turbina, gol: fiesta.value }); grass.update(drive.x, drive.y, mode === 'recorrer' && drive.vehicle.manejo !== 'riel');
     for (const b of barrios) if (mode === 'recorrer') b.actualizar(drive.x, drive.y, 0); else if (mode === 'mapa') b.actualizar(controls.target.x, -controls.target.z, controls.getDistance()); else b.actualizar(camera.position.x, -camera.position.z, 500);
     { const mapa = mode === 'mapa', x = mapa ? controls.target.x : mode === 'recorrer' ? drive.x : camera.position.x, y = mapa ? -controls.target.z : mode === 'recorrer' ? drive.y : -camera.position.z; if (manzanas.actualizar(x, y, mode === 'recorrer' || (mapa && controls.getDistance() < 380))) { world.vivos = manzanas.fijos; world.cajas = manzanas.cajas; detail.vivos = manzanas.faroles; } reparto.actualizar(x, -y, camera); }
     // Desde la cima se mira por encima de la bruma: el aire se aclara con la altura.

@@ -11,7 +11,7 @@ import type { Material, Pintura } from './pintura.ts';
 import { losa } from './trazos.ts';
 
 export type Techo = { ring: Ring; z: number; abierto?: boolean };
-export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[]; /** Lo que cambia con el tiempo, según dónde está quien camina. */ mover?(dt: number, x: number, y: number): void; /** Qué tan encendida va la Ofrenda para quien está adentro. */ readonly ofrenda?: number; /** Atracciones a las que uno se puede subir. */ readonly feria?: Feria; /** Pared donde se puede dejar algo pintado. */ readonly muro?: Pared };
+export type Montado = { grupo: THREE.Group; faroles: Farol[]; gente: Quieto[]; techos: Techo[]; rutas: Ring[]; /** Lo que cambia con el tiempo, según dónde está quien camina. */ mover?(dt: number, x: number, y: number): void; /** Qué tan encendida va la Ofrenda para quien está adentro. */ readonly ofrenda?: number; /** Atracciones a las que uno se puede subir. */ readonly feria?: Feria; /** Pared donde se puede dejar algo pintado. */ readonly muro?: Pared; /** Carros que siempre están parqueados ahí. */ readonly carros?: { modelo: string; x: number; y: number; rumbo: number }[]; /** Qué tan duro suena el avión más cercano, de 0 a 1. */ readonly turbina?: number };
 export interface Pared { ofrece(x: number, y: number, z: number): Oferta | undefined; hacer(x: number, y: number): { titulo: string; dice: string; rumbo: number }; readonly pinta: number }
 /** A qué se puede subir quien está parado ahí. `lista` es falso mientras hay que esperar. */
 export type Oferta = { id: string; texto: string; lista: boolean };

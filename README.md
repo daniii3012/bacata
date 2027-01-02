@@ -47,6 +47,9 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La ciudad desde lo alto de la rueda](docs/capturas/salitre-rueda.jpg) | ![La entrada del parque con los bombillos prendidos](docs/capturas/salitre-noche.jpg) |
 | ![El pasaje del Distrito Graffiti](docs/capturas/graffiti-pasaje.jpg) | ![El patio de Bachué y el muro libre](docs/capturas/graffiti-patio.jpg) |
 | ![El taller por dentro, con su pared de muestras](docs/capturas/graffiti-taller.jpg) | ![Los silos pintados de noche](docs/capturas/graffiti-noche.jpg) |
+| ![El Dorado desde el aire, con sus dos muelles](docs/capturas/dorado-aire.jpg) | ![El salón de techo ondulado y el tablero de salidas](docs/capturas/dorado-salon.jpg) |
+| ![Esperar el vuelo en el muelle sur](docs/capturas/dorado-sala.jpg) | ![El terminal encendido de noche](docs/capturas/dorado-noche.jpg) |
+| ![Un avión baja sobre los conjuntos del occidente](docs/capturas/dorado-vuelo.jpg) | ![La calle 26 termina en la puerta del aeropuerto](docs/capturas/dorado-llegada.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |

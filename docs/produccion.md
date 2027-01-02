@@ -403,6 +403,24 @@ Todos los murales son propios y se dibujan por código. También son inventados 
 
 La planta vive en `src/mundo/graffiti.ts`, el montaje en `src/piezas/graffiti.ts` y las piezas en `piezas/hitos/graffiti.py`. Las pruebas revisan que ningún mural se salga de su muro ni se monte en otro.
 
+## Aeropuerto El Dorado, terminado
+
+La planta es una «h» minúscula, como la del terminal verdadero. [Wikipedia la describe así](https://en.wikipedia.org/wiki/El_Dorado_International_Airport) y el trazo se comparó con [OpenStreetMap](https://www.openstreetmap.org/#map=17/4.69780/-74.14150) (© colaboradores de OpenStreetMap). Un muelle largo sigue de largo hacia la ciudad, el salón queda atravesado y otro muelle más corto sale en paralelo. Entre los dos hay una bahía de aviones enfrentados, y en el rincón de afuera, el parqueadero donde termina la calle 26.
+
+El techo ondulado, los interiores, las tres aerolíneas, los destinos del tablero y la cantidad de puertas son propios: no buscan copiar el edificio.
+
+- **Salidas:** de la bahía de taxis se pasa al salón, al registro de las aerolíneas Cóndor, Muisca y Páramo, a las escaleras eléctricas, al filtro y a las diecinueve puertas.
+- **El avión de la puerta 1:** está abierto. Se cruza el puente y se camina por el pasillo hasta la última fila.
+- **Llegadas:** tres bandas dan vueltas con maletas detrás de la pared del salón.
+- **La plataforma:** catorce aviones en sus puestos, tractores con carritos y gente de pista que los guía. Se puede bajar a pie por los costados.
+- **Los que vuelan:** dos aviones aterrizan, ruedan frente al terminal y vuelven a despegar, uno por cada pista. Se ven bajar desde los barrios vecinos.
+- **El parqueadero:** los taxis y los carros parqueados se pueden tomar.
+- **La gente:** hace fila, lee, se despide, toma tinto y mira los aviones por el ventanal.
+- **La noche:** la madera del techo queda encendida y los mástiles alumbran la plataforma.
+- **La torre de control:** sesenta y dos metros, al norte del terminal.
+
+La planta vive en `src/mundo/dorado.ts`, los vuelos en `src/calle/vuelos.ts`, el montaje en `src/piezas/dorado.ts` y las piezas en `piezas/hitos/dorado.py`. Las pruebas recorren los dos muelles de punta a punta, entran por los diecinueve puentes y revisan que ningún avión se monte en otro.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:
