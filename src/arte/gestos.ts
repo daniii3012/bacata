@@ -94,6 +94,7 @@ export const GESTOS = {
   escucha: { a: { d: { en: [0.03, 1.475, 0.135], dedos: [-0.35, 0.85, -0.25], palma: [-0.15, 0, -1], cierra: 0.7 }, i: { en: [-0.07, 1.14, 0.2], dedos: [-1, 0.15, 0], palma: [0, 0.4, -0.9], cierra: 0.3 }, cabeza: [0.08, -0.05, 0.07] }, b: { cabeza: [0.2, 0.05, 0.05] }, cada: 3.4, dura: 0.3, pasa: 0.4 },
   risa: { a: { d: { en: [0.02, 1.1, 0.17], dedos: [-1, 0.05, 0], palma: [0, 0, -1], cierra: 0.2 }, i: CAIDO, cabeza: [0.02, 0.1] }, b: { cabeza: [-0.26, 0, 0.06], tronco: [-0.1], encoge: 0.02 }, cada: 6, dura: 0.3, pasa: 0.35, vibra: [[ENCOGE, 0.008, 4.2], [TRONCO, 0.02, 4.2]], enB: true },
   senala: { a: { d: CAIDO, i: BOLSILLO, cabeza: [0, 0.2] }, b: { d: { en: [0.3, 1.45, 0.52], dedos: [0.1, 0.12, 1], palma: [-0.7, -0.7, 0] }, cabeza: [-0.08, 0.35], tronco: [0.03, 0, 0.12] }, cada: 7.5, dura: 0.45, pasa: 0.55 },
+  pinta: { a: { d: { en: [0.24, 1.63, 0.4], dedos: [0.05, 0.62, 0.75], palma: [-0.9, 0, 0.2], cierra: 0.85 }, i: CAIDO, tronco: [-0.03, -0.1], cabeza: [-0.16, -0.1] }, b: { d: { en: [-0.04, 1.34, 0.44], dedos: [-0.2, 0.55, 0.8], palma: [-0.9, 0, 0.1], cierra: 0.85 }, tronco: [0.03, 0.12], cabeza: [0.06, 0.14] }, cada: 2.6, dura: 0.5, pasa: 1.1 },
   saluda: { a: { d: CAIDO, i: SUELTO, cabeza: [0, 0] }, b: { d: { en: [0.31, 1.66, 0.16], dedos: [0.05, 1, 0.05], palma: [0, 0, 1], abre: 0.6 }, cabeza: [-0.08, 0, 0.08] }, cada: 6, dura: 0.42, pasa: 0.4, vibra: [[BRAZO_D + 2, 0.24, 2.2]], enB: true },
   // Mirando: vitrinas, cuadros, altares, la ciudad.
   contempla: { a: { d: ATRAS, i: { ...ATRAS, en: [0.02, 0.955, -0.19] }, cabeza: [0.02, 0.08, 0.05] }, b: { cabeza: [0.16, -0.12, -0.04, 0.05], tronco: [0.2] }, cada: 9, dura: 0.42, pasa: 1.1 },
@@ -141,7 +142,7 @@ export type NombreGesto = keyof typeof GESTOS;
 /** Cosas de mano que se modelan aparte y siguen a la mano o al pecho. */
 export type Enser = 'celular' | 'tinto' | 'periodico' | 'libro' | 'paraguas' | 'baston' | 'bolsa' | 'maletin' | 'tiple' | 'escoba' | 'empanada';
 export const TRAE: Partial<Record<NombreGesto, Enser>> = {
-  tinto: 'tinto', tinto_bolsillo: 'tinto', celular: 'celular', celular_dos: 'celular', llamada: 'celular', foto: 'celular', lee: 'periodico', come: 'empanada', baston: 'baston', bolsa: 'bolsa', tiple: 'tiple', barre: 'escoba', sentado_celular: 'celular', sentado_tinto: 'tinto', sentado_lee: 'periodico', sentado_libro: 'libro', sentado_mesa: 'tinto',
+  tinto: 'tinto', tinto_bolsillo: 'tinto', celular: 'celular', celular_dos: 'celular', llamada: 'celular', foto: 'celular', lee: 'periodico', come: 'empanada', baston: 'baston', bolsa: 'bolsa', tiple: 'tiple', barre: 'escoba', pinta: 'tinto', sentado_celular: 'celular', sentado_tinto: 'tinto', sentado_lee: 'periodico', sentado_libro: 'libro', sentado_mesa: 'tinto',
   anda_celular: 'celular', anda_llamada: 'celular', anda_tinto: 'tinto', anda_bolsa: 'bolsa', anda_baston: 'baston',
 };
 

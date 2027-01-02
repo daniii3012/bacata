@@ -5,6 +5,7 @@ import { funicular } from '../mundo/monserrate.ts';
 import { viaduct } from '../mundo/metro.ts';
 import { Path, type Place, type Plan, type Point } from '../mundo/plano.ts';
 import type { People } from '../arte/gente.ts';
+import type { Accion } from '../arte/gestos.ts';
 import { lejania, separar, type Bulto } from './bultos.ts';
 import { FIELD, losa, SolidWorld, STREET, WATER } from './mundo-solido.ts';
 import { VEHICLES, type Vehicle } from './vehiculos.ts';
@@ -22,7 +23,7 @@ export class Drive {
   readonly group = new THREE.Group();
   vehicle: Vehicle = VEHICLES[0];
   x = 0; y = 0; z = 0; heading = 0; speed = 0; travelled = 0; seconds = 0;
-  private body = new THREE.Group();
+  private body = new THREE.Group(); /** Lo que hace quien va a pie mientras no camina. */ hace?: Accion;
   /** Lo que se maneja cuando viene de la flota: modelo, pintura y dónde quedó cada cuerpo la última vez. */
   montura?: { modelo: string; traje: Traje; tramos: THREE.Matrix4[]; dobla: number; nariz: number };
   /** Medidas de cada modelo, cuando ya cargó. */ fichas?: (modelo: string) => Ficha | undefined;
@@ -110,7 +111,7 @@ export class Drive {
     const goal = Math.min(1, size) * top * this.grade(1); this.speed += (goal - this.speed) * Math.min(1, dt * 9);
     this.advance(dt);
     this.stride += (this.speed / (0.42 + this.speed * 0.16)) * dt * 2.6;
-    const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4));
+    const walk = this.body.children[0]?.userData.walk as People | undefined; walk?.step(0, this.stride, Math.min(1.25, this.speed * 0.4), this.hace);
   }
   /** Pendiente que aguanta el vehículo. Sobre un sendero o una plaza hay escalones y a pie se sube el doble. */
   private climb(x = this.x, y = this.y) { const s = this.world.at(x, y); return this.vehicle.climb * (this.vehicle.manejo === 'pie' && (s === STREET || losa(s)) ? 2.2 : 1); }

@@ -387,6 +387,22 @@ Lo demás es invención de este mundo: la distribución, las medidas, los nombre
 
 Los prados del parque Salitre y sus senderos se recortan ahora alrededor de los lugares que traen todo su piso. La planta vive en `src/mundo/salitre.ts`; el movimiento, en `src/calle/parque.ts`; el montaje, en `src/piezas/salitre.ts` y `src/piezas/atracciones.ts`, y las piezas, en `piezas/hitos/salitre.py`.
 
+## Distrito Graffiti, terminado
+
+Una manzana entera de bodegas en Puente Aranda, partida por un pasaje que se camina de la calle 13 a la calle de atrás. Del real se tomó la idea, no las obras: la [guía de turismo de la ciudad](https://visitbogota.co/en/what-to-do-in-bogota/urban/graffiti-district-puente-aranda) lo describe como una zona industrial con 24 muros pintados por 25 artistas, llena de animales y rostros.
+
+Todos los murales son propios y se dibujan por código. También son inventados la distribución de la manzana, el taller, los silos, la venta de tintos y el nombre de cada bodega.
+
+- **Los murales:** Bachué con sus serpientes, el jaguar, la ballena que carga la ciudad, el campesino de las papas, la buseta de los noventa, el astronauta de ruana, la pelada de los audífonos, la orquídea y el cóndor. Se pintan en un hilo aparte mientras el mundo carga, para que nada se trabe (`src/arte/murales.ts` y `src/piezas/aerosol.ts`).
+- **Las persianas:** seis dibujos que se doblan lama por lama sobre la lámina.
+- **Los silos:** una lata de aerosol, una mazorca y un poporo de 18 metros.
+- **El patio:** un sol pintado en el piso, mesas hechas con carretes de cable, guirnaldas y tinto en un contenedor.
+- **El taller:** se entra por el portón del pasaje o por la puerta del patio. Tiene estantes de latas, caballetes y una pared de muestras enmarcadas.
+- **El muro libre:** en el patio, la tecla F deja una bomba o una firma donde uno esté parado. El trazo aparece por pasadas, suena el aerosol y lo pintado queda guardado en el navegador (`src/piezas/muro-libre.ts`).
+- **La gente:** pinta desde el andamio, la plataforma y el piso; un guía cuenta los muros y los demás miran, toman fotos o tintean.
+
+La planta vive en `src/mundo/graffiti.ts`, el montaje en `src/piezas/graffiti.ts` y las piezas en `piezas/hitos/graffiti.py`. Las pruebas revisan que ningún mural se salga de su muro ni se monte en otro.
+
 ## Encargo en curso
 
 **El Centro republicano.** Cerca de 1.100 edificios de la Plaza Mayor, El Cañón y Chapinero ya se arman por piezas, con vitrinas, avisos, balcones y azotea, y la Catedral se recorre por dentro. El Liévano, el Capitolio y el Colón se levantan con sus propias piezas: se camina por la galería de arcos, se sube por las gradas hasta el patio y de noche los reflectores encienden las cornisas. Su replanteo vive en `src/mundo/emblemas.ts` y el montaje en `src/piezas/emblemas.ts`. Las piezas que faltan por modelar tienen una suplente sencilla que se retira sola cuando llega la buena. Queda esto:

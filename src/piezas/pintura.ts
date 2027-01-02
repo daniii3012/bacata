@@ -77,7 +77,11 @@ const CUERPO = `
     }
     else if (pM == 14) { pLuz += c * mix(.3, 3.6, uNight); c *= .5; pAspero = .3; }
     else if (pM == 16) { vec2 w = vWorld.xz; pRelieve = normalize(vec3((grano(w * .21 + uTime * .021).g - .5) * .5 + (grano(w * .5 - uTime * .05).g - .5) * .3, (grano(w * .19 - uTime * .017).g - .5) * .5 + (grano(w * .47 + uTime * .04).g - .5) * .3, 1.)); c = mix(vec3(.035, .075, .07), vec3(.75, .85, .86), canto * smoothstep(.35, .7, grano(w * .6 + uTime * .09).g)); pAspero = .04; }
-    else if (pM == 17) { vec4 t = texture2D(tImpreso, vMt); c *= t.rgb * (.86 + .28 * F.g); c = mix(c, vec3(.42, .39, .34), smoothstep(.66, .74, F.r * .6 + G.g * .4) * canto); pAspero = .8; }
+    else if (pM == 17) { vec4 t = texture2D(tImpreso, vMt);
+    #ifdef RECORTA
+      if (t.a < .5) discard;
+    #endif
+      c *= t.rgb * (.86 + .28 * F.g); c = mix(c, vec3(.42, .39, .34), smoothstep(.66, .74, F.r * .6 + G.g * .4) * canto); pAspero = .8; }
     else if (pM == 12) {
       // Vidrio: refleja la acera de enfrente y deja ver un cuarto oscuro; de noche, luz de casa.
       vec3 n = N; float nv = max(dot(V, n), .05); vec3 R = reflect(-V, n); float techo = .2 + .3 * grano(vec2(atan(R.x, R.z) * .5, .3)).r; vec3 calle = mix(vec3(.17, .125, .1), vec3(.3, .25, .2), grano(vec2(atan(R.x, R.z) * 1.3, R.y * .6)).g) * (1. - uNight * .9); vec3 espejo = mix(calle, cielo(vec3(R.x, max(R.y, .02), R.z)) * .8, smoothstep(techo, techo + .04, R.y));
@@ -117,7 +121,7 @@ export const LUZ = `
 /** Qué tan prendida está la hinchada: sube con cada gol y se va apagando. */
 export const fiesta = { value: 0 };
 /** `suelo` es el mismo material, pero siempre gana sobre las capas de piso de la ciudad. */
-export type Pintura = { material: THREE.MeshStandardMaterial; suelo: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void; /** Otro material que también refleja el cielo de la hora. */ reflejar: (m: THREE.MeshStandardMaterial) => void };
+export type Pintura = { material: THREE.MeshStandardMaterial; suelo: THREE.MeshStandardMaterial; impreso: { value: THREE.Texture | null }; cielo: () => void; /** Otro material que también refleja el cielo de la hora. */ reflejar: (m: THREE.MeshStandardMaterial) => void; /** El mismo material con otro lienzo de impresos, que además se recorta por su silueta. */ con: (lienzo: { value: THREE.Texture | null }) => THREE.MeshStandardMaterial };
 export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: number; relieve: number }): Promise<Pintura> {
   const [color, relieve] = await Promise.all([arreglo('color', lados.color), arreglo('relieve', lados.relieve)]), impreso = { value: new THREE.Texture() as THREE.Texture | null };
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMapIntensity: 0.8 });
@@ -155,5 +159,6 @@ export async function pintura(renderer: THREE.WebGLRenderer, lados: { color: num
   // El cielo de cada hora se vuelve reflejo para metal, piedra mojada y agua.
   const pmrem = new THREE.PMREMGenerator(renderer), sala = new THREE.Scene(), domo = skyDome(), piso = new THREE.Mesh(new THREE.SphereGeometry(9000, 16, 8, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48), new THREE.MeshBasicMaterial({ color: '#4a3d33', side: THREE.BackSide })); sala.add(domo, piso); let antes: THREE.WebGLRenderTarget | undefined; const espejos = [material, suelo];
   const cielo = () => { const luz = new THREE.Color('#5a4a3e').multiplyScalar(1 - air.uNight.value * 0.92); (piso.material as THREE.MeshBasicMaterial).color.copy(luz); const r = pmrem.fromScene(sala, 0.02, 1, 20000); for (const m of espejos) { if (!m.envMap) m.needsUpdate = true; m.envMap = r.texture; } antes?.dispose(); antes = r; };
-  return { material, suelo, impreso, cielo, reflejar: (m) => { espejos.push(m); m.envMap = antes?.texture ?? null; } };
+  const con = (lienzo: { value: THREE.Texture | null }) => { const m = material.clone(); m.onBeforeCompile = (s, r) => { material.onBeforeCompile(s, r); s.uniforms.tImpreso = lienzo; }; m.defines = { ...material.defines, RECORTA: '' }; m.customProgramCacheKey = () => 'pintura recorta'; espejos.push(m); m.envMap = antes?.texture ?? null; return m; };
+  return { material, suelo, impreso, cielo, con, reflejar: (m) => { espejos.push(m); m.envMap = antes?.texture ?? null; } };
 }

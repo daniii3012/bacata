@@ -16,9 +16,10 @@ import { VIRGILIO_BARCO } from './virgilio-barco.ts';
 import { BANDERAS } from './banderas.ts';
 import { VEINTE_JULIO } from './veinte-julio.ts';
 import { CAMPIN } from './campin.ts';
+import { GRAFFITI } from './graffiti.ts';
 import { SALITRE } from './salitre.ts';
 
-export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN, SALITRE];
+export const HITOS: Hito[] = [PALACIO, CARMEN, LOURDES, TORRES_PARQUE, ESTACION, MUSEO, SANTANDER, VICTORINO, PANOPTICO, USAQUEN, SANTA_BARBARA, VIRGILIO_BARCO, BANDERAS, VEINTE_JULIO, CAMPIN, SALITRE, GRAFFITI];
 const porId = new Map(HITOS.map((h) => [h.id, h]));
 export const hitoDe = (id: string) => porId.get(id);
 /** Dónde y con qué rumbo arranca quien escoge este lugar en el mapa. */

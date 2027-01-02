@@ -45,6 +45,8 @@ No copia la ciudad real ni la encoge. La compone de nuevo, con los cerros al ori
 | ![La previa en la plazoleta](docs/capturas/campin-plaza.jpg) | ![Partido de noche bajo las torres de luz](docs/capturas/campin-noche.jpg) |
 | ![Salitre Mágico desde los torniquetes](docs/capturas/salitre-plaza.jpg) | ![La montaña rusa desde el primer carro, antes del rizo](docs/capturas/salitre-montana.jpg) |
 | ![La ciudad desde lo alto de la rueda](docs/capturas/salitre-rueda.jpg) | ![La entrada del parque con los bombillos prendidos](docs/capturas/salitre-noche.jpg) |
+| ![El pasaje del Distrito Graffiti](docs/capturas/graffiti-pasaje.jpg) | ![El patio de Bachué y el muro libre](docs/capturas/graffiti-patio.jpg) |
+| ![El taller por dentro, con su pared de muestras](docs/capturas/graffiti-taller.jpg) | ![Los silos pintados de noche](docs/capturas/graffiti-noche.jpg) |
 | ![Primer piso de la Séptima](docs/capturas/centro-primer-piso.jpg) | ![Una esquina del Centro al atardecer](docs/capturas/centro-esquina.jpg) |
 | ![El Palacio Liévano y su galería de arcos](docs/capturas/lievano-dia.jpg) | ![La Plaza de Bolívar de noche](docs/capturas/plaza-noche.jpg) |
 | ![El patio del Capitolio desde las columnas](docs/capturas/capitolio-patio.jpg) | ![El callejón del Teatro Colón](docs/capturas/colon-noche.jpg) |
@@ -100,7 +102,7 @@ La primera vez tarda unos segundos en generar la ciudad.
 | Mayús | Correr |
 | Espacio | Freno de mano |
 | 1 a 0 | Cambiar de medio |
-| F | Subirse al vehículo de al lado, o bajarse |
+| F | Subirse al vehículo de al lado o a una atracción, pintar en el muro libre, o bajarse |
 | Arrastrar | Mirar alrededor |
 | M o Esc | Abrir el mapa |
 
