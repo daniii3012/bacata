@@ -46,7 +46,7 @@ export const HUERTOS: Ring[] = [-1, 1].map((s) => caja(s * 9.2, s * 19, FONDO - 
 export const ARBOLES: [x: number, f: number, talla: number, especie: Species][] = [-1, 1].flatMap((s, i): [number, number, number, Species][] => [[s * 15.4, -16.5, 1, i ? 'cerezo' : 'sietecueros'], [s * 12.2, -23, 1.15, 'nogal'], [s * 16, -29.5, 1.05, i ? 'sietecueros' : 'pimiento'], [s * 12.6, -36, 1.2, 'cipres']]);
 const RONDAS: Ring[] = [[[0.9, 2.3], [0.7, 1], [0.7, -5.6], [0.9, -8], [0.9, -29.6], [-0.9, -29.6], [-0.9, -8], [-0.7, -5.6], [-0.7, 1], [-0.9, 2.3]], [[5.85, -8], [5.85, -31], [-5.85, -31], [-5.85, -8]]];
 export const SANTA_BARBARA: Hito = {
-  id: 'santa-barbara-iglesia', mira: 'occidente', corre: 0, frente: 23, centro: [0, -17], radio: 34, anden: 'calado',
+  id: 'santa-barbara-iglesia', mira: 'occidente', corre: 0, frente: 23, centro: [0, -17], radio: 34, anden: 'calado', llegada: [[0.6, 13.6], [0, 0]],
   // Cuatro gradas sobre el atrio de la plaza.
   cesped: HUERTOS, siembra: [...ARBOLES, ...HUERTOS.flatMap((r, n) => Array.from({ length: 26 }, (_, i): [number, number, number, Species] => { const [a, b] = [r[0], r[2]], t = ((i * 7.3) % 26) / 26; return [i % 2 ? a[0] + 0.7 + (i % 3) * 0.3 : b[0] - 0.7 - (i % 3) * 0.3, a[1] + 0.8 + (b[1] - a[1] - 1.6) * t, 0.6 + ((i * 5 + n) % 4) * 0.1, i % 3 === 0 ? 'flores' : 'mata']; }))],
   cota: (crudo) => crudo(0, -2) + 0.24 + B, pisos: [{ en: piso }], topes, rondas: RONDAS,

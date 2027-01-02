@@ -150,7 +150,7 @@ const RONDAS: Ring[] = [
 ];
 const PIEDRA = '#b9a98a', CLARA = '#d8c9aa', TEJA = '#b06a4a', P8 = esquinas(10.6);
 export const PANOPTICO: Hito = {
-  id: 'museo-nacional', mira: 'occidente', corre: 0, frente: -8, centro: [0, 5], radio: 74, anden: 'calado',
+  id: 'museo-nacional', mira: 'occidente', corre: 0, frente: -8, centro: [0, 5], radio: 74, anden: 'calado', llegada: [[0.8, 57], [0, 44]],
   cota: (crudo) => Math.max(...[-20, -11, 0, 11, 20].map((x) => crudo(x, 47.6))) + 0.3,
   pisos: [{ loma: 0.24, en: grada }, { en: piso }], altos, topes, huecos: [caja(-RECINTO.x, RECINTO.x, RECINTO.f0, RECINTO.f1)], rondas: RONDAS, andable: [caja(-42, 42, -50, 61)], cesped: CANTEROS,
   siembra: [...ARBOLES.map(([x, f, t, e]): [number, number, number, Species] => [x, f, t, e]), ...borde],

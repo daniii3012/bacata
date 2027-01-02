@@ -119,7 +119,7 @@ const CAL = '#efe9dc', TEJA = '#a9553a', VERDE = '#3d5a48', LADRILLO = '#a9714f'
 const BULTOS: Bulto[] = [[CASONA.x0, CASONA.x1, CASONA.fondo, 0, 9.9, CAL, -1.4, TEJA], [-0.7, 20.7, -15.5, -1.7, 2.6, CAL, 9.8, TEJA], [2.4, 17.6, -11.4, -5.8, 2.2, TEJA, 12.4], [-3.7, 12.9, 0, 1.2, 0.4, VERDE, 4.6], [22.4, 26, -4.4, -1.2, 11, CAL, -1.4], [22.6, 25.8, -3.3, -2.3, 6.4, CAL, 9.6], [22.4, 30, -14, -4.4, 6, CAL, -1.4, TEJA], [-9.4, -2.4, -17.6, -9.6, 10.6, LADRILLO, -1.4, TEJA], [-21.4, -9.4, -17.6, -9, 10.6, CAL, -1.4, TEJA], [-27, -21.4, -16, -8.4, 9.8, CAL, -1.4], [5, 16, -23.7, -17.2, 7, CAL, -1.4, TEJA], [5, 16, -29.7, -23.7, 9.6, CAL, -1.4, TEJA], [5, 16, -35.2, -29.7, 12, CAL, -1.4, TEJA]];
 
 export const ESTACION: Hito = {
-  id: 'funicular', mira: 'occidente', corre: 0, frente: 11, centro: [0, -4], radio: 48,
+  id: 'funicular', mira: 'occidente', corre: 0, frente: 11, centro: [0, -4], radio: 48, llegada: [[6.4, 23.6], [6, 0]],
   // La terraza flota apenas sobre la explanada: así el foso de la vía no toca tierra.
   cota: (crudo) => crudo(0, -5) + 0.4 - TERRAZA,
   pisos: [{ en: piso }], topes, huecos: [], rondas: RONDAS,

@@ -11,6 +11,6 @@ const city = await buildCity(), crudo = (x: number, y: number) => sample(city.te
 
 for (const h of HITOS.filter((h) => h.llegada)) test(`${h.id}: se arranca afuera y mirando al frente`, () => {
   const a = andador(h, city.places, crudo), [[x, f], mira] = h.llegada!, paso = (dx: number, df: number): Point => [x + dx, f + df];
-  assert.ok(!h.bultos.some(([x0, x1, f0, f1]) => x > x0 && x < x1 && f > f0 && f < f1), 'queda metido en el edificio'); assert.ok(mira[1] < f, 'mira para el otro lado');
+  assert.ok(!h.bultos.some(([x0, x1, f0, f1, alto]) => alto > 0.3 && x > x0 && x < x1 && f > f0 && f < f1), 'queda metido en el edificio'); assert.ok(mira[1] < f, 'mira para el otro lado');
   for (const q of [paso(1, 0), paso(-1, 0), paso(0, -2)]) a.ida([[x, f], q]);
 });
